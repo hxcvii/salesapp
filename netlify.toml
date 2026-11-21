@@ -1,0 +1,4 @@
+# فقط پوشه‌ی public منتشر می‌شود؛ src، sql، docs و build.js روی سایت نمی‌روند.
+# index.html ساخته‌شده داخل public کامیت می‌شود، پس Netlify نیازی به مرحله‌ی ساخت ندارد.
+[build]
+  publish = "public"

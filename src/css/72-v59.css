@@ -1,0 +1,57 @@
+/* v59: دیالوگ‌ها، دسترس‌پذیری، افکت‌ها، بینش و کنترل تم */
+html,body{overscroll-behavior-y:contain}
+:focus-visible{outline:3px solid #6E9ECC;outline-offset:2px;border-radius:10px}
+button,[role=button],.mini,.link{touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* دیالوگ (bottom sheet) */
+.ui-ov{position:fixed;inset:0;z-index:100000;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,26,45,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .18s}
+.ui-ov.on{opacity:1}
+.ui-box{width:min(460px,100%);background:#fff;border-radius:28px 28px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateY(28px);transition:transform .22s cubic-bezier(.2,.9,.3,1);max-height:88vh;overflow:auto}
+.ui-ov.on .ui-box{transform:none}
+@media (min-width:600px){.ui-ov{align-items:center}.ui-box{border-radius:28px}}
+.ui-t{margin:0 0 8px;font-size:1.1rem;color:var(--ink)}
+.ui-m{white-space:pre-line;color:var(--mute);font-size:.92rem;line-height:1.95;margin-bottom:14px}
+.ui-in{width:100%;margin:0 0 14px;padding:14px;border-radius:16px;border:1px solid var(--line);font:inherit;font-size:1rem;background:#F3F8FD;color:var(--ink)}
+.ui-row{display:flex;flex-direction:column;gap:9px}
+.ui-row button{min-height:50px;border-radius:16px;border:0;font:inherit;font-weight:700;font-size:.95rem;cursor:pointer}
+.ui-row button.p{background:linear-gradient(180deg,#4F78A6,#355982);color:#fff}
+.ui-row button.d{background:#C0392B;color:#fff}
+.ui-row button.g{background:#E6EFF9;color:var(--blue)}
+.ui-row button:active{transform:scale(.98)}
+
+/* ردشده‌ها */
+#rj-pill{position:fixed;top:calc(env(safe-area-inset-top,0px) + 44px);left:50%;transform:translateX(-50%);z-index:9998;background:#B45309;color:#fff;border:0;font:700 .78rem IRANSansX,sans-serif;padding:9px 16px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer}
+
+/* کانفتی */
+.cf-p{position:fixed;top:-12px;z-index:100001;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:cf-fall 1.6s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes cf-fall{to{transform:translate3d(var(--dx),105vh,0) rotate(var(--rot));opacity:.9}}
+
+/* کشیدن برای به‌روزرسانی */
+#ptr59{position:fixed;top:0;left:0;right:0;height:0;z-index:9997;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;color:var(--blue);font-size:.8rem;font-weight:700;pointer-events:none;transition:height .15s}
+#ptr59 span{padding:0 0 8px}
+#ptr59.go span::before{content:"";display:inline-block;width:14px;height:14px;margin-inline-end:8px;vertical-align:-2px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:ptr-sp .7s linear infinite}
+@keyframes ptr-sp{to{transform:rotate(360deg)}}
+
+/* اسکلت بارگذاری */
+.sk59{height:64px;border-radius:20px;margin:0 0 10px;background:linear-gradient(90deg,rgba(207,223,240,.5) 25%,rgba(255,255,255,.8) 50%,rgba(207,223,240,.5) 75%);background-size:300% 100%;animation:sk-sh 1.3s linear infinite}
+@keyframes sk-sh{to{background-position:-300% 0}}
+
+/* بینش هوشمند */
+#ins59{padding:16px 18px;margin:14px 0}
+#ins59 h3{margin:0 0 10px;font-size:1rem;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ins59 .ig{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ins59 .ig div{border-radius:16px;background:#E6EFF9;padding:10px 12px}
+#ins59 .ig b{display:block;font-size:1rem;color:var(--blue);margin-top:2px}
+#ins59 .ig span{font-size:.78rem;color:var(--mute)}
+#ins59 .ig .wide{grid-column:1/-1}
+#ins59 .up{color:#17803D!important}#ins59 .dn{color:#B42318!important}
+#ins59 .wk{margin-top:12px;width:100%;min-height:46px;border:0;border-radius:16px;background:linear-gradient(180deg,#4F78A6,#355982);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+
+/* کنترل تم و اشتراک فاکتور */
+#th-row select{width:100%}
+#inv-share{margin-inline-start:8px}
+
+/* متغیرهای سطح برجسته (v47) برای تم تاریک */
+html[data-theme=dark]{--mute:#A7BEDC;--rz:linear-gradient(180deg,#1E2D4A,#16233D);--rzs:0 10px 22px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.08);--ins:#101A30;--inss:inset 0 2px 6px rgba(0,0,0,.45);--emb:0 10px 22px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.08)}
+html[data-theme=dark] #onb .card,html[data-theme=dark] .ui-box{background:#141E34}

@@ -1,0 +1,25 @@
+
+/* ===== v57: فروش موقت در بخش دیگر ===== */
+#tb-wrap{margin:10px 0 4px}
+#ds-box .ds-h{margin-inline-start:8px}
+.ds-h em{display:inline-block;margin-inline-end:4px;font-style:normal;padding:1px 10px;border-radius:99px;font-size:.75rem;font-weight:700;background:#e3f7ea;color:#1d6b35}
+.ds-h em.t{background:#fff3d1;color:#7a5a12}
+#tb-wrap .tb-idle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.7);border:1px solid var(--line);font-size:.85rem;color:var(--mute)}
+#tb-wrap .tb-idle b{color:var(--ink)}
+#tb-wrap .tb-link{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--blue);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
+#tb-wrap .tb-pick{margin-top:8px;padding:14px;border-radius:20px;background:linear-gradient(180deg,#fff,#EEF4FB);border:1px solid var(--line);box-shadow:0 8px 22px rgba(34,58,94,.08);animation:tb-in .3s cubic-bezier(.2,.9,.25,1.1)}
+#tb-wrap .tb-pick h4{margin:0 0 4px;font-size:.92rem;color:var(--ink)}
+#tb-wrap .tb-pick p{margin:0 0 10px;font-size:.78rem;line-height:1.8;color:var(--mute)}
+#tb-wrap .tb-chips{display:flex;flex-wrap:wrap;gap:8px}
+#tb-wrap .tb-chips button{min-height:42px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;transition:transform .15s,box-shadow .15s}
+#tb-wrap .tb-chips button:active{transform:scale(.96)}
+#tb-wrap .tb-chips .tb-x{border-style:dashed;color:var(--mute);font-weight:500}
+#tb-wrap .tb-on{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:linear-gradient(135deg,#fff6dc,#ffeab0);border:1px solid #f0d58a;box-shadow:0 8px 20px rgba(217,169,63,.22);color:#5e4306;animation:tb-in .3s cubic-bezier(.2,.9,.25,1.1)}
+#tb-wrap .tb-on i{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:1.2rem;background:#fff;box-shadow:0 4px 10px rgba(217,169,63,.3)}
+#tb-wrap .tb-on div{flex:1;min-width:0}
+#tb-wrap .tb-on b{display:block;font-size:.9rem;line-height:1.7}
+#tb-wrap .tb-on small{display:block;font-size:.76rem;line-height:1.8;color:#7a5a12}
+#tb-wrap .tb-on button{flex:none;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid #e3c36d;background:rgba(255,255,255,.7);color:#5e4306;font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
+#tb-wrap button:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+@keyframes tb-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#tb-wrap .tb-pick,#tb-wrap .tb-on{animation:none}}

@@ -1,0 +1,38 @@
+
+/* ===== v54: کارت نصب جذاب (اندروید: نصب یک‌لمسی، آیفون: راهنمای تصویری) ===== */
+#ins54{position:fixed;left:0;right:0;bottom:0;z-index:320;display:flex;justify-content:center;padding:0 12px calc(12px + env(safe-area-inset-bottom));pointer-events:none;transform:translateY(125%);opacity:0;transition:transform .55s cubic-bezier(.2,1.12,.3,1),opacity .3s ease}
+#ins54.on{transform:none;opacity:1}
+#ins54.drag{transition:none}
+#ins54 .ins-c{pointer-events:auto;position:relative;overflow:hidden;width:100%;max-width:440px;padding:20px 16px 12px;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(236,244,252,.93));-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid #fff;box-shadow:0 -4px 36px rgba(34,58,94,.2),0 18px 40px rgba(34,58,94,.18);touch-action:pan-x}
+#ins54 .ins-c::before{content:"";position:absolute;inset:-60px auto auto -50px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(110,158,204,.38),transparent 70%);pointer-events:none}
+#ins54 .ins-g{position:absolute;top:7px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:9px;background:var(--line)}
+#ins54 .ins-x{position:absolute;top:12px;inset-inline-end:12px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(207,223,240,.55);color:var(--mute);font:inherit;font-size:1rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#ins54 .ins-h{position:relative;display:flex;align-items:center;gap:14px;padding-inline-end:34px}
+#ins54 .ins-ic{position:relative;flex:none;width:60px;height:60px;border-radius:19px;background:linear-gradient(145deg,#fff,#E6EFF9);box-shadow:var(--emb);display:flex;align-items:center;justify-content:center}
+#ins54 .ins-ic::after{content:"";position:absolute;inset:-5px;border-radius:24px;border:2px solid var(--blue2);opacity:0;animation:ins-pulse 2.6s ease-out infinite}
+#ins54 .ins-t b{display:block;font-size:1.06rem;color:var(--ink);line-height:1.5}
+#ins54 .ins-t small{display:block;margin-top:2px;font-size:.8rem;color:var(--mute);line-height:1.7}
+#ins54 .ins-ch{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+#ins54 .ins-ch span{padding:5px 11px;border-radius:99px;background:#E6EFF9;color:var(--blue);font-size:.75rem;font-weight:600}
+#ins54 .ins-st{position:relative;list-style:none;margin:10px 0 2px;padding:10px 12px;border-radius:18px;background:rgba(230,239,249,.75);counter-reset:s}
+#ins54 .ins-st li{counter-increment:s;display:flex;align-items:center;gap:10px;padding:6px 0;font-size:.84rem;line-height:1.7;color:var(--ink)}
+#ins54 .ins-st li::before{content:counter(s,persian);flex:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(180deg,var(--blue2),var(--blue));color:#fff;font-size:.78rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+#ins54 .ins-st svg{display:inline-block;vertical-align:-4px;margin:0 2px;color:var(--blue)}
+#ins54.ins-ios .ins-ch{display:none}
+#ins54 .ins-go{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:12px;border:0;border-radius:999px;color:#fff;font:inherit;font-size:1rem;font-weight:700;cursor:pointer;background:linear-gradient(180deg,var(--blue2),var(--blue));box-shadow:var(--embB);text-shadow:0 1px 2px rgba(20,40,90,.35)}
+#ins54 .ins-go:active{transform:scale(.98)}
+#ins54 .ins-go:disabled{opacity:.65}
+#ins54 .ins-go::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-160%) skewX(-18deg);animation:ins-sh 3.4s ease-in-out 1s infinite}
+#ins54 .ins-later{display:block;width:100%;min-height:42px;margin-top:2px;border:0;background:none;color:var(--mute);font:inherit;font-size:.84rem;cursor:pointer}
+#ins54 .ins-ar{display:flex;justify-content:center;color:var(--blue);margin:4px 0 -2px;animation:ins-bn 1.3s ease-in-out infinite}
+#ins54 .ins-x:focus-visible,#ins54 .ins-go:focus-visible,#ins54 .ins-later:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+@keyframes ins-sh{0%,55%{transform:translateX(-160%) skewX(-18deg)}100%{transform:translateX(420%) skewX(-18deg)}}
+@keyframes ins-pulse{0%{opacity:.7;transform:scale(.92)}70%,100%{opacity:0;transform:scale(1.18)}}
+@keyframes ins-bn{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){#ins54{transition:opacity .2s}#ins54 .ins-go::after,#ins54 .ins-ic::after,#ins54 .ins-ar{animation:none}}
+
+/* ===== v54: پایدارسازی صفحه روی آیفون (جلوگیری از زوم و لرزش هنگام تایپ) =====
+   سافاری وقتی فونت فیلد کمتر از ۱۶ پیکسل باشد هنگام فوکوس صفحه را زوم می‌کند؛ همان «تکان خوردن» است. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}

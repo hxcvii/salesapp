@@ -1,0 +1,26 @@
+
+/* ===== v50 ===== */
+#v50-card{margin-top:10px}
+.v50-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
+.v50-grid>div{background:rgba(255,255,255,.7);border:1px solid var(--line,#dfe6ee);border-radius:14px;padding:10px 12px}
+.v50-grid small{display:block;font-size:.75rem;color:#5b6b7d}
+.v50-grid b{display:block;font-size:1.02rem;margin-top:2px}
+.v50-up{color:#1d6b35}.v50-dn{color:#b3261e}
+.v50-warn{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff4dc;color:#7a4b00;font-size:.84rem;line-height:1.7}
+.v50-ok{margin:8px 0;padding:10px 12px;border-radius:12px;background:#eafaf0;color:#1d6b35;font-size:.84rem}
+.v50-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:.86rem}
+.v50-row:last-child{border-bottom:0}
+.v50-bar{height:7px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:5px}
+.v50-bar i{display:block;height:100%;background:linear-gradient(90deg,#6E9ECC,#355982);border-radius:99px}
+.v50-ctl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.v50-ctl select,.v50-in{flex:1;min-width:96px;padding:10px;border-radius:12px;border:1px solid var(--line,#dfe6ee);font:inherit;background:#fff;color:inherit}
+.v50-ta{width:100%;min-height:76px;padding:10px;border-radius:12px;border:1px solid var(--line,#dfe6ee);font:inherit;background:#fff;color:inherit;box-sizing:border-box;margin-top:8px}
+.v50-tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.75rem;background:#E6EFF9;color:#2b5d94;margin-inline-start:6px}
+.v50-tag.high{background:#fff0f0;color:#a12626}.v50-tag.open{background:#fff4dc;color:#8a5a00}.v50-tag.resolved{background:#eafaf0;color:#1d6b35}
+.v50-ph{max-width:100%;border-radius:12px;margin-top:8px;display:block}
+.v50-sm{font-size:.78rem;color:#5b6b7d}
+#gd-ov .gd-pick{display:grid;gap:8px;margin:12px 0;width:100%}
+#gd-ov .gd-pick button{padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+#gd-ov .gd-pick button[disabled]{opacity:.5}
+#gd-ov .gd-sheet{margin-top:10px}
+#gd-ov .v50-ta,#gd-ov .v50-in{color:#111}

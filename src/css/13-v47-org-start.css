@@ -1,0 +1,76 @@
+
+/* ===== v47: صفحه شروع سازمانی ===== */
+.lp{padding:4px 2px 28px}
+.lp-top{display:flex;align-items:center;gap:10px;margin:6px 0 24px}
+.lp-mark{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#e3ebff);border:1px solid #fff;box-shadow:var(--emb)}
+.lp-top b{font-size:1.05rem}
+.lp-tag{margin-inline-start:auto;font-size:.75rem;color:var(--blue);background:#E6EFF9;border-radius:99px;padding:3px 11px;font-weight:700}
+.lp-h{font-size:1.75rem;line-height:1.55;margin:0 0 10px}
+.lp-p{color:var(--mute);font-size:.92rem;line-height:1.95;margin:0 0 20px}
+.lp-cta{display:grid;gap:10px}.lp-cta .btn{margin-top:0}
+.lp-sec{display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 14px;border:1px solid #fff;border-radius:999px;background:linear-gradient(180deg,#fff,#EAF2FB);box-shadow:var(--emb);font:inherit;color:var(--ink);cursor:pointer}
+.lp-sec b{font-size:.98rem}.lp-sec small{font-size:.75rem;color:var(--mute)}
+.lp-alt{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0 22px}
+.lp-alt button{background:none;border:0;color:var(--blue);font:inherit;font-weight:700;font-size:.84rem;cursor:pointer;padding:6px 4px}
+.lp-alt i{width:1px;height:14px;background:var(--line)}
+.lp-prev{padding:14px 16px;margin-bottom:12px}
+.lp-pt{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:.78rem}
+.lp-pt em{font-style:normal;font-size:.75rem;background:#fff4dc;color:#8a5a00;border-radius:99px;padding:2px 9px}
+.lp-pv{display:block;font-size:1.45rem;margin:6px 0 10px}.lp-pv small{font-size:.78rem;font-weight:400;color:var(--mute)}
+.lp-ps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.lp-ps div{background:#E6EFF9;border-radius:14px;padding:8px 10px}.lp-ps small{display:block;font-size:.75rem;color:var(--mute)}.lp-ps b{font-size:.98rem}
+.lp-feat{padding:4px 16px;margin-bottom:16px}
+.lp-feat div{display:flex;align-items:center;gap:12px;padding:12px 0;font-size:.88rem}
+.lp-feat div+div{border-top:1px solid var(--line)}
+.lp-feat svg{flex:none;color:var(--blue);background:#E6EFF9;border-radius:11px;padding:7px;box-sizing:content-box}
+.lp-roles{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.lp-roles span{padding:5px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:.76rem;color:var(--mute)}
+
+/* ===== ظاهر جدید: آبی نرم و برجسته ===== */
+:root{--ink:#223A5E;--mute:#3A5F8E;--blue:#355982;--blue2:#6E9ECC;--line:#CFDFF0;
+--rz:linear-gradient(180deg,#fff,#EAF2FB);--rzs:0 10px 22px rgba(34,58,94,.13),inset 0 2px 1px #fff;
+--dk:linear-gradient(180deg,#4D79A8,#223A5E);--dks:0 12px 24px rgba(34,58,94,.35),inset 0 2px 1px rgba(255,255,255,.3);
+--ins:#E6EFF9;--inss:inset 0 2px 6px rgba(34,58,94,.14);--emb:var(--rzs);--embB:var(--dks);--embR:var(--dks);--shadow:var(--rzs)}
+html{background:#D0E1F2}
+body,body:has(#v-auth:not(.hide)),body:has(#v-land:not(.hide)){background:linear-gradient(170deg,#D0E1F2,#F3F8FD 62%) fixed;font-family:IRANSansX,Tahoma,sans-serif}
+#v-auth::before,#v-auth::after{display:none}
+label{color:var(--blue);margin:12px 4px 5px}
+/* برجسته */
+.glass,.row,.qa button,.pk,.chips3>div,.rw,.cc,.mini,.comp,.item,.org-card .acc,.org-card>.acc,.org-card>div[id]>.acc,#org-more,.del,.edit-sale,.eye,.mem .acts button,.mem-sub .addb,.scan-btn,.addq,.lp-sec,.au-logo,.navp{background:var(--rz)!important;box-shadow:var(--rzs)!important;border:0!important;backdrop-filter:none}
+.glass,.pk,.cc,.rw,.comp,.panel{border-radius:28px}
+.row{border-radius:34px;padding:12px 16px}
+.qa button{border-radius:26px;color:var(--ink);font-weight:500}
+.mini{color:var(--ink)}
+.addq,.scan-btn{width:100%;height:50px;margin-top:10px;border-radius:999px;font:inherit;font-weight:500;color:var(--ink);cursor:pointer}
+/* گود */
+input,select,.total,.pace,.seg,.pv,.bn,.mem,.mem-wrap,.rep-tot div,.cc-tg,.chip,.code-box{background:var(--ins)!important;box-shadow:var(--inss)!important;border:0!important;color:var(--ink)}
+input,select{height:46px;padding:0 16px;border-radius:999px}
+input:focus,select:focus{box-shadow:var(--inss),0 0 0 3px rgba(77,121,168,.4)!important}
+.mem-sub select,.rep-ctl select,.jd select,.goal-edit input,.goal-edit select{height:42px}
+.goal-edit input,.goal-edit select{background:#fff!important;box-shadow:none!important}
+.total{border-radius:999px;padding:14px 20px}
+.item,.mem-wrap,.bn,.pv{border-radius:24px}
+.item{background:var(--rz)!important}
+.row .dot,.qi,.pk-t i,.tile .ic,.pk-t i{border-radius:50%;background:var(--ins)!important;box-shadow:var(--inss)!important;color:var(--blue)}
+.row .dot{width:40px;height:40px}
+.qi{width:44px;height:44px}
+.del,.edit-sale,.eye{width:38px;height:38px;border-radius:50%}
+/* تیره */
+.btn,.row2 button,.seg button.on,.cc-tg button.on,.pb,.rw-btn,.ohb,.code-row .mini,.qa .hot .qi,.nav>.plus,.nav>.plus.on,.avatar,.oh-av,.rw-ic,.ai,.ai.c2,.ai.c3,.ai.c4,.ai.c5,.navp button.on,#save,#go,.logo,.cf-msg+i{background:var(--dk)!important;box-shadow:var(--dks)!important;color:#fff!important;text-shadow:none!important;border:0!important}
+.btn,#save,#go{height:54px;border-radius:999px;font-weight:700}
+.avatar{width:46px;height:46px;border-radius:50%}
+.hero{border-radius:30px;background:linear-gradient(150deg,#4A77A8,#355982 70%,#223A5E)!important;box-shadow:var(--dks)}
+.hero::before,.hero::after{display:none}
+.goal,.oh-st>div{background:rgba(255,255,255,.16);border:0}
+.bar{background:rgba(255,255,255,.25)}.bar i{background:#F3F8FD}
+.seg button,.cc-tg button{background:none;box-shadow:none;color:var(--blue);border:0}
+.cc-tg{display:flex;gap:4px;padding:5px;border-radius:999px;margin:10px 0 0}
+.cc-tg button{flex:1;padding:9px 0;font-size:.8rem;border-radius:999px}
+#bell{width:46px;height:46px;padding:0;border-radius:50%}
+/* ناوبری شناور */
+.nav{height:68px;bottom:calc(22px + env(safe-area-inset-bottom));padding:0 10px;gap:0;border-radius:999px;justify-content:space-between;background:var(--rz);box-shadow:0 16px 30px rgba(34,58,94,.2),inset 0 2px 1px #fff}
+.navp{background:none!important;box-shadow:none!important;padding:0;flex:1;justify-content:space-around}
+.navp button{position:relative;width:48px;height:48px;min-width:48px;padding:0;border-radius:50%;color:#4D79A8}
+.navp button span,.navp button.on span{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.nav>.plus,.nav>.plus.on{width:52px;height:52px;margin:0;border-radius:50%}
+.nav>.plus svg,.navp button svg{margin:auto}

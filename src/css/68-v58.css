@@ -1,0 +1,23 @@
+
+/* ===== v58: دکمه‌های کنار هم، دو کشو، پیشنهاد کد کالا ===== */
+.act-row{display:flex;gap:10px;margin-top:12px}
+.act-row .scan-btn,.act-row .mic-btn{flex:1 1 0;min-width:0;width:auto;height:50px;margin:0;padding:0 8px;border-radius:999px;font:inherit;font-size:.86rem;font-weight:600;line-height:1.3;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.act-row .mic-btn{background:var(--rz)!important;box-shadow:var(--rzs)!important;border:0!important}
+.act-row .mic-btn.rec{background:#fde8e8!important;color:#b42318;animation:micp 1s infinite}
+.act-row button:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.mic-tip{margin-top:10px;padding:12px 14px;border-radius:18px;border:1.5px dashed var(--blue2);color:var(--blue);font-size:.84rem;line-height:1.9;animation:tb-in .25s ease-out}
+.mic-tip b,.mic-tip span,.mic-tip small{display:block}
+.mic-tip span{color:var(--ink);font-weight:600}
+.mic-tip small{color:var(--mute);font-size:.75rem}
+#p-add.sb58 #s-branch-wrap{display:none!important}
+#sb-box .ds-h{margin-inline-start:8px}
+#tb-wrap .sb-p{margin:0 0 10px;font-size:.78rem;line-height:1.8;color:var(--mute)}
+#tb-wrap .sb-chips{display:flex;flex-wrap:wrap;gap:8px}
+#tb-wrap .sb-chip{min-height:44px;padding:0 16px;border-radius:999px;border:0!important;background:var(--rz)!important;box-shadow:var(--rzs)!important;color:var(--ink);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .15s}
+#tb-wrap .sb-chip:active{transform:scale(.96)}
+#tb-wrap .sb-chip.on{background:var(--dk)!important;box-shadow:var(--dks)!important;color:#fff}
+#tb-wrap .sb-chip small{font-size:.75rem;font-weight:500;opacity:.7}
+#tb-wrap .sb-chip:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+#tb-wrap .sb-chips+.tb-on{margin-top:10px}
+.code-sug{display:block;margin-top:6px;max-width:100%;padding:4px 12px;border-radius:99px;border:0;background:#E3F7EA;color:#1d6b35;font:inherit;font-size:.75rem;font-weight:600;cursor:pointer;text-align:center}
+.code-sug.hide{display:none!important}

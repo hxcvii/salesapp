@@ -1,0 +1,41 @@
+
+/* ===== v55: ظاهر تنظیمات اعلان — کلیدهای خاموش/روشن به سبک آیفون، هماهنگ با تم اپ ===== */
+#nt-set summary{list-style:none;cursor:pointer;font-weight:700;padding:10px 2px;display:flex;align-items:center;justify-content:space-between}
+#nt-set summary::-webkit-details-marker{display:none}
+#nt-set summary::after{content:"‹";font-size:1.3rem;color:var(--mute);transform:rotate(-90deg);transition:transform .25s}
+#nt-set[open] summary::after{transform:rotate(90deg)}
+#nt-set .nt-grp{background:linear-gradient(180deg,#fff,#EEF4FB);border:1px solid #fff;border-radius:22px;padding:2px 16px;margin:6px 0 12px;box-shadow:0 6px 18px rgba(53,89,130,.12),inset 0 1px 0 #fff}
+#nt-set .nt-row{display:flex!important;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;margin:0!important;border-bottom:1px solid #E3ECF6;font-size:.9rem;color:var(--ink);cursor:pointer}
+#nt-set .nt-row:last-child{border-bottom:0}
+#nt-set .nt-row small{display:block;color:var(--mute);font-size:.75rem;margin-top:2px}
+#nt-set .nt-row input[type=checkbox]{
+  -webkit-appearance:none!important;appearance:none!important;flex:none;
+  width:52px!important;height:32px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:99px!important;
+  background:#DCE8F5!important;position:relative;cursor:pointer;
+  box-shadow:inset 0 2px 5px rgba(53,89,130,.22),inset 0 -1px 0 rgba(255,255,255,.8)!important;
+  transition:background .25s ease,box-shadow .25s ease;outline:none;
+}
+#nt-set .nt-row input[type=checkbox]::after{
+  content:"";position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;
+  background:linear-gradient(180deg,#fff,#EAF2FB);border:1px solid #fff;
+  box-shadow:0 3px 8px rgba(34,58,94,.28),0 1px 2px rgba(34,58,94,.18);
+  transition:transform .28s cubic-bezier(.3,1.4,.5,1),width .2s;
+}
+#nt-set .nt-row input[type=checkbox]:checked{background:linear-gradient(135deg,var(--blue2),var(--blue))!important;box-shadow:inset 0 2px 5px rgba(20,40,70,.3)!important}
+#nt-set .nt-row input[type=checkbox]:checked::after{transform:translateX(-20px)}
+#nt-set .nt-row input[type=checkbox]:active::after{width:32px}
+#nt-set .nt-row input[type=checkbox]:checked:active::after{transform:translateX(-26px)}
+#nt-set .nt-row input[type=checkbox]:focus-visible{box-shadow:0 0 0 4px rgba(77,121,168,.25)!important}
+#nt-set .nt-time{display:flex;gap:10px;align-items:flex-end;margin:4px 0 8px}
+#nt-set .nt-time>div{flex:1;min-width:0}
+#nt-set .nt-time label{display:block;font-size:.78rem;color:var(--mute);margin:0 4px 5px}
+#nt-set .nt-time select{width:100%;padding:11px 14px;min-height:0;border:1px solid #fff;border-radius:16px;background:linear-gradient(180deg,#fff,#EEF4FB);box-shadow:0 4px 12px rgba(53,89,130,.1);font:inherit;color:var(--ink)}
+#nt-set #nt-test{display:block;width:100%;margin-top:10px}
+
+/* لوگوی Tony8: کاشی مشکی زیر مارک سفید و طلایی */
+.lp-mark,.au-logo,#ins54 .ins-ic{background:#000!important;border:1px solid #2a2620!important;box-shadow:0 10px 24px rgba(0,0,0,.28)!important}
+
+/* دکمه‌ی برگشت در صفحه‌ی ثبت فروش */
+.pg-top{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-bottom:6px}
+.pg-top h1{margin:0}
+.pg-back{display:inline-flex;align-items:center;gap:4px;padding:9px 14px 9px 12px}

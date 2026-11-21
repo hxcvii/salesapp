@@ -1,0 +1,1 @@
+try{if(Object.keys(localStorage).some(function(k){return /^sb-.+-auth-token$/.test(k)}))document.getElementById("v-land").classList.add("hide")}catch(e){}

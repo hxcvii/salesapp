@@ -1633,6 +1633,7 @@ $("save").onclick = async () => {
     if (!desc) desc = items.map(i => i.item_name).join("، ").slice(0, 120);
   }
   if (!EDITING && !(await amountSane(amount))) return;
+  if (EDITING && EO._org && typeof eo65Save === "function") return eo65Save(EO, amount, items, desc, cur);   /* v65 */
   $("save").disabled = true;
   const id = EDITING || crypto.randomUUID();
   const salePayload = {
@@ -1718,7 +1719,7 @@ function rowEl(s){
   t.textContent = s.description;
   const sm = document.createElement("small");
   sm.textContent = fdt(s.sold_at)
-    + (REF[s.id] && REF[s.id].r ? " · مرجوعی " + fmt(REF[s.id].r, "IRR") : "") + (REF[s.id] && REF[s.id].p ? " · مرجوعی در انتظار" : "") + (s.payment_method ? " · " + (PAY_FA[s.payment_method] || "") : "") + (CUST_MAP[s.customer_id] ? " · " + CUST_MAP[s.customer_id].name : "");
+    + (REF[s.id] && REF[s.id].r ? " · مرجوعی " + fmt(REF[s.id].r, "IRR") : "") + (REF[s.id] && REF[s.id].p ? " · مرجوعی در انتظار" : "") + (s.payment_method ? " · " + (PAY_FA[s.payment_method] || "") : "") + (CUST_MAP[s.customer_id] ? " · " + CUST_MAP[s.customer_id].name : "") + (typeof eo65Tag === "function" ? eo65Tag(s) : "");
   mid.append(t, sm);
   const r = document.createElement("b");
   r.textContent = fmt(s.amount_minor, s.currency_code);
@@ -1736,7 +1737,8 @@ function rowEl(s){
   const ret = document.createElement("button"); ret.className = "edit-sale"; ret.type = "button"; ret.setAttribute("aria-label", "مرجوعی"); ret.textContent = "↩"; ret.onclick = () => openReturn({ id: s.id });
   /* فروش سازمانی: مرجوعی؛ و تا ۱۰ دقیقه بعد از ثبت، ابطال توسط خود ثبت‌کننده (قانون سمت دیتابیس هم همین است) */
   const _fresh = s._org && !s._pending && s.created_at && (Date.now() - new Date(s.created_at).getTime()) < 10 * 60 * 1000;
-  if (s._org) { if (_fresh) actions.append(ret, del); else actions.append(ret); } else actions.append(ret, edit, del);
+  const _ed = s._org && !s._pending && s.created_at && (Date.now() - new Date(s.created_at).getTime()) < 86400000 && !s.invoice_no && !(REF[s.id] && (REF[s.id].r || REF[s.id].p));   /* v65: ویرایش فروش سازمانی تا ۲۴ ساعت */
+  if (s._org) { actions.append(ret); if (_ed) actions.append(edit); if (_fresh) actions.append(del); if (!s._pending && typeof v69More === "function") actions.append(v69More(s)); }   /* v69: تعویض / افزودن قلم / درخواست اصلاح */ else actions.append(ret, edit, del);
   row.append(dot, mid, r, actions);
   return row;
 }
@@ -1859,10 +1861,10 @@ async function editSale(s){
   { const g = (s.gross_minor != null ? s.gross_minor : s.amount_minor); if (UNIT !== "IRR" && Number(g) % unitF() !== 0) setUnit(Number(g) % 10 === 0 ? "IRT" : "IRR", false); /* مبلغ ریالیِ غیر مضرب ۱۰ را درست نشان بده */
     $("s-amount").value = groupNum(Number(g) / unitF()); }
   $("items").innerHTML = "";
-  const { data: oldItems, error } = await sb.from("sale_items").select("item_name,item_type,quantity,unit_price_minor,discount_minor,tax_minor").eq("sale_id", s.id);
+  const { data: oldItems, error } = s._items ? { data: s._items, error: null } : await sb.from("sale_items").select("item_name,item_type,quantity,unit_price_minor,discount_minor,tax_minor").eq("sale_id", s.id);   /* v67: حسابدار اقلام را از org_sale_edit_data می‌گیرد */
   if (error) { EDITING = null; return say("خواندن اقلام این فروش ناموفق بود: " + error.message); }
   if (oldItems && oldItems.length) {
-    setSmode("detail");
+    setSmode("detail"); $("items").innerHTML = "";   /* v65: ردیف خالیِ خودکار حذف می‌شود تا ذخیره رد نشود */
     oldItems.forEach(it => {
       addItem(); const row = $("items").lastElementChild;
       row.querySelector(".i-name").value = it.item_name || "";
@@ -1949,11 +1951,12 @@ function slCard(title, amount, chips, actions){
 }
 async function loadOps(m){
   const O = m.organization_id, el = $("ops-" + O); if (!el) return;
-  const isAdmin = m.role === "organization_admin", canRv = m.role !== "accountant";
-  const [sl, rt, og] = await Promise.all([
+  const isAdmin = m.role === "organization_admin", canRv = m.role !== "accountant", canEd = isAdmin || m.role === "accountant";   /* v66: ویرایش فروش توسط مدیریت */
+  const [sl, rt, og, fx] = await Promise.all([
     sb.rpc("org_sales_list", { p_organization_id: O, p_limit: 40 }),
     sb.rpc("list_returns", { p_organization_id: O }),
-    isAdmin ? sb.from("organizations").select("legal_name,economic_code,national_id,phone,address").eq("id", O).limit(1) : Promise.resolve({ data: null })
+    isAdmin ? sb.from("organizations").select("legal_name,economic_code,national_id,phone,address").eq("id", O).limit(1) : Promise.resolve({ data: null }),
+    sb.rpc("list_sale_fixes", { p_org: O })   /* v69 */
   ]);
   let html = "";
   const rts = rt.data || [], pend = rts.filter(x => x.status === "requested").length;
@@ -1961,9 +1964,10 @@ async function loadOps(m){
   const rBody = rt.error ? '<div class="sub">خطا در خواندن مرجوعی‌ها</div>' : rts.length ? rts.map(x =>
     slCard(x.sale_description, money(x.refund_minor, "IRR"), [
       { t: RT_ST[x.status] || x.status, c: RT_C[x.status] || "" }, { t: x.seller_name || "", c: "d" }, { t: x.branch_name || "" }, { t: x.reason || "" }
-    ], (x.status === "requested" && canRv) ? '<button type="button" class="mini" data-rvw="' + esc(x.return_id) + '" data-d="approve">تأیید</button><button type="button" class="mini" data-rvw="' + esc(x.return_id) + '" data-d="reject">رد</button>' : "")).join("")
+    ], (x.status === "requested" && canRv) ? '<button type="button" class="mini" data-rvw="' + esc(x.return_id) + '" data-d="approve"' + (/^تعویض/.test(x.reason || "") ? ' data-ex="1"' : "") + '>تأیید</button><button type="button" class="mini" data-rvw="' + esc(x.return_id) + '" data-d="reject">رد</button>' : "")).join("")
     : '<div class="sub">مرجوعی ثبت نشده است.</div>';
   html += acc("rt-" + O, "مرجوعی‌ها", rBody, { count: pend, hot: pend > 0, open: pend > 0 });
+  if (!fx.error && typeof v69FixHtml === "function") html += v69FixHtml(O, fx.data || [], canEd);   /* v69: درخواست‌های اصلاح */
   const ss = sl.data || [];
   ss.forEach(x => OPS[x.sale_id] = x);
   const sBody = sl.error ? '<div class="sub">خطا در خواندن فروش‌ها</div>' : ss.length ? ss.map(x =>
@@ -1971,8 +1975,11 @@ async function loadOps(m){
       { t: fdt(x.sold_at), c: "d" }, { t: x.seller_name || "" }, { t: x.branch_name || "" },
       { t: x.payment_method ? (PAY_FA[x.payment_method] || "") : "" }, { t: x.customer_name || "" },
       Number(x.refunded_minor) > 0 ? { t: "مرجوعی " + fmt(x.refunded_minor, "IRR"), c: "r" } : null,
-      x.invoice_no ? { t: "فاکتور " + Number(x.invoice_no).toLocaleString("fa-IR"), c: "i" } : null
-    ], '<button type="button" class="mini" data-inv="' + esc(x.sale_id) + '">فاکتور</button><button type="button" class="mini" data-ret="' + esc(x.sale_id) + '">مرجوعی</button>')).join("")
+      x.invoice_no ? { t: "فاکتور " + Number(x.invoice_no).toLocaleString("fa-IR"), c: "i" } : null,
+      x.edited_at ? { t: "ویرایش‌شده", c: "d" } : null,
+      Number(x.invoice_rev) > 0 ? { t: "اصلاحیه " + Number(x.invoice_rev).toLocaleString("fa-IR"), c: "i" } : null,
+      (x.edited_at && x.edit_reason) ? { t: "دلیل ویرایش: " + String(x.edit_reason).slice(0, 60), c: "d" } : null
+    ], '<button type="button" class="mini" data-inv="' + esc(x.sale_id) + '">فاکتور</button><button type="button" class="mini" data-ret="' + esc(x.sale_id) + '">مرجوعی</button>' + (canEd ? '<button type="button" class="mini" data-mge="' + esc(x.sale_id) + '">' + (x.invoice_no ? "فاکتور اصلاحی" : "ویرایش") + '</button>' : '<button type="button" class="mini" data-fxq="' + esc(x.sale_id) + '">درخواست اصلاح</button>') + (canRv ? '<button type="button" class="mini" data-xch="' + esc(x.sale_id) + '">تعویض</button>' : ""))).join("")
     : '<div class="sub">هنوز فروشی ثبت نشده است.</div>';
   html += acc("ops-" + O, "فروش‌های سازمان و فاکتور", sBody, { count: ss.length });
   if (isAdmin) {
@@ -1993,7 +2000,7 @@ async function openInvoice(saleId){
   const ref = Number(d.refunded_minor || 0);
   const ov = document.createElement("div"); ov.id = "inv-ov";
   ov.innerHTML = '<div class="noprint inv-bar"><button id="inv-print" class="btn" type="button">چاپ / ذخیره PDF</button><button id="inv-close" class="mini" type="button">بستن</button></div>' +
-    '<div class="inv"><h1>فاکتور فروش</h1><div class="hd"><div><b>' + esc(o.legal_name || o.name) + '</b><br>' + (o.economic_code ? 'کد اقتصادی: ' + esc(o.economic_code) + '<br>' : '') + (o.national_id ? 'شناسه ملی: ' + esc(o.national_id) + '<br>' : '') + (o.phone ? 'تلفن: ' + esc(o.phone) + '<br>' : '') + (o.address ? esc(o.address) : '') + '</div>' +
+    '<div class="inv"><h1>' + (Number(d.revision) > 0 ? "فاکتور اصلاحی" : "فاکتور فروش") + '</h1>' + (Number(d.revision) > 0 ? '<div class="inv-rev">اصلاحیه شماره ' + n(d.revision) + ' از فاکتور شماره ' + n(d.invoice_no) + (d.edited_at ? ' · ' + esc(new Date(d.edited_at).toLocaleDateString("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric" })) : '') + (d.edit_reason ? '<br>دلیل اصلاح: ' + esc(d.edit_reason) : '') + '<br>شماره‌ی فاکتور تغییر نمی‌کند؛ نسخه‌های قبلی در سابقه‌ی حسابرسی سازمان می‌ماند.</div>' : '') + '<div class="hd"><div><b>' + esc(o.legal_name || o.name) + '</b><br>' + (o.economic_code ? 'کد اقتصادی: ' + esc(o.economic_code) + '<br>' : '') + (o.national_id ? 'شناسه ملی: ' + esc(o.national_id) + '<br>' : '') + (o.phone ? 'تلفن: ' + esc(o.phone) + '<br>' : '') + (o.address ? esc(o.address) : '') + '</div>' +
     '<div>شماره فاکتور: <b>' + n(d.invoice_no) + '</b><br>تاریخ: ' + esc(dt) + (d.branch ? '<br>بخش: ' + esc(d.branch) : '') + (d.seller ? '<br>مشاور فروش: ' + esc(d.seller) : '') + '</div></div>' +
     '<div class="hd"><div>خریدار: <b>' + esc(d.customer_name || "مشتری گذری") + '</b>' + (d.customer_phone ? ' · ' + esc(d.customer_phone) : '') + '</div><div>روش پرداخت: ' + esc(PAY_FA[d.payment_method] || "—") + '</div></div>' +
     '<table><tr><th>#</th><th>شرح</th><th>تعداد</th><th>فی (ریال)</th><th>تخفیف</th><th>مالیات</th><th>جمع (ریال)</th></tr>' + rows + '</table>' +
@@ -2013,7 +2020,7 @@ $("org-list").addEventListener("click", async ev => {
     b.disabled = true;
     const r = await sb.rpc("review_return", { p_return_id: b.dataset.rvw, p_decision: b.dataset.d });
     if (r.error) { b.disabled = false; return say("خطا: " + rtErr(r.error)); }
-    say(b.dataset.d === "approve" ? "مرجوعی تأیید شد." : "مرجوعی رد شد.", "ok"); return loadOrg();
+    say(b.dataset.d === "approve" ? (b.dataset.ex ? "تعویض تأیید شد و فروش جدید ثبت شد." : "مرجوعی تأیید شد.") : (b.dataset.ex ? "تعویض رد شد." : "مرجوعی رد شد."), "ok"); return loadOrg();
   }
   if (b.dataset.prof) {
     const O = b.dataset.prof, g = k => ($("op-" + k + "-" + O).value || "");
@@ -2256,7 +2263,7 @@ $("tg-save").onclick = async () => {
 };
 
 async function loadList(){
-  const cols = "id,description,amount_minor,currency_code,sold_at,created_at,payment_method,customer_id";
+  const cols = "id,description,amount_minor,currency_code,sold_at,created_at,payment_method,customer_id,organization_id,membership_id,branch_id,is_temp_branch,home_branch_id,invoice_no,edited_at";
   const mids = (MY_ORGS || []).map(m => m.membership_id);
   const [pr, orr] = await Promise.all([
     sb.from("sales").select(cols).eq("workspace_type", "personal")
@@ -4275,7 +4282,9 @@ const R = v => fa(Math.round(Number(v) || 0)) + " ریال";
 const E = s => esc(s);
 const dg = v => String(v == null ? "" : v).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/٫/g, ".").replace(/[,٬،\s]/g, "");
 const pc = (a, b) => b ? Math.round(a * 100 / b) : 0;
+const GERR = { code_used: "این کد برای فرد دیگری استفاده شده؛ کد دیگری بزن.", bad_code: "کد باید ۴ تا ۸ رقم و فقط عدد باشد.", bad_name: "اسم باید بین ۲ تا ۴۰ حرف باشد.", too_many: "حداکثر ۳۰ نفر حراست.", forbidden: "این کار فقط برای مدیر سازمان است.", auth: "دوباره وارد حساب شو.", bad_branch: "بخش درست نیست.", notfound: "این فرد پیدا نشد." };
 const ERR = e => {
+  if (e && e.gcode) return GERR[e.gcode] || "انجام نشد؛ کمی بعد دوباره امتحان کن.";
   const s = String((e && e.message) || e || "");
   if (/Not authorized/.test(s)) return "برای این کار دسترسی ندارید.";
   if (/Period not finished/.test(s)) return "این ماه هنوز تمام نشده؛ بعد از پایان ماه می‌شود آن را بست.";
@@ -4288,6 +4297,9 @@ const ERR = e => {
   if (/Invalid description/.test(s)) return "توضیح حادثه باید حداقل ۳ حرف باشد.";
   if (/Invalid photo/.test(s)) return "عکس خیلی بزرگ است یا فرمت درستی ندارد.";
   if (/Invalid tier/.test(s)) return "هر پله باید مبلغ و درصدی بین ۰ تا ۱۰۰ داشته باشد.";
+  if (/Door name used/.test(s)) return "این اسم برای درب دیگری استفاده شده.";
+  if (/Too many doors/.test(s)) return "حداکثر ۲۰ درب.";
+  if (/Door not found/.test(s)) return "این درب پیدا نشد.";
   return "خطا؛ کمی بعد دوباره امتحان کن.";
 };
 async function rpc(name, args){ const r = await sb.rpc(name, args || {}); if (r.error) throw r.error; return r.data; }
@@ -4324,7 +4336,7 @@ async function deviceCheck(b){
   try {
     if (!DEV_T || Date.now() - DEV_T > 60000) { const d = await rpc("my_gate_device"); DEV = d && d[0] || null; DEV_T = Date.now(); }
   } catch (e) { return; }
-  slot.innerHTML = DEV ? '<div class="glass panel"><div class="org-sub">میز حراست</div><div class="sub">این حساب میز حراست ' + E(DEV.branch_name || "همه‌ی بخش‌ها") + ' است. ثبت ورود و خروج و گزارش حادثه با کد خود حراست انجام می‌شود.</div><button type="button" class="btn" data-v50="gd-open">ورود به حالت حراست</button></div>' : "";
+  slot.innerHTML = DEV ? '<div class="glass panel"><div class="org-sub">میز حراست</div><div class="sub">این حساب میز حراست' + (DEV.branch_name ? ' ' + E(DEV.branch_name) : "") + ' است. ثبت ورود و خروج و گزارش حادثه با کد خود حراست انجام می‌شود.</div><button type="button" class="btn" data-v50="gd-open">ورود به حالت حراست</button></div>' : "";
 }
 function v50Render(){
   const b = box(); if (!b) return;
@@ -4341,6 +4353,7 @@ function v50Render(){
     if (fin) s += section("fn-" + O, "حسابداری: مغایرت‌گیری، بستن ماه، پورسانت پلکانی", finLoad, {}, m);
     if (mg) s += section("gt-" + O, "گزارش حراست و هشدارها", gateLoad, {}, m);
     if (mg) s += section("gi-" + O, "حوادث حراست", incLoad, {}, m);
+    if (adm) s += section("gv-" + O, "فاکتورهای ثبت‌شده توسط حراست (تطبیق با فروش)", gateInvLoad, {}, m);
     if (adm) s += section("ga-" + O, "مدیریت حراست (میز و افراد)", gateAdminLoad, {}, m);
     if (adm) s += section("au-" + O, "سابقه تغییرات فروش", auditLoad, {}, m);
     if (s) h += '<div class="glass panel org-card"><div class="oh"><div class="oh-av">' + E((m.organization_name || "؟").trim().charAt(0)) + '</div><div class="oh-b"><h2>' + E(m.organization_name) + '</h2><span class="rolechip">' + E(ROLE_FA[r] || r) + '</span></div></div>' + s + '</div>';
@@ -4444,7 +4457,7 @@ async function gateShow(el){
   if (c.o >= 10 && c.unk * 100 / c.o > 40) warns.push("برای ٪" + fa(pc(c.unk, c.o)) + " خروجی‌ها «خرید یا نخرید» ثبت نشده؛ از حراست بخواهید ثبت کنند.");
   if (n === 0 && c.i - c.o > 0) warns.push(fa(c.i - c.o) + " نفر طبق ثبت هنوز داخل فروشگاه هستند.");
   out.innerHTML = (warns.length ? warns.map(w => '<div class="v50-warn">⚠️ ' + E(w) + '</div>').join("") : (c.i + c.o ? '<div class="v50-ok">ناهنجاری‌ای دیده نشد.</div>' : "")) +
-    '<div class="v50-grid"><div><small>ورود</small><b>' + fa(c.i) + '</b></div><div><small>خروج</small><b>' + fa(c.o) + '</b></div><div><small>خریدار از بین خروجی‌ها</small><b>٪' + fa(c.conv) + '</b></div><div><small>میانگین قلم هر خرید</small><b>' + fa(bought ? Math.round(items * 10 / bought) / 10 : 0) + '</b></div></div>' +
+    '<div class="v50-grid"><div><small>ورود</small><b>' + fa(c.i) + '</b></div><div><small>خروج</small><b>' + fa(c.o) + '</b></div><div><small>خریدار از بین خروجی‌ها</small><b>٪' + fa(c.conv) + '</b></div><div><small>میانگین قلم هر خرید</small><b>' + (items > 0 && bought ? fa(Math.round(items * 10 / bought) / 10) : "—") + '</b></div></div>' +
     (c.i + c.o ? '<div class="org-sub">ورودی ساعت‌به‌ساعت</div><div class="hz-ch">' + (function(){ let lo = 24, hi = -1; hrs.forEach(h => { if (+h["in"] > 0) { lo = Math.min(lo, +h.h); hi = Math.max(hi, +h.h); } }); if (hi < 0) { lo = 9; hi = 21; } const m = {}; hrs.forEach(h => m[+h.h] = +h["in"]); let s = ""; for (let i = lo; i <= hi; i++) s += '<div class="' + (peak && m[i] === peak ? "hz-pk" : "") + '"><span class="t"><i style="height:' + (peak ? Math.max(2, pc(m[i] || 0, peak)) : 2) + '%"></i></span>' + fa(i) + '</div>'; return s; })() + '</div>' +
     '<div class="org-sub">آقا و خانم</div><div class="hz-bar"><i style="width:' + mp + '%"></i></div><div class="sub">آقا ٪' + fa(c.i ? mp : 0) + ' · خانم ٪' + fa(c.i ? 100 - mp : 0) + '</div>' +
     '<div class="org-sub">چرا نخریدند؟</div>' + ((d.reasons || []).length ? d.reasons.map(r => '<div class="v50-row"><span>' + E(REASON[r.reason] || r.reason) + '</span><b>' + fa(r.n) + '</b></div>').join("") : '<div class="sub">دلیلی ثبت نشده.</div>') +
@@ -4473,15 +4486,47 @@ async function incLoad(el){
 }
 
 /* ---------- ۶) مدیریت حراست (مدیر سازمان) ---------- */
+async function gateInvLoad(el){
+  const L = (await rpc("gate_invoice_checks", { p_org: el.dataset.org, p_limit: 50 })) || [];
+  if (!L.length) { el.innerHTML = '<div class="sub">هنوز حراست شماره یا مبلغ فاکتوری ثبت نکرده. اگر فروشگاهتان این را می‌خواهد، از «مدیریت حراست» روشنش کن.</div>'; return; }
+  const st = x => x.invoice_no == null ? '<span class="v50-tag">—</span>' : x.invoice_found === false ? '<span class="v50-tag high">فاکتور در فروش‌ها نیست</span>' : x.invoice_match === false ? '<span class="v50-tag high">مبلغ فروش: ' + R(x.sale_amount_minor) + '</span>' : x.invoice_match === true ? '<span class="v50-tag">مطابق ✓</span>' : '<span class="v50-tag">فاکتور هست ✓</span>';
+  const bad = L.filter(x => x.invoice_found === false || x.invoice_match === false).length;
+  el.innerHTML = (bad ? '<div class="v50-warn">⚠️ ' + fa(bad) + ' مورد از ' + fa(L.length) + ' ثبت اخیر با فروش‌ها نمی‌خواند.</div>' : '<div class="v50-ok">همه‌ی ' + fa(L.length) + ' ثبت اخیر مشکلی ندارند.</div>') +
+    '<div class="rep-wrap"><table class="rep-t"><thead><tr><th>زمان</th><th>فاکتور</th><th>مبلغ حراست</th><th>قلم</th><th>حراست</th><th>وضعیت</th></tr></thead><tbody>' +
+    L.map(x => '<tr><td>' + E(dtf(x.occurred_at)) + '</td><td>' + (x.invoice_no == null ? "—" : fd(x.invoice_no)) + '</td><td>' + (x.invoice_amount_minor == null ? "—" : R(x.invoice_amount_minor)) + '</td><td>' + (x.items_count ? fa(x.items_count) : "—") + '</td><td>' + E(x.guard_name || "") + (x.door_name ? '<br><small class="v50-sm">' + E(x.door_name) + '</small>' : "") + '</td><td>' + st(x) + '</td></tr>').join("") + '</tbody></table></div>' +
+    '<div class="v50-sm" style="margin-top:8px"><button type="button" class="mini" data-v50="refresh">تازه‌سازی</button></div>';
+}
+async function gadm(body){
+  const r = await sb.functions.invoke("guard-admin", { body: body }); let d = r.data;
+  if (r.error && r.error.context && r.error.context.json) { try { d = await r.error.context.json(); } catch (e) {} }
+  if (!d || !d.ok) { const e = new Error((d && d.error) || "server"); e.gcode = (d && d.error) || "server"; throw e; }
+  return d;
+}
 async function gateAdminLoad(el){
-  const O = el.dataset.org, [dev, gd, mem, B] = await Promise.all([rpc("gate_list_devices", { p_org: O }), rpc("gate_list_guards", { p_org: O }), rpc("list_organization_members", { p_organization_id: O }), branchesOf(O)]);
-  const sellers = (mem || []).filter(x => x.role === "seller" && x.status === "approved");
-  el.innerHTML = '<div class="sub">«میز حراست» یک حساب مشاور فروش است که فقط برای شمارش دم در استفاده می‌شود. افراد حراست با اسم و کد ۴ رقمی روی همان میز وارد می‌شوند و ثبت‌ها به این گزارش‌ها می‌رسد.</div>' +
-    '<div class="org-sub">میزهای حراست</div>' + ((dev && dev.length) ? dev.map(x => '<div class="v50-row"><span>' + E(x.full_name || "بدون نام") + '<br><small class="v50-sm">' + E(x.branch_name || "همه‌ی بخش‌ها") + '</small></span><button type="button" class="mini" data-v50="devoff" data-id="' + E(x.membership_id) + '">حذف میز</button></div>').join("") : '<div class="sub">هنوز میزی تعریف نشده.</div>') +
-    '<div class="v50-ctl"><select class="v50-ds">' + sellers.map(x => '<option value="' + E(x.membership_id) + '">' + E(x.full_name || "بدون نام") + '</option>').join("") + '</select><select class="v50-db"><option value="">همه‌ی بخش‌ها</option>' + B.map(b => '<option value="' + E(b.id) + '">' + E(b.name) + '</option>').join("") + '</select><button type="button" class="mini" data-v50="devon">افزودن میز</button></div>' +
-    (sellers.length ? "" : '<div class="sub">اول یک مشاور فروش تأییدشده لازم است (بهتر است حساب جدا برای میز حراست بسازی).</div>') +
-    '<div class="org-sub">افراد حراست</div>' + ((gd && gd.length) ? gd.map(g => '<div class="v50-row"><span>' + E(g.name) + (g.is_active ? "" : ' <span class="v50-tag">غیرفعال</span>') + (g.locked ? ' <span class="v50-tag high">قفل موقت</span>' : "") + '</span><span><button type="button" class="mini" data-v50="gedit" data-id="' + E(g.id) + '" data-n="' + E(g.name) + '" data-a="' + (g.is_active ? 1 : 0) + '">ویرایش</button></span></div>').join("") : '<div class="sub">هنوز کسی اضافه نشده.</div>') +
-    '<div class="row2"><input class="v50-gn" maxlength="40" placeholder="اسم (مثلاً آقای احمدی)"><input class="ltr v50-gp" inputmode="numeric" maxlength="4" placeholder="کد ۴ رقمی"></div><button type="button" class="btn" style="margin-top:8px" data-v50="gadd">افزودن به حراست</button>' + legacyBlock(B);
+  const O = el.dataset.org, [dev, gd, B, dr, cfg] = await Promise.all([rpc("gate_list_devices", { p_org: O }), rpc("gate_guard_list", { p_org: O }), branchesOf(O), rpc("gate_door_list", { p_org: O }), rpc("gate_settings_get", { p_org: O }).catch(() => null)]);
+  const org = (MY_ORGS || []).find(x => x.organization_id === O) || {}, code = org.invite_code || "";
+  const hid = new Set((gd || []).map(g => g.membership_id).filter(Boolean)), olds = (dev || []).filter(x => !hid.has(x.membership_id));
+  const D = dr || [];
+  /* v67: حراست پشت «درب» است نه «بخش». هر سازمان درب‌های خودش را اضافه یا کم می‌کند (فروشگاه: ۲ درب). */
+  const doorSel = D.length ? '<div class="v50-ctl"><select class="v50-gb" aria-label="درب"><option value="">همه‌ی درب‌ها</option>' + D.map(d => '<option value="' + E(d.id) + '">' + E(d.name) + '</option>').join("") + '</select></div>' : "";
+  /* v68: مدیر تعیین می‌کند حراست هنگام خروجِ خریدار چه چیزهایی را ثبت کند */
+  const cf = cfg ? { items: cfg.items !== false, invoice_no: !!cfg.invoice_no, invoice_amount: !!cfg.invoice_amount } : null;
+  const cfw = (k, t, sub) => '<label class="g63-sw"><span>' + t + '<small>' + sub + '</small></span><input type="checkbox" data-v50cf="' + k + '"' + (cf[k] ? " checked" : "") + '></label>';
+  const cfgHtml = cf ? '<div class="org-sub">اطلاعات ثبت خروجِ خریدار (تعیین توسط مدیریت)</div><div class="sub">وقتی حراست «خریدار» را ثبت می‌کند فقط موارد روشن را وارد می‌کند. هر فروشگاه همان مواردی را روشن کند که حراستش واقعاً کنترل می‌کند؛ اگر همه خاموش باشد فقط ورود، خروج و خرید/نخرید ثبت می‌شود.</div>' +
+    cfw("items", "تعداد اقلام", "تعداد قلم‌های خریدشده") + cfw("invoice_no", "شماره فاکتور", "اجباری برای هر خریدار؛ با فروش‌های ثبت‌شده تطبیق داده می‌شود") + cfw("invoice_amount", "مبلغ فاکتور", "اجباری برای هر خریدار؛ با مبلغ فروش مقایسه می‌شود") +
+    '<button type="button" class="btn" style="margin-top:8px" data-v50="cfgsave">ذخیره‌ی تنظیمات</button>' : "";
+  const doorsHtml = '<div class="org-sub">درب‌های حراست</div>' +
+    (D.length ? D.map(d => '<div class="v50-row"><span><b>' + E(d.name) + '</b><br><small class="v50-sm">' + (d.guard_count ? fa(d.guard_count) + " نفر حراست" : "کسی به این درب وصل نیست") + '</small></span><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="mini" data-v50="drname" data-id="' + E(d.id) + '" data-n="' + E(d.name) + '">تغییر نام</button><button type="button" class="mini" data-v50="drdel" data-id="' + E(d.id) + '" data-n="' + E(d.name) + '">حذف</button></span></div>').join("")
+      : '<div class="sub">هنوز دربی تعریف نشده. هر تعداد درب که سازمان دارد اضافه کن (مثلاً «درب اصلی» و «درب پارکینگ»).</div>') +
+    '<div class="row2" style="margin-top:8px"><input class="v50-dn" maxlength="40" autocomplete="off" placeholder="اسم درب (مثلاً درب اصلی)"><button type="button" class="mini" data-v50="dradd">افزودن درب</button></div>';
+  el.innerHTML = '<div class="sub">برای هر نفر حراست یک اسم و کد ۴ تا ۸ رقمی بساز و درب او را مشخص کن. او با «کد سازمان» و «کد شخصی» از تب «حراست» در صفحه‌ی ورود اپ (روی هر گوشی) وارد می‌شود و فقط میز حراست را می‌بیند؛ ایمیل و شماره لازم نیست.</div>' +
+    '<div class="org-sub">کد سازمان (به حراست بده)</div><div class="code-row"><div class="code-box">' + E(code) + '</div><button type="button" class="mini" data-v50="gcopy" data-code="' + E(code) + '">کپی</button></div>' +
+    cfgHtml + doorsHtml +
+    '<div class="org-sub">افراد حراست</div>' + ((gd && gd.length) ? gd.map(g => '<div class="v50-row" style="display:block"><span><b>' + E(g.name) + '</b>' + (g.is_active ? "" : ' <span class="v50-tag">غیرفعال</span>') + (g.locked ? ' <span class="v50-tag high">قفل موقت</span>' : "") + (g.has_login ? "" : ' <span class="v50-tag">قدیمی؛ بدون ورود با کد</span>') + '<br><small class="v50-sm">' + E(g.door_name || "همه‌ی درب‌ها") + '</small></span>' +
+      (g.has_login ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button type="button" class="mini" data-v50="gcode" data-id="' + E(g.id) + '" data-n="' + E(g.name) + '">تغییر کد</button><button type="button" class="mini" data-v50="gname" data-id="' + E(g.id) + '" data-n="' + E(g.name) + '">تغییر نام</button><button type="button" class="mini" data-v50="gbr" data-id="' + E(g.id) + '" data-n="' + E(g.name) + '">درب</button><button type="button" class="mini" data-v50="gact" data-id="' + E(g.id) + '" data-n="' + E(g.name) + '" data-on="' + (g.is_active ? 0 : 1) + '">' + (g.is_active ? "غیرفعال" : "فعال‌سازی") + '</button></div>' : "") + '</div>').join("") : '<div class="sub">هنوز کسی اضافه نشده.</div>') +
+    '<div class="org-sub">افزودن فرد حراست</div><div class="row2"><input class="v50-gn" maxlength="40" autocomplete="off" placeholder="اسم (مثلاً آقای احمدی)"><input class="ltr v50-gp" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="کد ۴ تا ۸ رقم"></div>' +
+    doorSel + '<button type="button" class="btn" style="margin-top:8px" data-v50="gadd">ساخت</button>' +
+    (olds.length ? '<div class="org-sub">میزهای قدیمی (حساب مشاور فروش)</div>' + olds.map(x => '<div class="v50-row"><span>' + E(x.full_name || "بدون نام") + '<br><small class="v50-sm">' + E(x.branch_name || "بدون بخش") + '</small></span><button type="button" class="mini" data-v50="devoff" data-id="' + E(x.membership_id) + '">حذف میز</button></div>').join("") : "") + legacyBlock(B);
 }
 /* ---------- انتقال سابقه‌ی قدیمی حراست (ذخیره‌شده روی همین گوشی) به سرور ---------- */
 const LRS = { "سایز نبود": "size", "گران بود": "price", "فقط دیدن": "looking" };
@@ -4499,11 +4544,11 @@ function legacyBlock(B){
   const ts = L.map(e => e.t), a = new Date(Math.min.apply(null, ts)), z = new Date(Math.max.apply(null, ts));
   let done = 0; try { done = +localStorage.getItem("hz_mig") || 0; } catch (e) {}
   return '<div class="org-sub">انتقال سابقه‌ی قدیمی حراست این گوشی</div><div class="sub">روی این گوشی ' + fa(L.length) + ' ثبت قدیمی هست (از ' + E(repJ(a)) + ' تا ' + E(repJ(z)) + ') که فقط روی همین گوشی ذخیره شده. با انتقال، در گزارش‌های سروری هم دیده می‌شود. چند بار زدن دکمه ثبت تکراری نمی‌سازد.</div>' +
-    '<div class="v50-ctl"><select class="v50-lb"><option value="">همه‌ی بخش‌ها</option>' + (B || []).map(x => '<option value="' + E(x.id) + '">' + E(x.name) + '</option>').join("") + '</select><button type="button" class="mini" data-v50="legacy-go">انتقال به سرور</button></div>' +
+    '<div class="v50-ctl"><button type="button" class="mini" data-v50="legacy-go">انتقال به سرور</button></div>' +
     (done ? '<div class="sub">آخرین انتقال کامل: ' + E(dtf(done)) + '</div><button type="button" class="mini" data-v50="legacy-clear">پاک کردن سابقه‌ی قدیمی این گوشی</button>' : "");
 }
 async function legacyGo(el){
-  const L = legacyLog(), O = el.dataset.org, br = el.querySelector(".v50-lb").value || null;
+  const L = legacyLog(), O = el.dataset.org, br = null;   /* v67: حراست فقط پشت درب است؛ بخش ندارد */
   if (!L.length) return say("سابقه‌ای روی این گوشی نیست.");
   const rows = [];
   for (const e of L) rows.push({ cid: await legacyCid(e), at: new Date(e.t).toISOString(), type: e.k, gender: e.g, name: e.u || "", bought: e.k === "out" ? (e.b === 1 ? true : e.b === 0 ? false : "") : "", items: e.n || "", reason: LRS[e.r] || "" });
@@ -4560,17 +4605,55 @@ document.addEventListener("click", async ev => {
       try { const x = JSON.parse(localStorage.getItem("hz_v1") || "{}"); x.log = []; localStorage.setItem("hz_v1", JSON.stringify(x)); localStorage.removeItem("hz_mig"); } catch (e) { return say("پاک نشد."); }
       sayOk("پاک شد."); setTimeout(() => location.reload(), 600); return;
     }
+    else if (a === "gcopy") { try { await navigator.clipboard.writeText(b.dataset.code); sayOk("کد سازمان کپی شد."); } catch (e) { say("کپی نشد؛ کد را با انگشت نگه دار و کپی کن."); } }
     else if (a === "gadd") {
-      const n = el.querySelector(".v50-gn").value.trim(), p = dg(el.querySelector(".v50-gp").value);
-      if (n.length < 2) return say("اسم را بنویس."); if (!/^\d{4}$/.test(p)) return say("کد باید ۴ رقم باشد.");
-      await rpc("gate_save_guard", { p_org: el.dataset.org, p_guard_id: null, p_name: n, p_pin: p, p_active: true }); sayOk("اضافه شد."); await reload();
+      const n = el.querySelector(".v50-gn").value.trim(), p = dg(el.querySelector(".v50-gp").value), bs = el.querySelector(".v50-gb");
+      if (n.length < 2) return say("اسم را بنویس."); if (!/^\d{4,8}$/.test(p)) return say("کد باید ۴ تا ۸ رقم و فقط عدد باشد.");
+      const cr = await gadm({ action: "create", org: el.dataset.org, name: n, code: p, branch: null }), door = bs && bs.value || null;
+      if (door) {   /* v67: درب را بعد از ساخت وصل می‌کنیم (edge function فقط بخش می‌شناسد) */
+        let gid = cr.guard_id || (cr.guard && cr.guard.id) || null;
+        if (!gid) { const l = await rpc("gate_guard_list", { p_org: el.dataset.org }); const m = (l || []).filter(x => x.name === n); gid = m.length ? m[m.length - 1].id : null; }
+        if (gid) await rpc("gate_guard_set_door", { p_org: el.dataset.org, p_guard: gid, p_door: door });
+      }
+      sayOk("ساخته شد. «کد سازمان» و «کد شخصی» را به او بده."); await reload();
     }
-    else if (a === "gedit") {
+    else if (a === "gcode") {
+      const p = dg(await UI.prompt("کد جدید ۴ تا ۸ رقمی برای «" + b.dataset.n + "»", "") || ""); if (!p) return;
+      if (!/^\d{4,8}$/.test(p)) return say("کد باید ۴ تا ۸ رقم و فقط عدد باشد.");
+      await gadm({ action: "update", org: el.dataset.org, guard: b.dataset.id, code: p }); sayOk("کد جدید ذخیره شد."); await reload();
+    }
+    else if (a === "gname") {
       const n = await UI.prompt("اسم", b.dataset.n); if (n === null) return;
-      const p = await UI.prompt("کد جدید ۴ رقمی (برای بدون تغییر، خالی بگذار)", ""); if (p === null) return;
-      const pin = dg(p) || null; if (pin && !/^\d{4}$/.test(pin)) return say("کد باید ۴ رقم باشد.");
-      const act0 = await UI.choose("وضعیت این فرد", "این فرد فعال باشد؟", [{ k: "on", t: "فعال" }, { k: "off", t: "غیرفعال", d: 1 }, { k: "x", t: "انصراف", g: 1 }]); if (act0 !== "on" && act0 !== "off") return; const act = act0 === "on";
-      await rpc("gate_save_guard", { p_org: el.dataset.org, p_guard_id: b.dataset.id, p_name: n.trim(), p_pin: pin, p_active: act }); sayOk("ذخیره شد."); await reload();
+      if (n.trim().length < 2) return say("اسم باید حداقل ۲ حرف باشد.");
+      await gadm({ action: "update", org: el.dataset.org, guard: b.dataset.id, name: n.trim() }); sayOk("ذخیره شد."); await reload();
+    }
+    else if (a === "gact") {
+      const on = b.dataset.on === "1";
+      if (!on && !await UI.confirm("«" + b.dataset.n + "» غیرفعال شود؟ دیگر نمی‌تواند وارد شود (ثبت‌های قبلی می‌ماند).", { danger: true })) return;
+      await gadm({ action: "update", org: el.dataset.org, guard: b.dataset.id, active: on }); sayOk(on ? "فعال شد." : "غیرفعال شد."); await reload();
+    }
+    else if (a === "gbr") {
+      const DD = await rpc("gate_door_list", { p_org: el.dataset.org });
+      const k = await UI.choose("درب «" + b.dataset.n + "»", "این فرد پشت کدام درب است؟", [{ k: "all", t: "همه‌ی درب‌ها" }].concat((DD || []).map(x => ({ k: "d:" + x.id, t: x.name }))).concat([{ k: "x", t: "انصراف", g: 1 }]));
+      if (!k || k === "x") return;
+      await rpc("gate_guard_set_door", { p_org: el.dataset.org, p_guard: b.dataset.id, p_door: k === "all" ? null : k.slice(2) }); sayOk("ذخیره شد."); await reload();
+    }
+    else if (a === "dradd") {
+      const n = el.querySelector(".v50-dn").value.trim(); if (!n) return say("اسم درب را بنویس.");
+      await rpc("gate_door_save", { p_org: el.dataset.org, p_door: null, p_name: n }); sayOk("درب اضافه شد."); await reload();
+    }
+    else if (a === "drname") {
+      const n = await UI.prompt("اسم درب", b.dataset.n); if (n === null) return; if (!n.trim()) return say("اسم درب را بنویس.");
+      await rpc("gate_door_save", { p_org: el.dataset.org, p_door: b.dataset.id, p_name: n.trim() }); sayOk("ذخیره شد."); await reload();
+    }
+    else if (a === "drdel") {
+      if (!await UI.confirm("درب «" + b.dataset.n + "» حذف شود؟ افرادی که به آن وصل‌اند «همه‌ی درب‌ها» می‌شوند و ثبت‌های قبلی می‌ماند.", { danger: true })) return;
+      await rpc("gate_door_delete", { p_org: el.dataset.org, p_door: b.dataset.id }); sayOk("درب حذف شد."); await reload();
+    }
+    else if (a === "cfgsave") {
+      const g = k => { const c = el.querySelector('[data-v50cf="' + k + '"]'); return !!(c && c.checked); };
+      await rpc("gate_settings_set", { p_org: el.dataset.org, p_items: g("items"), p_invoice_no: g("invoice_no"), p_invoice_amount: g("invoice_amount") });
+      sayOk("ذخیره شد. حداکثر تا یک دقیقه‌ی دیگر روی میزهای حراست اعمال می‌شود."); await reload();
     }
     else if (a === "gd-open") { if (DEV) gdOpen(); }
   } catch (e) { say(ERR(e)); }
@@ -4590,7 +4673,25 @@ document.addEventListener("click", async ev => {
 
 /* ---------- ۷) میز حراست روی سرور (برای حساب مشاور فروش که «میز» شده) ---------- */
 const GK = () => "gd_q_" + (USER ? USER.id : "x"), GS = "gd_sess";
+let ME = null;
 const G = { org: null, view: "pick", guards: [], guard: null, pin: "", live: null, recent: [], sheet: null, busy: false, msg: "" };
+/* v68: مدیریت تعیین می‌کند حراست هنگام خروجِ خریدار چه چیزی وارد کند (تعداد اقلام / شماره فاکتور / مبلغ فاکتور). سرور: gate_settings_get/set */
+const CFGD = { items: true, invoice_no: false, invoice_amount: false };
+let CFG = Object.assign({}, CFGD), CFG_T = 0;
+const CFGK = () => "gd_cfg_" + (G.org || "x");
+function cfgLoad(){
+  try { const c = JSON.parse(localStorage.getItem(CFGK()) || "null"); if (c) CFG = Object.assign({}, CFGD, c); } catch (e) {}
+  try { G.unit = localStorage.getItem("gd_unit") === "IRR" ? "IRR" : "IRT"; } catch (e) { G.unit = "IRT"; }
+}
+async function cfgFetch(force){
+  if (!force && Date.now() - CFG_T < 60000) return; CFG_T = Date.now();
+  try {
+    const c = await rpc("gate_settings_get", { p_org: G.org });
+    if (c) { CFG = { items: c.items !== false, invoice_no: !!c.invoice_no, invoice_amount: !!c.invoice_amount }; try { localStorage.setItem(CFGK(), JSON.stringify(CFG)); } catch (e) {} }
+  } catch (e) {}
+}
+const needForm = () => CFG.items || CFG.invoice_no || CFG.invoice_amount;
+const fd = v => String(v == null ? "" : v).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
 const gq = () => { try { return JSON.parse(localStorage.getItem(GK()) || "[]"); } catch (e) { return []; } };
 const gqs = q => { try { localStorage.setItem(GK(), JSON.stringify(q)); } catch (e) {} };
 const gov = () => { let o = $("gd-ov"); if (!o) { o = document.createElement("div"); o.id = "gd-ov"; o.className = "hz-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); document.body.appendChild(o); } return o; };
@@ -4602,6 +4703,14 @@ function counts(){
   return c;
 }
 const insideM = c => Math.max(0, c.im - c.om), insideF = c => Math.max(0, c.iff - c.of);
+function yesForm(){
+  const s = G.sheet, u = G.unit || "IRT";
+  let f = '<div class="hz-buy gd-sheet"><b>' + (s.mark ? "اطلاعات خرید" : "اطلاعات خرید (" + (s.g === "m" ? "آقا" : "خانم") + ")") + '</b>';
+  if (CFG.invoice_no) f += '<label class="gd-f"><span>شماره فاکتور</span><input class="gd-in ltr" data-gdf="no" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="فقط عدد" value="' + E(s.no || "") + '"></label>';
+  if (CFG.invoice_amount) f += '<label class="gd-f"><span>مبلغ فاکتور</span><input class="gd-in ltr" data-gdf="amt" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="مبلغ" value="' + E(s.amt || "") + '"></label><div class="gd-u" role="group" aria-label="واحد مبلغ">' + [["IRT", "تومان"], ["IRR", "ریال"]].map(x => '<button type="button" data-gd="unit" data-u="' + x[0] + '" class="' + (u === x[0] ? "on" : "") + '">' + x[1] + '</button>').join("") + '</div>';
+  if (CFG.items) f += '<div class="gd-f"><span>تعداد قلم</span><div class="hz-st"><button type="button" data-gd="dec">−</button><b>' + fa(s.n) + '</b><button type="button" data-gd="inc">+</button></div></div>';
+  return f + '<button type="button" class="hz-ok" data-gd="ok">ثبت</button><button type="button" class="hz-link" data-gd="sx">انصراف</button></div>';
+}
 function gdPaint(){
   const o = gov(), app = document.querySelector(".app"); if (app) app.inert = true;
   o.className = "hz-ov"; const q = gq();
@@ -4619,13 +4728,13 @@ function gdPaint(){
     [["in", "m", "ورود آقا"], ["in", "f", "ورود خانم"], ["out", "m", "خروج آقا"], ["out", "f", "خروج خانم"]].map(a => '<button type="button" class="hz-b ' + a[0] + '" data-gd="tap" data-k="' + a[0] + '" data-g="' + a[1] + '">' + a[2] + '</button>').join("") + '</div>' +
     (rush() ? '<div class="hz-mult" role="group" aria-label="تعداد در هر ثبت"><span>تعداد:</span>' + [1, 2, 3, 4, 5].map(n => '<button type="button" data-gd="mult" data-n="' + n + '" class="' + ((G.mult || 1) === n ? 'on' : '') + '">' + fa(n) + '</button>').join("") + '</div>' : "");
   if (G.sheet && G.sheet.s === "ask") h += '<div class="hz-buy gd-sheet"><b>خرید کرد؟ (' + (G.sheet.g === "m" ? "آقا" : "خانم") + ')</b><div class="hz-yn"><button type="button" class="hz-y" data-gd="yes">بله</button><button type="button" data-gd="no">نه</button></div><button type="button" class="hz-link" data-gd="unk">نمی‌دانم / ثبت بدون پاسخ</button></div>';
-  else if (G.sheet && G.sheet.s === "yes") h += '<div class="hz-buy gd-sheet"><b>تعداد قلم</b><div class="hz-st"><button type="button" data-gd="dec">−</button><b>' + fa(G.sheet.n) + '</b><button type="button" data-gd="inc">+</button></div><button type="button" class="hz-ok" data-gd="ok">ثبت</button></div>';
+  else if (G.sheet && G.sheet.s === "yes") h += yesForm();
   else if (G.sheet && G.sheet.s === "why") h += '<div class="hz-buy gd-sheet"><b>دلیل نخریدن</b><div class="hz-rs">' + ["size", "price", "notfound", "looking", "other"].map(r => '<button type="button" data-gd="why" data-r="' + r + '">' + REASON[r] + '</button>').join("") + '</div><button type="button" class="hz-link" data-gd="skip">بدون دلیل</button></div>';
   else if (G.sheet && G.sheet.s === "inc") h += '<div class="hz-buy gd-sheet"><b>ثبت حادثه</b>' + incForm(false) + '<button type="button" class="hz-link" data-gd="incx">انصراف</button></div>';
-  const rc = G.recent.slice(0, 6).map(e => { const can = e.id && Date.now() - e.t < 14 * 6e4, un = !e.id, ask = e.type === "out" && e.bought == null; return '<div class="hz-gl"><span>' + (e.type === "in" ? "ورود" : "خروج") + " " + (e.gender === "m" ? "آقا" : "خانم") + (e.type === "out" ? (e.bought === true ? " · خرید" + (e.items ? " (" + fa(e.items) + " قلم)" : "") : e.bought === false ? " · بدون خرید" : "") : "") + (un ? " · در انتظار" : "") + '</span><span><small>' + tmf(e.t) + '</small>' + (ask && (can || un) ? '<button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="1">خرید</button><button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="0">نخرید</button>' : "") + (can || un ? '<button type="button" class="mini" data-gd="void" data-c="' + E(e.cid) + '">برگردان</button>' : "") + '</span></div>'; }).join("");
+  const rc = G.recent.slice(0, 6).map(e => { const can = e.id && Date.now() - e.t < 14 * 6e4, un = !e.id, ask = e.type === "out" && e.bought == null; return '<div class="hz-gl"><span>' + (e.type === "in" ? "ورود" : "خروج") + " " + (e.gender === "m" ? "آقا" : "خانم") + (e.type === "out" ? (e.bought === true ? " · خرید" + (e.items ? " (" + fa(e.items) + " قلم)" : "") + (e.invoice_no ? " · فاکتور " + fd(e.invoice_no) : "") : e.bought === false ? " · بدون خرید" : "") : "") + (un ? " · در انتظار" : "") + '</span><span><small>' + tmf(e.t) + '</small>' + (ask && (can || un) ? '<button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="1">خرید</button><button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="0">نخرید</button>' : "") + (can || un ? '<button type="button" class="mini" data-gd="void" data-c="' + E(e.cid) + '">برگردان</button>' : "") + '</span></div>'; }).join("");
   o.innerHTML = h + (rc ? '<div class="hz-rec">' + rc + '</div>' : "") + '<button type="button" class="hz-link" data-gd="inc">⚠️ گزارش حادثه</button></div>';
 }
-async function gdLive(){ try { G.live = await rpc("gate_live", { p_org: G.org }); } catch (e) {} if ($("gd-ov") && G.view === "desk") gdPaint(); }
+async function gdLive(){ try { G.live = await rpc("gate_live", { p_org: G.org }); } catch (e) {} await cfgFetch(); if ($("gd-ov") && G.view === "desk") gdPaint(); }
 async function gdFlush(){
   if (G.busy || !G.guard && !gq().length) return; G.busy = true;
   try {
@@ -4633,7 +4742,7 @@ async function gdFlush(){
     while (q.length) {
       const e = q[0];
       try {
-        const id = await rpc("gate_add_event", { p_org: G.org, p_guard: e.guard, p_event: { client_id: e.cid, type: e.type, gender: e.gender, at: new Date(e.t).toISOString(), bought: e.bought == null ? "" : e.bought, items: e.items || "", reason: e.reason || "" } });
+        const id = await rpc("gate_add_event", { p_org: G.org, p_guard: e.guard, p_event: { client_id: e.cid, type: e.type, gender: e.gender, at: new Date(e.t).toISOString(), bought: e.bought == null ? "" : e.bought, items: e.items != null ? e.items : "", reason: e.reason || "", invoice_no: e.invoice_no || "", invoice_amount: e.invoice_amount || "" } });
         const r = G.recent.find(x => x.cid === e.cid); if (r) r.id = id;
       } catch (er) { if (!(er && er.code)) break; gtoast("یک ثبت رد شد و حذف شد."); }
       q = gq().filter(x => x.cid !== e.cid); gqs(q); q = gq();
@@ -4653,7 +4762,8 @@ function gdAdd(type, gender, extra){
   gdPaint(); gdFlush();
 }
 async function gdOpen(){
-  if (!DEV) return; G.org = DEV.organization_id; G.msg = ""; G.sheet = null;
+  if (!DEV) return; G.org = DEV.organization_id; G.msg = ""; G.sheet = null; cfgLoad();
+  if (ME && ME.organization_id === G.org) { if (!ME.is_active) { gdForceOut(); return; } G.guard = { id: ME.id, name: ME.name }; G.view = "desk"; G.guards = []; gdPaint(); gdLive(); gdFlush(); return; }
   try { const s = JSON.parse(sessionStorage.getItem(GS) || "null"); if (s && s.org === G.org) { G.guard = s.guard; G.view = "desk"; } else G.view = "pick"; } catch (e) { G.view = "pick"; }
   try { G.guards = ((await rpc("gate_list_guards", { p_org: G.org })) || []).filter(g => g.is_active); try { localStorage.setItem("gd_g_" + G.org, JSON.stringify(G.guards)); } catch (e) {} } catch (e) { try { G.guards = JSON.parse(localStorage.getItem("gd_g_" + G.org) || "[]"); } catch (x) { G.guards = []; } G.msg = G.guards.length ? "" : "اتصال برقرار نشد."; }
   gdPaint(); gdLive(); gdFlush();
@@ -4676,7 +4786,7 @@ document.addEventListener("click", async ev => {
   else if (a === "pick") { G.guard = { id: b.dataset.id, name: b.dataset.n }; G.pin = ""; G.msg = ""; G.view = "pin"; gdPaint(); }
   else if (a === "back") { G.view = "pick"; G.pin = ""; G.msg = ""; gdPaint(); }
   else if (a === "key") { const k = b.dataset.k; if (k === "⌫") G.pin = G.pin.slice(0, -1); else if (G.pin.length < 4) G.pin += k; if (navigator.vibrate) navigator.vibrate(8); gdPaint(); if (G.pin.length === 4) gdPin(); }
-  else if (a === "logout") { await gdFlush(); try { sessionStorage.removeItem(GS); } catch (e) {} G.guard = null; G.view = "pick"; G.sheet = null; G.msg = ""; try { G.guards = ((await rpc("gate_list_guards", { p_org: G.org })) || []).filter(g => g.is_active); } catch (e) {} gdPaint(); }
+  else if (a === "logout") { if (ME) return gdAcct(); await gdFlush(); try { sessionStorage.removeItem(GS); } catch (e) {} G.guard = null; G.view = "pick"; G.sheet = null; G.msg = ""; try { G.guards = ((await rpc("gate_list_guards", { p_org: G.org })) || []).filter(g => g.is_active); } catch (e) {} gdPaint(); }
   else if (a === "tap") {
     const k = b.dataset.k, g = b.dataset.g, now = Date.now(); if (now - (G.lt || 0) < 250) return; G.lt = now;
     const c = counts(); if (k === "out" && !rush() && (g === "m" ? insideM(c) : insideF(c)) < 1) return gtoast(g === "m" ? "آقایی داخل ثبت نشده؛ اول ورود آقا را ثبت کن." : "خانمی داخل ثبت نشده؛ اول ورود خانم را ثبت کن.");
@@ -4684,13 +4794,25 @@ document.addEventListener("click", async ev => {
   }
   else if (a === "rush") { setRush(!rush()); G.mult = 1; G.sheet = null; gtoast(rush() ? "حالت شلوغی روشن شد: خروج با یک لمس ثبت می‌شود." : "حالت شلوغی خاموش شد."); gdPaint(); }
   else if (a === "mult") { G.mult = +b.dataset.n || 1; gdPaint(); }
-  else if (a === "mark") { gdMark(b.dataset.c, b.dataset.v === "1"); }
+  else if (a === "mark") { const bo = b.dataset.v === "1"; if (bo && (CFG.invoice_no || CFG.invoice_amount)) { G.sheet = { s: "yes", mark: b.dataset.c, n: 1, no: "", amt: "" }; gdPaint(); } else gdMark(b.dataset.c, bo); }
+  else if (a === "unit") { G.unit = b.dataset.u === "IRR" ? "IRR" : "IRT"; try { localStorage.setItem("gd_unit", G.unit); } catch (e) {} gdPaint(); }
+  else if (a === "sx") { G.sheet = null; gdPaint(); }
   else if (a === "acct") { gdAcct(); }
-  else if (a === "yes" && G.sheet) { G.sheet.s = "yes"; gdPaint(); }
+  else if (a === "yes" && G.sheet) { if (!needForm()) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g, { bought: true, items: 0 }); } else { G.sheet.s = "yes"; G.sheet.n = 1; G.sheet.no = ""; G.sheet.amt = ""; gdPaint(); } }
   else if (a === "no" && G.sheet) { G.sheet.s = "why"; gdPaint(); }
   else if (a === "inc" && G.sheet) { G.sheet.n = Math.min(99, G.sheet.n + 1); gdPaint(); }
   else if (a === "dec" && G.sheet) { G.sheet.n = Math.max(1, G.sheet.n - 1); gdPaint(); }
-  else if (a === "ok" && G.sheet) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g, { bought: true, items: s.n }); }
+  else if (a === "ok" && G.sheet) {
+    const s = G.sheet, x = { bought: true };
+    if (CFG.invoice_no) { if (!/^\d{1,9}$/.test(s.no || "")) return gtoast("شماره فاکتور را بنویس (فقط عدد)."); x.invoice_no = s.no; }
+    if (CFG.invoice_amount) {
+      const v = Number(dg(s.amt || "")); if (!(v > 0)) return gtoast("مبلغ فاکتور را بنویس.");
+      const m = Math.round(v * ((G.unit || "IRT") === "IRT" ? 10 : 1)); if (!(m > 0) || m > 999999999999999) return gtoast("مبلغ درست نیست.");
+      x.invoice_amount = String(m);
+    }
+    x.items = CFG.items ? s.n : 0;
+    G.sheet = null; if (s.mark) gdMark(s.mark, true, x); else gdAdd("out", s.g, x);
+  }
   else if (a === "why" && G.sheet) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g, { bought: false, reason: b.dataset.r }); }
   else if (a === "skip" && G.sheet) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g, { bought: false }); }
   else if (a === "unk" && G.sheet) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g); }
@@ -4702,6 +4824,12 @@ document.addEventListener("click", async ev => {
   }
   else if (a === "inc") { G.sheet = { s: "inc" }; gdPaint(); }
   else if (a === "incx") { G.sheet = null; gdPaint(); }
+});
+/* v68: ورودی‌های فرم خرید (مقدار در G.sheet می‌ماند تا با تازه‌سازی صفحه پاک نشود) */
+document.addEventListener("input", ev => {
+  const t = ev.target; if (!t || !t.dataset || !t.dataset.gdf || !G.sheet) return;
+  if (t.dataset.gdf === "no") { t.value = dg(t.value).replace(/\D/g, "").slice(0, 9); G.sheet.no = t.value; }
+  else { fmtAmountInput(t); G.sheet.amt = t.value; }
 });
 /* ارسال حادثه از میز (data-v50="isend" داخل overlay) */
 document.addEventListener("click", async ev => {
@@ -4722,26 +4850,27 @@ const RK = "gd_rush";
 function rush(){ try { return localStorage.getItem(RK) === "1"; } catch (e) { return false; } }
 function setRush(v){ try { localStorage.setItem(RK, v ? "1" : "0"); } catch (e) {} }
 function lockOn(){ return document.body.classList.contains("gd-locked"); }
-async function gdMark(cid, bought){
+async function gdMark(cid, bought, extra){
   for (let i = 0; i < 40 && G.busy; i++) await new Promise(r => setTimeout(r, 100));
   const q = gq(), i = q.findIndex(x => x.cid === cid), r = G.recent.find(x => x.cid === cid);
-  if (i > -1) { q[i].bought = bought; gqs(q); if (r) r.bought = bought; gtoast("ثبت شد"); gdPaint(); return; }
+  if (i > -1) { q[i].bought = bought; Object.assign(q[i], extra || {}); gqs(q); if (r) { r.bought = bought; Object.assign(r, extra || {}); } gtoast("ثبت شد"); gdPaint(); return; }
   if (!r || !r.id) return;
   try { await rpc("gate_void_event", { p_event: r.id }); } catch (e) { return gtoast("تغییر ممکن نشد (فقط تا ۱۵ دقیقه)."); }
-  const n = Object.assign({}, r, { cid: crypto.randomUUID(), id: null, bought: bought }), at = G.recent.indexOf(r);
+  const n = Object.assign({}, r, { cid: crypto.randomUUID(), id: null, bought: bought }, extra || {}), at = G.recent.indexOf(r);
   const q2 = gq(); q2.push(n); gqs(q2);
   if (at > -1) G.recent[at] = n; else G.recent.unshift(n);
   gtoast("ثبت شد"); gdPaint(); gdFlush();
 }
+async function gdForceOut(){ try { await gdFlush(); } catch (e) {} lockApply(false); LCU = null; ME = null; try { localStorage.removeItem(MK()); } catch (e) {} try { if (sb) await sb.auth.signOut(); } catch (e) {} }
 async function gdAcct(){
   const pend = gq().length;
-  if (!await UI.confirm("از حساب میز خارج می‌شوی؟ برای ورود دوباره، رمز حساب میز لازم است." + (pend ? " (" + fa(pend) + " ثبت هنوز ارسال نشده و با ورود دوباره ارسال می‌شود.)" : ""))) return;
+  if (!await UI.confirm((ME ? "از حساب خارج می‌شوی؟ برای ورود دوباره «کد سازمان» و «کد شخصی» لازم است." : "از حساب میز خارج می‌شوی؟ برای ورود دوباره، رمز حساب میز لازم است.") + (pend ? " (" + fa(pend) + " ثبت هنوز ارسال نشده و با ورود دوباره ارسال می‌شود.)" : ""))) return;
   await gdFlush();
-  lockApply(false); LCU = null;
+  lockApply(false); LCU = null; ME = null; try { localStorage.removeItem(MK()); } catch (e) {}
   try { if (sb) await sb.auth.signOut(); } catch (e) {}
 }
 (function(){ const st = document.createElement("style"); st.textContent = "body.gd-locked .app{display:none!important}.hz-exit.on{background:var(--blue);color:#fff;border-color:var(--blue)}.hz-mult{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:.9rem}.hz-mult button{min-width:46px;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.8);color:var(--blue);font-weight:700}.hz-mult button.on{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border-color:transparent}"; document.head.appendChild(st); })();
-const DK = () => "gd_dev_" + (USER ? USER.id : "x");
+const DK = () => "gd_dev_" + (USER ? USER.id : "x"), MK = () => "gd_me_" + (USER ? USER.id : "x");
 let LCU = null;
 function lockApply(on){
   const app = document.querySelector(".app");
@@ -4761,12 +4890,15 @@ async function lockCheck(){
   const h = $("v-home"); if (!h || h.classList.contains("hide")) return;
   if (LCU === USER.id) return; LCU = USER.id;
   let c = null; try { c = JSON.parse(localStorage.getItem(DK()) || "null"); } catch (e) {}
+  try { ME = JSON.parse(localStorage.getItem(MK()) || "null"); } catch (e) { ME = null; }
   if (c) { DEV = c; lockApply(true); }
   try {
-    const d = await rpc("my_gate_device"), x = d && d[0] || null;
+    const [d, gm] = await Promise.all([rpc("my_gate_device"), rpc("my_gate_guard").catch(() => undefined)]), x = d && d[0] || null;
+    if (gm !== undefined) { ME = gm && gm[0] || null; try { ME ? localStorage.setItem(MK(), JSON.stringify(ME)) : localStorage.removeItem(MK()); } catch (e) {} }
     DEV = x; DEV_T = Date.now();
     try { x ? localStorage.setItem(DK(), JSON.stringify(x)) : localStorage.removeItem(DK()); } catch (e) {}
     if (x) lockApply(true); else if (lockOn()) lockApply(false);
+    if (x && ME && !ME.is_active) gdForceOut();
   } catch (e) { if (!c) LCU = null; }
 }
 (function(){ const h = $("v-home"); if (h) new MutationObserver(() => { lockCheck(); }).observe(h, { attributes: true, attributeFilter: ["class"] }); })();
@@ -5360,9 +5492,32 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 63;
+const APP_VER = 69;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 69, date: "2026-11-22", items: [
+    { e: "📝", k: "new", t: "درخواست اصلاح", p: "اگر فروش بعد از ۲۴ ساعت یا بعد از صدور فاکتور اشتباه بود، از «⋯» کنار فروش دلیل را بنویس و درخواست بده. حسابدار بررسی می‌کند، اصلاح می‌کند یا با دلیل رد می‌کند و نتیجه به تو اعلان می‌شود." },
+    { e: "🔁", k: "new", t: "تعویض کالا", p: "کالای قدیمی مرجوع و کالای جدید ثبت می‌شود و اختلاف قیمت همان‌جا حساب می‌شود؛ حساب تمیز می‌ماند. تعویض فروشنده بعد از تأیید مدیر نهایی می‌شود." },
+    { e: "📞", k: "new", t: "ویرایش نام و موبایل مشتری", p: "تا ۲۴ ساعت و پیش از فاکتور، نام و موبایل مشتری هم در فرم ویرایش قابل اصلاح است." },
+    { e: "🧾", k: "new", t: "فاکتور اصلاحی و دلیل ویرایش", p: "ویرایش مدیریتی دلیل می‌خواهد و به فروشنده اعلان می‌رود. بعد از صدور فاکتور، حسابدار «فاکتور اصلاحی» می‌زند؛ شماره‌ی فاکتور همان می‌ماند و شماره‌ی اصلاحیه و دلیل روی فاکتور چاپ می‌شود." },
+  ] },
+  { v: 68, date: "2026-11-22", items: [
+    { e: "🚪", k: "new", t: "مدیریت تعیین می‌کند حراست چه چیزی ثبت کند", p: "مدیر سازمان در «مدیریت حراست» روشن/خاموش می‌کند: تعداد اقلام، شماره فاکتور و مبلغ فاکتور. فروشگاهی که فقط ورود، خروج و تعداد اقلام را کنترل می‌کند همان را نگه دارد؛ فروشگاهی که فاکتور هم می‌خواهد روشنش کند." },
+    { e: "🧾", k: "new", t: "تطبیق فاکتور حراست با فروش", p: "مدیر در «فاکتورهای ثبت‌شده توسط حراست» می‌بیند شماره و مبلغی که حراست زده با فروش ثبت‌شده می‌خواند یا نه." },
+  ] },
+  { v: 67, date: "2026-11-22", items: [
+    { e: "🧾", k: "new", t: "ویرایش فروش و فاکتور در اختیار حسابداری", p: "ویرایش فروش‌های ثبت‌شده و فاکتورها فقط برای مدیر سازمان و حسابدار است؛ هر ویرایش با نام ویرایشگر در سابقه می‌ماند." },
+    { e: "🚪", k: "new", t: "حراست پشت درب است", p: "مدیر هر سازمان درب‌های خودش را اضافه یا حذف می‌کند (مثلاً فروشگاه دو درب دارد) و هر فرد حراست را به یک درب وصل می‌کند." },
+  ] },
+  { v: 66, date: "2026-11-22", items: [
+    { e: "✏️", k: "new", t: "ویرایش فروش توسط مدیریت", p: "مدیر سازمان، سرپرست و مدیر بخش از «فروش‌های سازمان» می‌توانند هر فروش را باز کنند و بخش، کالا، قیمت و توضیح را درست کنند. محدودیت ۲۴ ساعت برای مدیریت نیست و هر ویرایش با نام ویرایشگر ثبت می‌شود." },
+  ] },
+  { v: 65, date: "2026-11-22", items: [
+    { e: "✏️", k: "new", t: "ویرایش فروش و عوض‌کردن بخش", p: "اگر فروشی را اشتباهی در بخش دیگری ثبت کردی، تا ۲۴ ساعت بعد از ثبت می‌توانی آن را باز کنی، بخش یا کالا و قیمت را درست کنی و ذخیره کنی. بخش هر فروش هم زیر آن نوشته می‌شود." },
+  ] },
+  { v: 64, date: "2026-11-22", items: [
+    { e: "🛡️", k: "new", t: "ورود حراست با کد سازمان", p: "مدیر برای هر فرد حراست اسم و کد می‌سازد؛ حراست روی هر گوشی با «کد سازمان + کد شخصی» از تب «حراست» وارد می‌شود، بدون ایمیل و شماره." },
+  ] },
   { v: 63, date: "2026-11-22", items: [
     { e: "🚨", k: "new", t: "هشدار هوشمند حراست", p: "مدیر برای شلوغی، افت ناگهانی خرید، حادثهٔ مهم و ثبت ناقص، هشدار در زنگ می‌گیرد؛ ظرفیت فروشگاه قابل تنظیم است." },
     { e: "⚖️", k: "new", t: "اختلاف‌یاب حراست و فاکتور", p: "روزهایی که تعداد فاکتور نسبت به خریدارِ ثبت‌شده با الگوی معمول فرق دارد علامت می‌خورند." },
@@ -6791,8 +6946,329 @@ let n = 0; const iv = setInterval(() => { try { check(); } catch (e) {} if (++n 
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { try { check(); flush(); } catch (e) {} } });
 })();
 </script>
+<style id="v65-css">
+/* v65: ویرایش فروش — نوار «در حال ویرایش» و انتخاب بخش */
+#eo-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:10px 14px;border-radius:18px;background:var(--rz);box-shadow:var(--rzs);border-inline-start:4px solid var(--blue2)}
+#eo-bar>div{min-width:0;flex:1}
+#eo-bar b{display:block;font-size:.9rem;line-height:1.7}
+#eo-bar small{display:block;color:var(--mute);font-size:.78rem;line-height:1.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#eo-bar button{flex:none;min-height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--rz);box-shadow:var(--rzs);color:inherit;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+#eo-wrap{margin:10px 0 14px}
+#eo-wrap .eo-p{margin:0 0 10px;font-size:.8rem;line-height:1.9;color:var(--mute)}
+#eo-wrap .eo-chips{display:flex;flex-wrap:wrap;gap:8px}
+#eo-wrap .eo-chip{min-height:44px;padding:0 16px;border-radius:999px;border:0!important;background:var(--rz)!important;box-shadow:var(--rzs)!important;color:inherit;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .15s}
+#eo-wrap .eo-chip:active{transform:scale(.96)}
+#eo-wrap .eo-chip.on{background:var(--dk)!important;box-shadow:var(--dks)!important;color:#fff}
+#eo-wrap .eo-chip small{font-size:.75rem;font-weight:500;opacity:.7}
+#eo-wrap .eo-chip:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+#eo-wrap .eo-note{margin:10px 0 0;font-size:.78rem;line-height:1.9;color:var(--mute)}
+#p-add.eo-on #s-branch-wrap{display:none!important}
+</style>
+<script id="v65-js">
+/* ===== v65: ویرایش فروش (مخصوصاً عوض‌کردن بخش) =====
+   فروشنده تا ۲۴ ساعت بعد از ثبت می‌تواند فروش سازمانیِ خودش را باز کند و بخش، کالا و قیمت را درست کند.
+   سرور (sql/v65-edit-org-sale.sql، تابع edit_org_sale) قانون‌ها را نگه می‌دارد: فقط ثبت‌کننده، ۲۴ ساعت،
+   بدون فاکتور، بدون مرجوعی، دوره‌ی مالی باز. فروش شخصی مثل قبل ویرایش می‌شود.
+   اتصال‌ها: eo65Tag (نشان بخش در لیست)، eo65Save (از دکمه‌ی ذخیره)، دور زدن editSale، رها کردن صفحه = انصراف */
+(function(){
+"use strict";
+const el = id => document.getElementById(id);
+const DAY = 24 * 3600 * 1000;
+const BR = {}, LOADING = {};
+const ORDER = ["مردانه", "بچگانه", "کیف", "زنانه", "جوراب"];
+const nz = t => String(t || "").replace(/ي/g, "ی").replace(/ك/g, "ک");
+const rank = n => { const i = ORDER.findIndex(k => nz(n).includes(k)); return i < 0 ? 99 : i; };
+let CHOSEN = null, PRE = null;
+
+function names(){
+  const m = {};
+  Object.keys(BR).forEach(o => BR[o].forEach(b => { m[b.id] = b.name; }));
+  try { Object.keys(MY_BR || {}).forEach(k => (MY_BR[k] || []).forEach(b => { if (!m[b.id]) m[b.id] = b.name; })); } catch (e) {}
+  return m;
+}
+const brName = id => (id ? (names()[id] || "") : "");
+function loadBr(orgId){
+  if (!orgId || !sb || BR[orgId]) return Promise.resolve();
+  if (LOADING[orgId]) return LOADING[orgId];
+  LOADING[orgId] = (async () => {
+    try {
+      const r = await sb.from("branches").select("id,name").eq("organization_id", orgId);
+      if (!r.error) { BR[orgId] = r.data || []; try { render(); } catch (e) {} try { renderListOnly(); } catch (e) {} }
+    } catch (e) {} finally { delete LOADING[orgId]; }
+  })();
+  return LOADING[orgId];
+}
+
+/* نشان کنار هر فروش در لیست: «بخش زنانه» و «ویرایش‌شده» */
+window.eo65Tag = function(s){
+  let t = "";
+  if (s._org && s.branch_id) {
+    const n = brName(s.branch_id);
+    if (n) t += " · بخش " + n + (s.is_temp_branch ? " (موقت)" : "");
+    else if (s.organization_id) loadBr(s.organization_id);
+  }
+  if (s.edited_at) t += " · ویرایش‌شده";
+  return t;
+};
+
+/* آیا این فروش الان قابل ویرایش است؟ true یا متن علت */
+window.eo65Can = function(s){
+  if (!s._org) return true;
+  if (s._mgr) return navigator.onLine ? true : "ویرایش فروش سازمانی به اینترنت نیاز دارد.";   /* v66: مدیریت محدودیت ۲۴ ساعت ندارد؛ سرور قانون‌ها را نگه می‌دارد */
+  if (s._pending) return "این فروش هنوز به سرور نرسیده؛ چند لحظه بعد دوباره امتحان کن.";
+  if (!s.created_at || Date.now() - new Date(s.created_at).getTime() > DAY) return "فروش سازمانی فقط تا ۲۴ ساعت بعد از ثبت قابل ویرایش است.";
+  if (s.invoice_no) return "برای این فروش فاکتور صادر شده و قابل ویرایش نیست.";
+  if (typeof REF !== "undefined" && REF[s.id] && (REF[s.id].r || REF[s.id].p)) return "این فروش مرجوعی یا تعویض دارد و قابل ویرایش نیست.";
+  if (!navigator.onLine) return "ویرایش فروش سازمانی به اینترنت نیاز دارد.";
+  return true;
+};
+
+function eo65Err(e){
+  const m = String((e && e.message) || e || "");
+  if (/Edit window/i.test(m)) return "فقط تا ۲۴ ساعت بعد از ثبت می‌شود فروش را ویرایش کرد.";
+  if (/has a return/i.test(m)) return "این فروش مرجوعی دارد و قابل ویرایش نیست.";
+  if (/Invoice already/i.test(m)) return "برای این فروش فاکتور صادر شده و قابل ویرایش نیست.";
+  if (/Period is closed/i.test(m)) return "دوره‌ی مالی این فروش بسته شده و قابل ویرایش نیست.";
+  if (/Only the seller/i.test(m)) return "فقط خودِ ثبت‌کننده‌ی فروش می‌تواند آن را ویرایش کند.";
+  if (/Not authorized for target/i.test(m)) return "این بخش جزو بخش‌های تو نیست؛ فقط مدیر سازمان می‌تواند فروش را به آن منتقل کند.";
+  if (/Accounting only/i.test(m)) return "ویرایش فروش و فاکتور فقط برای مدیر سازمان و حسابدار است.";
+  if (/Not authorized/i.test(m)) return "این فروش در محدوده‌ی مدیریت تو نیست.";
+  if (/below refunds/i.test(m)) return "مبلغ تازه نمی‌تواند از مرجوعی‌های تأییدشده‌ی این فروش کمتر باشد.";
+  if (/do not match/i.test(m)) return "جمع اقلام با مبلغ نمی‌خواند؛ صفحه را دوباره باز کن و ویرایش را از اول انجام بده.";
+  if (/void/i.test(m)) return "این فروش ابطال شده است.";
+  if (/Invalid section/i.test(m)) return "بخش انتخاب‌شده درست نیست.";
+  if (/Invalid phone/i.test(m)) return "شماره‌ی موبایل مشتری باید مثل ۰۹۱۲۱۲۳۴۵۶۷ باشد.";
+  if (/Invalid name/i.test(m)) return "نام مشتری حداکثر ۸۰ حرف باشد.";
+  if (/Reason required/i.test(m)) return "دلیل ویرایش را بنویس (حداقل ۳ حرف).";
+  return "ویرایش فروش ناموفق بود: " + m;
+}
+
+function clearUI(){
+  ["eo-bar", "eo-wrap"].forEach(i => { const e = el(i); if (e) e.remove(); });
+  const p = el("p-add"); if (p) p.classList.remove("eo-on");
+  CHOSEN = null; PRE = null;
+}
+/* فرم را مثل بعد از یک ثبت موفق خالی می‌کند */
+function resetForm(){
+  clearUI();
+  $("s-amount").value = ""; $("s-desc").value = ""; $("s-cph").value = ""; $("s-cust").value = ""; $("cu-hint").textContent = ""; $("items").innerHTML = "";
+  EDIT_ORIG = null; EDITING = null;
+  if (smode === "detail") addItem();
+  recalc();
+  $("save").textContent = "ثبت فروش"; $("save").classList.remove("cancel-edit"); $("save").disabled = false;
+}
+const cancelEdit = () => { if (EDITING) resetForm(); };
+
+/* v69: مشتری فروش در فرم ویرایش پر می‌شود (تلفن و نام قابل ویرایش‌اند) */
+const phNorm = v => digitsEn(v).replace(/^(\+98|0098)/, "0");
+function prefillCust(s){
+  const c = s._cust || (typeof CUST_MAP !== "undefined" && CUST_MAP[s.customer_id]) || null;
+  PRE = { name: (c && c.name) || "", phone: (c && c.phone) || "" };
+  $("s-cust").value = PRE.name; $("s-cph").value = PRE.phone;
+  const b = el("cu-box"); if (b) b.open = !!c;
+}
+/* null = تغییری نکرده (سرور مشتری فعلی را نگه می‌دارد) */
+function custFromForm(){
+  const name = ($("s-cust").value || "").trim(), phone = phNorm($("s-cph").value);
+  if (PRE && name === PRE.name && phone === phNorm(PRE.phone)) return null;
+  if (!name && !phone) return null;
+  if (phone && !/^09\d{9}$/.test(phone)) { say("شماره‌ی موبایل باید مثل ۰۹۱۲۱۲۳۴۵۶۷ باشد."); throw new Error("bad phone"); }
+  return { name, phone };
+}
+/* v69: هر ویرایش مدیریتی دلیل می‌خواهد و به فروشنده اعلان می‌رود (سرور هم اجباری می‌کند) */
+async function askReason(EO){
+  const inv = !!EO.invoice_no;
+  for (;;) {
+    const v = await UI.prompt(inv ? "شماره‌ی فاکتور همان می‌ماند و این ویرایش به‌عنوان اصلاحیه ثبت می‌شود. دلیل را بنویس؛ برای فروشنده اعلان می‌رود." : "دلیل ویرایش را بنویس؛ برای فروشنده اعلان می‌رود.", "", { title: inv ? "دلیل فاکتور اصلاحی" : "دلیل ویرایش", ph: "مثلاً: کالا اشتباه ثبت شده بود", ok: "ذخیره" });
+    if (v == null) return null;
+    const t = String(v).trim();
+    if (t.length >= 3 && t.length <= 300) return t;
+    say("دلیل را بنویس (حداقل ۳ حرف، حداکثر ۳۰۰).");
+  }
+}
+
+async function showUI(s){
+  clearUI();
+  const top = document.querySelector("#p-add .panel .pg-top"); if (!top) return;
+  const bar = document.createElement("div"); bar.id = "eo-bar"; bar.setAttribute("role", "status");
+  bar.innerHTML = '<div><b>✏️ ' + (s._mgr ? (s.invoice_no ? "فاکتور اصلاحی (فاکتور شماره " + Number(s.invoice_no).toLocaleString("fa-IR") + ")" : "ویرایش فروش (حسابداری)") : "ویرایش فروش") + '</b><small>' + esc((s._seller ? s._seller + " · " : "") + (s.description || "")) + '</small></div><button type="button" id="eo-cancel">انصراف</button>';
+  top.insertAdjacentElement("afterend", bar);
+  el("eo-cancel").onclick = () => { const back = s._mgr ? "org" : "list"; cancelEdit(); setPage(back); };
+  prefillCust(s);
+  if (!s._org) return;
+  el("p-add").classList.add("eo-on");
+  CHOSEN = s.branch_id || null;
+  await loadBr(s.organization_id);
+  let list = (BR[s.organization_id] || []).slice().sort((a, b) => rank(a.name) - rank(b.name));
+  if (s._mgr) {   /* v66: مدیر سازمان همه‌ی بخش‌ها؛ سرپرست و مدیر بخش فقط بخش‌های خودشان (سرور هم همین را می‌سنجد) */
+    const mm = (typeof MY_ORGS !== "undefined" && MY_ORGS || []).find(x => x.organization_id === s.organization_id);
+    if (mm && mm.role !== "organization_admin" && mm.role !== "accountant") { const ok = new Set(((typeof MY_BR !== "undefined" && MY_BR && MY_BR[mm.membership_id]) || []).map(b => b.id)); list = list.filter(b => ok.has(b.id) || b.id === s.branch_id); }
+  }
+  if (!list.length || !el("eo-bar") || EDITING !== s.id) return;
+  const own = s._mgr ? new Set(list.map(b => b.id)) : new Set(((typeof MY_BR !== "undefined" && MY_BR && MY_BR[s.membership_id]) || []).map(b => b.id));
+  const w = document.createElement("div"); w.id = "eo-wrap";
+  bar.insertAdjacentElement("afterend", w);
+  const paint = () => {
+    const mine = own.has(CHOSEN);
+    w.innerHTML = '<p class="eo-p">این فروش در کدام بخش ثبت شود؟ اگر بخش اشتباه است، بخش درست را بزن.</p>' +
+      '<div class="eo-chips" role="radiogroup" aria-label="بخش فروش">' +
+      list.map(b => '<button type="button" role="radio" aria-checked="' + (b.id === CHOSEN ? "true" : "false") + '" class="eo-chip' + (b.id === CHOSEN ? " on" : "") + '" data-id="' + esc(b.id) + '">' + esc(b.name) + (own.has(b.id) ? "" : "<small>موقت</small>") + "</button>").join("") + "</div>" +
+      (CHOSEN && !mine && own.size ? '<p class="eo-note">این بخش جزو بخش‌های خودت نیست؛ فروش «موقت» ثبت می‌شود و به نام خودت می‌ماند.</p>' : "");
+  };
+  w.onclick = ev => { const b = ev.target.closest("button[data-id]"); if (!b) return; CHOSEN = b.dataset.id; paint(); };
+  paint();
+}
+
+/* ذخیره‌ی ویرایش فروش سازمانی (از دکمه‌ی «ذخیره تغییرات») */
+window.eo65Save = async function(EO, amount, items, desc, cur){
+  if (!navigator.onLine) return say("ویرایش فروش سازمانی به اینترنت نیاز دارد. وقتی وصل شدی دوباره امتحان کن.");
+  let cust = null; try { cust = custFromForm(); } catch (e) { return; }
+  let reason = null; if (EO._mgr) { reason = await askReason(EO); if (!reason) return; }
+  const btn = $("save"); btn.disabled = true; btn.textContent = "در حال ذخیره…";
+  const move = (CHOSEN && CHOSEN !== EO.branch_id) ? CHOSEN : null;
+  let r;
+  try {
+    const args = { p_sale_id: EO.id, p_branch_id: move, p_description: desc, p_amount_minor: amount, p_customer: cust,
+      p_items: items.map(i => ({ ...i, sale_id: EO.id, currency_code: cur })) };
+    if (EO._mgr) args.p_reason = reason;
+    r = await sb.rpc(EO._mgr ? "edit_org_sale_manager_v2" : "edit_org_sale_v2", args);   /* v69: دلیل (مدیریت) + مشتری */
+  } catch (e) { r = { error: e }; }
+  btn.disabled = false;
+  if (r.error) { btn.textContent = "ذخیره تغییرات"; return say(eo65Err(r.error)); }
+  const k = DATA.findIndex(x => x.id === EO.id);
+  if (k > -1) DATA[k] = { ...DATA[k], description: desc, amount_minor: amount, gross_minor: amount, branch_id: move || DATA[k].branch_id, edited_at: new Date().toISOString() };
+  const to = move ? brName(move) : "";
+  const back = EO._mgr ? "org" : "list";
+  resetForm();
+  try { render(); } catch (e) {}
+  setPage(back);
+  say(to ? "✅ فروش به بخش «" + to + "» منتقل و ذخیره شد." : "✅ تغییرات فروش ذخیره شد.", "ok");
+  try { await loadCustomers(); } catch (e) {}
+  try { await loadList(); } catch (e) {}
+  if (EO._mgr) { try { await loadOrg(); } catch (e) {} }
+};
+
+/* باز کردن ویرایش: اول بررسی، بعد فرم، بعد نوار و انتخاب بخش */
+const _edit = window.editSale;
+if (typeof _edit === "function") window.editSale = async function(s){
+  const ok = window.eo65Can(s); if (ok !== true) return say(ok);
+  await _edit.apply(this, arguments);
+  try { if (EDITING && EDIT_ORIG && EDIT_ORIG.id === s.id) await showUI(s); } catch (e) {}
+};
+
+/* v66: ویرایش فروش توسط مدیریت — از پنل «فروش‌های سازمان». فروش را از سرور می‌خواند (دامنه‌ی دید مدیر)، همان فرم ویرایش را باز می‌کند */
+async function mgEdit(id, btn){
+  if (!sb) return noSb();
+  if (EDITING) return say("اول ویرایش فعلی را ذخیره یا انصراف بده.");
+  if (!navigator.onLine) return say("ویرایش فروش سازمانی به اینترنت نیاز دارد.");
+  if (btn) btn.disabled = true;
+  try {
+    const r = await sb.rpc("org_sale_edit_data", { p_sale_id: id });   /* v67: فقط مدیر سازمان و حسابدار؛ سرور هم همین را می‌سنجد */
+    if (r.error) return say(/Accounting only/i.test(r.error.message || "") ? eo65Err(r.error) : "خواندن این فروش ناموفق بود. دوباره امتحان کن.");
+    if (!r.data || !r.data.sale) return say("خواندن این فروش ناموفق بود. دوباره امتحان کن.");
+    const x = r.data.sale;
+    if (x.status !== "completed") return say("این فروش ابطال شده است.");
+    const op = (typeof OPS !== "undefined" && OPS[id]) || {};
+    const s = { ...x, _org: true, _mgr: true, _f: 1, gross_minor: x.amount_minor, _seller: op.seller_name || "", _items: r.data.items || [], _cust: r.data.customer || null };
+    if (Number(op.refunded_minor) > 0 && typeof say === "function") say("این فروش مرجوعی دارد؛ مبلغ تازه نباید از مرجوعی کمتر شود.");
+    await window.editSale(s);
+  } catch (e) { say("ویرایش فروش ناموفق بود: " + ((e && e.message) || e)); }
+  finally { if (btn) btn.disabled = false; }
+}
+const ol = el("org-list");
+if (ol) ol.addEventListener("click", ev => { const b = ev.target.closest("[data-mge]"); if (b) { ev.preventDefault(); mgEdit(b.dataset.mge, b); } });
+
+/* اگر وسط ویرایش از صفحه‌ی ثبت بیرون رفت (برگشت گوشی، منوی پایین…)، ویرایش لغو می‌شود تا فروش بعدی روی این فروش ننشیند */
+const pa = el("p-add");
+if (pa) {
+  let vis = !pa.classList.contains("hide");
+  new MutationObserver(() => { const v = !pa.classList.contains("hide"); if (vis && !v && EDITING) cancelEdit(); vis = v; })
+    .observe(pa, { attributes: true, attributeFilter: ["class"] });
+}
+})();
+</script>
+<style id="v68-css">
+/* v68: فرم خرید در میز حراست (شماره/مبلغ فاکتور، تعداد قلم) */
+.gd-f{display:flex;flex-direction:column;gap:6px;text-align:right;font-size:.88rem}
+.gd-f>span{color:#5a6788;font-weight:600}
+.gd-in{width:100%;min-height:52px;padding:0 14px;border-radius:16px;border:1.5px solid var(--line,#dfe6ee);background:rgba(255,255,255,.85);color:inherit;font:inherit;font-size:1.15rem;text-align:center;box-sizing:border-box}
+.gd-in:focus{outline:2px solid var(--blue2,#4a8fe0);border-color:transparent}
+.gd-u{display:flex;gap:8px;justify-content:center}
+.gd-u button{flex:1;min-height:42px;border-radius:14px;border:1.5px solid var(--line,#dfe6ee);background:rgba(255,255,255,.7);color:var(--blue);font-weight:700}
+.gd-u button.on{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border-color:transparent}
+html[data-theme=dark] .gd-f>span{color:#AEB6C9}
+html[data-theme=dark] .gd-in{background:rgba(16,21,30,.7);border-color:#2B3C5C}
+html[data-theme=dark] .gd-u button{background:rgba(16,21,30,.7);border-color:#2B3C5C;color:#A9C8EE}
+html[data-theme=dark] .gd-u button.on{color:#fff}
+</style>
+<style id="v69-css">
+/* v69: تعویض کالا، درخواست اصلاح، فاکتور اصلاحی */
+.v69-more{font-weight:800;font-size:1.25rem;line-height:1;min-width:40px}
+.xc69 .sheet h3.xc-h{margin:16px 0 4px;font-size:.92rem}
+.xc69 .sheet label{display:block;margin:14px 0 4px;font-size:.82rem}
+.xc69 .sheet #xc-reason{width:100%;box-sizing:border-box}
+.xc-row{padding:10px 0;border-bottom:1px solid #e6eaf5}
+.xc-row .xc-n{width:100%;box-sizing:border-box}
+.xc-line{display:flex;gap:8px;margin-top:6px;align-items:center}
+.xc-line .xc-q{flex:none;width:72px;max-width:72px}
+.xc-line .xc-p{flex:1;min-width:0}
+.xc-line .xc-d{flex:none;min-width:44px;min-height:44px;padding:0}
+#xc-add{margin-top:10px;min-height:44px}
+.xc-sum{margin:14px 0;padding:10px 12px;border-radius:14px;background:#eef3fb;color:#16213a;font-size:.88rem;line-height:2}
+.inv .inv-rev{border:1px dashed #333;padding:6px 8px;margin:6px 0;font-size:12px;line-height:1.9}
+</style>
 </body>
 </html>
+<script id="gl64-js">
+/* v64: ورود حراست با «کد سازمان + کد شخصی» (روی هر گوشی)؛ جایگزین تب حراستِ محلی */
+(function(){
+  const tg = $("t-guard"), staffPn = $("au-staff"); if (!tg || !staffPn) return;
+  const dg = v => String(v || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim();
+  /* حراستِ هوشمندِ محلی (فقط روی همان گوشی) دیگر نشان داده نمی‌شود؛ جایش «مدیریت حراست» سروری است */
+  const st = document.createElement("style"); st.textContent = "#hz-card{display:none!important}"; document.head.appendChild(st);
+  const pn = document.createElement("div"); pn.id = "au-guard"; pn.className = "hide";
+  pn.innerHTML = '<div class="sub" style="margin-top:14px">کد سازمان را از مدیر بگیر؛ بعد کد شخصی حراست خودت را وارد کن.</div>' +
+    '<div class="fld"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg><input id="gl-org" class="ltr" autocomplete="off" autocapitalize="characters" placeholder="کد سازمان" maxlength="12"></div>' +
+    '<div class="fld"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><input id="gl-code" class="ltr" type="password" inputmode="numeric" autocomplete="off" placeholder="کد شخصی (۴ تا ۸ رقم)" maxlength="8"></div>' +
+    '<button id="gl-go" class="btn" type="button" style="margin-top:16px">ورود حراست</button>';
+  staffPn.insertAdjacentElement("afterend", pn);
+  const old = window.hzAuthOff;
+  window.hzAuthOff = function(){ if (old) old(); pn.classList.add("hide"); tg.classList.remove("on"); };
+  tg.onclick = function(){
+    window.hzAuthOff();
+    ["t-login", "t-signup", "t-staff"].forEach(i => { const e = $(i); if (e) e.classList.remove("on"); });
+    tg.classList.add("on"); $("au-cred").classList.add("hide"); staffPn.classList.add("hide"); pn.classList.remove("hide"); say("");
+    try { const o = localStorage.getItem("hz_guard_org") || localStorage.getItem("hz_staff_org"); if (o && !$("gl-org").value) $("gl-org").value = o; } catch (e) {}
+  };
+  const go = async function(){
+    if (!sb) return noSb();
+    const org = $("gl-org").value.trim().toUpperCase(), code = dg($("gl-code").value);
+    const wait = Number(sessionStorage.getItem("gl_until") || 0) - Date.now();
+    if (wait > 0) return say("چند بار اشتباه شد؛ " + Math.ceil(wait / 1000).toLocaleString("fa-IR") + " ثانیه صبر کن.");
+    if (!org) return say("کد سازمان را وارد کن.");
+    if (!/^[0-9]{4,8}$/.test(code)) return say("کد شخصی باید ۴ تا ۸ رقم و فقط عدد باشد.");
+    const b = $("gl-go"); b.disabled = true; say("");
+    try {
+      const r = await sb.functions.invoke("guard-login", { body: { org: org, code: code } });
+      let d = r.data; if (r.error && r.error.context && r.error.context.json) { try { d = await r.error.context.json(); } catch (e) {} }
+      if (!d) say("ارتباط با سرور برقرار نشد.");
+      else if (!d.ok) {
+        try { const n = Number(sessionStorage.getItem("gl_fail") || 0) + 1; sessionStorage.setItem("gl_fail", String(n)); if (n >= 3) sessionStorage.setItem("gl_until", String(Date.now() + Math.min(300, 5 * Math.pow(2, n - 3)) * 1000)); } catch (e) {}
+        say(d.locked ? "چند بار اشتباه زدی؛ " + Number(d.minutes || 10).toLocaleString("fa-IR") + " دقیقه صبر کن." : (d.error ? "خطای سرور؛ کمی بعد دوباره امتحان کن." : "کد سازمان یا کد شخصی درست نیست."));
+      } else {
+        try { localStorage.setItem("hz_guard_org", org); sessionStorage.removeItem("gl_fail"); sessionStorage.removeItem("gl_until"); } catch (e) {}
+        const v = await sb.auth.verifyOtp({ token_hash: d.token_hash, type: "magiclink" });
+        if (v.error) say("ورود انجام نشد؛ دوباره امتحان کن.");
+        else $("gl-code").value = "";
+      }
+    } catch (e) { say("ارتباط با سرور برقرار نشد."); }
+    b.disabled = false;
+  };
+  $("gl-go").onclick = go;
+  ["gl-org", "gl-code"].forEach(i => $(i).addEventListener("keydown", ev => { if (ev.key === "Enter") go(); }));
+})();
+
+</script>
 <style id="v63-css">.g63-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:.86rem;cursor:pointer}
 .g63-sw:last-of-type{border-bottom:0}
 .g63-sw small{display:block;margin-top:2px;font-size:.76rem;color:#5b6b7d}
@@ -7096,5 +7572,209 @@ document.addEventListener("click", async ev => {
   else if (s) { ev.preventDefault(); const row = s.closest(".v50-row"), txt = "گزارش حادثهٔ حراست\n" + row.innerText.replace(/\s*(عکس|دیدم|رفع شد|اشتراک|🔊 پیام صوتی)\s*/g, " ").trim(); try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); tst("متن حادثه کپی شد"); } } catch (e) {} }
 }, true);
 setTimeout(flushAudio, 8000);
+})();
+</script>
+<script id="v69-js">
+/* ===== v69: درخواست اصلاح، تعویض کالا، فاکتور اصلاحی، دلیل ویرایش =====
+   سمت سرور از قبل روی دیتابیس هست (مایگریشن v68_exchange_fixes_gate_settings و v69_exchange؛ مرجع: sql/v69-REFERENCE-fixes-exchange.sql).
+   این فایل فقط کلاینت است:
+   - «⋯» کنار هر فروش سازمانی: افزودن قلم / تعویض کالا / درخواست اصلاح
+   - تعویض: request/exchange_sale (مرجوعی کالای قدیمی + فروش کالای جدید + اختلاف قیمت، یک تراکنش)
+   - درخواست اصلاح: request_sale_fix ← حسابدار/مدیر در پنل «درخواست‌های اصلاح» ویرایش می‌کند یا رد می‌کند
+   - ویرایش مدیریتی (edit_org_sale_manager_v2) و ویرایش فروشنده (edit_org_sale_v2) در 76-v65-edit-sale.js */
+(function(){
+"use strict";
+const fa = n => Number(n || 0).toLocaleString("fa-IR");
+const FX_ST = { open: "باز", done: "انجام‌شد", rejected: "ردشد" };
+const FX_C = { open: "wt", done: "ok", rejected: "r" };
+
+function fxErr(e){
+  const m = String((e && e.message) || e || "");
+  if (/Request exists/i.test(m)) return "برای این فروش یک درخواست اصلاح باز وجود دارد.";
+  if (/Reason required/i.test(m)) return "دلیل را بنویس (حداقل ۳ حرف).";
+  if (/Request not open/i.test(m)) return "این درخواست دیگر باز نیست.";
+  if (/Accounting only/i.test(m)) return "فقط مدیر سازمان و حسابدار می‌تواند به درخواست پاسخ بدهد.";
+  if (/Not authorized/i.test(m)) return "این فروش در محدوده‌ی دسترسی تو نیست.";
+  if (/Sale not found/i.test(m)) return "فروش پیدا نشد یا ابطال شده است.";
+  if (/Exchange is for/i.test(m)) return "تعویض فقط برای فروش سازمانی است.";
+  if (/No new items|Invalid new items/i.test(m)) return "کالای جدید را کامل وارد کن (نام، تعداد، قیمت).";
+  if (/must be positive/i.test(m)) return "جمع کالای جدید باید بیشتر از صفر باشد.";
+  if (/No items selected/i.test(m)) return "کالای برگشتی را انتخاب کن.";
+  if (/Period is closed/i.test(m)) return "دوره‌ی مالی بسته شده است.";
+  return "ناموفق بود: " + m;
+}
+
+/* ───────── درخواست اصلاح ───────── */
+async function askText(msg, title, ph, ok, max){
+  for (;;) {
+    const v = await UI.prompt(msg, "", { title, ph, ok });
+    if (v == null) return null;
+    const t = String(v).trim();
+    if (t.length >= 3 && t.length <= max) return t;
+    say("متن را بنویس (حداقل ۳ حرف، حداکثر " + fa(max) + ").");
+  }
+}
+async function requestFix(saleId){
+  if (!sb) return noSb();
+  if (!navigator.onLine) return say("درخواست اصلاح به اینترنت نیاز دارد.");
+  const why = await askText("چه چیزی در این فروش باید اصلاح شود و چرا؟ حسابدار بررسی می‌کند و نتیجه به تو اعلان می‌شود.", "درخواست اصلاح", "مثلاً: کالا اشتباه ثبت شده بود", "ارسال", 500);
+  if (!why) return;
+  const r = await sb.rpc("request_sale_fix", { p_sale_id: saleId, p_reason: why });
+  if (r.error) return say(fxErr(r.error));
+  say("✅ درخواست اصلاح برای حسابداری ارسال شد؛ نتیجه اعلان می‌شود.", "ok");
+  try { if (MY_ORGS.length) loadOrg(); } catch (e) {}
+}
+
+function fixHtml(O, list, canEd){
+  const open = list.filter(x => x.status === "open").length;
+  const body = list.length ? list.map(x => slCard(x.description, money(x.amount_minor, "IRR"), [
+      { t: FX_ST[x.status] || x.status, c: FX_C[x.status] || "" },
+      { t: x.mine ? "درخواست من" : (x.requester_name || ""), c: "d" }, { t: fdt(x.created_at), c: "d" },
+      x.invoice_no ? { t: "فاکتور " + fa(x.invoice_no), c: "i" } : null,
+      { t: "دلیل: " + x.reason },
+      x.resolve_note ? { t: "پاسخ: " + x.resolve_note, c: "d" } : null
+    ], (x.status === "open" && canEd)
+      ? '<button type="button" class="mini" data-mge="' + esc(x.sale_id) + '">' + (x.invoice_no ? "فاکتور اصلاحی" : "اصلاح") + '</button><button type="button" class="mini" data-fxr="' + esc(x.id) + '">رد</button>' : "")).join("")
+    : '<div class="sub">درخواستی ثبت نشده است.</div>';
+  return acc("fx-" + O, "درخواست‌های اصلاح", body, { count: open, hot: open > 0 && canEd, open: open > 0 && canEd });
+}
+window.v69FixHtml = fixHtml;
+
+/* فروشنده‌ی ساده پنل مدیریتی ندارد؛ درخواست‌های خودش زیر «فروش‌های من» می‌آید */
+async function mineFix(m){
+  const el = $("mine-" + m.membership_id); if (!el || !sb) return;
+  const r = await sb.rpc("list_sale_fixes", { p_org: m.organization_id });
+  if (r.error || !r.data || !r.data.length) return;
+  el.insertAdjacentHTML("beforeend", fixHtml(m.organization_id, r.data, false));
+}
+if (typeof loadMine === "function") {
+  const _lm = loadMine;
+  loadMine = async function(m){ const x = await _lm.apply(this, arguments); try { if (m && m.role === "seller") await mineFix(m); } catch (e) {} return x; };
+}
+
+/* ───────── تعویض کالا ───────── */
+async function openExchange(saleId){
+  if (!sb) return noSb();
+  if (!navigator.onLine) return say("تعویض کالا به اینترنت نیاز دارد.");
+  const r = await sb.rpc("return_context", { p_sale_id: saleId });
+  if (r.error) return say("تعویض: " + fxErr(r.error));
+  const c = r.data, items = c.items || [], hasItems = items.length > 0, un = unitName(UNIT);
+  const rial = m => fmt(Math.round(m), "IRR") + " ریال" + (UNIT !== "IRR" ? " (= " + fmt(Math.round(m / unitF()), "IRR") + " " + un + ")" : "");
+  const ov = document.createElement("div"); ov.className = "ov2 xc69";
+  const back = hasItems ? items.map((it, i) => '<div class="rt-row"><div><b>' + esc(it.name) + '</b><small>قابل تعویض: ' + fa(it.remaining) + ' از ' + fa(it.qty) + ' · هر واحد ' + fmt(it.unit_refund, "IRR") + ' ریال</small></div><input class="ltr rt-q" type="number" inputmode="decimal" min="0" max="' + Number(it.remaining) + '" step="any" data-i="' + i + '" value="0" aria-label="تعداد برگشتی ' + esc(it.name) + '"></div>').join("")
+    : '<div class="rt-row"><div><b>مبلغ کالای برگشتی (' + un + ')</b><small>این فروش قلم‌به‌قلم ثبت نشده؛ حداکثر ' + esc(rial(c.remaining_amount)) + '</small></div><input id="rt-amt" class="ltr" inputmode="decimal" aria-label="مبلغ برگشتی"></div>';
+  ov.innerHTML = '<div class="sheet"><h2>تعویض کالا</h2><div class="sub">' + esc(c.description) + '</div>' +
+    '<h3 class="xc-h">۱) کالایی که برمی‌گردد</h3>' + back +
+    '<h3 class="xc-h">۲) کالای جدید</h3><div id="xc-new"></div><button type="button" id="xc-add" class="mini">+ کالای جدید</button>' +
+    '<label for="xc-reason">دلیل تعویض</label><input id="xc-reason" maxlength="300" autocomplete="off" placeholder="مثلاً: سایز مناسب نبود">' +
+    '<div class="xc-sum" id="xc-sum" role="status"></div>' +
+    '<div class="row2"><button id="xc-ok" class="btn" type="button">ثبت تعویض</button><button id="xc-x" class="mini" type="button">انصراف</button></div></div>';
+  document.body.appendChild(ov);
+  const box = ov.querySelector("#xc-new");
+  const addRow = () => {
+    const d = document.createElement("div"); d.className = "xc-row";
+    d.innerHTML = '<input class="xc-n" maxlength="120" autocomplete="off" placeholder="کد یا نام کالای جدید" aria-label="کالای جدید">' +
+      '<div class="xc-line"><input class="ltr xc-q" inputmode="decimal" value="1" aria-label="تعداد"><input class="ltr xc-p" inputmode="decimal" placeholder="قیمت واحد (' + un + ')" aria-label="قیمت واحد"><button type="button" class="mini xc-d" aria-label="حذف این کالا">✕</button></div>';
+    d.querySelector(".xc-d").onclick = () => { if (box.children.length > 1) { d.remove(); calc(); } };
+    box.appendChild(d);
+  };
+  const read = () => {
+    let refund = 0;
+    if (hasItems) ov.querySelectorAll(".rt-q").forEach(q => { const it = items[+q.dataset.i]; refund += Math.round((num(q.value) || 0) * Number(it.unit_refund)); });
+    else refund = toMinor(num(ov.querySelector("#rt-amt").value) || 0);
+    let total = 0;
+    box.querySelectorAll(".xc-row").forEach(d => { const q = num(d.querySelector(".xc-q").value) || 0, p = toMinor(num(d.querySelector(".xc-p").value) || 0); if (q > 0) total += Math.round(q * p); });
+    return { refund, total, diff: total - refund };
+  };
+  function calc(){
+    const x = read();
+    ov.querySelector("#xc-sum").innerHTML = "کالای برگشتی: <b>" + esc(rial(x.refund)) + "</b><br>کالای جدید: <b>" + esc(rial(x.total)) + "</b><br>" +
+      (x.total === 0 && x.refund === 0 ? "" : x.diff > 0 ? "مشتری باید <b>" + esc(rial(x.diff)) + "</b> بیشتر بپردازد." : x.diff < 0 ? "<b>" + esc(rial(-x.diff)) + "</b> به مشتری برگردانده شود." : "بدون اختلاف قیمت.");
+  }
+  addRow(); calc();
+  ov.addEventListener("input", calc);
+  ov.querySelector("#xc-add").onclick = () => { addRow(); calc(); };
+  ov.querySelector("#xc-x").onclick = () => ov.remove();
+  ov.addEventListener("click", e => { if (e.target === ov) ov.remove(); });
+  ov.querySelector("#xc-ok").onclick = async () => {
+    const back = [];
+    if (hasItems) {
+      for (const q of ov.querySelectorAll(".rt-q")) {
+        const it = items[+q.dataset.i], v = num(q.value) || 0;
+        if (v > Number(it.remaining) + 1e-9) return say("تعداد «" + it.name + "» بیشتر از قابل تعویض است.");
+        if (v > 0) back.push({ sale_item_id: it.id, quantity: v, unit_refund_minor: Number(it.unit_refund) });
+      }
+    } else {
+      const a = toMinor(num(ov.querySelector("#rt-amt").value) || 0);
+      if (a > Number(c.remaining_amount)) return say("مبلغ بیشتر از مبلغ قابل برگشت است.");
+      if (a > 0) back.push({ sale_item_id: null, quantity: 1, unit_refund_minor: a });
+    }
+    if (!back.length) return say("کالای برگشتی را مشخص کن.");
+    const news = [];
+    for (const d of box.querySelectorAll(".xc-row")) {
+      const nm = d.querySelector(".xc-n").value.trim(), q = num(d.querySelector(".xc-q").value), ptxt = d.querySelector(".xc-p").value.trim(), p = num(ptxt);
+      if (!nm && !ptxt) continue;
+      if (!nm) return say("نام یا کد کالای جدید را بنویس.");
+      if (!(q > 0)) return say("تعداد «" + nm + "» درست نیست.");
+      if (ptxt === "" || !(p >= 0)) return say("قیمت «" + nm + "» را وارد کن.");
+      news.push({ item_name: nm, item_type: "product", quantity: q, unit_price_minor: toMinor(p) });
+    }
+    if (!news.length) return say("حداقل یک کالای جدید وارد کن.");
+    const why = ov.querySelector("#xc-reason").value.trim();
+    if (why.length < 3) return say("دلیل تعویض را بنویس (حداقل ۳ حرف).");
+    const x = read(); if (!(x.total > 0)) return say("جمع کالای جدید باید بیشتر از صفر باشد.");
+    const btn = ov.querySelector("#xc-ok"); btn.disabled = true; btn.textContent = "در حال ثبت…";
+    let res; try { res = await sb.rpc("exchange_sale", { p_sale_id: saleId, p_return_items: back, p_new_items: news, p_reason: why }); } catch (e) { res = { error: e }; }
+    if (res.error) { btn.disabled = false; btn.textContent = "ثبت تعویض"; return say(fxErr(res.error)); }
+    const d = res.data || {}, df = Number(d.diff_minor || 0);
+    const tail = df > 0 ? " مشتری " + rial(df) + " بیشتر می‌پردازد." : df < 0 ? " " + rial(-df) + " به مشتری برمی‌گردد." : " بدون اختلاف قیمت.";
+    ov.remove();
+    say(d.status === "requested" ? "✅ تعویض برای تأیید مدیر ارسال شد؛ بعد از تأیید، کالای جدید به‌عنوان فروش ثبت می‌شود." + tail : "✅ تعویض انجام شد و فروش جدید ثبت شد." + tail, "ok");
+    try { await loadList(); } catch (e) {}
+    try { if (MY_ORGS.length) loadOrg(); } catch (e) {}
+  };
+}
+window.v69Exchange = openExchange;
+
+/* ───────── منوی «⋯» کنار فروش سازمانی ───────── */
+async function menu(s){
+  const can = typeof eo65Can === "function" ? eo65Can(s) : "";
+  const btns = [];
+  if (can === true) btns.push({ k: "add", t: "➕ افزودن قلم به این فروش" });
+  btns.push({ k: "xch", t: "🔁 تعویض کالا" });
+  if (can !== true) btns.push({ k: "fix", t: "📝 درخواست اصلاح" });
+  btns.push({ k: "x", t: "بستن", g: 1 });
+  const k = await UI.choose(s.description || "فروش", can === true ? "" : String(can) + " اگر باید اصلاح شود، «درخواست اصلاح» بفرست.", btns);
+  if (k === "add") {
+    await window.editSale(s);
+    if (typeof EDITING !== "undefined" && EDITING === s.id) {
+      addItem();
+      const rows = document.querySelectorAll("#items .item"), last = rows[rows.length - 1];
+      if (last) { try { last.scrollIntoView({ block: "center" }); const f = last.querySelector(".i-code,.i-name"); if (f) f.focus(); } catch (e) {} }
+      say("قلم تازه را پر کن و «ذخیره تغییرات» را بزن.", "ok");
+    }
+  } else if (k === "xch") openExchange(s.id);
+  else if (k === "fix") requestFix(s.id);
+}
+window.v69More = function(s){
+  const b = document.createElement("button"); b.className = "edit-sale v69-more"; b.type = "button";
+  b.setAttribute("aria-label", "گزینه‌های بیشتر: تعویض، افزودن قلم، درخواست اصلاح"); b.textContent = "⋯"; b.onclick = () => menu(s);
+  return b;
+};
+
+/* ───────── پنل مدیریت: رد درخواست، درخواست اصلاح توسط مدیر بخش، تعویض ───────── */
+const ol = document.getElementById("org-list");
+if (ol) ol.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-fxr],[data-fxq],[data-xch]"); if (!b) return;
+  if (b.dataset.xch) return openExchange(b.dataset.xch);
+  if (b.dataset.fxq) return requestFix(b.dataset.fxq);
+  const note = await askText("دلیل رد را برای فروشنده بنویس.", "رد درخواست اصلاح", "مثلاً: فاکتور قبلاً به مشتری تحویل شده", "رد کن", 300);
+  if (!note) return;
+  b.disabled = true;
+  const r = await sb.rpc("resolve_sale_fix", { p_id: b.dataset.fxr, p_decision: "rejected", p_note: note });
+  if (r.error) { b.disabled = false; return say(fxErr(r.error)); }
+  say("درخواست رد شد و به فروشنده اعلان رفت.", "ok");
+  try { loadOrg(); } catch (e) {}
+});
 })();
 </script>

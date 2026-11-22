@@ -1,0 +1,12 @@
+-- v68 — مرجع (روی دیتابیس از قبل وجود دارد؛ نیازی به اجرا نیست)
+-- این بخش‌ها در دیتابیس زنده بودند ولی فایل SQLشان در زیپ نبود. از تعریف زنده (pg_get_functiondef) یادداشت شد.
+-- gate_settings: organization_id pk, track_items bool default true, track_invoice_no bool default false,
+--                track_invoice_amount bool default false, updated_by, updated_at
+-- gate_events: invoice_no integer, invoice_amount_minor bigint (ریال), invoice_found bool, invoice_match bool
+-- gate_settings_get(p_org) → jsonb {items, invoice_no, invoice_amount}   (مدیر سازمان یا میز/حراست همان سازمان)
+-- gate_settings_set(p_org, p_items, p_invoice_no, p_invoice_amount) → boolean   (فقط مدیر سازمان)
+-- gate_invoice_checks(p_org, p_limit=30) → آخرین ثبت‌های دارای فاکتور + مبلغ فروش واقعی   (فقط مدیر سازمان)
+-- gate_add_event(p_org, p_guard, p_event jsonb): کلیدهای items / invoice_no (^[0-9]{1,9}$) / invoice_amount (^[0-9]{1,15}$، ریال)
+--   را می‌گیرد، فاکتور را با sales.invoice_no تطبیق می‌دهد و invoice_found / invoice_match را پر می‌کند.
+-- توجه: سرور «اجباری بودن» را اعمال نمی‌کند؛ اجباری‌بودن فقط در اپ (میز حراست) است.
+-- توجه: اگر items نیاید سرور ۱ می‌گذارد؛ اپ وقتی «تعداد اقلام» خاموش است items=0 می‌فرستد (یعنی ثبت نشده) و گزارش «میانگین قلم» را «—» نشان می‌دهد.

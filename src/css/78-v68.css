@@ -1,0 +1,12 @@
+/* v68: فرم خرید در میز حراست (شماره/مبلغ فاکتور، تعداد قلم) */
+.gd-f{display:flex;flex-direction:column;gap:6px;text-align:right;font-size:.88rem}
+.gd-f>span{color:#5a6788;font-weight:600}
+.gd-in{width:100%;min-height:52px;padding:0 14px;border-radius:16px;border:1.5px solid var(--line,#dfe6ee);background:rgba(255,255,255,.85);color:inherit;font:inherit;font-size:1.15rem;text-align:center;box-sizing:border-box}
+.gd-in:focus{outline:2px solid var(--blue2,#4a8fe0);border-color:transparent}
+.gd-u{display:flex;gap:8px;justify-content:center}
+.gd-u button{flex:1;min-height:42px;border-radius:14px;border:1.5px solid var(--line,#dfe6ee);background:rgba(255,255,255,.7);color:var(--blue);font-weight:700}
+.gd-u button.on{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border-color:transparent}
+html[data-theme=dark] .gd-f>span{color:#AEB6C9}
+html[data-theme=dark] .gd-in{background:rgba(16,21,30,.7);border-color:#2B3C5C}
+html[data-theme=dark] .gd-u button{background:rgba(16,21,30,.7);border-color:#2B3C5C;color:#A9C8EE}
+html[data-theme=dark] .gd-u button.on{color:#fff}

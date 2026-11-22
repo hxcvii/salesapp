@@ -138,6 +138,7 @@ $("save").onclick = async () => {
     if (!desc) desc = items.map(i => i.item_name).join("، ").slice(0, 120);
   }
   if (!EDITING && !(await amountSane(amount))) return;
+  if (EDITING && EO._org && typeof eo65Save === "function") return eo65Save(EO, amount, items, desc, cur);   /* v65 */
   $("save").disabled = true;
   const id = EDITING || crypto.randomUUID();
   const salePayload = {
@@ -223,7 +224,7 @@ function rowEl(s){
   t.textContent = s.description;
   const sm = document.createElement("small");
   sm.textContent = fdt(s.sold_at)
-    + (REF[s.id] && REF[s.id].r ? " · مرجوعی " + fmt(REF[s.id].r, "IRR") : "") + (REF[s.id] && REF[s.id].p ? " · مرجوعی در انتظار" : "") + (s.payment_method ? " · " + (PAY_FA[s.payment_method] || "") : "") + (CUST_MAP[s.customer_id] ? " · " + CUST_MAP[s.customer_id].name : "");
+    + (REF[s.id] && REF[s.id].r ? " · مرجوعی " + fmt(REF[s.id].r, "IRR") : "") + (REF[s.id] && REF[s.id].p ? " · مرجوعی در انتظار" : "") + (s.payment_method ? " · " + (PAY_FA[s.payment_method] || "") : "") + (CUST_MAP[s.customer_id] ? " · " + CUST_MAP[s.customer_id].name : "") + (typeof eo65Tag === "function" ? eo65Tag(s) : "");
   mid.append(t, sm);
   const r = document.createElement("b");
   r.textContent = fmt(s.amount_minor, s.currency_code);
@@ -241,7 +242,8 @@ function rowEl(s){
   const ret = document.createElement("button"); ret.className = "edit-sale"; ret.type = "button"; ret.setAttribute("aria-label", "مرجوعی"); ret.textContent = "↩"; ret.onclick = () => openReturn({ id: s.id });
   /* فروش سازمانی: مرجوعی؛ و تا ۱۰ دقیقه بعد از ثبت، ابطال توسط خود ثبت‌کننده (قانون سمت دیتابیس هم همین است) */
   const _fresh = s._org && !s._pending && s.created_at && (Date.now() - new Date(s.created_at).getTime()) < 10 * 60 * 1000;
-  if (s._org) { if (_fresh) actions.append(ret, del); else actions.append(ret); } else actions.append(ret, edit, del);
+  const _ed = s._org && !s._pending && s.created_at && (Date.now() - new Date(s.created_at).getTime()) < 86400000 && !s.invoice_no && !(REF[s.id] && (REF[s.id].r || REF[s.id].p));   /* v65: ویرایش فروش سازمانی تا ۲۴ ساعت */
+  if (s._org) { actions.append(ret); if (_ed) actions.append(edit); if (_fresh) actions.append(del); if (!s._pending && typeof v69More === "function") actions.append(v69More(s)); }   /* v69: تعویض / افزودن قلم / درخواست اصلاح */ else actions.append(ret, edit, del);
   row.append(dot, mid, r, actions);
   return row;
 }
@@ -364,10 +366,10 @@ async function editSale(s){
   { const g = (s.gross_minor != null ? s.gross_minor : s.amount_minor); if (UNIT !== "IRR" && Number(g) % unitF() !== 0) setUnit(Number(g) % 10 === 0 ? "IRT" : "IRR", false); /* مبلغ ریالیِ غیر مضرب ۱۰ را درست نشان بده */
     $("s-amount").value = groupNum(Number(g) / unitF()); }
   $("items").innerHTML = "";
-  const { data: oldItems, error } = await sb.from("sale_items").select("item_name,item_type,quantity,unit_price_minor,discount_minor,tax_minor").eq("sale_id", s.id);
+  const { data: oldItems, error } = s._items ? { data: s._items, error: null } : await sb.from("sale_items").select("item_name,item_type,quantity,unit_price_minor,discount_minor,tax_minor").eq("sale_id", s.id);   /* v67: حسابدار اقلام را از org_sale_edit_data می‌گیرد */
   if (error) { EDITING = null; return say("خواندن اقلام این فروش ناموفق بود: " + error.message); }
   if (oldItems && oldItems.length) {
-    setSmode("detail");
+    setSmode("detail"); $("items").innerHTML = "";   /* v65: ردیف خالیِ خودکار حذف می‌شود تا ذخیره رد نشود */
     oldItems.forEach(it => {
       addItem(); const row = $("items").lastElementChild;
       row.querySelector(".i-name").value = it.item_name || "";

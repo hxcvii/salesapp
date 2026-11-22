@@ -1,0 +1,16 @@
+/* v65: ویرایش فروش — نوار «در حال ویرایش» و انتخاب بخش */
+#eo-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:10px 14px;border-radius:18px;background:var(--rz);box-shadow:var(--rzs);border-inline-start:4px solid var(--blue2)}
+#eo-bar>div{min-width:0;flex:1}
+#eo-bar b{display:block;font-size:.9rem;line-height:1.7}
+#eo-bar small{display:block;color:var(--mute);font-size:.78rem;line-height:1.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#eo-bar button{flex:none;min-height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--rz);box-shadow:var(--rzs);color:inherit;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+#eo-wrap{margin:10px 0 14px}
+#eo-wrap .eo-p{margin:0 0 10px;font-size:.8rem;line-height:1.9;color:var(--mute)}
+#eo-wrap .eo-chips{display:flex;flex-wrap:wrap;gap:8px}
+#eo-wrap .eo-chip{min-height:44px;padding:0 16px;border-radius:999px;border:0!important;background:var(--rz)!important;box-shadow:var(--rzs)!important;color:inherit;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .15s}
+#eo-wrap .eo-chip:active{transform:scale(.96)}
+#eo-wrap .eo-chip.on{background:var(--dk)!important;box-shadow:var(--dks)!important;color:#fff}
+#eo-wrap .eo-chip small{font-size:.75rem;font-weight:500;opacity:.7}
+#eo-wrap .eo-chip:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+#eo-wrap .eo-note{margin:10px 0 0;font-size:.78rem;line-height:1.9;color:var(--mute)}
+#p-add.eo-on #s-branch-wrap{display:none!important}

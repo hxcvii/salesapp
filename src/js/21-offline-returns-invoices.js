@@ -65,11 +65,12 @@ function slCard(title, amount, chips, actions){
 }
 async function loadOps(m){
   const O = m.organization_id, el = $("ops-" + O); if (!el) return;
-  const isAdmin = m.role === "organization_admin", canRv = m.role !== "accountant";
-  const [sl, rt, og] = await Promise.all([
+  const isAdmin = m.role === "organization_admin", canRv = m.role !== "accountant", canEd = isAdmin || m.role === "accountant";   /* v66: ویرایش فروش توسط مدیریت */
+  const [sl, rt, og, fx] = await Promise.all([
     sb.rpc("org_sales_list", { p_organization_id: O, p_limit: 40 }),
     sb.rpc("list_returns", { p_organization_id: O }),
-    isAdmin ? sb.from("organizations").select("legal_name,economic_code,national_id,phone,address").eq("id", O).limit(1) : Promise.resolve({ data: null })
+    isAdmin ? sb.from("organizations").select("legal_name,economic_code,national_id,phone,address").eq("id", O).limit(1) : Promise.resolve({ data: null }),
+    sb.rpc("list_sale_fixes", { p_org: O })   /* v69 */
   ]);
   let html = "";
   const rts = rt.data || [], pend = rts.filter(x => x.status === "requested").length;
@@ -77,9 +78,10 @@ async function loadOps(m){
   const rBody = rt.error ? '<div class="sub">خطا در خواندن مرجوعی‌ها</div>' : rts.length ? rts.map(x =>
     slCard(x.sale_description, money(x.refund_minor, "IRR"), [
       { t: RT_ST[x.status] || x.status, c: RT_C[x.status] || "" }, { t: x.seller_name || "", c: "d" }, { t: x.branch_name || "" }, { t: x.reason || "" }
-    ], (x.status === "requested" && canRv) ? '<button type="button" class="mini" data-rvw="' + esc(x.return_id) + '" data-d="approve">تأیید</button><button type="button" class="mini" data-rvw="' + esc(x.return_id) + '" data-d="reject">رد</button>' : "")).join("")
+    ], (x.status === "requested" && canRv) ? '<button type="button" class="mini" data-rvw="' + esc(x.return_id) + '" data-d="approve"' + (/^تعویض/.test(x.reason || "") ? ' data-ex="1"' : "") + '>تأیید</button><button type="button" class="mini" data-rvw="' + esc(x.return_id) + '" data-d="reject">رد</button>' : "")).join("")
     : '<div class="sub">مرجوعی ثبت نشده است.</div>';
   html += acc("rt-" + O, "مرجوعی‌ها", rBody, { count: pend, hot: pend > 0, open: pend > 0 });
+  if (!fx.error && typeof v69FixHtml === "function") html += v69FixHtml(O, fx.data || [], canEd);   /* v69: درخواست‌های اصلاح */
   const ss = sl.data || [];
   ss.forEach(x => OPS[x.sale_id] = x);
   const sBody = sl.error ? '<div class="sub">خطا در خواندن فروش‌ها</div>' : ss.length ? ss.map(x =>
@@ -87,8 +89,11 @@ async function loadOps(m){
       { t: fdt(x.sold_at), c: "d" }, { t: x.seller_name || "" }, { t: x.branch_name || "" },
       { t: x.payment_method ? (PAY_FA[x.payment_method] || "") : "" }, { t: x.customer_name || "" },
       Number(x.refunded_minor) > 0 ? { t: "مرجوعی " + fmt(x.refunded_minor, "IRR"), c: "r" } : null,
-      x.invoice_no ? { t: "فاکتور " + Number(x.invoice_no).toLocaleString("fa-IR"), c: "i" } : null
-    ], '<button type="button" class="mini" data-inv="' + esc(x.sale_id) + '">فاکتور</button><button type="button" class="mini" data-ret="' + esc(x.sale_id) + '">مرجوعی</button>')).join("")
+      x.invoice_no ? { t: "فاکتور " + Number(x.invoice_no).toLocaleString("fa-IR"), c: "i" } : null,
+      x.edited_at ? { t: "ویرایش‌شده", c: "d" } : null,
+      Number(x.invoice_rev) > 0 ? { t: "اصلاحیه " + Number(x.invoice_rev).toLocaleString("fa-IR"), c: "i" } : null,
+      (x.edited_at && x.edit_reason) ? { t: "دلیل ویرایش: " + String(x.edit_reason).slice(0, 60), c: "d" } : null
+    ], '<button type="button" class="mini" data-inv="' + esc(x.sale_id) + '">فاکتور</button><button type="button" class="mini" data-ret="' + esc(x.sale_id) + '">مرجوعی</button>' + (canEd ? '<button type="button" class="mini" data-mge="' + esc(x.sale_id) + '">' + (x.invoice_no ? "فاکتور اصلاحی" : "ویرایش") + '</button>' : '<button type="button" class="mini" data-fxq="' + esc(x.sale_id) + '">درخواست اصلاح</button>') + (canRv ? '<button type="button" class="mini" data-xch="' + esc(x.sale_id) + '">تعویض</button>' : ""))).join("")
     : '<div class="sub">هنوز فروشی ثبت نشده است.</div>';
   html += acc("ops-" + O, "فروش‌های سازمان و فاکتور", sBody, { count: ss.length });
   if (isAdmin) {
@@ -109,7 +114,7 @@ async function openInvoice(saleId){
   const ref = Number(d.refunded_minor || 0);
   const ov = document.createElement("div"); ov.id = "inv-ov";
   ov.innerHTML = '<div class="noprint inv-bar"><button id="inv-print" class="btn" type="button">چاپ / ذخیره PDF</button><button id="inv-close" class="mini" type="button">بستن</button></div>' +
-    '<div class="inv"><h1>فاکتور فروش</h1><div class="hd"><div><b>' + esc(o.legal_name || o.name) + '</b><br>' + (o.economic_code ? 'کد اقتصادی: ' + esc(o.economic_code) + '<br>' : '') + (o.national_id ? 'شناسه ملی: ' + esc(o.national_id) + '<br>' : '') + (o.phone ? 'تلفن: ' + esc(o.phone) + '<br>' : '') + (o.address ? esc(o.address) : '') + '</div>' +
+    '<div class="inv"><h1>' + (Number(d.revision) > 0 ? "فاکتور اصلاحی" : "فاکتور فروش") + '</h1>' + (Number(d.revision) > 0 ? '<div class="inv-rev">اصلاحیه شماره ' + n(d.revision) + ' از فاکتور شماره ' + n(d.invoice_no) + (d.edited_at ? ' · ' + esc(new Date(d.edited_at).toLocaleDateString("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric" })) : '') + (d.edit_reason ? '<br>دلیل اصلاح: ' + esc(d.edit_reason) : '') + '<br>شماره‌ی فاکتور تغییر نمی‌کند؛ نسخه‌های قبلی در سابقه‌ی حسابرسی سازمان می‌ماند.</div>' : '') + '<div class="hd"><div><b>' + esc(o.legal_name || o.name) + '</b><br>' + (o.economic_code ? 'کد اقتصادی: ' + esc(o.economic_code) + '<br>' : '') + (o.national_id ? 'شناسه ملی: ' + esc(o.national_id) + '<br>' : '') + (o.phone ? 'تلفن: ' + esc(o.phone) + '<br>' : '') + (o.address ? esc(o.address) : '') + '</div>' +
     '<div>شماره فاکتور: <b>' + n(d.invoice_no) + '</b><br>تاریخ: ' + esc(dt) + (d.branch ? '<br>بخش: ' + esc(d.branch) : '') + (d.seller ? '<br>مشاور فروش: ' + esc(d.seller) : '') + '</div></div>' +
     '<div class="hd"><div>خریدار: <b>' + esc(d.customer_name || "مشتری گذری") + '</b>' + (d.customer_phone ? ' · ' + esc(d.customer_phone) : '') + '</div><div>روش پرداخت: ' + esc(PAY_FA[d.payment_method] || "—") + '</div></div>' +
     '<table><tr><th>#</th><th>شرح</th><th>تعداد</th><th>فی (ریال)</th><th>تخفیف</th><th>مالیات</th><th>جمع (ریال)</th></tr>' + rows + '</table>' +
@@ -129,7 +134,7 @@ $("org-list").addEventListener("click", async ev => {
     b.disabled = true;
     const r = await sb.rpc("review_return", { p_return_id: b.dataset.rvw, p_decision: b.dataset.d });
     if (r.error) { b.disabled = false; return say("خطا: " + rtErr(r.error)); }
-    say(b.dataset.d === "approve" ? "مرجوعی تأیید شد." : "مرجوعی رد شد.", "ok"); return loadOrg();
+    say(b.dataset.d === "approve" ? (b.dataset.ex ? "تعویض تأیید شد و فروش جدید ثبت شد." : "مرجوعی تأیید شد.") : (b.dataset.ex ? "تعویض رد شد." : "مرجوعی رد شد."), "ok"); return loadOrg();
   }
   if (b.dataset.prof) {
     const O = b.dataset.prof, g = k => ($("op-" + k + "-" + O).value || "");
@@ -372,7 +377,7 @@ $("tg-save").onclick = async () => {
 };
 
 async function loadList(){
-  const cols = "id,description,amount_minor,currency_code,sold_at,created_at,payment_method,customer_id";
+  const cols = "id,description,amount_minor,currency_code,sold_at,created_at,payment_method,customer_id,organization_id,membership_id,branch_id,is_temp_branch,home_branch_id,invoice_no,edited_at";
   const mids = (MY_ORGS || []).map(m => m.membership_id);
   const [pr, orr] = await Promise.all([
     sb.from("sales").select(cols).eq("workspace_type", "personal")

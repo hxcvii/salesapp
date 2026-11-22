@@ -1,0 +1,14 @@
+/* v69: تعویض کالا، درخواست اصلاح، فاکتور اصلاحی */
+.v69-more{font-weight:800;font-size:1.25rem;line-height:1;min-width:40px}
+.xc69 .sheet h3.xc-h{margin:16px 0 4px;font-size:.92rem}
+.xc69 .sheet label{display:block;margin:14px 0 4px;font-size:.82rem}
+.xc69 .sheet #xc-reason{width:100%;box-sizing:border-box}
+.xc-row{padding:10px 0;border-bottom:1px solid #e6eaf5}
+.xc-row .xc-n{width:100%;box-sizing:border-box}
+.xc-line{display:flex;gap:8px;margin-top:6px;align-items:center}
+.xc-line .xc-q{flex:none;width:72px;max-width:72px}
+.xc-line .xc-p{flex:1;min-width:0}
+.xc-line .xc-d{flex:none;min-width:44px;min-height:44px;padding:0}
+#xc-add{margin-top:10px;min-height:44px}
+.xc-sum{margin:14px 0;padding:10px 12px;border-radius:14px;background:#eef3fb;color:#16213a;font-size:.88rem;line-height:2}
+.inv .inv-rev{border:1px dashed #333;padding:6px 8px;margin:6px 0;font-size:12px;line-height:1.9}

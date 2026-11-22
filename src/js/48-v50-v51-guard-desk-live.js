@@ -8,7 +8,9 @@ const R = v => fa(Math.round(Number(v) || 0)) + " ریال";
 const E = s => esc(s);
 const dg = v => String(v == null ? "" : v).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/٫/g, ".").replace(/[,٬،\s]/g, "");
 const pc = (a, b) => b ? Math.round(a * 100 / b) : 0;
+const GERR = { code_used: "این کد برای فرد دیگری استفاده شده؛ کد دیگری بزن.", bad_code: "کد باید ۴ تا ۸ رقم و فقط عدد باشد.", bad_name: "اسم باید بین ۲ تا ۴۰ حرف باشد.", too_many: "حداکثر ۳۰ نفر حراست.", forbidden: "این کار فقط برای مدیر سازمان است.", auth: "دوباره وارد حساب شو.", bad_branch: "بخش درست نیست.", notfound: "این فرد پیدا نشد." };
 const ERR = e => {
+  if (e && e.gcode) return GERR[e.gcode] || "انجام نشد؛ کمی بعد دوباره امتحان کن.";
   const s = String((e && e.message) || e || "");
   if (/Not authorized/.test(s)) return "برای این کار دسترسی ندارید.";
   if (/Period not finished/.test(s)) return "این ماه هنوز تمام نشده؛ بعد از پایان ماه می‌شود آن را بست.";
@@ -21,6 +23,9 @@ const ERR = e => {
   if (/Invalid description/.test(s)) return "توضیح حادثه باید حداقل ۳ حرف باشد.";
   if (/Invalid photo/.test(s)) return "عکس خیلی بزرگ است یا فرمت درستی ندارد.";
   if (/Invalid tier/.test(s)) return "هر پله باید مبلغ و درصدی بین ۰ تا ۱۰۰ داشته باشد.";
+  if (/Door name used/.test(s)) return "این اسم برای درب دیگری استفاده شده.";
+  if (/Too many doors/.test(s)) return "حداکثر ۲۰ درب.";
+  if (/Door not found/.test(s)) return "این درب پیدا نشد.";
   return "خطا؛ کمی بعد دوباره امتحان کن.";
 };
 async function rpc(name, args){ const r = await sb.rpc(name, args || {}); if (r.error) throw r.error; return r.data; }
@@ -57,7 +62,7 @@ async function deviceCheck(b){
   try {
     if (!DEV_T || Date.now() - DEV_T > 60000) { const d = await rpc("my_gate_device"); DEV = d && d[0] || null; DEV_T = Date.now(); }
   } catch (e) { return; }
-  slot.innerHTML = DEV ? '<div class="glass panel"><div class="org-sub">میز حراست</div><div class="sub">این حساب میز حراست ' + E(DEV.branch_name || "همه‌ی بخش‌ها") + ' است. ثبت ورود و خروج و گزارش حادثه با کد خود حراست انجام می‌شود.</div><button type="button" class="btn" data-v50="gd-open">ورود به حالت حراست</button></div>' : "";
+  slot.innerHTML = DEV ? '<div class="glass panel"><div class="org-sub">میز حراست</div><div class="sub">این حساب میز حراست' + (DEV.branch_name ? ' ' + E(DEV.branch_name) : "") + ' است. ثبت ورود و خروج و گزارش حادثه با کد خود حراست انجام می‌شود.</div><button type="button" class="btn" data-v50="gd-open">ورود به حالت حراست</button></div>' : "";
 }
 function v50Render(){
   const b = box(); if (!b) return;
@@ -74,6 +79,7 @@ function v50Render(){
     if (fin) s += section("fn-" + O, "حسابداری: مغایرت‌گیری، بستن ماه، پورسانت پلکانی", finLoad, {}, m);
     if (mg) s += section("gt-" + O, "گزارش حراست و هشدارها", gateLoad, {}, m);
     if (mg) s += section("gi-" + O, "حوادث حراست", incLoad, {}, m);
+    if (adm) s += section("gv-" + O, "فاکتورهای ثبت‌شده توسط حراست (تطبیق با فروش)", gateInvLoad, {}, m);
     if (adm) s += section("ga-" + O, "مدیریت حراست (میز و افراد)", gateAdminLoad, {}, m);
     if (adm) s += section("au-" + O, "سابقه تغییرات فروش", auditLoad, {}, m);
     if (s) h += '<div class="glass panel org-card"><div class="oh"><div class="oh-av">' + E((m.organization_name || "؟").trim().charAt(0)) + '</div><div class="oh-b"><h2>' + E(m.organization_name) + '</h2><span class="rolechip">' + E(ROLE_FA[r] || r) + '</span></div></div>' + s + '</div>';
@@ -177,7 +183,7 @@ async function gateShow(el){
   if (c.o >= 10 && c.unk * 100 / c.o > 40) warns.push("برای ٪" + fa(pc(c.unk, c.o)) + " خروجی‌ها «خرید یا نخرید» ثبت نشده؛ از حراست بخواهید ثبت کنند.");
   if (n === 0 && c.i - c.o > 0) warns.push(fa(c.i - c.o) + " نفر طبق ثبت هنوز داخل فروشگاه هستند.");
   out.innerHTML = (warns.length ? warns.map(w => '<div class="v50-warn">⚠️ ' + E(w) + '</div>').join("") : (c.i + c.o ? '<div class="v50-ok">ناهنجاری‌ای دیده نشد.</div>' : "")) +
-    '<div class="v50-grid"><div><small>ورود</small><b>' + fa(c.i) + '</b></div><div><small>خروج</small><b>' + fa(c.o) + '</b></div><div><small>خریدار از بین خروجی‌ها</small><b>٪' + fa(c.conv) + '</b></div><div><small>میانگین قلم هر خرید</small><b>' + fa(bought ? Math.round(items * 10 / bought) / 10 : 0) + '</b></div></div>' +
+    '<div class="v50-grid"><div><small>ورود</small><b>' + fa(c.i) + '</b></div><div><small>خروج</small><b>' + fa(c.o) + '</b></div><div><small>خریدار از بین خروجی‌ها</small><b>٪' + fa(c.conv) + '</b></div><div><small>میانگین قلم هر خرید</small><b>' + (items > 0 && bought ? fa(Math.round(items * 10 / bought) / 10) : "—") + '</b></div></div>' +
     (c.i + c.o ? '<div class="org-sub">ورودی ساعت‌به‌ساعت</div><div class="hz-ch">' + (function(){ let lo = 24, hi = -1; hrs.forEach(h => { if (+h["in"] > 0) { lo = Math.min(lo, +h.h); hi = Math.max(hi, +h.h); } }); if (hi < 0) { lo = 9; hi = 21; } const m = {}; hrs.forEach(h => m[+h.h] = +h["in"]); let s = ""; for (let i = lo; i <= hi; i++) s += '<div class="' + (peak && m[i] === peak ? "hz-pk" : "") + '"><span class="t"><i style="height:' + (peak ? Math.max(2, pc(m[i] || 0, peak)) : 2) + '%"></i></span>' + fa(i) + '</div>'; return s; })() + '</div>' +
     '<div class="org-sub">آقا و خانم</div><div class="hz-bar"><i style="width:' + mp + '%"></i></div><div class="sub">آقا ٪' + fa(c.i ? mp : 0) + ' · خانم ٪' + fa(c.i ? 100 - mp : 0) + '</div>' +
     '<div class="org-sub">چرا نخریدند؟</div>' + ((d.reasons || []).length ? d.reasons.map(r => '<div class="v50-row"><span>' + E(REASON[r.reason] || r.reason) + '</span><b>' + fa(r.n) + '</b></div>').join("") : '<div class="sub">دلیلی ثبت نشده.</div>') +
@@ -206,15 +212,47 @@ async function incLoad(el){
 }
 
 /* ---------- ۶) مدیریت حراست (مدیر سازمان) ---------- */
+async function gateInvLoad(el){
+  const L = (await rpc("gate_invoice_checks", { p_org: el.dataset.org, p_limit: 50 })) || [];
+  if (!L.length) { el.innerHTML = '<div class="sub">هنوز حراست شماره یا مبلغ فاکتوری ثبت نکرده. اگر فروشگاهتان این را می‌خواهد، از «مدیریت حراست» روشنش کن.</div>'; return; }
+  const st = x => x.invoice_no == null ? '<span class="v50-tag">—</span>' : x.invoice_found === false ? '<span class="v50-tag high">فاکتور در فروش‌ها نیست</span>' : x.invoice_match === false ? '<span class="v50-tag high">مبلغ فروش: ' + R(x.sale_amount_minor) + '</span>' : x.invoice_match === true ? '<span class="v50-tag">مطابق ✓</span>' : '<span class="v50-tag">فاکتور هست ✓</span>';
+  const bad = L.filter(x => x.invoice_found === false || x.invoice_match === false).length;
+  el.innerHTML = (bad ? '<div class="v50-warn">⚠️ ' + fa(bad) + ' مورد از ' + fa(L.length) + ' ثبت اخیر با فروش‌ها نمی‌خواند.</div>' : '<div class="v50-ok">همه‌ی ' + fa(L.length) + ' ثبت اخیر مشکلی ندارند.</div>') +
+    '<div class="rep-wrap"><table class="rep-t"><thead><tr><th>زمان</th><th>فاکتور</th><th>مبلغ حراست</th><th>قلم</th><th>حراست</th><th>وضعیت</th></tr></thead><tbody>' +
+    L.map(x => '<tr><td>' + E(dtf(x.occurred_at)) + '</td><td>' + (x.invoice_no == null ? "—" : fd(x.invoice_no)) + '</td><td>' + (x.invoice_amount_minor == null ? "—" : R(x.invoice_amount_minor)) + '</td><td>' + (x.items_count ? fa(x.items_count) : "—") + '</td><td>' + E(x.guard_name || "") + (x.door_name ? '<br><small class="v50-sm">' + E(x.door_name) + '</small>' : "") + '</td><td>' + st(x) + '</td></tr>').join("") + '</tbody></table></div>' +
+    '<div class="v50-sm" style="margin-top:8px"><button type="button" class="mini" data-v50="refresh">تازه‌سازی</button></div>';
+}
+async function gadm(body){
+  const r = await sb.functions.invoke("guard-admin", { body: body }); let d = r.data;
+  if (r.error && r.error.context && r.error.context.json) { try { d = await r.error.context.json(); } catch (e) {} }
+  if (!d || !d.ok) { const e = new Error((d && d.error) || "server"); e.gcode = (d && d.error) || "server"; throw e; }
+  return d;
+}
 async function gateAdminLoad(el){
-  const O = el.dataset.org, [dev, gd, mem, B] = await Promise.all([rpc("gate_list_devices", { p_org: O }), rpc("gate_list_guards", { p_org: O }), rpc("list_organization_members", { p_organization_id: O }), branchesOf(O)]);
-  const sellers = (mem || []).filter(x => x.role === "seller" && x.status === "approved");
-  el.innerHTML = '<div class="sub">«میز حراست» یک حساب مشاور فروش است که فقط برای شمارش دم در استفاده می‌شود. افراد حراست با اسم و کد ۴ رقمی روی همان میز وارد می‌شوند و ثبت‌ها به این گزارش‌ها می‌رسد.</div>' +
-    '<div class="org-sub">میزهای حراست</div>' + ((dev && dev.length) ? dev.map(x => '<div class="v50-row"><span>' + E(x.full_name || "بدون نام") + '<br><small class="v50-sm">' + E(x.branch_name || "همه‌ی بخش‌ها") + '</small></span><button type="button" class="mini" data-v50="devoff" data-id="' + E(x.membership_id) + '">حذف میز</button></div>').join("") : '<div class="sub">هنوز میزی تعریف نشده.</div>') +
-    '<div class="v50-ctl"><select class="v50-ds">' + sellers.map(x => '<option value="' + E(x.membership_id) + '">' + E(x.full_name || "بدون نام") + '</option>').join("") + '</select><select class="v50-db"><option value="">همه‌ی بخش‌ها</option>' + B.map(b => '<option value="' + E(b.id) + '">' + E(b.name) + '</option>').join("") + '</select><button type="button" class="mini" data-v50="devon">افزودن میز</button></div>' +
-    (sellers.length ? "" : '<div class="sub">اول یک مشاور فروش تأییدشده لازم است (بهتر است حساب جدا برای میز حراست بسازی).</div>') +
-    '<div class="org-sub">افراد حراست</div>' + ((gd && gd.length) ? gd.map(g => '<div class="v50-row"><span>' + E(g.name) + (g.is_active ? "" : ' <span class="v50-tag">غیرفعال</span>') + (g.locked ? ' <span class="v50-tag high">قفل موقت</span>' : "") + '</span><span><button type="button" class="mini" data-v50="gedit" data-id="' + E(g.id) + '" data-n="' + E(g.name) + '" data-a="' + (g.is_active ? 1 : 0) + '">ویرایش</button></span></div>').join("") : '<div class="sub">هنوز کسی اضافه نشده.</div>') +
-    '<div class="row2"><input class="v50-gn" maxlength="40" placeholder="اسم (مثلاً آقای احمدی)"><input class="ltr v50-gp" inputmode="numeric" maxlength="4" placeholder="کد ۴ رقمی"></div><button type="button" class="btn" style="margin-top:8px" data-v50="gadd">افزودن به حراست</button>' + legacyBlock(B);
+  const O = el.dataset.org, [dev, gd, B, dr, cfg] = await Promise.all([rpc("gate_list_devices", { p_org: O }), rpc("gate_guard_list", { p_org: O }), branchesOf(O), rpc("gate_door_list", { p_org: O }), rpc("gate_settings_get", { p_org: O }).catch(() => null)]);
+  const org = (MY_ORGS || []).find(x => x.organization_id === O) || {}, code = org.invite_code || "";
+  const hid = new Set((gd || []).map(g => g.membership_id).filter(Boolean)), olds = (dev || []).filter(x => !hid.has(x.membership_id));
+  const D = dr || [];
+  /* v67: حراست پشت «درب» است نه «بخش». هر سازمان درب‌های خودش را اضافه یا کم می‌کند (فروشگاه: ۲ درب). */
+  const doorSel = D.length ? '<div class="v50-ctl"><select class="v50-gb" aria-label="درب"><option value="">همه‌ی درب‌ها</option>' + D.map(d => '<option value="' + E(d.id) + '">' + E(d.name) + '</option>').join("") + '</select></div>' : "";
+  /* v68: مدیر تعیین می‌کند حراست هنگام خروجِ خریدار چه چیزهایی را ثبت کند */
+  const cf = cfg ? { items: cfg.items !== false, invoice_no: !!cfg.invoice_no, invoice_amount: !!cfg.invoice_amount } : null;
+  const cfw = (k, t, sub) => '<label class="g63-sw"><span>' + t + '<small>' + sub + '</small></span><input type="checkbox" data-v50cf="' + k + '"' + (cf[k] ? " checked" : "") + '></label>';
+  const cfgHtml = cf ? '<div class="org-sub">اطلاعات ثبت خروجِ خریدار (تعیین توسط مدیریت)</div><div class="sub">وقتی حراست «خریدار» را ثبت می‌کند فقط موارد روشن را وارد می‌کند. هر فروشگاه همان مواردی را روشن کند که حراستش واقعاً کنترل می‌کند؛ اگر همه خاموش باشد فقط ورود، خروج و خرید/نخرید ثبت می‌شود.</div>' +
+    cfw("items", "تعداد اقلام", "تعداد قلم‌های خریدشده") + cfw("invoice_no", "شماره فاکتور", "اجباری برای هر خریدار؛ با فروش‌های ثبت‌شده تطبیق داده می‌شود") + cfw("invoice_amount", "مبلغ فاکتور", "اجباری برای هر خریدار؛ با مبلغ فروش مقایسه می‌شود") +
+    '<button type="button" class="btn" style="margin-top:8px" data-v50="cfgsave">ذخیره‌ی تنظیمات</button>' : "";
+  const doorsHtml = '<div class="org-sub">درب‌های حراست</div>' +
+    (D.length ? D.map(d => '<div class="v50-row"><span><b>' + E(d.name) + '</b><br><small class="v50-sm">' + (d.guard_count ? fa(d.guard_count) + " نفر حراست" : "کسی به این درب وصل نیست") + '</small></span><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="mini" data-v50="drname" data-id="' + E(d.id) + '" data-n="' + E(d.name) + '">تغییر نام</button><button type="button" class="mini" data-v50="drdel" data-id="' + E(d.id) + '" data-n="' + E(d.name) + '">حذف</button></span></div>').join("")
+      : '<div class="sub">هنوز دربی تعریف نشده. هر تعداد درب که سازمان دارد اضافه کن (مثلاً «درب اصلی» و «درب پارکینگ»).</div>') +
+    '<div class="row2" style="margin-top:8px"><input class="v50-dn" maxlength="40" autocomplete="off" placeholder="اسم درب (مثلاً درب اصلی)"><button type="button" class="mini" data-v50="dradd">افزودن درب</button></div>';
+  el.innerHTML = '<div class="sub">برای هر نفر حراست یک اسم و کد ۴ تا ۸ رقمی بساز و درب او را مشخص کن. او با «کد سازمان» و «کد شخصی» از تب «حراست» در صفحه‌ی ورود اپ (روی هر گوشی) وارد می‌شود و فقط میز حراست را می‌بیند؛ ایمیل و شماره لازم نیست.</div>' +
+    '<div class="org-sub">کد سازمان (به حراست بده)</div><div class="code-row"><div class="code-box">' + E(code) + '</div><button type="button" class="mini" data-v50="gcopy" data-code="' + E(code) + '">کپی</button></div>' +
+    cfgHtml + doorsHtml +
+    '<div class="org-sub">افراد حراست</div>' + ((gd && gd.length) ? gd.map(g => '<div class="v50-row" style="display:block"><span><b>' + E(g.name) + '</b>' + (g.is_active ? "" : ' <span class="v50-tag">غیرفعال</span>') + (g.locked ? ' <span class="v50-tag high">قفل موقت</span>' : "") + (g.has_login ? "" : ' <span class="v50-tag">قدیمی؛ بدون ورود با کد</span>') + '<br><small class="v50-sm">' + E(g.door_name || "همه‌ی درب‌ها") + '</small></span>' +
+      (g.has_login ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button type="button" class="mini" data-v50="gcode" data-id="' + E(g.id) + '" data-n="' + E(g.name) + '">تغییر کد</button><button type="button" class="mini" data-v50="gname" data-id="' + E(g.id) + '" data-n="' + E(g.name) + '">تغییر نام</button><button type="button" class="mini" data-v50="gbr" data-id="' + E(g.id) + '" data-n="' + E(g.name) + '">درب</button><button type="button" class="mini" data-v50="gact" data-id="' + E(g.id) + '" data-n="' + E(g.name) + '" data-on="' + (g.is_active ? 0 : 1) + '">' + (g.is_active ? "غیرفعال" : "فعال‌سازی") + '</button></div>' : "") + '</div>').join("") : '<div class="sub">هنوز کسی اضافه نشده.</div>') +
+    '<div class="org-sub">افزودن فرد حراست</div><div class="row2"><input class="v50-gn" maxlength="40" autocomplete="off" placeholder="اسم (مثلاً آقای احمدی)"><input class="ltr v50-gp" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="کد ۴ تا ۸ رقم"></div>' +
+    doorSel + '<button type="button" class="btn" style="margin-top:8px" data-v50="gadd">ساخت</button>' +
+    (olds.length ? '<div class="org-sub">میزهای قدیمی (حساب مشاور فروش)</div>' + olds.map(x => '<div class="v50-row"><span>' + E(x.full_name || "بدون نام") + '<br><small class="v50-sm">' + E(x.branch_name || "بدون بخش") + '</small></span><button type="button" class="mini" data-v50="devoff" data-id="' + E(x.membership_id) + '">حذف میز</button></div>').join("") : "") + legacyBlock(B);
 }
 /* ---------- انتقال سابقه‌ی قدیمی حراست (ذخیره‌شده روی همین گوشی) به سرور ---------- */
 const LRS = { "سایز نبود": "size", "گران بود": "price", "فقط دیدن": "looking" };
@@ -232,11 +270,11 @@ function legacyBlock(B){
   const ts = L.map(e => e.t), a = new Date(Math.min.apply(null, ts)), z = new Date(Math.max.apply(null, ts));
   let done = 0; try { done = +localStorage.getItem("hz_mig") || 0; } catch (e) {}
   return '<div class="org-sub">انتقال سابقه‌ی قدیمی حراست این گوشی</div><div class="sub">روی این گوشی ' + fa(L.length) + ' ثبت قدیمی هست (از ' + E(repJ(a)) + ' تا ' + E(repJ(z)) + ') که فقط روی همین گوشی ذخیره شده. با انتقال، در گزارش‌های سروری هم دیده می‌شود. چند بار زدن دکمه ثبت تکراری نمی‌سازد.</div>' +
-    '<div class="v50-ctl"><select class="v50-lb"><option value="">همه‌ی بخش‌ها</option>' + (B || []).map(x => '<option value="' + E(x.id) + '">' + E(x.name) + '</option>').join("") + '</select><button type="button" class="mini" data-v50="legacy-go">انتقال به سرور</button></div>' +
+    '<div class="v50-ctl"><button type="button" class="mini" data-v50="legacy-go">انتقال به سرور</button></div>' +
     (done ? '<div class="sub">آخرین انتقال کامل: ' + E(dtf(done)) + '</div><button type="button" class="mini" data-v50="legacy-clear">پاک کردن سابقه‌ی قدیمی این گوشی</button>' : "");
 }
 async function legacyGo(el){
-  const L = legacyLog(), O = el.dataset.org, br = el.querySelector(".v50-lb").value || null;
+  const L = legacyLog(), O = el.dataset.org, br = null;   /* v67: حراست فقط پشت درب است؛ بخش ندارد */
   if (!L.length) return say("سابقه‌ای روی این گوشی نیست.");
   const rows = [];
   for (const e of L) rows.push({ cid: await legacyCid(e), at: new Date(e.t).toISOString(), type: e.k, gender: e.g, name: e.u || "", bought: e.k === "out" ? (e.b === 1 ? true : e.b === 0 ? false : "") : "", items: e.n || "", reason: LRS[e.r] || "" });
@@ -293,17 +331,55 @@ document.addEventListener("click", async ev => {
       try { const x = JSON.parse(localStorage.getItem("hz_v1") || "{}"); x.log = []; localStorage.setItem("hz_v1", JSON.stringify(x)); localStorage.removeItem("hz_mig"); } catch (e) { return say("پاک نشد."); }
       sayOk("پاک شد."); setTimeout(() => location.reload(), 600); return;
     }
+    else if (a === "gcopy") { try { await navigator.clipboard.writeText(b.dataset.code); sayOk("کد سازمان کپی شد."); } catch (e) { say("کپی نشد؛ کد را با انگشت نگه دار و کپی کن."); } }
     else if (a === "gadd") {
-      const n = el.querySelector(".v50-gn").value.trim(), p = dg(el.querySelector(".v50-gp").value);
-      if (n.length < 2) return say("اسم را بنویس."); if (!/^\d{4}$/.test(p)) return say("کد باید ۴ رقم باشد.");
-      await rpc("gate_save_guard", { p_org: el.dataset.org, p_guard_id: null, p_name: n, p_pin: p, p_active: true }); sayOk("اضافه شد."); await reload();
+      const n = el.querySelector(".v50-gn").value.trim(), p = dg(el.querySelector(".v50-gp").value), bs = el.querySelector(".v50-gb");
+      if (n.length < 2) return say("اسم را بنویس."); if (!/^\d{4,8}$/.test(p)) return say("کد باید ۴ تا ۸ رقم و فقط عدد باشد.");
+      const cr = await gadm({ action: "create", org: el.dataset.org, name: n, code: p, branch: null }), door = bs && bs.value || null;
+      if (door) {   /* v67: درب را بعد از ساخت وصل می‌کنیم (edge function فقط بخش می‌شناسد) */
+        let gid = cr.guard_id || (cr.guard && cr.guard.id) || null;
+        if (!gid) { const l = await rpc("gate_guard_list", { p_org: el.dataset.org }); const m = (l || []).filter(x => x.name === n); gid = m.length ? m[m.length - 1].id : null; }
+        if (gid) await rpc("gate_guard_set_door", { p_org: el.dataset.org, p_guard: gid, p_door: door });
+      }
+      sayOk("ساخته شد. «کد سازمان» و «کد شخصی» را به او بده."); await reload();
     }
-    else if (a === "gedit") {
+    else if (a === "gcode") {
+      const p = dg(await UI.prompt("کد جدید ۴ تا ۸ رقمی برای «" + b.dataset.n + "»", "") || ""); if (!p) return;
+      if (!/^\d{4,8}$/.test(p)) return say("کد باید ۴ تا ۸ رقم و فقط عدد باشد.");
+      await gadm({ action: "update", org: el.dataset.org, guard: b.dataset.id, code: p }); sayOk("کد جدید ذخیره شد."); await reload();
+    }
+    else if (a === "gname") {
       const n = await UI.prompt("اسم", b.dataset.n); if (n === null) return;
-      const p = await UI.prompt("کد جدید ۴ رقمی (برای بدون تغییر، خالی بگذار)", ""); if (p === null) return;
-      const pin = dg(p) || null; if (pin && !/^\d{4}$/.test(pin)) return say("کد باید ۴ رقم باشد.");
-      const act0 = await UI.choose("وضعیت این فرد", "این فرد فعال باشد؟", [{ k: "on", t: "فعال" }, { k: "off", t: "غیرفعال", d: 1 }, { k: "x", t: "انصراف", g: 1 }]); if (act0 !== "on" && act0 !== "off") return; const act = act0 === "on";
-      await rpc("gate_save_guard", { p_org: el.dataset.org, p_guard_id: b.dataset.id, p_name: n.trim(), p_pin: pin, p_active: act }); sayOk("ذخیره شد."); await reload();
+      if (n.trim().length < 2) return say("اسم باید حداقل ۲ حرف باشد.");
+      await gadm({ action: "update", org: el.dataset.org, guard: b.dataset.id, name: n.trim() }); sayOk("ذخیره شد."); await reload();
+    }
+    else if (a === "gact") {
+      const on = b.dataset.on === "1";
+      if (!on && !await UI.confirm("«" + b.dataset.n + "» غیرفعال شود؟ دیگر نمی‌تواند وارد شود (ثبت‌های قبلی می‌ماند).", { danger: true })) return;
+      await gadm({ action: "update", org: el.dataset.org, guard: b.dataset.id, active: on }); sayOk(on ? "فعال شد." : "غیرفعال شد."); await reload();
+    }
+    else if (a === "gbr") {
+      const DD = await rpc("gate_door_list", { p_org: el.dataset.org });
+      const k = await UI.choose("درب «" + b.dataset.n + "»", "این فرد پشت کدام درب است؟", [{ k: "all", t: "همه‌ی درب‌ها" }].concat((DD || []).map(x => ({ k: "d:" + x.id, t: x.name }))).concat([{ k: "x", t: "انصراف", g: 1 }]));
+      if (!k || k === "x") return;
+      await rpc("gate_guard_set_door", { p_org: el.dataset.org, p_guard: b.dataset.id, p_door: k === "all" ? null : k.slice(2) }); sayOk("ذخیره شد."); await reload();
+    }
+    else if (a === "dradd") {
+      const n = el.querySelector(".v50-dn").value.trim(); if (!n) return say("اسم درب را بنویس.");
+      await rpc("gate_door_save", { p_org: el.dataset.org, p_door: null, p_name: n }); sayOk("درب اضافه شد."); await reload();
+    }
+    else if (a === "drname") {
+      const n = await UI.prompt("اسم درب", b.dataset.n); if (n === null) return; if (!n.trim()) return say("اسم درب را بنویس.");
+      await rpc("gate_door_save", { p_org: el.dataset.org, p_door: b.dataset.id, p_name: n.trim() }); sayOk("ذخیره شد."); await reload();
+    }
+    else if (a === "drdel") {
+      if (!await UI.confirm("درب «" + b.dataset.n + "» حذف شود؟ افرادی که به آن وصل‌اند «همه‌ی درب‌ها» می‌شوند و ثبت‌های قبلی می‌ماند.", { danger: true })) return;
+      await rpc("gate_door_delete", { p_org: el.dataset.org, p_door: b.dataset.id }); sayOk("درب حذف شد."); await reload();
+    }
+    else if (a === "cfgsave") {
+      const g = k => { const c = el.querySelector('[data-v50cf="' + k + '"]'); return !!(c && c.checked); };
+      await rpc("gate_settings_set", { p_org: el.dataset.org, p_items: g("items"), p_invoice_no: g("invoice_no"), p_invoice_amount: g("invoice_amount") });
+      sayOk("ذخیره شد. حداکثر تا یک دقیقه‌ی دیگر روی میزهای حراست اعمال می‌شود."); await reload();
     }
     else if (a === "gd-open") { if (DEV) gdOpen(); }
   } catch (e) { say(ERR(e)); }
@@ -323,7 +399,25 @@ document.addEventListener("click", async ev => {
 
 /* ---------- ۷) میز حراست روی سرور (برای حساب مشاور فروش که «میز» شده) ---------- */
 const GK = () => "gd_q_" + (USER ? USER.id : "x"), GS = "gd_sess";
+let ME = null;
 const G = { org: null, view: "pick", guards: [], guard: null, pin: "", live: null, recent: [], sheet: null, busy: false, msg: "" };
+/* v68: مدیریت تعیین می‌کند حراست هنگام خروجِ خریدار چه چیزی وارد کند (تعداد اقلام / شماره فاکتور / مبلغ فاکتور). سرور: gate_settings_get/set */
+const CFGD = { items: true, invoice_no: false, invoice_amount: false };
+let CFG = Object.assign({}, CFGD), CFG_T = 0;
+const CFGK = () => "gd_cfg_" + (G.org || "x");
+function cfgLoad(){
+  try { const c = JSON.parse(localStorage.getItem(CFGK()) || "null"); if (c) CFG = Object.assign({}, CFGD, c); } catch (e) {}
+  try { G.unit = localStorage.getItem("gd_unit") === "IRR" ? "IRR" : "IRT"; } catch (e) { G.unit = "IRT"; }
+}
+async function cfgFetch(force){
+  if (!force && Date.now() - CFG_T < 60000) return; CFG_T = Date.now();
+  try {
+    const c = await rpc("gate_settings_get", { p_org: G.org });
+    if (c) { CFG = { items: c.items !== false, invoice_no: !!c.invoice_no, invoice_amount: !!c.invoice_amount }; try { localStorage.setItem(CFGK(), JSON.stringify(CFG)); } catch (e) {} }
+  } catch (e) {}
+}
+const needForm = () => CFG.items || CFG.invoice_no || CFG.invoice_amount;
+const fd = v => String(v == null ? "" : v).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
 const gq = () => { try { return JSON.parse(localStorage.getItem(GK()) || "[]"); } catch (e) { return []; } };
 const gqs = q => { try { localStorage.setItem(GK(), JSON.stringify(q)); } catch (e) {} };
 const gov = () => { let o = $("gd-ov"); if (!o) { o = document.createElement("div"); o.id = "gd-ov"; o.className = "hz-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); document.body.appendChild(o); } return o; };
@@ -335,6 +429,14 @@ function counts(){
   return c;
 }
 const insideM = c => Math.max(0, c.im - c.om), insideF = c => Math.max(0, c.iff - c.of);
+function yesForm(){
+  const s = G.sheet, u = G.unit || "IRT";
+  let f = '<div class="hz-buy gd-sheet"><b>' + (s.mark ? "اطلاعات خرید" : "اطلاعات خرید (" + (s.g === "m" ? "آقا" : "خانم") + ")") + '</b>';
+  if (CFG.invoice_no) f += '<label class="gd-f"><span>شماره فاکتور</span><input class="gd-in ltr" data-gdf="no" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="فقط عدد" value="' + E(s.no || "") + '"></label>';
+  if (CFG.invoice_amount) f += '<label class="gd-f"><span>مبلغ فاکتور</span><input class="gd-in ltr" data-gdf="amt" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="مبلغ" value="' + E(s.amt || "") + '"></label><div class="gd-u" role="group" aria-label="واحد مبلغ">' + [["IRT", "تومان"], ["IRR", "ریال"]].map(x => '<button type="button" data-gd="unit" data-u="' + x[0] + '" class="' + (u === x[0] ? "on" : "") + '">' + x[1] + '</button>').join("") + '</div>';
+  if (CFG.items) f += '<div class="gd-f"><span>تعداد قلم</span><div class="hz-st"><button type="button" data-gd="dec">−</button><b>' + fa(s.n) + '</b><button type="button" data-gd="inc">+</button></div></div>';
+  return f + '<button type="button" class="hz-ok" data-gd="ok">ثبت</button><button type="button" class="hz-link" data-gd="sx">انصراف</button></div>';
+}
 function gdPaint(){
   const o = gov(), app = document.querySelector(".app"); if (app) app.inert = true;
   o.className = "hz-ov"; const q = gq();
@@ -352,13 +454,13 @@ function gdPaint(){
     [["in", "m", "ورود آقا"], ["in", "f", "ورود خانم"], ["out", "m", "خروج آقا"], ["out", "f", "خروج خانم"]].map(a => '<button type="button" class="hz-b ' + a[0] + '" data-gd="tap" data-k="' + a[0] + '" data-g="' + a[1] + '">' + a[2] + '</button>').join("") + '</div>' +
     (rush() ? '<div class="hz-mult" role="group" aria-label="تعداد در هر ثبت"><span>تعداد:</span>' + [1, 2, 3, 4, 5].map(n => '<button type="button" data-gd="mult" data-n="' + n + '" class="' + ((G.mult || 1) === n ? 'on' : '') + '">' + fa(n) + '</button>').join("") + '</div>' : "");
   if (G.sheet && G.sheet.s === "ask") h += '<div class="hz-buy gd-sheet"><b>خرید کرد؟ (' + (G.sheet.g === "m" ? "آقا" : "خانم") + ')</b><div class="hz-yn"><button type="button" class="hz-y" data-gd="yes">بله</button><button type="button" data-gd="no">نه</button></div><button type="button" class="hz-link" data-gd="unk">نمی‌دانم / ثبت بدون پاسخ</button></div>';
-  else if (G.sheet && G.sheet.s === "yes") h += '<div class="hz-buy gd-sheet"><b>تعداد قلم</b><div class="hz-st"><button type="button" data-gd="dec">−</button><b>' + fa(G.sheet.n) + '</b><button type="button" data-gd="inc">+</button></div><button type="button" class="hz-ok" data-gd="ok">ثبت</button></div>';
+  else if (G.sheet && G.sheet.s === "yes") h += yesForm();
   else if (G.sheet && G.sheet.s === "why") h += '<div class="hz-buy gd-sheet"><b>دلیل نخریدن</b><div class="hz-rs">' + ["size", "price", "notfound", "looking", "other"].map(r => '<button type="button" data-gd="why" data-r="' + r + '">' + REASON[r] + '</button>').join("") + '</div><button type="button" class="hz-link" data-gd="skip">بدون دلیل</button></div>';
   else if (G.sheet && G.sheet.s === "inc") h += '<div class="hz-buy gd-sheet"><b>ثبت حادثه</b>' + incForm(false) + '<button type="button" class="hz-link" data-gd="incx">انصراف</button></div>';
-  const rc = G.recent.slice(0, 6).map(e => { const can = e.id && Date.now() - e.t < 14 * 6e4, un = !e.id, ask = e.type === "out" && e.bought == null; return '<div class="hz-gl"><span>' + (e.type === "in" ? "ورود" : "خروج") + " " + (e.gender === "m" ? "آقا" : "خانم") + (e.type === "out" ? (e.bought === true ? " · خرید" + (e.items ? " (" + fa(e.items) + " قلم)" : "") : e.bought === false ? " · بدون خرید" : "") : "") + (un ? " · در انتظار" : "") + '</span><span><small>' + tmf(e.t) + '</small>' + (ask && (can || un) ? '<button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="1">خرید</button><button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="0">نخرید</button>' : "") + (can || un ? '<button type="button" class="mini" data-gd="void" data-c="' + E(e.cid) + '">برگردان</button>' : "") + '</span></div>'; }).join("");
+  const rc = G.recent.slice(0, 6).map(e => { const can = e.id && Date.now() - e.t < 14 * 6e4, un = !e.id, ask = e.type === "out" && e.bought == null; return '<div class="hz-gl"><span>' + (e.type === "in" ? "ورود" : "خروج") + " " + (e.gender === "m" ? "آقا" : "خانم") + (e.type === "out" ? (e.bought === true ? " · خرید" + (e.items ? " (" + fa(e.items) + " قلم)" : "") + (e.invoice_no ? " · فاکتور " + fd(e.invoice_no) : "") : e.bought === false ? " · بدون خرید" : "") : "") + (un ? " · در انتظار" : "") + '</span><span><small>' + tmf(e.t) + '</small>' + (ask && (can || un) ? '<button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="1">خرید</button><button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="0">نخرید</button>' : "") + (can || un ? '<button type="button" class="mini" data-gd="void" data-c="' + E(e.cid) + '">برگردان</button>' : "") + '</span></div>'; }).join("");
   o.innerHTML = h + (rc ? '<div class="hz-rec">' + rc + '</div>' : "") + '<button type="button" class="hz-link" data-gd="inc">⚠️ گزارش حادثه</button></div>';
 }
-async function gdLive(){ try { G.live = await rpc("gate_live", { p_org: G.org }); } catch (e) {} if ($("gd-ov") && G.view === "desk") gdPaint(); }
+async function gdLive(){ try { G.live = await rpc("gate_live", { p_org: G.org }); } catch (e) {} await cfgFetch(); if ($("gd-ov") && G.view === "desk") gdPaint(); }
 async function gdFlush(){
   if (G.busy || !G.guard && !gq().length) return; G.busy = true;
   try {
@@ -366,7 +468,7 @@ async function gdFlush(){
     while (q.length) {
       const e = q[0];
       try {
-        const id = await rpc("gate_add_event", { p_org: G.org, p_guard: e.guard, p_event: { client_id: e.cid, type: e.type, gender: e.gender, at: new Date(e.t).toISOString(), bought: e.bought == null ? "" : e.bought, items: e.items || "", reason: e.reason || "" } });
+        const id = await rpc("gate_add_event", { p_org: G.org, p_guard: e.guard, p_event: { client_id: e.cid, type: e.type, gender: e.gender, at: new Date(e.t).toISOString(), bought: e.bought == null ? "" : e.bought, items: e.items != null ? e.items : "", reason: e.reason || "", invoice_no: e.invoice_no || "", invoice_amount: e.invoice_amount || "" } });
         const r = G.recent.find(x => x.cid === e.cid); if (r) r.id = id;
       } catch (er) { if (!(er && er.code)) break; gtoast("یک ثبت رد شد و حذف شد."); }
       q = gq().filter(x => x.cid !== e.cid); gqs(q); q = gq();
@@ -386,7 +488,8 @@ function gdAdd(type, gender, extra){
   gdPaint(); gdFlush();
 }
 async function gdOpen(){
-  if (!DEV) return; G.org = DEV.organization_id; G.msg = ""; G.sheet = null;
+  if (!DEV) return; G.org = DEV.organization_id; G.msg = ""; G.sheet = null; cfgLoad();
+  if (ME && ME.organization_id === G.org) { if (!ME.is_active) { gdForceOut(); return; } G.guard = { id: ME.id, name: ME.name }; G.view = "desk"; G.guards = []; gdPaint(); gdLive(); gdFlush(); return; }
   try { const s = JSON.parse(sessionStorage.getItem(GS) || "null"); if (s && s.org === G.org) { G.guard = s.guard; G.view = "desk"; } else G.view = "pick"; } catch (e) { G.view = "pick"; }
   try { G.guards = ((await rpc("gate_list_guards", { p_org: G.org })) || []).filter(g => g.is_active); try { localStorage.setItem("gd_g_" + G.org, JSON.stringify(G.guards)); } catch (e) {} } catch (e) { try { G.guards = JSON.parse(localStorage.getItem("gd_g_" + G.org) || "[]"); } catch (x) { G.guards = []; } G.msg = G.guards.length ? "" : "اتصال برقرار نشد."; }
   gdPaint(); gdLive(); gdFlush();
@@ -409,7 +512,7 @@ document.addEventListener("click", async ev => {
   else if (a === "pick") { G.guard = { id: b.dataset.id, name: b.dataset.n }; G.pin = ""; G.msg = ""; G.view = "pin"; gdPaint(); }
   else if (a === "back") { G.view = "pick"; G.pin = ""; G.msg = ""; gdPaint(); }
   else if (a === "key") { const k = b.dataset.k; if (k === "⌫") G.pin = G.pin.slice(0, -1); else if (G.pin.length < 4) G.pin += k; if (navigator.vibrate) navigator.vibrate(8); gdPaint(); if (G.pin.length === 4) gdPin(); }
-  else if (a === "logout") { await gdFlush(); try { sessionStorage.removeItem(GS); } catch (e) {} G.guard = null; G.view = "pick"; G.sheet = null; G.msg = ""; try { G.guards = ((await rpc("gate_list_guards", { p_org: G.org })) || []).filter(g => g.is_active); } catch (e) {} gdPaint(); }
+  else if (a === "logout") { if (ME) return gdAcct(); await gdFlush(); try { sessionStorage.removeItem(GS); } catch (e) {} G.guard = null; G.view = "pick"; G.sheet = null; G.msg = ""; try { G.guards = ((await rpc("gate_list_guards", { p_org: G.org })) || []).filter(g => g.is_active); } catch (e) {} gdPaint(); }
   else if (a === "tap") {
     const k = b.dataset.k, g = b.dataset.g, now = Date.now(); if (now - (G.lt || 0) < 250) return; G.lt = now;
     const c = counts(); if (k === "out" && !rush() && (g === "m" ? insideM(c) : insideF(c)) < 1) return gtoast(g === "m" ? "آقایی داخل ثبت نشده؛ اول ورود آقا را ثبت کن." : "خانمی داخل ثبت نشده؛ اول ورود خانم را ثبت کن.");
@@ -417,13 +520,25 @@ document.addEventListener("click", async ev => {
   }
   else if (a === "rush") { setRush(!rush()); G.mult = 1; G.sheet = null; gtoast(rush() ? "حالت شلوغی روشن شد: خروج با یک لمس ثبت می‌شود." : "حالت شلوغی خاموش شد."); gdPaint(); }
   else if (a === "mult") { G.mult = +b.dataset.n || 1; gdPaint(); }
-  else if (a === "mark") { gdMark(b.dataset.c, b.dataset.v === "1"); }
+  else if (a === "mark") { const bo = b.dataset.v === "1"; if (bo && (CFG.invoice_no || CFG.invoice_amount)) { G.sheet = { s: "yes", mark: b.dataset.c, n: 1, no: "", amt: "" }; gdPaint(); } else gdMark(b.dataset.c, bo); }
+  else if (a === "unit") { G.unit = b.dataset.u === "IRR" ? "IRR" : "IRT"; try { localStorage.setItem("gd_unit", G.unit); } catch (e) {} gdPaint(); }
+  else if (a === "sx") { G.sheet = null; gdPaint(); }
   else if (a === "acct") { gdAcct(); }
-  else if (a === "yes" && G.sheet) { G.sheet.s = "yes"; gdPaint(); }
+  else if (a === "yes" && G.sheet) { if (!needForm()) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g, { bought: true, items: 0 }); } else { G.sheet.s = "yes"; G.sheet.n = 1; G.sheet.no = ""; G.sheet.amt = ""; gdPaint(); } }
   else if (a === "no" && G.sheet) { G.sheet.s = "why"; gdPaint(); }
   else if (a === "inc" && G.sheet) { G.sheet.n = Math.min(99, G.sheet.n + 1); gdPaint(); }
   else if (a === "dec" && G.sheet) { G.sheet.n = Math.max(1, G.sheet.n - 1); gdPaint(); }
-  else if (a === "ok" && G.sheet) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g, { bought: true, items: s.n }); }
+  else if (a === "ok" && G.sheet) {
+    const s = G.sheet, x = { bought: true };
+    if (CFG.invoice_no) { if (!/^\d{1,9}$/.test(s.no || "")) return gtoast("شماره فاکتور را بنویس (فقط عدد)."); x.invoice_no = s.no; }
+    if (CFG.invoice_amount) {
+      const v = Number(dg(s.amt || "")); if (!(v > 0)) return gtoast("مبلغ فاکتور را بنویس.");
+      const m = Math.round(v * ((G.unit || "IRT") === "IRT" ? 10 : 1)); if (!(m > 0) || m > 999999999999999) return gtoast("مبلغ درست نیست.");
+      x.invoice_amount = String(m);
+    }
+    x.items = CFG.items ? s.n : 0;
+    G.sheet = null; if (s.mark) gdMark(s.mark, true, x); else gdAdd("out", s.g, x);
+  }
   else if (a === "why" && G.sheet) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g, { bought: false, reason: b.dataset.r }); }
   else if (a === "skip" && G.sheet) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g, { bought: false }); }
   else if (a === "unk" && G.sheet) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g); }
@@ -435,6 +550,12 @@ document.addEventListener("click", async ev => {
   }
   else if (a === "inc") { G.sheet = { s: "inc" }; gdPaint(); }
   else if (a === "incx") { G.sheet = null; gdPaint(); }
+});
+/* v68: ورودی‌های فرم خرید (مقدار در G.sheet می‌ماند تا با تازه‌سازی صفحه پاک نشود) */
+document.addEventListener("input", ev => {
+  const t = ev.target; if (!t || !t.dataset || !t.dataset.gdf || !G.sheet) return;
+  if (t.dataset.gdf === "no") { t.value = dg(t.value).replace(/\D/g, "").slice(0, 9); G.sheet.no = t.value; }
+  else { fmtAmountInput(t); G.sheet.amt = t.value; }
 });
 /* ارسال حادثه از میز (data-v50="isend" داخل overlay) */
 document.addEventListener("click", async ev => {
@@ -455,26 +576,27 @@ const RK = "gd_rush";
 function rush(){ try { return localStorage.getItem(RK) === "1"; } catch (e) { return false; } }
 function setRush(v){ try { localStorage.setItem(RK, v ? "1" : "0"); } catch (e) {} }
 function lockOn(){ return document.body.classList.contains("gd-locked"); }
-async function gdMark(cid, bought){
+async function gdMark(cid, bought, extra){
   for (let i = 0; i < 40 && G.busy; i++) await new Promise(r => setTimeout(r, 100));
   const q = gq(), i = q.findIndex(x => x.cid === cid), r = G.recent.find(x => x.cid === cid);
-  if (i > -1) { q[i].bought = bought; gqs(q); if (r) r.bought = bought; gtoast("ثبت شد"); gdPaint(); return; }
+  if (i > -1) { q[i].bought = bought; Object.assign(q[i], extra || {}); gqs(q); if (r) { r.bought = bought; Object.assign(r, extra || {}); } gtoast("ثبت شد"); gdPaint(); return; }
   if (!r || !r.id) return;
   try { await rpc("gate_void_event", { p_event: r.id }); } catch (e) { return gtoast("تغییر ممکن نشد (فقط تا ۱۵ دقیقه)."); }
-  const n = Object.assign({}, r, { cid: crypto.randomUUID(), id: null, bought: bought }), at = G.recent.indexOf(r);
+  const n = Object.assign({}, r, { cid: crypto.randomUUID(), id: null, bought: bought }, extra || {}), at = G.recent.indexOf(r);
   const q2 = gq(); q2.push(n); gqs(q2);
   if (at > -1) G.recent[at] = n; else G.recent.unshift(n);
   gtoast("ثبت شد"); gdPaint(); gdFlush();
 }
+async function gdForceOut(){ try { await gdFlush(); } catch (e) {} lockApply(false); LCU = null; ME = null; try { localStorage.removeItem(MK()); } catch (e) {} try { if (sb) await sb.auth.signOut(); } catch (e) {} }
 async function gdAcct(){
   const pend = gq().length;
-  if (!await UI.confirm("از حساب میز خارج می‌شوی؟ برای ورود دوباره، رمز حساب میز لازم است." + (pend ? " (" + fa(pend) + " ثبت هنوز ارسال نشده و با ورود دوباره ارسال می‌شود.)" : ""))) return;
+  if (!await UI.confirm((ME ? "از حساب خارج می‌شوی؟ برای ورود دوباره «کد سازمان» و «کد شخصی» لازم است." : "از حساب میز خارج می‌شوی؟ برای ورود دوباره، رمز حساب میز لازم است.") + (pend ? " (" + fa(pend) + " ثبت هنوز ارسال نشده و با ورود دوباره ارسال می‌شود.)" : ""))) return;
   await gdFlush();
-  lockApply(false); LCU = null;
+  lockApply(false); LCU = null; ME = null; try { localStorage.removeItem(MK()); } catch (e) {}
   try { if (sb) await sb.auth.signOut(); } catch (e) {}
 }
 (function(){ const st = document.createElement("style"); st.textContent = "body.gd-locked .app{display:none!important}.hz-exit.on{background:var(--blue);color:#fff;border-color:var(--blue)}.hz-mult{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:.9rem}.hz-mult button{min-width:46px;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.8);color:var(--blue);font-weight:700}.hz-mult button.on{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border-color:transparent}"; document.head.appendChild(st); })();
-const DK = () => "gd_dev_" + (USER ? USER.id : "x");
+const DK = () => "gd_dev_" + (USER ? USER.id : "x"), MK = () => "gd_me_" + (USER ? USER.id : "x");
 let LCU = null;
 function lockApply(on){
   const app = document.querySelector(".app");
@@ -494,12 +616,15 @@ async function lockCheck(){
   const h = $("v-home"); if (!h || h.classList.contains("hide")) return;
   if (LCU === USER.id) return; LCU = USER.id;
   let c = null; try { c = JSON.parse(localStorage.getItem(DK()) || "null"); } catch (e) {}
+  try { ME = JSON.parse(localStorage.getItem(MK()) || "null"); } catch (e) { ME = null; }
   if (c) { DEV = c; lockApply(true); }
   try {
-    const d = await rpc("my_gate_device"), x = d && d[0] || null;
+    const [d, gm] = await Promise.all([rpc("my_gate_device"), rpc("my_gate_guard").catch(() => undefined)]), x = d && d[0] || null;
+    if (gm !== undefined) { ME = gm && gm[0] || null; try { ME ? localStorage.setItem(MK(), JSON.stringify(ME)) : localStorage.removeItem(MK()); } catch (e) {} }
     DEV = x; DEV_T = Date.now();
     try { x ? localStorage.setItem(DK(), JSON.stringify(x)) : localStorage.removeItem(DK()); } catch (e) {}
     if (x) lockApply(true); else if (lockOn()) lockApply(false);
+    if (x && ME && !ME.is_active) gdForceOut();
   } catch (e) { if (!c) LCU = null; }
 }
 (function(){ const h = $("v-home"); if (h) new MutationObserver(() => { lockCheck(); }).observe(h, { attributes: true, attributeFilter: ["class"] }); })();

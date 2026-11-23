@@ -385,6 +385,11 @@
     "close": "</style>"
   },
   {
+    "file": "css/80-v70-guard.css",
+    "open": "\n<style id=\"v70-css\">\n",
+    "close": "</style>"
+  },
+  {
     "file": "html/70-markup.html",
     "open": null,
     "close": null

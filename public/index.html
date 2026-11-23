@@ -4711,28 +4711,78 @@ function yesForm(){
   if (CFG.items) f += '<div class="gd-f"><span>تعداد قلم</span><div class="hz-st"><button type="button" data-gd="dec">−</button><b>' + fa(s.n) + '</b><button type="button" data-gd="inc">+</button></div></div>';
   return f + '<button type="button" class="hz-ok" data-gd="ok">ثبت</button><button type="button" class="hz-link" data-gd="sx">انصراف</button></div>';
 }
+/* ===== v70: ظاهر تازه‌ی میز حراست (آیکن‌ها، چیدمان، فرم حادثه) ===== */
+const gsvg = (d, s) => '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const GI = {
+  in: gsvg('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>'),
+  out: gsvg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>'),
+  m: gsvg('<circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/>', 26),
+  f: gsvg('<circle cx="12" cy="6.5" r="3"/><path d="M12 10.5c-2 0-3.5 1.2-4.2 3.2L6 20h12l-1.8-6.3c-.7-2-2.2-3.2-4.2-3.2z"/>', 26),
+  m18: gsvg('<circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/>', 18),
+  f18: gsvg('<circle cx="12" cy="6.5" r="3"/><path d="M12 10.5c-2 0-3.5 1.2-4.2 3.2L6 20h12l-1.8-6.3c-.7-2-2.2-3.2-4.2-3.2z"/>', 18),
+  warn: gsvg('<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>', 24),
+  chev: gsvg('<path d="M15 18l-6-6 6-6"/>', 18),
+  cart: gsvg('<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 8H6"/>', 16),
+  crowd: gsvg('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.6 0 4.5 1.8 4.5 4.5"/>', 18),
+  logout: gsvg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>', 18),
+  shield: gsvg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', 28),
+  cam: gsvg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', 20),
+  theft: gsvg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 22),
+  conflict: gsvg('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', 22),
+  damage: gsvg('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>', 22),
+  medical: gsvg('<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>', 22),
+  suspicious: gsvg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', 22),
+  other: gsvg('<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>', 22)
+};
+function gdIncForm(){
+  const sev = [["low", "کم"], ["normal", "عادی"], ["high", "مهم"]];
+  return '<div class="gd-sh-h"><i class="gd-incic">' + GI.warn + '</i><div><b>گزارش حادثه</b><small>کوتاه و واضح بنویس؛ عکس اختیاری است</small></div></div>' +
+    '<input type="hidden" class="v50-ic" value="other"><input type="hidden" class="v50-is" value="normal">' +
+    '<div class="gd-lb">نوع حادثه</div><div class="gd-cats">' + Object.keys(CAT).map(k => '<button type="button" class="gd-chip' + (k === "other" ? " on" : "") + '" data-incc="' + k + '">' + GI[k] + '<span>' + CAT[k] + '</span></button>').join("") + '</div>' +
+    '<div class="gd-lb">اهمیت</div><div class="gd-sev">' + sev.map(x => '<button type="button" class="gd-sv ' + x[0] + (x[0] === "normal" ? " on" : "") + '" data-incs="' + x[0] + '">' + x[1] + '</button>').join("") + '</div>' +
+    '<div class="gd-lb">توضیح</div><textarea class="v50-ta v50-id" maxlength="2000" placeholder="چه اتفاقی افتاد؟ (حداقل ۳ حرف)"></textarea>' +
+    '<label class="gd-photo"><input type="file" class="v50-if" accept="image/*" capture="environment"><span class="gd-pt">' + GI.cam + '<span>افزودن عکس (اختیاری)</span></span></label>' +
+    '<button type="button" class="hz-ok gd-send" data-v50="isend">ثبت حادثه</button>' +
+    '<button type="button" class="hz-link" data-gd="incx">انصراف</button>';
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest && ev.target.closest("#gd-ov [data-incc],#gd-ov [data-incs]"); if (!t) return;
+  const sh = t.closest(".gd-sheet"); if (!sh) return;
+  const cat = t.hasAttribute("data-incc"), at = cat ? "data-incc" : "data-incs";
+  sh.querySelectorAll("[" + at + "]").forEach(x => x.classList.toggle("on", x === t));
+  const inp = sh.querySelector(cat ? ".v50-ic" : ".v50-is"); if (inp) inp.value = t.getAttribute(at);
+});
+document.addEventListener("change", ev => {
+  const f = ev.target; if (!(f && f.matches && f.matches("#gd-ov .v50-if"))) return;
+  const l = f.closest(".gd-photo"); if (!l) return;
+  l.classList.toggle("has", !!(f.files && f.files[0]));
+  const sp = l.querySelector(".gd-pt span"); if (sp) sp.textContent = (f.files && f.files[0]) ? "عکس انتخاب شد ✓" : "افزودن عکس (اختیاری)";
+});
 function gdPaint(){
   const o = gov(), app = document.querySelector(".app"); if (app) app.inert = true;
   o.className = "hz-ov"; const q = gq();
   if (G.view === "pick") {
-    o.innerHTML = '<div class="hz-wrap hz-lg"><div class="hz-au"><div class="hz-t">میز حراست</div><div class="hz-sub">' + E(DEV && DEV.branch_name || "") + ' · اسم خودت را انتخاب کن</div><div class="gd-pick">' + (G.guards.length ? G.guards.map(g => '<button type="button" data-gd="pick" data-id="' + E(g.id) + '" data-n="' + E(g.name) + '"' + (g.locked ? " disabled" : "") + '>' + E(g.name) + (g.locked ? " (قفل موقت)" : "") + '</button>').join("") : '<div class="hz-empty">هنوز کسی برای حراست تعریف نشده؛ مدیر سازمان باید از «مدیریت حراست» اضافه کند.</div>') + '</div><div class="hz-msg" role="status">' + E(G.msg) + '</div></div>' + (lockOn() ? '<button type="button" class="hz-link" data-gd="acct">خروج از حساب میز</button>' : '<button type="button" class="hz-link" data-gd="close">بازگشت به اپ</button>') + '</div>';
+    o.innerHTML = '<div class="hz-wrap hz-lg"><div class="hz-au"><div class="hz-sh">' + GI.shield + '</div><div class="hz-t">میز حراست</div><div class="hz-sub">' + E(DEV && DEV.branch_name || "") + ' · اسم خودت را انتخاب کن</div><div class="gd-pick">' + (G.guards.length ? G.guards.map(g => '<button type="button" data-gd="pick" data-id="' + E(g.id) + '" data-n="' + E(g.name) + '"' + (g.locked ? " disabled" : "") + '><i class="gd-pav">' + E(g.name.trim().charAt(0)) + '</i><span>' + E(g.name) + (g.locked ? " (قفل موقت)" : "") + '</span>' + GI.chev + '</button>').join("") : '<div class="hz-empty">هنوز کسی برای حراست تعریف نشده؛ مدیر سازمان باید از «مدیریت حراست» اضافه کند.</div>') + '</div><div class="hz-msg" role="status">' + E(G.msg) + '</div></div>' + (lockOn() ? '<button type="button" class="hz-link" data-gd="acct">خروج از حساب میز</button>' : '<button type="button" class="hz-link" data-gd="close">بازگشت به اپ</button>') + '</div>';
     return;
   }
   if (G.view === "pin") {
-    o.innerHTML = '<div class="hz-wrap hz-lg"><div class="hz-au"><div class="hz-t">' + E(G.guard.name) + '</div><div class="hz-sub">کد ۴ رقمی‌ات را بزن</div><div class="hz-dots">' + [0, 1, 2, 3].map(i => '<i class="' + (i < G.pin.length ? "f" : "") + '"></i>').join("") + '</div><div class="hz-pad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map(k => k === "" ? "<span></span>" : '<button type="button" data-gd="key" data-k="' + k + '">' + (typeof k === "number" ? fa(k) : k) + '</button>').join("") + '</div><div class="hz-msg" role="status">' + E(G.msg) + '</div></div><button type="button" class="hz-link" data-gd="back">تغییر نفر</button></div>';
+    o.innerHTML = '<div class="hz-wrap hz-lg"><div class="hz-au"><i class="hz-av gd-big">' + E(G.guard.name.trim().charAt(0)) + '</i><div class="hz-t">' + E(G.guard.name) + '</div><div class="hz-sub">کد ۴ رقمی‌ات را بزن</div><div class="hz-dots">' + [0, 1, 2, 3].map(i => '<i class="' + (i < G.pin.length ? "f" : "") + '"></i>').join("") + '</div><div class="hz-pad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map(k => k === "" ? "<span></span>" : '<button type="button" data-gd="key" data-k="' + k + '">' + (typeof k === "number" ? fa(k) : k) + '</button>').join("") + '</div><div class="hz-msg" role="status">' + E(G.msg) + '</div></div><button type="button" class="hz-link" data-gd="back">تغییر نفر</button></div>';
     return;
   }
-  const c = counts(), ins = insideM(c) + insideF(c), outs = c.om + c.of, ing = c.im + c.iff;
-  let h = '<div class="hz-wrap"><div class="hz-top"><div class="hz-who"><i class="hz-av">' + E(G.guard.name.trim().charAt(0)) + '</i><div><b>' + E(G.guard.name) + '</b><small>' + E(DEV && DEV.branch_name || "") + (q.length ? ' · ' + fa(q.length) + ' ثبت در انتظار ارسال' : ' · همگام') + '</small></div></div><span style="display:flex;gap:8px"><button type="button" class="hz-exit' + (rush() ? ' on' : '') + '" data-gd="rush" aria-pressed="' + (rush() ? 'true' : 'false') + '">شلوغی' + (rush() ? ' ✓' : '') + '</button><button type="button" class="hz-exit" data-gd="logout">خروج</button></span></div>' +
-    '<div class="hz-hero"><small>داخل فروشگاه</small><b>' + fa(ins) + '</b><div class="hz-mini"><span>ورود امروز<b>' + fa(ing) + '</b></span><span>خروج امروز<b>' + fa(outs) + '</b></span><span>خریدار<b>٪' + fa(pc(c.b, outs)) + '</b></span></div></div><div class="hz-g4">' +
-    [["in", "m", "ورود آقا"], ["in", "f", "ورود خانم"], ["out", "m", "خروج آقا"], ["out", "f", "خروج خانم"]].map(a => '<button type="button" class="hz-b ' + a[0] + '" data-gd="tap" data-k="' + a[0] + '" data-g="' + a[1] + '">' + a[2] + '</button>').join("") + '</div>' +
-    (rush() ? '<div class="hz-mult" role="group" aria-label="تعداد در هر ثبت"><span>تعداد:</span>' + [1, 2, 3, 4, 5].map(n => '<button type="button" data-gd="mult" data-n="' + n + '" class="' + ((G.mult || 1) === n ? 'on' : '') + '">' + fa(n) + '</button>').join("") + '</div>' : "");
+  const c = counts(), mIn = insideM(c), fIn = insideF(c), ins = mIn + fIn, outs = c.om + c.of, ing = c.im + c.iff, bp = Math.min(100, pc(c.b, outs));
+  const gb = (k, g, t, n) => '<button type="button" class="hz-b ' + k + '" data-gd="tap" data-k="' + k + '" data-g="' + g + '"><i class="gd-bi">' + GI[g] + '</i><span>' + t + '</span>' + (n != null ? '<small>الان داخل: ' + fa(n) + '</small>' : '') + '</button>';
+  let h = '<div class="hz-wrap gd-desk"><div class="hz-top gd-top"><div class="hz-who"><i class="hz-av">' + E(G.guard.name.trim().charAt(0)) + '</i><div><b>' + E(G.guard.name) + '</b><div class="gd-meta"><small>' + E(DEV && DEV.branch_name || "") + '</small><span class="gd-pill' + (q.length ? ' warn' : '') + '"><i></i>' + (q.length ? fa(q.length) + ' ثبت در انتظار ارسال' : 'همگام') + '</span></div></div></div><span class="gd-acts"><button type="button" class="hz-exit' + (rush() ? ' on' : '') + '" data-gd="rush" aria-pressed="' + (rush() ? 'true' : 'false') + '">' + GI.crowd + '<span>شلوغی' + (rush() ? ' ✓' : '') + '</span></button><button type="button" class="hz-exit" data-gd="logout">' + GI.logout + '<span>خروج</span></button></span></div>' +
+    '<div class="hz-hero gd-hero"><small>داخل فروشگاه</small><b>' + fa(ins) + '</b><div class="gd-split"><span class="m">' + GI.m18 + '<span>آقا</span><em>' + fa(mIn) + '</em></span><span class="f">' + GI.f18 + '<span>خانم</span><em>' + fa(fIn) + '</em></span></div><div class="hz-mini gd-stats"><span><small>ورود امروز</small><b>' + fa(ing) + '</b></span><span><small>خروج امروز</small><b>' + fa(outs) + '</b></span><span><small>خریدار</small><b>٪' + fa(pc(c.b, outs)) + '</b><i class="gd-bar"><u style="width:' + bp + '%"></u></i></span></div></div>' +
+    '<div class="gd-grp"><div class="gd-lbl in">' + GI.in + '<span>ثبت ورود</span></div><div class="gd-g2">' + gb("in", "m", "ورود آقا") + gb("in", "f", "ورود خانم") + '</div></div>' +
+    '<div class="gd-grp"><div class="gd-lbl out">' + GI.out + '<span>ثبت خروج</span></div><div class="gd-g2">' + gb("out", "m", "خروج آقا", mIn) + gb("out", "f", "خروج خانم", fIn) + '</div></div>' +
+    (rush() ? '<div class="hz-mult" role="group" aria-label="تعداد در هر ثبت"><span>تعداد:</span>' + [1, 2, 3, 4, 5].map(n => '<button type="button" data-gd="mult" data-n="' + n + '" class="' + ((G.mult || 1) === n ? 'on' : '') + '">' + fa(n) + '</button>').join("") + '</div>' : "") +
+    '<button type="button" class="gd-inc" data-gd="inc"><i class="gd-incic">' + GI.warn + '</i><span><b>گزارش حادثه</b><small>سرقت، درگیری، خسارت، پزشکی و …</small></span>' + GI.chev + '</button>';
   if (G.sheet && G.sheet.s === "ask") h += '<div class="hz-buy gd-sheet"><b>خرید کرد؟ (' + (G.sheet.g === "m" ? "آقا" : "خانم") + ')</b><div class="hz-yn"><button type="button" class="hz-y" data-gd="yes">بله</button><button type="button" data-gd="no">نه</button></div><button type="button" class="hz-link" data-gd="unk">نمی‌دانم / ثبت بدون پاسخ</button></div>';
   else if (G.sheet && G.sheet.s === "yes") h += yesForm();
   else if (G.sheet && G.sheet.s === "why") h += '<div class="hz-buy gd-sheet"><b>دلیل نخریدن</b><div class="hz-rs">' + ["size", "price", "notfound", "looking", "other"].map(r => '<button type="button" data-gd="why" data-r="' + r + '">' + REASON[r] + '</button>').join("") + '</div><button type="button" class="hz-link" data-gd="skip">بدون دلیل</button></div>';
-  else if (G.sheet && G.sheet.s === "inc") h += '<div class="hz-buy gd-sheet"><b>ثبت حادثه</b>' + incForm(false) + '<button type="button" class="hz-link" data-gd="incx">انصراف</button></div>';
-  const rc = G.recent.slice(0, 6).map(e => { const can = e.id && Date.now() - e.t < 14 * 6e4, un = !e.id, ask = e.type === "out" && e.bought == null; return '<div class="hz-gl"><span>' + (e.type === "in" ? "ورود" : "خروج") + " " + (e.gender === "m" ? "آقا" : "خانم") + (e.type === "out" ? (e.bought === true ? " · خرید" + (e.items ? " (" + fa(e.items) + " قلم)" : "") + (e.invoice_no ? " · فاکتور " + fd(e.invoice_no) : "") : e.bought === false ? " · بدون خرید" : "") : "") + (un ? " · در انتظار" : "") + '</span><span><small>' + tmf(e.t) + '</small>' + (ask && (can || un) ? '<button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="1">خرید</button><button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="0">نخرید</button>' : "") + (can || un ? '<button type="button" class="mini" data-gd="void" data-c="' + E(e.cid) + '">برگردان</button>' : "") + '</span></div>'; }).join("");
-  o.innerHTML = h + (rc ? '<div class="hz-rec">' + rc + '</div>' : "") + '<button type="button" class="hz-link" data-gd="inc">⚠️ گزارش حادثه</button></div>';
+  else if (G.sheet && G.sheet.s === "inc") h += '<div class="hz-buy gd-sheet gd-incsheet">' + gdIncForm() + '</div>';
+  const rc = G.recent.slice(0, 6).map(e => { const can = e.id && Date.now() - e.t < 14 * 6e4, un = !e.id, ask = e.type === "out" && e.bought == null; return '<div class="hz-gl"><span class="gd-ev"><i class="gd-ei ' + e.type + '">' + (e.type === "in" ? GI.in : GI.out) + '</i><span>' + (e.type === "in" ? "ورود" : "خروج") + " " + (e.gender === "m" ? "آقا" : "خانم") + (e.type === "out" ? (e.bought === true ? " · خرید" + (e.items ? " (" + fa(e.items) + " قلم)" : "") + (e.invoice_no ? " · فاکتور " + fd(e.invoice_no) : "") : e.bought === false ? " · بدون خرید" : "") : "") + (un ? " · در انتظار" : "") + '</span></span><span><small>' + tmf(e.t) + '</small>' + (ask && (can || un) ? '<button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="1">خرید</button><button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="0">نخرید</button>' : "") + (can || un ? '<button type="button" class="mini" data-gd="void" data-c="' + E(e.cid) + '">برگردان</button>' : "") + '</span></div>'; }).join("");
+  o.innerHTML = h + (rc ? '<div class="hz-rec"><div class="gd-rh"><b>آخرین ثبت‌ها</b></div>' + rc + '</div>' : "") + '</div>';
 }
 async function gdLive(){ try { G.live = await rpc("gate_live", { p_org: G.org }); } catch (e) {} await cfgFetch(); if ($("gd-ov") && G.view === "desk") gdPaint(); }
 async function gdFlush(){
@@ -5492,9 +5542,13 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 69;
+const APP_VER = 70;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 70, date: "2026-11-23", items: [
+    { e: "🛡️", k: "new", t: "ظاهر تازه‌ی میز حراست", p: "چیدمان جدید با شمار آقا و خانم داخل فروشگاه، دکمه‌های بزرگ‌تر ورود و خروج، و فهرست آخرین ثبت‌ها با آیکن." },
+    { e: "⚠️", k: "new", t: "گزارش حادثه زیباتر و سریع‌تر", p: "نوع حادثه و اهمیت با یک لمس انتخاب می‌شود و فرم از پایین صفحه باز می‌شود." }
+  ] },
   { v: 69, date: "2026-11-22", items: [
     { e: "📝", k: "new", t: "درخواست اصلاح", p: "اگر فروش بعد از ۲۴ ساعت یا بعد از صدور فاکتور اشتباه بود، از «⋯» کنار فروش دلیل را بنویس و درخواست بده. حسابدار بررسی می‌کند، اصلاح می‌کند یا با دلیل رد می‌کند و نتیجه به تو اعلان می‌شود." },
     { e: "🔁", k: "new", t: "تعویض کالا", p: "کالای قدیمی مرجوع و کالای جدید ثبت می‌شود و اختلاف قیمت همان‌جا حساب می‌شود؛ حساب تمیز می‌ماند. تعویض فروشنده بعد از تأیید مدیر نهایی می‌شود." },
@@ -7216,6 +7270,158 @@ html[data-theme=dark] .gd-u button.on{color:#fff}
 #xc-add{margin-top:10px;min-height:44px}
 .xc-sum{margin:14px 0;padding:10px 12px;border-radius:14px;background:#eef3fb;color:#16213a;font-size:.88rem;line-height:2}
 .inv .inv-rev{border:1px dashed #333;padding:6px 8px;margin:6px 0;font-size:12px;line-height:1.9}
+</style>
+<style id="v70-css">
+/* ===== v70: ظاهر تازه‌ی میز حراست (فقط #gd-ov) — همان تم آبی ===== */
+#gd-ov{--gd-soft:#E6EFF9;--gd-ok:#23704a;--gd-warn:#8a5a00}
+#gd-ov .hz-wrap{gap:14px;padding-bottom:10px}
+@keyframes gdin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes gdup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes gdpulse{0%{box-shadow:0 0 0 0 rgba(35,112,74,.45)}70%{box-shadow:0 0 0 7px rgba(35,112,74,0)}100%{box-shadow:0 0 0 0 rgba(35,112,74,0)}}
+#gd-ov .gd-desk>*{animation:gdin .35s ease-out both}
+#gd-ov .gd-desk>*:nth-child(2){animation-delay:.04s}#gd-ov .gd-desk>*:nth-child(3){animation-delay:.08s}#gd-ov .gd-desk>*:nth-child(4){animation-delay:.12s}#gd-ov .gd-desk>*:nth-child(5){animation-delay:.16s}
+
+/* سربرگ */
+#gd-ov .gd-top{padding:4px 2px 0;align-items:flex-start}
+#gd-ov .hz-av{width:50px;height:50px;font-size:1.2rem}
+#gd-ov .hz-who b{font-size:1.08rem}
+#gd-ov .gd-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+#gd-ov .gd-meta small{color:#5a6788;font-size:.78rem}
+#gd-ov .gd-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:.72rem;font-weight:700;background:rgba(35,112,74,.12);color:var(--gd-ok)}
+#gd-ov .gd-pill i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:gdpulse 2s infinite}
+#gd-ov .gd-pill.warn{background:rgba(183,121,31,.15);color:var(--gd-warn)}
+#gd-ov .gd-pill.warn i{animation:none}
+#gd-ov .gd-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#gd-ov .hz-exit{min-height:40px;padding:0 13px;font-size:.86rem;gap:6px}
+#gd-ov .hz-exit svg{flex:none}
+
+/* کارت اصلی: داخل فروشگاه */
+#gd-ov .hz-hero{position:relative;overflow:hidden;border-radius:32px;padding:18px 16px 14px;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(230,239,249,.9));border:1px solid rgba(255,255,255,.95)}
+#gd-ov .hz-hero::before{content:"";position:absolute;top:-70px;left:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(208,225,242,.9),transparent 70%);pointer-events:none}
+#gd-ov .hz-hero::after{content:"";position:absolute;bottom:-90px;right:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(208,225,242,.9),transparent 70%);pointer-events:none}
+#gd-ov .hz-hero>*{position:relative;z-index:1}
+#gd-ov .hz-hero>small{font-weight:700;letter-spacing:.2px}
+#gd-ov .hz-hero>b{font-size:5rem;font-weight:300;line-height:1;margin:6px 0 12px}
+#gd-ov .gd-split{display:flex;gap:10px;justify-content:center}
+#gd-ov .gd-split>span{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.9);border:1px solid var(--line);color:var(--blue);font-weight:700;font-size:.86rem;box-shadow:0 4px 10px rgba(34,58,94,.06)}
+#gd-ov .gd-split em{font-style:normal;font-size:1.05rem;color:var(--ink);min-width:1ch}
+#gd-ov .gd-stats{margin-top:14px;padding-top:12px}
+#gd-ov .gd-stats>span{display:flex;flex-direction:column;align-items:center;gap:2px}
+#gd-ov .gd-stats small{font-size:.74rem;color:#5a6788}
+#gd-ov .gd-stats b{font-size:1.2rem}
+#gd-ov .gd-bar{display:block;width:70%;height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+#gd-ov .gd-bar u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue2),var(--blue));text-decoration:none;transition:width .4s}
+
+/* دکمه‌های ورود و خروج */
+#gd-ov .gd-grp{display:flex;flex-direction:column;gap:8px}
+#gd-ov .gd-lbl{display:flex;align-items:center;gap:8px;padding:0 6px;font-weight:700;font-size:.9rem;color:var(--blue)}
+#gd-ov .gd-lbl::after{content:"";flex:1;height:1px;background:linear-gradient(to left,var(--line),transparent)}
+#gd-ov .gd-g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#gd-ov .hz-b{position:relative;overflow:hidden;min-height:128px;border-radius:30px;gap:6px;padding:12px 8px;font-size:1.08rem}
+#gd-ov .hz-b>*{position:relative;z-index:1}
+#gd-ov .hz-b .gd-bi{width:48px;height:48px;border-radius:17px;display:grid;place-items:center}
+#gd-ov .hz-b small{font-size:.74rem;font-weight:600;opacity:.8}
+#gd-ov .hz-b.in{background:linear-gradient(145deg,var(--blue2),var(--blue))}
+#gd-ov .hz-b.in::before{content:"";position:absolute;top:-40px;left:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 70%)}
+#gd-ov .hz-b.in .gd-bi{background:rgba(255,255,255,.22);color:#fff}
+#gd-ov .hz-b.out{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(243,248,253,.9))}
+#gd-ov .hz-b.out .gd-bi{background:var(--gd-soft);color:var(--blue)}
+#gd-ov .hz-b:active{transform:scale(.96)}
+
+/* تعداد در حالت شلوغی */
+#gd-ov .hz-mult{display:flex;align-items:center;gap:8px;margin:0;padding:10px 12px;border-radius:20px;background:var(--glass);border:1px solid var(--glass-b);box-shadow:var(--shadow);font-weight:700;color:var(--blue)}
+#gd-ov .hz-mult button{flex:1;min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.85);color:var(--blue);font-weight:700;font-size:1rem}
+#gd-ov .hz-mult button.on{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border-color:transparent}
+
+/* کارت گزارش حادثه */
+#gd-ov .gd-inc{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:24px;border:1px solid rgba(183,121,31,.3);background:linear-gradient(135deg,rgba(255,248,232,.95),rgba(255,255,255,.9));color:var(--ink);text-align:right;box-shadow:0 8px 18px rgba(34,58,94,.08)}
+#gd-ov .gd-inc>span{flex:1;min-width:0}
+#gd-ov .gd-inc b{display:block;font-size:1rem}
+#gd-ov .gd-inc small{color:#7a6a4a;font-size:.78rem}
+#gd-ov .gd-inc>svg{color:#a8802f;flex:none}
+#gd-ov .gd-incic{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#F6C46A,#E39A2D);color:#fff;flex:none;box-shadow:0 6px 14px rgba(183,121,31,.32);font-style:normal}
+#gd-ov .gd-inc:active{transform:scale(.98)}
+
+/* آخرین ثبت‌ها */
+#gd-ov .hz-rec{padding:4px 14px 6px;border-radius:26px}
+#gd-ov .gd-rh{padding:10px 2px 4px;font-weight:700;color:var(--blue);font-size:.92rem}
+#gd-ov .hz-gl{padding:10px 0;gap:8px 10px;flex-wrap:wrap}
+#gd-ov .hz-gl>.gd-ev{flex:1 1 170px}
+#gd-ov .hz-gl>span:last-child{margin-inline-start:auto;flex-wrap:wrap}
+#gd-ov .gd-ev{display:flex;align-items:center;gap:10px;min-width:0;line-height:1.7}
+#gd-ov .gd-ei{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:none;font-style:normal}
+#gd-ov .gd-ei svg{width:17px;height:17px}
+#gd-ov .gd-ei.in{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff}
+#gd-ov .gd-ei.out{background:var(--gd-soft);color:var(--blue)}
+
+/* برگه‌ی پایین (خرید، دلیل، حادثه) */
+#gd-ov:has(.gd-sheet)::before{content:"";position:fixed;inset:0;z-index:2;background:rgba(15,31,74,.42)}
+#gd-ov .gd-sheet{position:fixed;left:0;right:0;bottom:0;z-index:3;max-width:520px;margin:0 auto;border-radius:30px 30px 0 0;padding:20px 18px max(18px,env(safe-area-inset-bottom));max-height:90vh;max-height:90dvh;overflow:auto;background:linear-gradient(180deg,#fff,#F3F8FD);border:1px solid var(--glass-b);border-bottom:0;box-shadow:0 -18px 40px rgba(34,58,94,.25);animation:gdup .22s ease-out;gap:12px}
+#gd-ov .gd-sheet::before{content:"";display:block;width:44px;height:5px;border-radius:99px;background:var(--line);margin:-8px auto 2px;flex:none}
+#gd-ov .gd-sheet>b{font-size:1.1rem}
+#gd-ov .hz-yn button{min-height:62px;border-radius:20px;font-size:1.1rem}
+#gd-ov .hz-rs button{padding:12px 18px;font-size:.95rem}
+
+/* فرم حادثه */
+#gd-ov .gd-sh-h{display:flex;align-items:center;gap:12px;text-align:right}
+#gd-ov .gd-sh-h b{display:block;font-size:1.1rem}
+#gd-ov .gd-sh-h small{color:#5a6788;font-size:.8rem}
+#gd-ov .gd-lb{text-align:right;font-weight:700;font-size:.84rem;color:var(--mute);margin-top:2px}
+#gd-ov .gd-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#gd-ov .gd-chip{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:18px;border:1.5px solid var(--line);background:rgba(255,255,255,.9);color:var(--blue);font-size:.84rem;font-weight:700;transition:transform .08s}
+#gd-ov .gd-chip.on{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(34,58,94,.28)}
+#gd-ov .gd-chip:active{transform:scale(.96)}
+#gd-ov .gd-sev{display:flex;gap:8px}
+#gd-ov .gd-sv{flex:1;min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.9);color:var(--blue);font-weight:700}
+#gd-ov .gd-sv.on{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border-color:transparent}
+#gd-ov .gd-sv.high.on{background:linear-gradient(135deg,#E57F7F,#B83A3A)}
+#gd-ov .gd-sheet .v50-ta{min-height:96px;margin-top:0;padding:12px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.95);font-size:1rem;color:var(--ink);resize:vertical}
+#gd-ov .gd-sheet .v50-ta:focus{outline:2px solid var(--blue2);border-color:transparent}
+#gd-ov .gd-photo{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:16px;border:1.5px dashed var(--blue2);background:var(--gd-soft);color:var(--blue);font-weight:700;cursor:pointer}
+#gd-ov .gd-photo input{display:none}
+#gd-ov .gd-pt{display:inline-flex;align-items:center;gap:8px}
+#gd-ov .gd-photo.has{border-style:solid;border-color:#7fc49c;background:#E5F5EC;color:var(--gd-ok)}
+#gd-ov .gd-send{width:100%}
+
+/* انتخاب نام و کد */
+#gd-ov .hz-au .hz-sh{margin-bottom:-4px}
+#gd-ov .gd-pick{gap:10px;margin:6px 0}
+#gd-ov .gd-pick button{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;border:1.5px solid var(--line);background:rgba(255,255,255,.9);color:var(--ink);font-size:1rem;font-weight:700;text-align:right;box-shadow:0 4px 12px rgba(34,58,94,.07)}
+#gd-ov .gd-pick button>span{flex:1}
+#gd-ov .gd-pick button>svg{color:var(--blue2)}
+#gd-ov .gd-pick button:active{transform:scale(.98)}
+#gd-ov .gd-pav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;font-style:normal;background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;box-shadow:0 5px 12px rgba(34,58,94,.25)}
+#gd-ov .hz-av.gd-big{width:64px;height:64px;font-size:1.6rem;margin:0 auto}
+
+@media (prefers-reduced-motion:reduce){#gd-ov .gd-desk>*,#gd-ov .gd-sheet,#gd-ov .gd-pill i{animation:none}}
+
+/* حالت تاریک */
+html[data-theme=dark] #gd-ov .hz-hero{background:linear-gradient(160deg,rgba(22,30,44,.95),rgba(13,28,45,.9));border-color:#2B3C5C}
+html[data-theme=dark] #gd-ov .hz-hero::after{background:radial-gradient(circle,rgba(13,28,45,.9),transparent 70%)}
+html[data-theme=dark] #gd-ov .gd-split>span{background:rgba(16,21,30,.85);border-color:#2B3C5C;color:#A9C8EE}
+html[data-theme=dark] #gd-ov .gd-split em{color:#E6EDF7}
+html[data-theme=dark] #gd-ov .gd-stats small,html[data-theme=dark] #gd-ov .gd-meta small,html[data-theme=dark] #gd-ov .gd-sh-h small{color:#AEB6C9}
+html[data-theme=dark] #gd-ov .gd-bar{background:#2B3C5C}
+html[data-theme=dark] #gd-ov .gd-lbl{color:#A9C8EE}
+html[data-theme=dark] #gd-ov .hz-b.out{background:linear-gradient(160deg,rgba(22,30,44,.95),rgba(16,21,30,.9))}
+html[data-theme=dark] #gd-ov .hz-b.out .gd-bi,html[data-theme=dark] #gd-ov .gd-ei.out{background:#0D1C2D;color:#A9C8EE}
+html[data-theme=dark] #gd-ov .hz-mult{color:#A9C8EE}
+html[data-theme=dark] #gd-ov .hz-mult button,html[data-theme=dark] #gd-ov .gd-chip,html[data-theme=dark] #gd-ov .gd-sv{background:rgba(16,21,30,.85);border-color:#2B3C5C;color:#A9C8EE}
+html[data-theme=dark] #gd-ov .hz-mult button.on,html[data-theme=dark] #gd-ov .gd-chip.on,html[data-theme=dark] #gd-ov .gd-sv.on{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border-color:transparent}
+html[data-theme=dark] #gd-ov .gd-sv.high.on{background:linear-gradient(135deg,#C85F5F,#8F2A2A)}
+html[data-theme=dark] #gd-ov .gd-inc{background:linear-gradient(135deg,rgba(46,36,13,.9),rgba(22,30,44,.9));border-color:rgba(238,220,186,.25);color:#E6EDF7}
+html[data-theme=dark] #gd-ov .gd-inc small{color:#C9B98F}
+html[data-theme=dark] #gd-ov .gd-pill{background:rgba(35,112,74,.25);color:#BCEDCB}
+html[data-theme=dark] #gd-ov .gd-pill.warn{background:rgba(238,220,186,.15);color:#EEDCBA}
+html[data-theme=dark] #gd-ov .gd-rh{color:#A9C8EE}
+html[data-theme=dark] #gd-ov .gd-sheet{background:linear-gradient(180deg,#161E2C,#10151E);border-color:#2B3C5C}
+html[data-theme=dark] #gd-ov .gd-sheet::before{background:#2B3C5C}
+html[data-theme=dark] #gd-ov .gd-sheet .v50-ta{background:#10151E;border-color:#2B3C5C;color:#E6EDF7}
+html[data-theme=dark] #gd-ov .gd-lb{color:#AEB6C9}
+html[data-theme=dark] #gd-ov .gd-photo{background:#0D1C2D;color:#A9C8EE}
+html[data-theme=dark] #gd-ov .gd-photo.has{background:#0D2B18;color:#BCEDCB;border-color:#2c6b46}
+html[data-theme=dark] #gd-ov .gd-pick button{background:rgba(16,21,30,.85);border-color:#2B3C5C;color:#E6EDF7}
+html[data-theme=dark] #gd-ov .hz-hero::before{background:radial-gradient(circle,rgba(77,121,168,.28),transparent 70%)}
 </style>
 </body>
 </html>

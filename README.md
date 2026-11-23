@@ -31,4 +31,5 @@ node build.js                  # ساخت public/index.html
 - **Netlify:** `netlify.toml` همین را تنظیم کرده است.
 - `public/index.html` از قبل ساخته و کامیت شده؛ بعد از هر تغییر در `src/` حتماً `node build.js` را اجرا کن و `public/index.html` را هم کامیت کن.
 - فایل `_headers` (CSP و کش) در هر دو سرویس کار می‌کند.
-- بعد از جابه‌جایی به دامنه‌ی جدید، آدرس تازه را در Supabase ← Authentication ← URL Configuration (Site URL و Redirect URLs) اضافه کن.
+- بعد از جابه‌جایی به دامنه‌ی جدید، آدرس تازه را در Supabase ← Authentication ← URL Configuration (Site URL و Redirect URLs) اضافه کن. 
+.

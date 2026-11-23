@@ -437,28 +437,78 @@ function yesForm(){
   if (CFG.items) f += '<div class="gd-f"><span>تعداد قلم</span><div class="hz-st"><button type="button" data-gd="dec">−</button><b>' + fa(s.n) + '</b><button type="button" data-gd="inc">+</button></div></div>';
   return f + '<button type="button" class="hz-ok" data-gd="ok">ثبت</button><button type="button" class="hz-link" data-gd="sx">انصراف</button></div>';
 }
+/* ===== v70: ظاهر تازه‌ی میز حراست (آیکن‌ها، چیدمان، فرم حادثه) ===== */
+const gsvg = (d, s) => '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const GI = {
+  in: gsvg('<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>'),
+  out: gsvg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>'),
+  m: gsvg('<circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/>', 26),
+  f: gsvg('<circle cx="12" cy="6.5" r="3"/><path d="M12 10.5c-2 0-3.5 1.2-4.2 3.2L6 20h12l-1.8-6.3c-.7-2-2.2-3.2-4.2-3.2z"/>', 26),
+  m18: gsvg('<circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/>', 18),
+  f18: gsvg('<circle cx="12" cy="6.5" r="3"/><path d="M12 10.5c-2 0-3.5 1.2-4.2 3.2L6 20h12l-1.8-6.3c-.7-2-2.2-3.2-4.2-3.2z"/>', 18),
+  warn: gsvg('<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>', 24),
+  chev: gsvg('<path d="M15 18l-6-6 6-6"/>', 18),
+  cart: gsvg('<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 8H6"/>', 16),
+  crowd: gsvg('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.6 0 4.5 1.8 4.5 4.5"/>', 18),
+  logout: gsvg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>', 18),
+  shield: gsvg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', 28),
+  cam: gsvg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', 20),
+  theft: gsvg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 22),
+  conflict: gsvg('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', 22),
+  damage: gsvg('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>', 22),
+  medical: gsvg('<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>', 22),
+  suspicious: gsvg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', 22),
+  other: gsvg('<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>', 22)
+};
+function gdIncForm(){
+  const sev = [["low", "کم"], ["normal", "عادی"], ["high", "مهم"]];
+  return '<div class="gd-sh-h"><i class="gd-incic">' + GI.warn + '</i><div><b>گزارش حادثه</b><small>کوتاه و واضح بنویس؛ عکس اختیاری است</small></div></div>' +
+    '<input type="hidden" class="v50-ic" value="other"><input type="hidden" class="v50-is" value="normal">' +
+    '<div class="gd-lb">نوع حادثه</div><div class="gd-cats">' + Object.keys(CAT).map(k => '<button type="button" class="gd-chip' + (k === "other" ? " on" : "") + '" data-incc="' + k + '">' + GI[k] + '<span>' + CAT[k] + '</span></button>').join("") + '</div>' +
+    '<div class="gd-lb">اهمیت</div><div class="gd-sev">' + sev.map(x => '<button type="button" class="gd-sv ' + x[0] + (x[0] === "normal" ? " on" : "") + '" data-incs="' + x[0] + '">' + x[1] + '</button>').join("") + '</div>' +
+    '<div class="gd-lb">توضیح</div><textarea class="v50-ta v50-id" maxlength="2000" placeholder="چه اتفاقی افتاد؟ (حداقل ۳ حرف)"></textarea>' +
+    '<label class="gd-photo"><input type="file" class="v50-if" accept="image/*" capture="environment"><span class="gd-pt">' + GI.cam + '<span>افزودن عکس (اختیاری)</span></span></label>' +
+    '<button type="button" class="hz-ok gd-send" data-v50="isend">ثبت حادثه</button>' +
+    '<button type="button" class="hz-link" data-gd="incx">انصراف</button>';
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest && ev.target.closest("#gd-ov [data-incc],#gd-ov [data-incs]"); if (!t) return;
+  const sh = t.closest(".gd-sheet"); if (!sh) return;
+  const cat = t.hasAttribute("data-incc"), at = cat ? "data-incc" : "data-incs";
+  sh.querySelectorAll("[" + at + "]").forEach(x => x.classList.toggle("on", x === t));
+  const inp = sh.querySelector(cat ? ".v50-ic" : ".v50-is"); if (inp) inp.value = t.getAttribute(at);
+});
+document.addEventListener("change", ev => {
+  const f = ev.target; if (!(f && f.matches && f.matches("#gd-ov .v50-if"))) return;
+  const l = f.closest(".gd-photo"); if (!l) return;
+  l.classList.toggle("has", !!(f.files && f.files[0]));
+  const sp = l.querySelector(".gd-pt span"); if (sp) sp.textContent = (f.files && f.files[0]) ? "عکس انتخاب شد ✓" : "افزودن عکس (اختیاری)";
+});
 function gdPaint(){
   const o = gov(), app = document.querySelector(".app"); if (app) app.inert = true;
   o.className = "hz-ov"; const q = gq();
   if (G.view === "pick") {
-    o.innerHTML = '<div class="hz-wrap hz-lg"><div class="hz-au"><div class="hz-t">میز حراست</div><div class="hz-sub">' + E(DEV && DEV.branch_name || "") + ' · اسم خودت را انتخاب کن</div><div class="gd-pick">' + (G.guards.length ? G.guards.map(g => '<button type="button" data-gd="pick" data-id="' + E(g.id) + '" data-n="' + E(g.name) + '"' + (g.locked ? " disabled" : "") + '>' + E(g.name) + (g.locked ? " (قفل موقت)" : "") + '</button>').join("") : '<div class="hz-empty">هنوز کسی برای حراست تعریف نشده؛ مدیر سازمان باید از «مدیریت حراست» اضافه کند.</div>') + '</div><div class="hz-msg" role="status">' + E(G.msg) + '</div></div>' + (lockOn() ? '<button type="button" class="hz-link" data-gd="acct">خروج از حساب میز</button>' : '<button type="button" class="hz-link" data-gd="close">بازگشت به اپ</button>') + '</div>';
+    o.innerHTML = '<div class="hz-wrap hz-lg"><div class="hz-au"><div class="hz-sh">' + GI.shield + '</div><div class="hz-t">میز حراست</div><div class="hz-sub">' + E(DEV && DEV.branch_name || "") + ' · اسم خودت را انتخاب کن</div><div class="gd-pick">' + (G.guards.length ? G.guards.map(g => '<button type="button" data-gd="pick" data-id="' + E(g.id) + '" data-n="' + E(g.name) + '"' + (g.locked ? " disabled" : "") + '><i class="gd-pav">' + E(g.name.trim().charAt(0)) + '</i><span>' + E(g.name) + (g.locked ? " (قفل موقت)" : "") + '</span>' + GI.chev + '</button>').join("") : '<div class="hz-empty">هنوز کسی برای حراست تعریف نشده؛ مدیر سازمان باید از «مدیریت حراست» اضافه کند.</div>') + '</div><div class="hz-msg" role="status">' + E(G.msg) + '</div></div>' + (lockOn() ? '<button type="button" class="hz-link" data-gd="acct">خروج از حساب میز</button>' : '<button type="button" class="hz-link" data-gd="close">بازگشت به اپ</button>') + '</div>';
     return;
   }
   if (G.view === "pin") {
-    o.innerHTML = '<div class="hz-wrap hz-lg"><div class="hz-au"><div class="hz-t">' + E(G.guard.name) + '</div><div class="hz-sub">کد ۴ رقمی‌ات را بزن</div><div class="hz-dots">' + [0, 1, 2, 3].map(i => '<i class="' + (i < G.pin.length ? "f" : "") + '"></i>').join("") + '</div><div class="hz-pad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map(k => k === "" ? "<span></span>" : '<button type="button" data-gd="key" data-k="' + k + '">' + (typeof k === "number" ? fa(k) : k) + '</button>').join("") + '</div><div class="hz-msg" role="status">' + E(G.msg) + '</div></div><button type="button" class="hz-link" data-gd="back">تغییر نفر</button></div>';
+    o.innerHTML = '<div class="hz-wrap hz-lg"><div class="hz-au"><i class="hz-av gd-big">' + E(G.guard.name.trim().charAt(0)) + '</i><div class="hz-t">' + E(G.guard.name) + '</div><div class="hz-sub">کد ۴ رقمی‌ات را بزن</div><div class="hz-dots">' + [0, 1, 2, 3].map(i => '<i class="' + (i < G.pin.length ? "f" : "") + '"></i>').join("") + '</div><div class="hz-pad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map(k => k === "" ? "<span></span>" : '<button type="button" data-gd="key" data-k="' + k + '">' + (typeof k === "number" ? fa(k) : k) + '</button>').join("") + '</div><div class="hz-msg" role="status">' + E(G.msg) + '</div></div><button type="button" class="hz-link" data-gd="back">تغییر نفر</button></div>';
     return;
   }
-  const c = counts(), ins = insideM(c) + insideF(c), outs = c.om + c.of, ing = c.im + c.iff;
-  let h = '<div class="hz-wrap"><div class="hz-top"><div class="hz-who"><i class="hz-av">' + E(G.guard.name.trim().charAt(0)) + '</i><div><b>' + E(G.guard.name) + '</b><small>' + E(DEV && DEV.branch_name || "") + (q.length ? ' · ' + fa(q.length) + ' ثبت در انتظار ارسال' : ' · همگام') + '</small></div></div><span style="display:flex;gap:8px"><button type="button" class="hz-exit' + (rush() ? ' on' : '') + '" data-gd="rush" aria-pressed="' + (rush() ? 'true' : 'false') + '">شلوغی' + (rush() ? ' ✓' : '') + '</button><button type="button" class="hz-exit" data-gd="logout">خروج</button></span></div>' +
-    '<div class="hz-hero"><small>داخل فروشگاه</small><b>' + fa(ins) + '</b><div class="hz-mini"><span>ورود امروز<b>' + fa(ing) + '</b></span><span>خروج امروز<b>' + fa(outs) + '</b></span><span>خریدار<b>٪' + fa(pc(c.b, outs)) + '</b></span></div></div><div class="hz-g4">' +
-    [["in", "m", "ورود آقا"], ["in", "f", "ورود خانم"], ["out", "m", "خروج آقا"], ["out", "f", "خروج خانم"]].map(a => '<button type="button" class="hz-b ' + a[0] + '" data-gd="tap" data-k="' + a[0] + '" data-g="' + a[1] + '">' + a[2] + '</button>').join("") + '</div>' +
-    (rush() ? '<div class="hz-mult" role="group" aria-label="تعداد در هر ثبت"><span>تعداد:</span>' + [1, 2, 3, 4, 5].map(n => '<button type="button" data-gd="mult" data-n="' + n + '" class="' + ((G.mult || 1) === n ? 'on' : '') + '">' + fa(n) + '</button>').join("") + '</div>' : "");
+  const c = counts(), mIn = insideM(c), fIn = insideF(c), ins = mIn + fIn, outs = c.om + c.of, ing = c.im + c.iff, bp = Math.min(100, pc(c.b, outs));
+  const gb = (k, g, t, n) => '<button type="button" class="hz-b ' + k + '" data-gd="tap" data-k="' + k + '" data-g="' + g + '"><i class="gd-bi">' + GI[g] + '</i><span>' + t + '</span>' + (n != null ? '<small>الان داخل: ' + fa(n) + '</small>' : '') + '</button>';
+  let h = '<div class="hz-wrap gd-desk"><div class="hz-top gd-top"><div class="hz-who"><i class="hz-av">' + E(G.guard.name.trim().charAt(0)) + '</i><div><b>' + E(G.guard.name) + '</b><div class="gd-meta"><small>' + E(DEV && DEV.branch_name || "") + '</small><span class="gd-pill' + (q.length ? ' warn' : '') + '"><i></i>' + (q.length ? fa(q.length) + ' ثبت در انتظار ارسال' : 'همگام') + '</span></div></div></div><span class="gd-acts"><button type="button" class="hz-exit' + (rush() ? ' on' : '') + '" data-gd="rush" aria-pressed="' + (rush() ? 'true' : 'false') + '">' + GI.crowd + '<span>شلوغی' + (rush() ? ' ✓' : '') + '</span></button><button type="button" class="hz-exit" data-gd="logout">' + GI.logout + '<span>خروج</span></button></span></div>' +
+    '<div class="hz-hero gd-hero"><small>داخل فروشگاه</small><b>' + fa(ins) + '</b><div class="gd-split"><span class="m">' + GI.m18 + '<span>آقا</span><em>' + fa(mIn) + '</em></span><span class="f">' + GI.f18 + '<span>خانم</span><em>' + fa(fIn) + '</em></span></div><div class="hz-mini gd-stats"><span><small>ورود امروز</small><b>' + fa(ing) + '</b></span><span><small>خروج امروز</small><b>' + fa(outs) + '</b></span><span><small>خریدار</small><b>٪' + fa(pc(c.b, outs)) + '</b><i class="gd-bar"><u style="width:' + bp + '%"></u></i></span></div></div>' +
+    '<div class="gd-grp"><div class="gd-lbl in">' + GI.in + '<span>ثبت ورود</span></div><div class="gd-g2">' + gb("in", "m", "ورود آقا") + gb("in", "f", "ورود خانم") + '</div></div>' +
+    '<div class="gd-grp"><div class="gd-lbl out">' + GI.out + '<span>ثبت خروج</span></div><div class="gd-g2">' + gb("out", "m", "خروج آقا", mIn) + gb("out", "f", "خروج خانم", fIn) + '</div></div>' +
+    (rush() ? '<div class="hz-mult" role="group" aria-label="تعداد در هر ثبت"><span>تعداد:</span>' + [1, 2, 3, 4, 5].map(n => '<button type="button" data-gd="mult" data-n="' + n + '" class="' + ((G.mult || 1) === n ? 'on' : '') + '">' + fa(n) + '</button>').join("") + '</div>' : "") +
+    '<button type="button" class="gd-inc" data-gd="inc"><i class="gd-incic">' + GI.warn + '</i><span><b>گزارش حادثه</b><small>سرقت، درگیری، خسارت، پزشکی و …</small></span>' + GI.chev + '</button>';
   if (G.sheet && G.sheet.s === "ask") h += '<div class="hz-buy gd-sheet"><b>خرید کرد؟ (' + (G.sheet.g === "m" ? "آقا" : "خانم") + ')</b><div class="hz-yn"><button type="button" class="hz-y" data-gd="yes">بله</button><button type="button" data-gd="no">نه</button></div><button type="button" class="hz-link" data-gd="unk">نمی‌دانم / ثبت بدون پاسخ</button></div>';
   else if (G.sheet && G.sheet.s === "yes") h += yesForm();
   else if (G.sheet && G.sheet.s === "why") h += '<div class="hz-buy gd-sheet"><b>دلیل نخریدن</b><div class="hz-rs">' + ["size", "price", "notfound", "looking", "other"].map(r => '<button type="button" data-gd="why" data-r="' + r + '">' + REASON[r] + '</button>').join("") + '</div><button type="button" class="hz-link" data-gd="skip">بدون دلیل</button></div>';
-  else if (G.sheet && G.sheet.s === "inc") h += '<div class="hz-buy gd-sheet"><b>ثبت حادثه</b>' + incForm(false) + '<button type="button" class="hz-link" data-gd="incx">انصراف</button></div>';
-  const rc = G.recent.slice(0, 6).map(e => { const can = e.id && Date.now() - e.t < 14 * 6e4, un = !e.id, ask = e.type === "out" && e.bought == null; return '<div class="hz-gl"><span>' + (e.type === "in" ? "ورود" : "خروج") + " " + (e.gender === "m" ? "آقا" : "خانم") + (e.type === "out" ? (e.bought === true ? " · خرید" + (e.items ? " (" + fa(e.items) + " قلم)" : "") + (e.invoice_no ? " · فاکتور " + fd(e.invoice_no) : "") : e.bought === false ? " · بدون خرید" : "") : "") + (un ? " · در انتظار" : "") + '</span><span><small>' + tmf(e.t) + '</small>' + (ask && (can || un) ? '<button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="1">خرید</button><button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="0">نخرید</button>' : "") + (can || un ? '<button type="button" class="mini" data-gd="void" data-c="' + E(e.cid) + '">برگردان</button>' : "") + '</span></div>'; }).join("");
-  o.innerHTML = h + (rc ? '<div class="hz-rec">' + rc + '</div>' : "") + '<button type="button" class="hz-link" data-gd="inc">⚠️ گزارش حادثه</button></div>';
+  else if (G.sheet && G.sheet.s === "inc") h += '<div class="hz-buy gd-sheet gd-incsheet">' + gdIncForm() + '</div>';
+  const rc = G.recent.slice(0, 6).map(e => { const can = e.id && Date.now() - e.t < 14 * 6e4, un = !e.id, ask = e.type === "out" && e.bought == null; return '<div class="hz-gl"><span class="gd-ev"><i class="gd-ei ' + e.type + '">' + (e.type === "in" ? GI.in : GI.out) + '</i><span>' + (e.type === "in" ? "ورود" : "خروج") + " " + (e.gender === "m" ? "آقا" : "خانم") + (e.type === "out" ? (e.bought === true ? " · خرید" + (e.items ? " (" + fa(e.items) + " قلم)" : "") + (e.invoice_no ? " · فاکتور " + fd(e.invoice_no) : "") : e.bought === false ? " · بدون خرید" : "") : "") + (un ? " · در انتظار" : "") + '</span></span><span><small>' + tmf(e.t) + '</small>' + (ask && (can || un) ? '<button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="1">خرید</button><button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="0">نخرید</button>' : "") + (can || un ? '<button type="button" class="mini" data-gd="void" data-c="' + E(e.cid) + '">برگردان</button>' : "") + '</span></div>'; }).join("");
+  o.innerHTML = h + (rc ? '<div class="hz-rec"><div class="gd-rh"><b>آخرین ثبت‌ها</b></div>' + rc + '</div>' : "") + '</div>';
 }
 async function gdLive(){ try { G.live = await rpc("gate_live", { p_org: G.org }); } catch (e) {} await cfgFetch(); if ($("gd-ov") && G.view === "desk") gdPaint(); }
 async function gdFlush(){

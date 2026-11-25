@@ -894,10 +894,10 @@ input:focus,select:focus{box-shadow:var(--inss),0 0 0 3px rgba(77,121,168,.4)!im
   <h1 class="lp-h">فروش سازمانت را<br>یک‌جا مدیریت کن</h1>
   <p class="lp-p">ثبت فروش و فاکتور، مرجوعی، پورسانت و گزارش مالی؛ برای مدیر سازمان، بخش‌ها و تیم فروش.</p>
   <div class="lp-cta">
-    <button id="land-login" class="btn" type="button">ورود به حساب</button>
-    <button id="land-signup" class="lp-sec" type="button"><b>ساخت حساب جدید</b><small>مدیر سازمان یا عضو با کد دعوت</small></button>
+    <button id="land-signup" class="btn" type="button">شروع رایگان ۷ روزه<small class="lp-bs">ساخت حساب · مدیر سازمان یا عضو با کد دعوت</small></button>
+    <button id="land-login" class="lp-sec" type="button"><b>حساب دارم؛ ورود</b></button>
   </div>
-  <div class="lp-alt"><button id="land-staff" type="button">ورود پرسنل</button><i></i><button id="land-guard" type="button">ورود حراست</button></div>
+  <details class="lp-more"><summary>ورود پرسنل و حراست</summary><div class="lp-alt"><button id="land-staff" type="button">ورود پرسنل</button><i></i><button id="land-guard" type="button">ورود حراست</button></div></details>
   <div class="lp-prev glass">
     <div class="lp-pt"><span>نمونه · فروش ماه سازمان</span><em>نمایشی</em></div>
     <b class="lp-pv">۲۴٬۵۰۰٬۰۰۰٬۰۰۰ <small>ریال</small></b>
@@ -961,6 +961,7 @@ input:focus,select:focus{box-shadow:var(--inss),0 0 0 3px rgba(77,121,168,.4)!im
     <div id="pf-org-row" class="pf-row hide"><label>فروش‌هایم کجا ثبت شود؟</label><div id="pf-org-one" class="pf-val hide"></div><select id="pf-org" class="hide"></select></div>
     <div class="pf-row"><label>مبلغ را به چه واحدی می‌نویسی؟</label><select id="s-unit"><option value="IRR">ریال</option><option value="IRT">تومان</option><option value="KT">هزار تومان (۱٬۴۵۰ = ۱٬۴۵۰٬۰۰۰ تومان)</option></select><small class="sub" style="display:block;margin:6px 4px 0">یک بار انتخاب کن؛ در فرم ثبت فروش دیگر نمی‌پرسد. مبلغ در هر دو حالت به ریال ذخیره می‌شود.</small></div>
     <div class="pf-row"><label>لیست محصولات</label><button id="xl-btn" class="link" type="button" style="margin-top:0">📥 وارد کردن لیست محصولات از اکسل</button><input id="xl-file" type="file" accept=".xlsx,.xls,.csv" class="hide"></div>
+    <div class="pf-row"><label>حالت نمایش</label><button id="ui-tg" class="link" type="button" style="margin-top:0" data-ui-tg></button></div>
     <button id="pf-close" class="mini" type="button" style="width:100%;margin-top:6px">بستن</button>
   </div>
   <div class="top">
@@ -1002,11 +1003,11 @@ input:focus,select:focus{box-shadow:var(--inss),0 0 0 3px rgba(77,121,168,.4)!im
       <button type="button" id="qa-gap" class="hide" onclick="gapOpen()"><span class="qi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h10a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2"/><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 12h8M8 16h5"/></svg></span>کسری</button>
     </div>
 
-    <div class="sec"><h2>نشان‌های من</h2></div>
-    <div class="bdg" id="badges"></div>
+    <div class="sec adv"><h2>نشان‌های من</h2></div>
+    <div class="bdg adv" id="badges"></div>
 
-    <div class="sec"><h2>مشتریان من</h2></div>
-    <div class="glass panel" id="cu-list"><div class="sub">هنوز مشتری ثبت نشده. هنگام ثبت فروش، شماره‌ی موبایل مشتری را بزن.</div></div>
+    <div class="sec adv"><h2>مشتریان من</h2></div>
+    <div class="glass panel adv" id="cu-list"><div class="sub">هنوز مشتری ثبت نشده. هنگام ثبت فروش، شماره‌ی موبایل مشتری را بزن.</div></div>
 
     <div class="sec"><h2>خلاصه‌ی فروش</h2></div>
     <div class="picks">
@@ -1033,13 +1034,13 @@ input:focus,select:focus{box-shadow:var(--inss),0 0 0 3px rgba(77,121,168,.4)!im
       <button class="rw-btn" type="button" onclick="$('tg-btn').click();window.scrollTo({top:0,behavior:'smooth'})">تنظیم</button>
     </div>
 
-    <div class="chips3">
+    <div class="chips3 adv">
       <div><b id="pk-days">۰</b><span>روز فعال</span></div>
       <div><b id="pk-left">۰</b><span>روز تا پایان ماه</span></div>
       <div><b id="pk-max">—</b><span>بزرگ‌ترین فروش</span></div>
     </div>
 
-    <div class="cc"><div class="cc-top"><div class="cc-bills"><svg viewBox="0 0 150 124" width="122" height="102"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e4e6ec"/></linearGradient><g id="bl"><rect width="86" height="48" rx="10" fill="url(#bg1)" stroke="#fff" stroke-width="1.5"/><circle cx="43" cy="24" r="12.5" fill="#e1e3e9"/><circle cx="12" cy="24" r="4.6" fill="#e1e3e9"/><circle cx="74" cy="24" r="4.6" fill="#e1e3e9"/></g></defs><use href="#bl" transform="translate(52 4) rotate(30 43 24)"/><use href="#bl" transform="translate(34 34) rotate(14 43 24)"/><use href="#bl" transform="translate(10 62) rotate(-4 43 24)"/></svg></div><div class="cc-l"><span class="cc-t" id="cc-t">فروش ۷ روز اخیر</span><b class="cc-v" id="cc-v">۰</b><em class="cc-d" id="cc-d">—</em></div></div><div class="cc-tg"><button id="cc-w" type="button" class="on">۷ روز</button><button id="cc-m" type="button">ماه</button></div><div id="chart"></div><div class="sub cc-s" id="ch-sub"></div></div>
+    <div class="cc adv"><div class="cc-top"><div class="cc-bills"><svg viewBox="0 0 150 124" width="122" height="102"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e4e6ec"/></linearGradient><g id="bl"><rect width="86" height="48" rx="10" fill="url(#bg1)" stroke="#fff" stroke-width="1.5"/><circle cx="43" cy="24" r="12.5" fill="#e1e3e9"/><circle cx="12" cy="24" r="4.6" fill="#e1e3e9"/><circle cx="74" cy="24" r="4.6" fill="#e1e3e9"/></g></defs><use href="#bl" transform="translate(52 4) rotate(30 43 24)"/><use href="#bl" transform="translate(34 34) rotate(14 43 24)"/><use href="#bl" transform="translate(10 62) rotate(-4 43 24)"/></svg></div><div class="cc-l"><span class="cc-t" id="cc-t">فروش ۷ روز اخیر</span><b class="cc-v" id="cc-v">۰</b><em class="cc-d" id="cc-d">—</em></div></div><div class="cc-tg"><button id="cc-w" type="button" class="on">۷ روز</button><button id="cc-m" type="button">ماه</button></div><div id="chart"></div><div class="sub cc-s" id="ch-sub"></div></div>
 
     <div class="sec"><h2>آخرین فروش‌ها</h2><button id="see-all" type="button">دیدن همه</button></div>
     <div id="list-recent"></div>
@@ -1112,6 +1113,8 @@ input:focus,select:focus{box-shadow:var(--inss),0 0 0 3px rgba(77,121,168,.4)!im
     <div id="org-list"></div>
     <div id="hz-card"></div>
 
+    <button class="ui-moreb" type="button" data-ui-tg>نمایش قابلیت‌های بیشتر (حراست، راننده، چالش، پاداش)</button>
+
     <details class="acc glass" id="org-more" style="margin-top:14px">
       <summary><i class="ai c4"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></i><span>نام من، پیوستن یا ساخت سازمان</span></summary>
       <div class="acc-b">
@@ -1130,6 +1133,7 @@ input:focus,select:focus{box-shadow:var(--inss),0 0 0 3px rgba(77,121,168,.4)!im
     </details>
   </div>
 
+  <button class="ui-moreb" type="button" data-ui-tg>نمایش قابلیت‌های بیشتر</button>
   <div class="ver">نسخه <span id="app-ver">۵۴</span> · <a href="#" onclick="onbShow();return false" style="color:inherit">راهنما</a></div>
 
   <div class="nav">
@@ -4353,6 +4357,8 @@ function v50Render(){
   list.forEach(m => {
     const r = m.role, O = m.organization_id, adm = r === "organization_admin", mg = adm || r === "area_manager" || r === "branch_manager", fin = adm || r === "accountant";
     let s = "";
+    if (adm && window.OPS79) s += section("ops-" + O, "کارهای امروز، پشتیبان و مشتری‌ها", el => OPS79.ops(el), { open: true }, m);
+    if (adm && window.INV) s += section("st-" + O, "راه‌اندازی و دعوت (لینک، QR، تأیید افراد)", el => INV.setup(el), {}, m);
     if (mg) s += section("lv-" + O, "داشبورد زنده امروز", liveLoad, { open: true }, m);
     if (fin) s += section("fn-" + O, "حسابداری: مغایرت‌گیری، بستن ماه، پورسانت پلکانی", finLoad, {}, m);
     if (mg) s += section("gt-" + O, "گزارش حراست و هشدارها", gateLoad, {}, m);
@@ -5557,9 +5563,33 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 74;
+const APP_VER = 79; window.APP_VER = APP_VER;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 79, date: "2026-11-25", items: [
+    { e: "✅", k: "new", t: "کارهای امروز مدیر", p: "همه‌ی کارهای منتظر (تأیید افراد، حادثه، پرداخت، اشتراک) در یک کارت." },
+    { e: "💾", k: "new", t: "پشتیبان‌گیری", p: "دانلود نسخه‌ی کامل داده‌ها و فروش‌ها به‌صورت اکسل." },
+    { e: "📥", k: "new", t: "ورود مشتری از اکسل", p: "لیست مشتری‌ها را بچسبان تا یک‌جا وارد شود." },
+    { e: "🌙", k: "new", t: "گزارش شبانه", p: "هر شب ساعت ۹ خلاصه‌ی امروز برای مدیر اعلان می‌شود." },
+    { e: "🔒", k: "new", t: "پیام روشن قفل اشتراک", p: "وقتی بخشی قفل است، دلیل و دکمه‌ی تمدید دیده می‌شود." }
+  ] },
+  { v: 78, date: "2026-11-25", items: [
+    { e: "🩺", k: "new", t: "پنل سلامت مالک", p: "وضعیت سازمان‌ها، دموهای رو به اتمام، پرداخت‌های منتظر و خطاهای اپ در یک کارت." },
+    { e: "🔔", k: "new", t: "اعلان پرداخت", p: "درخواست پرداخت به مالک و نتیجه‌ی آن به مدیر سازمان اعلان می‌شود." },
+    { e: "❓", k: "new", t: "راهنمای کوتاه", p: "دکمه‌ی «؟» برای فروشنده، مدیر و حراست، با ۵ قدم ساده." }
+  ] },
+  { v: 77, date: "2026-11-25", items: [
+    { e: "🔗", k: "new", t: "لینک و QR دعوت با انقضا", p: "مدیر برای فروشنده و حراست لینک یا QR با تاریخ انقضا می‌سازد و از راه دور راه‌اندازی می‌کند." },
+    { e: "🚀", k: "new", t: "راه‌اندازی ۵ مرحله‌ای", p: "بخش، درب، حراست، دعوت فروشنده و اولین فروش در یک جا." },
+    { e: "🔔", k: "new", t: "نشان منتظر تأیید", p: "تعداد فروشنده و حراستِ منتظر تأیید روی دکمه‌ی سازمان و صفحه‌ی خانه دیده می‌شود." }
+  ] },
+  { v: 76, date: "2026-11-25", items: [
+    { e: "🚀", k: "new", t: "شروع سریع ۳ مرحله‌ای", p: "مدیر تازه در صفحه‌ی خانه سه قدم می‌بیند: ساخت سازمان، فرستادن کد دعوت به فروشنده‌ها و ثبت اولین فروش. هر وقت خواست «بعداً» را می‌زند." }
+  ] },
+  { v: 75, date: "2026-11-24", items: [
+    { e: "✨", k: "new", t: "شروع ساده‌تر", p: "صفحه‌ی اول حالا یک دکمه‌ی «شروع رایگان ۷ روزه» دارد و ورود پرسنل و حراست زیر «ورود پرسنل و حراست» جمع شده است." },
+    { e: "🧩", k: "new", t: "حالت ساده", p: "کاربر تازه فقط ثبت فروش، فاکتور، مرجوعی و پورسانت را می‌بیند. حراست، راننده، چالش و پاداش با «نمایش قابلیت‌های بیشتر» یا از پروفایل ← حالت نمایش باز می‌شوند." }
+  ] },
   { v: 74, date: "2026-11-24", items: [
     { e: "📅", k: "new", t: "فروش امروز", p: "با زدن روی «فروش امروز» یا انتخاب «امروز» در فهرست فروش‌ها، فقط فروش‌های همان روز را می‌بینی." }
   ] },
@@ -8436,6 +8466,43 @@ html[data-theme=dark] #inst72{background:#0d1522;color:#e8eef8}
 #inst72 .i72-b{width:100%;max-width:340px;min-height:50px;border:0;border-radius:18px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--blue2),var(--blue));cursor:pointer}
 #inst72 .i72-l{background:none;border:0;color:inherit;opacity:.7;font:inherit;font-size:.84rem;text-decoration:underline;cursor:pointer;padding:8px}
 </style>
+<style id="v75-css">
+/* ===== v75: صفحه‌ی اول ساده + «حالت ساده» ===== */
+.lp-cta .btn small.lp-bs{display:block;font-weight:500;font-size:.74rem;opacity:.85;margin-top:2px}
+.lp-more{margin:12px 0 22px;text-align:center}
+.lp-more summary{list-style:none;cursor:pointer;display:inline-block;color:var(--blue);font-weight:700;font-size:.84rem;padding:6px 8px}
+.lp-more summary::-webkit-details-marker{display:none}
+.lp-more[open] summary{color:var(--mute)}
+.lp-more .lp-alt{margin:4px 0 0}
+.ui-moreb{display:none;width:100%;margin:14px 0 6px;padding:12px;border:1px dashed var(--line);border-radius:14px;background:none;color:var(--blue);font:inherit;font-weight:700;font-size:.86rem;cursor:pointer}
+html.ui-simple .ui-moreb{display:block}
+html.ui-simple .adv,html.ui-simple #qa-gap,html.ui-simple #gap-link,html.ui-simple #hz-card,
+html.ui-simple [data-key^="gt-"],html.ui-simple [data-key^="gi-"],html.ui-simple [data-key^="gv-"],html.ui-simple [data-key^="dv-"],html.ui-simple [data-key^="ga-"],html.ui-simple [data-key^="au-"],
+html.ui-simple [data-key^="rk-"],html.ui-simple [data-key^="bon-"],html.ui-simple [data-key^="mgr-"],html.ui-simple [data-key^="bnw-"],html.ui-simple [data-key^="bnd-"],html.ui-simple [data-key^="cph-"]{display:none!important}
+.lp-cta #land-signup{height:auto;min-height:56px;padding:11px 14px;line-height:1.4}
+</style>
+<style id="v76-css">
+/* ===== v76: شروع سریع ۳ مرحله‌ای ===== */
+#qs76{margin:0 0 14px}
+#qs76 .qs-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+#qs76 .qs-h b{font-size:1rem}
+#qs76 .qs-x{background:none;border:0;color:var(--mute);font:inherit;font-size:.78rem;cursor:pointer;padding:4px}
+#qs76 .qs-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 12px}
+#qs76 .qs-bar i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .3s}
+#qs76 .qs-s{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+#qs76 .qs-n{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.82rem;border:1.5px solid var(--line);color:var(--mute)}
+#qs76 .qs-s.on .qs-n{border-color:var(--blue);color:var(--blue)}
+#qs76 .qs-s.ok .qs-n{background:var(--blue);border-color:var(--blue);color:#fff}
+#qs76 .qs-b{flex:1;min-width:0}
+#qs76 .qs-b>b{display:block;font-size:.92rem}
+#qs76 .qs-s.ok .qs-b>b{color:var(--mute);text-decoration:line-through}
+#qs76 .qs-b small{display:block;color:var(--mute);font-size:.78rem;margin-top:2px;line-height:1.6}
+#qs76 .qs-row{display:flex;gap:8px;margin-top:8px;align-items:center}
+#qs76 .qs-row input{flex:1;min-width:0}
+#qs76 .qs-row button{flex:none}
+#qs76 .qs-code{flex:1;text-align:center;font-weight:800;letter-spacing:.12em;padding:10px;border:1px dashed var(--line);border-radius:12px;direction:ltr}
+#qs76 .qs-lnk{background:none;border:0;color:var(--blue);font:inherit;font-weight:700;font-size:.8rem;cursor:pointer;padding:6px 0}
+</style>
 <script id="v72-js">/* ===== v72: اشتراک سازمانی — دموی ۷ روزه، خرید کارت‌به‌کارت، کد اشتراک و تخفیف، پنل مالک ===== */
 /* سرور: sql/v72-subscriptions.sql. قفل سراسری به‌طور پیش‌فرض خاموش است؛ تا مالک روشنش نکند هیچ سازمانی قفل نمی‌شود.
    تا توابع sub_* در دیتابیس نباشند، بخش‌ها فقط پیام «بعد از اجرای SQL» نشان می‌دهند. */
@@ -8547,10 +8614,28 @@ function probe(){
 }
 const KIND = { free: "اشتراک رایگان", pct: "تخفیف درصدی", amt: "تخفیف مبلغی" };
 function codeDesc(c){ return KIND[c.kind] + " " + (c.kind === "free" ? fa(c.value) + " ماه" : c.kind === "pct" ? fa(c.value) + "٪" : tmn(c.value) + " تومان") + " · " + PLAN[c.plan] + " · " + (c.org || "همه‌ی سازمان‌ها"); }
+function healthCard(hl){
+  if (!hl) return "";
+  const O = hl.orgs || [], n = k => O.filter(o => o.state === k).length, ST = { active: "فعال", trial: "دمو", grace: "مهلت", expired: "منقضی", none: "دمو شروع نشده" };
+  const warn = [];
+  O.forEach(o => {
+    if (o.state === "trial" && o.days_left <= 2) warn.push("دموی «" + o.name + "» تا " + fa(o.days_left) + " روز دیگر تمام می‌شود.");
+    if (o.state === "grace") warn.push("اشتراک «" + o.name + "» تمام شده و در مهلت است.");
+    if (o.state === "expired") warn.push("«" + o.name + "» منقضی شده است.");
+    if (o.members > 1 && !o.sales7 && o.state !== "none") warn.push("«" + o.name + "» در ۷ روز گذشته فروشی ثبت نکرده.");
+  });
+  if (hl.pending_pay > 0) warn.push(fa(hl.pending_pay) + " پرداخت منتظر تأیید توست" + (hl.oldest_pay ? " (قدیمی‌ترین: " + jd(hl.oldest_pay) + ")" : "") + ".");
+  let h = '<div class="drv-sec"><b class="sub-h">سلامت سیستم</b><div class="hl-chips"><span class="hl-c">' + fa(O.length) + ' سازمان</span><span class="hl-c ok">' + fa(n("active")) + ' فعال</span><span class="hl-c warn">' + fa(n("trial")) + ' دمو</span><span class="hl-c ' + (n("expired") ? "bad" : "") + '">' + fa(n("expired") + n("grace")) + ' منقضی/مهلت</span><span class="hl-c ' + (hl.pending_pay ? "warn" : "") + '">' + fa(hl.pending_pay) + ' پرداخت منتظر</span><span class="hl-c ' + (hl.errors_24h ? "bad" : "ok") + '">' + fa(hl.errors_24h) + ' خطا در ۲۴ ساعت</span></div>';
+  h += warn.length ? '<div class="hl-w">' + warn.map(w => "<div>" + E(w) + "</div>").join("") + "</div>" : '<div class="sub">هشدار فوری نداری.</div>';
+  h += '<div class="hl-t">' + O.map(o => '<div class="hl-r"><span>' + E(o.name) + '<br><small>' + (ST[o.state] || "") + " · " + fa(o.members) + " عضو" + (o.pending ? " · " + fa(o.pending) + " منتظر" : "") + '</small></span><span style="text-align:end">' + fa(o.sales7) + ' فروش (۷ روز)<br><small>' + (o.last_sale ? "آخرین: " + jd(o.last_sale) : "هنوز فروشی ندارد") + '</small></span></div>').join("") + '</div>';
+  if ((hl.errors || []).length) h += '<b class="sub-h">خطاهای اخیر</b>' + hl.errors.map(e => '<div class="hl-r"><span class="hl-e">' + E(e.msg) + '</span><span>' + fa(e.n) + '×<br><small>v' + fa(e.ver) + '</small></span></div>').join("");
+  h += '<b class="sub-h">تست جداسازی سازمان‌ها</b><div class="sub">مطمئن می‌شود مدیر یک سازمان هیچ‌وقت داده‌ی سازمان دیگر را نمی‌بیند. چند ثانیه طول می‌کشد و چیزی در دیتابیس نمی‌ماند.</div><button type="button" class="btn" data-v79="iso">اجرای تست</button><div id="iso79"></div>';
+  return h + "</div>";
+}
 async function owRender(el){
-  let ov, cl; try { [ov, cl] = await Promise.all([rpc("sub_owner_overview"), rpc("sub_code_list")]); } catch (e) { el.innerHTML = NEED_SQL(e) ? SQLMSG : '<div class="sub">' + E(ERR(e)) + '</div>'; return; }
+  let ov, cl, hl; try { [ov, cl, hl] = await Promise.all([rpc("sub_owner_overview"), rpc("sub_code_list"), rpc("owner_health").catch(() => null)]); } catch (e) { el.innerHTML = NEED_SQL(e) ? SQLMSG : '<div class="sub">' + E(ERR(e)) + '</div>'; return; }
   el._orgs = ov.orgs || [];
-  let h = '<div class="drv-sec"><div class="drv-sw"><div><b>قفل سراسری اشتراک</b><small>' + (ov.lock_on ? "روشن: سازمان‌های بدون اشتراک و دموی تمام‌شده قفل می‌شوند" : "خاموش: هیچ سازمانی قفل نمی‌شود") + '</small></div><button type="button" class="drv-t" role="switch" aria-checked="' + !!ov.lock_on + '" data-ow="lock" aria-label="قفل سراسری"><i></i></button></div><small class="sub-mu">اول برای آراستین کد بساز و فعال کن، بعد قفل را روشن کن.</small></div>';
+  let h = healthCard(hl) + '<div class="drv-sec"><div class="drv-sw"><div><b>قفل سراسری اشتراک</b><small>' + (ov.lock_on ? "روشن: سازمان‌های بدون اشتراک و دموی تمام‌شده قفل می‌شوند" : "خاموش: هیچ سازمانی قفل نمی‌شود") + '</small></div><button type="button" class="drv-t" role="switch" aria-checked="' + !!ov.lock_on + '" data-ow="lock" aria-label="قفل سراسری"><i></i></button></div><small class="sub-mu">اول برای آراستین کد بساز و فعال کن، بعد قفل را روشن کن.</small></div>';
   h += '<div class="drv-sec"><b class="sub-h">متن پرداخت (شماره کارت و نام صاحب کارت)</b><textarea class="drv-in" id="ow-info" rows="2" maxlength="400" placeholder="مثلاً: ۶۰۳۷-xxxx-xxxx-xxxx به نام ...">' + E(ov.pay_info || "") + '</textarea><button type="button" class="drv-b out wide" data-ow="info">ذخیره‌ی متن پرداخت</button></div>';
   const pend = ov.pending || [];
   h += '<div class="drv-sec"><b class="sub-h">پرداخت‌های در انتظار تأیید' + (pend.length ? " (" + fa(pend.length) + ")" : "") + '</b>' + (pend.length ? pend.map(p => '<div class="sub-li"><span>' + E(p.org) + '، ' + PLAN[p.plan] + '، ' + fa(p.months) + ' ماه<br><small class="sub-mu">' + tmn(p.amount_minor) + ' تومان' + (p.code ? "، کد " + E(p.code) : "") + '، ' + jd(p.at) + '</small></span><span class="sub-btns"><button type="button" class="drv-b" data-ow="ok" data-id="' + E(p.id) + '">تأیید</button><button type="button" class="drv-b out" data-ow="no" data-id="' + E(p.id) + '">رد</button></span></div>').join("") : '<small class="sub-mu">موردی نیست.</small>') + '</div>';
@@ -8613,6 +8698,7 @@ window.SUB = { load, owner, probe, isOwner: () => OWN === true };
   const ua = navigator.userAgent || "";
   const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const mob = ios || /Android/i.test(ua);
+  if (/[#&](join|guard)=/.test(location.hash || "")) return;
   if (std || !mob || seen || !/^https?:$/.test(location.protocol)) return;
   const mark = () => { try { localStorage.setItem(K, "1"); } catch (e) {} };
   const ov = document.createElement("div"); ov.id = "inst72"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "نصب اپ");
@@ -8636,4 +8722,722 @@ window.SUB = { load, owner, probe, isOwner: () => OWN === true };
   const show = () => document.body.appendChild(ov);
   if (document.body) setTimeout(show, 600); else window.addEventListener("DOMContentLoaded", show);
 } catch (x) {} })();
+</script>
+<script id="v75-js">/* ===== v75: حالت ساده =====
+   کاربر تازه (هنوز راهنمای اول را ندیده) پیش‌فرض «ساده» می‌گیرد؛ کاربر قدیمی «کامل» می‌ماند.
+   فقط نمایش را با کلاس ui-simple روی html کم می‌کند؛ هیچ داده یا منطقی عوض نمی‌شود. کلید: ui_simple_<userId> ("1" ساده، "0" کامل) */
+(function(){
+"use strict";
+const K = id => "ui_simple_" + id;
+const root = document.documentElement;
+function paint(){
+  const on = root.classList.contains("ui-simple");
+  const b = document.getElementById("ui-tg");
+  if (b) b.textContent = on ? "ساده (برای نمایش همه‌ی قابلیت‌ها بزن)" : "کامل (برای ساده‌کردن بزن)";
+}
+function set(on, save){
+  root.classList.toggle("ui-simple", !!on);
+  if (save && typeof USER !== "undefined" && USER) store(() => localStorage.setItem(K(USER.id), on ? "1" : "0"));
+  paint();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-ui-tg]"); if (!b) return;
+  set(!root.classList.contains("ui-simple"), true);
+  if (b.id !== "ui-tg") window.scrollTo({ top: 0 });
+});
+let last = null;
+function sync(){
+  const uid = (typeof USER !== "undefined" && USER) ? USER.id : null;
+  if (uid === last) return; last = uid;
+  if (!uid) { root.classList.remove("ui-simple"); return; }
+  let v = store(() => localStorage.getItem(K(uid)));
+  if (v == null) {
+    v = store(() => localStorage.getItem("onb_v49_" + uid)) ? "0" : "1";
+    store(() => localStorage.setItem(K(uid), v));
+  }
+  set(v === "1", false);
+}
+setInterval(sync, 700); sync(); paint();
+})();
+</script>
+<script id="v76-js">/* ===== v76: شروع سریع ۳ مرحله‌ای (بالای صفحه‌ی خانه) =====
+   ۱) نام سازمان  ۲) کد دعوت برای فروشنده  ۳) اولین فروش.
+   فقط برای کاربر تازه (هنوز راهنمای اول را ندیده) و فقط وقتی هیچ سازمانی ندارد یا مدیر سازمان است.
+   از RPCهای موجود استفاده می‌کند (create_organization با دکمه‌ی همان فرم، my_memberships)؛ SQL تازه ندارد.
+   کلیدها: qs76_<userId> = "1" نمایش، "0" بسته؛ qs76_inv_<orgId> = کد دعوت فرستاده/رد شد */
+(function(){
+"use strict";
+const root = document.createElement("div"); root.id = "qs76"; root.className = "glass panel hide";
+const host = () => document.getElementById("p-home");
+const E = s => esc(String(s == null ? "" : s));
+const fa = n => Number(n).toLocaleString("fa-IR");
+let last = null, uid = null, busy = false;
+
+function mount(){
+  const h = host(); if (!h) return false;
+  if (root.parentNode !== h) { const a = document.getElementById("acc-sum"); if (a && a.parentNode === h) a.insertAdjacentElement("afterend", root); else h.insertBefore(root, h.firstChild); }
+  return true;
+}
+const flag = (k, v) => v === undefined ? store(() => localStorage.getItem(k)) : store(() => localStorage.setItem(k, v));
+
+async function refresh(force){
+  if (busy) return; busy = true;
+  try {
+    const u = (typeof USER !== "undefined" && USER) ? USER.id : null;
+    if (u !== uid) { uid = u; last = null; }
+    if (!u || !mount() || typeof sb === "undefined" || !sb) { root.classList.add("hide"); return; }
+    let st = flag("qs76_" + u);
+    if (st == null) { st = flag("onb_v49_" + u) ? "0" : "1"; flag("qs76_" + u, st); }
+    if (st !== "1") { root.classList.add("hide"); return; }
+    let list = [];
+    try { const r = await myMem(!!force); list = (r && r.data) || []; } catch (e) { return; }
+    const adm = list.find(m => m.status === "approved" && m.role === "organization_admin");
+    if (list.length && !adm) { root.classList.add("hide"); return; }     /* عضو یا در انتظار تأیید: این کارت مال او نیست */
+    const full = adm && ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).find(m => m.organization_id === adm.organization_id);
+    const code = (full && full.invite_code) || adm && adm.invite_code || "";
+    const O = adm ? adm.organization_id : null;
+    const hasSale = typeof DATA !== "undefined" && DATA && DATA.length > 0;
+    const invDone = O && flag("qs76_inv_" + O) === "1";
+    const done = [!!adm, !!(adm && invDone), !!(adm && hasSale)];
+    const sig = JSON.stringify([done, code, adm && adm.organization_name]);
+    if (sig === last) return; last = sig;
+    paint(adm, O, code, done);
+  } finally { busy = false; }
+}
+
+function paint(adm, O, code, done){
+  const n = done.filter(Boolean).length, cur = done.indexOf(false);
+  if (n === 3) {
+    root.classList.remove("hide");
+    root.innerHTML = '<div class="qs-h"><b>همه‌چیز آماده است 🎉</b></div><div class="sub">سازمان ساخته شد، کد دعوت رفت و اولین فروش ثبت شد. گزارش مدیر را از تب «سازمان» ببین.</div><div class="qs-row"><button class="mini" type="button" data-qs="org">دیدن گزارش</button><button class="qs-lnk" type="button" data-qs="close">بستن</button></div>';
+    return;
+  }
+  const S = (i, t, body) => '<div class="qs-s ' + (done[i] ? "ok" : i === cur ? "on" : "") + '"><div class="qs-n">' + (done[i] ? "✓" : fa(i + 1)) + '</div><div class="qs-b"><b>' + t + '</b>' + (i === cur ? body : "") + '</div></div>';
+  const s1 = adm ? "" : '<small>اسم فروشگاه یا شرکتت را بنویس. بعداً هر وقت خواستی عوضش می‌کنی.</small><div class="qs-row"><input id="qs-name" placeholder="نام سازمان" maxlength="100" autocomplete="off"><button class="mini" type="button" data-qs="create">ساخت</button></div><button class="qs-lnk" type="button" data-qs="join">عضو یک سازمان هستم و کد دعوت دارم</button>';
+  const s2 = '<small>این کد را به فروشنده‌ها بده. بعد از ورود، درخواستشان پیش تو می‌آید تا تأیید کنی.</small>' + (code ? '<div class="qs-row"><div class="qs-code">' + E(code) + '</div><button class="mini" type="button" data-qs="copy">کپی</button><button class="mini" type="button" data-qs="share">ارسال</button></div>' : '<small>در حال آماده‌سازی کد…</small>') + '<button class="qs-lnk" type="button" data-qs="setup">لینک و QR دعوت با تاریخ انقضا</button><button class="qs-lnk" type="button" data-qs="skipinv">فعلاً تنها کار می‌کنم؛ رد کن</button>';
+  const s3 = '<small>یک فروش واقعی یا آزمایشی ثبت کن تا ببینی چقدر سریع است. بعد از آن گزارش‌ها پر می‌شوند.</small><div class="qs-row"><button class="mini" type="button" data-qs="sale">ثبت اولین فروش</button></div>';
+  root.classList.remove("hide");
+  root.dataset.org = O || "";
+  root.dataset.code = code || "";
+  root.dataset.name = (adm && adm.organization_name) || "";
+  root.innerHTML = '<div class="qs-h"><b>شروع سریع: ' + fa(n) + ' از ۳</b><button class="qs-x" type="button" data-qs="close">بعداً</button></div><div class="qs-bar"><i style="width:' + Math.round(n / 3 * 100) + '%"></i></div>' +
+    S(0, "نام سازمان", s1) + S(1, "فروشنده‌ها را دعوت کن", s2) + S(2, "اولین فروش", s3);
+}
+
+root.addEventListener("click", async e => {
+  const b = e.target.closest("[data-qs]"); if (!b) return;
+  const a = b.dataset.qs, O = root.dataset.org, code = root.dataset.code;
+  if (a === "close") { if (uid) flag("qs76_" + uid, "0"); root.classList.add("hide"); return; }
+  if (a === "org") { if (uid) flag("qs76_" + uid, "0"); root.classList.add("hide"); $("n-org").click(); return; }
+  if (a === "setup") { if (window.INV && O) INV.open(O); return; }
+  if (a === "sale") { $("n-add").click(); return; }
+  if (a === "join") { $("n-org").click(); const d = $("org-more"); if (d) { d.open = true; setTimeout(() => { d.scrollIntoView({ behavior: "smooth" }); const c = $("org-code"); if (c) c.focus(); }, 150); } return; }
+  if (a === "create") {
+    const v = (root.querySelector("#qs-name") || {}).value || "";
+    if (v.trim().length < 2) return say("نام سازمان را بنویس.");
+    $("org-name").value = v.trim(); b.disabled = true;
+    $("org-create").click();
+    setTimeout(() => { last = null; refresh(true); b.disabled = false; }, 1500);
+    setTimeout(() => { last = null; refresh(true); }, 3500);
+    return;
+  }
+  if (a === "skipinv") { if (O) flag("qs76_inv_" + O, "1"); last = null; refresh(); return; }
+  const txt = "به «" + (root.dataset.name || "سازمان") + "» در اپ فروش بپیوند.\nکد دعوت: " + code + "\n" + location.origin;
+  if (a === "copy") {
+    try { await navigator.clipboard.writeText(code); say("کد کپی شد.", "ok"); } catch (x) { say("کد: " + code); }
+    if (O) flag("qs76_inv_" + O, "1"); last = null; refresh(); return;
+  }
+  if (a === "share") {
+    try { if (navigator.share) await navigator.share({ text: txt }); else window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener"); }
+    catch (x) { return; }
+    if (O) flag("qs76_inv_" + O, "1"); last = null; refresh();
+  }
+});
+
+setInterval(() => refresh(false), 1500); refresh(false);
+})();
+</script>
+<style id="v77-css">
+/* ===== v77: راه‌اندازی و دعوت ===== */
+.v50b[data-k^="st-"]{display:flex;flex-direction:column;gap:10px}
+.iv-prog{display:flex;flex-direction:column;gap:6px}.iv-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.iv-bar i{display:block;height:100%;background:var(--blue2);border-radius:99px}
+.iv-s{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:16px;border:1px solid var(--line)}.iv-s.ok{opacity:.65}
+.iv-s b{display:block;font-size:.92rem}.iv-s small{display:block;opacity:.75;font-size:.78rem;margin:2px 0 6px}
+.iv-n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:var(--glass);border:1px solid var(--line)}.iv-s.ok .iv-n{background:#16a34a;color:#fff;border-color:#16a34a}
+.iv-row{display:flex;gap:8px;align-items:center}.iv-row input{flex:1;min-width:0}.iv-ctl{display:flex;gap:10px}.iv-ctl label{flex:1;font-size:.78rem;display:flex;flex-direction:column;gap:4px}
+.iv-sel{width:100%;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font:inherit;padding:0 8px;color:inherit}
+.iv-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border-radius:18px;border:1px dashed var(--blue2)}
+.iv-qr{background:#fff;padding:6px;border-radius:12px;line-height:0}.iv-lk{font-size:.7rem;word-break:break-all;text-align:center;opacity:.8;max-width:100%}
+.iv-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.iv-list{display:flex;flex-direction:column}
+.iv-r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.85rem}.iv-r:last-child{border-bottom:0}
+.iv-pend{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:18px;border:2px solid #f59e0b;background:rgba(245,158,11,.08)}
+.iv-chip{padding:2px 8px;border-radius:99px;background:var(--glass);font-size:.7rem}.iv-chip.g{background:#fde68a;color:#78350f}
+.iv-door{display:flex;flex-direction:column;gap:4px;font-size:.78rem;margin:6px 0}
+.iv-pend .mini.ok,.iv-res .mini.ok{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important;box-shadow:none!important}
+.iv-r .iv-btns{flex-wrap:nowrap}
+.iv-res{padding:12px;border-radius:18px;border:2px solid #16a34a;background:rgba(22,163,74,.08);display:flex;flex-direction:column;gap:8px}.iv-res pre{margin:0;white-space:pre-wrap;font:inherit;font-size:.82rem}
+#n-org{position:relative}.b77{position:absolute;top:2px;inset-inline-end:6px;min-width:18px;height:18px;border-radius:9px;padding:0 5px;background:#ef4444;color:#fff;font-size:.7rem;font-style:normal;display:grid;place-items:center;font-weight:700}.b77.hide{display:none}
+#pb77{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;margin-bottom:10px;border:2px solid #f59e0b;cursor:pointer}#pb77 span{font-size:.8rem;opacity:.75}
+#inv77{position:fixed;inset:0;z-index:10070;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,35,.55)}
+.iv-m{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;padding:22px 18px;border-radius:24px;background:var(--bg,#f4f7fb);color:var(--ink,#223A5E);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+html[data-theme=dark] .iv-m{background:#0d1522;color:#e8eef8}.iv-m h3{margin:0;font-size:1.1rem}.iv-m p{margin:0;font-size:.88rem;opacity:.85}
+.iv-l{background:none;border:0;color:inherit;opacity:.75;font:inherit;font-size:.84rem;text-decoration:underline;cursor:pointer;padding:6px}
+</style>
+<script id="v77q-js">/* ===== v77: سازنده‌ی کد QR (بدون کتابخانه‌ی بیرونی، بدون اینترنت) =====
+   حالت بایت، سطح تصحیح خطا M، نسخه‌های ۱ تا ۱۰ (تا حدود ۲۱۴ بایت). برای لینک دعوت کافی است.
+   QR77.matrix(text) ← آرایه‌ی دوبعدی ۰/۱؛ QR77.svg(text, px) ← رشته‌ی SVG */
+(function(root){
+"use strict";
+/* [تعداد بایت تصحیح در هر بلوک، [تعداد بلوک، بایت داده] ...] برای سطح M */
+const BLK = { 1: [10, [1, 16]], 2: [16, [1, 28]], 3: [26, [1, 44]], 4: [18, [2, 32]], 5: [24, [2, 43]], 6: [16, [4, 27]], 7: [18, [4, 31]],
+  8: [22, [2, 38], [2, 39]], 9: [22, [3, 36], [2, 37]], 10: [26, [4, 43], [1, 44]] };
+const ALIGN = { 1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50] };
+const dataCw = v => BLK[v].slice(1).reduce((a, g) => a + g[0] * g[1], 0);
+const EXP = new Array(512), LOG = new Array(256);
+(function(){ let x = 1; for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; } for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255]; })();
+const mul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+function rsGen(n){ let g = [1]; for (let i = 0; i < n; i++) { const r = new Array(g.length + 1).fill(0); for (let j = 0; j < g.length; j++) { r[j] ^= g[j]; r[j + 1] ^= mul(g[j], EXP[i]); } g = r; } return g; }
+function rsEnc(data, n){ const g = rsGen(n), r = new Array(n).fill(0); for (let i = 0; i < data.length; i++) { const f = data[i] ^ r[0]; r.shift(); r.push(0); if (f) for (let j = 0; j < n; j++) r[j] ^= mul(g[j + 1], f); } return r; }
+function utf8(s){ return Array.from(unescape(encodeURIComponent(s)), c => c.charCodeAt(0)); }
+
+function build(text, fm){
+  const bytes = utf8(text);
+  let ver = 0;
+  for (let v = 1; v <= 10; v++) { const need = 4 + (v < 10 ? 8 : 16) + bytes.length * 8; if (need <= dataCw(v) * 8) { ver = v; break; } }
+  if (!ver) throw new Error("QR: متن بلند است");
+  /* بیت‌های داده */
+  const bits = [], put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+  const cap = dataCw(ver) * 8;
+  for (let i = 0; i < 4 && bits.length < cap; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  const cw = []; for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; cw.push(b); }
+  for (let p = 0; cw.length < dataCw(ver); p ^= 1) cw.push(p ? 0x11 : 0xec);
+  /* بلوک‌ها و تصحیح خطا */
+  const ecn = BLK[ver][0], blocks = []; let pos = 0;
+  BLK[ver].slice(1).forEach(g => { for (let i = 0; i < g[0]; i++) { const d = cw.slice(pos, pos + g[1]); pos += g[1]; blocks.push({ d, e: rsEnc(d, ecn) }); } });
+  const out = [], maxD = Math.max.apply(null, blocks.map(b => b.d.length));
+  for (let i = 0; i < maxD; i++) blocks.forEach(b => { if (i < b.d.length) out.push(b.d[i]); });
+  for (let i = 0; i < ecn; i++) blocks.forEach(b => out.push(b.e[i]));
+  const fin = []; out.forEach(c => put2(fin, c, 8)); const rem = ver >= 2 && ver <= 6 ? 7 : 0; for (let i = 0; i < rem; i++) fin.push(0);
+  function put2(a, val, len){ for (let i = len - 1; i >= 0; i--) a.push((val >>> i) & 1); }
+
+  const n = ver * 4 + 17, M = [], F = [];
+  for (let i = 0; i < n; i++) { M.push(new Array(n).fill(0)); F.push(new Array(n).fill(false)); }
+  const set = (r, c, v) => { M[r][c] = v ? 1 : 0; F[r][c] = true; };
+  const finder = (r0, c0) => { for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) { const rr = r0 + r, cc = c0 + c; if (rr < 0 || cc < 0 || rr >= n || cc >= n) continue;
+    set(rr, cc, (r >= 0 && r <= 6 && (c === 0 || c === 6)) || (c >= 0 && c <= 6 && (r === 0 || r === 6)) || (r >= 2 && r <= 4 && c >= 2 && c <= 4)); } };
+  finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+  for (let i = 8; i < n - 8; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const al = ALIGN[ver];
+  al.forEach(r => al.forEach(c => { if ((r <= 8 && c <= 8) || (r <= 8 && c >= n - 9) || (r >= n - 9 && c <= 8)) return; for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) set(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1); }));
+  set(n - 8, 8, 1);
+  /* جای اطلاعات قالب و نسخه را رزرو کن */
+  for (let i = 0; i < 9; i++) { if (!F[8][i]) { F[8][i] = true; } if (!F[i][8]) { F[i][8] = true; } }
+  for (let i = 0; i < 8; i++) { F[8][n - 1 - i] = true; F[n - 1 - i][8] = true; }
+  if (ver >= 7) for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { F[i][n - 11 + j] = true; F[n - 11 + j][i] = true; }
+  /* قرار دادن داده به‌صورت زیگزاگ */
+  let k = 0, up = true;
+  const data = [];
+  for (let c = n - 1; c > 0; c -= 2) {
+    if (c === 6) c--;
+    for (let i = 0; i < n; i++) { const r = up ? n - 1 - i : i; for (let d = 0; d < 2; d++) { const cc = c - d; if (!F[r][cc]) { data.push([r, cc, k < fin.length ? fin[k++] : 0]); } } }
+    up = !up;
+  }
+  const MASK = [(r, c) => (r + c) % 2 === 0, (r, c) => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0, (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+    (r, c) => (r * c) % 2 + (r * c) % 3 === 0, (r, c) => ((r * c) % 2 + (r * c) % 3) % 2 === 0, (r, c) => ((r + c) % 2 + (r * c) % 3) % 2 === 0];
+  const fmtBits = m => { let d = (0 << 3) | m, r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) & 1 ? 0x537 : 0); return (((d << 10) | (r & 0x3ff)) ^ 0x5412); };
+  const verBits = () => { let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) & 1 ? 0x1f25 : 0); return (ver << 12) | (r & 0xfff); };
+  function penalty(G){
+    let p = 0;
+    for (let t = 0; t < 2; t++) for (let i = 0; i < n; i++) { let run = 1; for (let j = 1; j < n; j++) { const a = t ? G[j][i] : G[i][j], b = t ? G[j - 1][i] : G[i][j - 1]; if (a === b) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
+    for (let i = 0; i < n - 1; i++) for (let j = 0; j < n - 1; j++) { const v = G[i][j]; if (v === G[i][j + 1] && v === G[i + 1][j] && v === G[i + 1][j + 1]) p += 3; }
+    const pat = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], pat2 = pat.slice().reverse();
+    for (let t = 0; t < 2; t++) for (let i = 0; i < n; i++) for (let j = 0; j <= n - 11; j++) { let a = true, b = true; for (let q = 0; q < 11; q++) { const v = t ? G[j + q][i] : G[i][j + q]; if (v !== pat[q]) a = false; if (v !== pat2[q]) b = false; } if (a) p += 40; if (b) p += 40; }
+    let dark = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) dark += G[i][j]; p += Math.floor(Math.abs(dark * 100 / (n * n) - 50) / 5) * 10;
+    return p;
+  }
+  let best = null, bp = 1e9;
+  for (let m = (fm == null ? 0 : fm); m < (fm == null ? 8 : fm + 1); m++) {
+    const G = M.map(r => r.slice());
+    data.forEach(d => { G[d[0]][d[1]] = d[2] ^ (MASK[m](d[0], d[1]) ? 1 : 0); });
+    const fb = fmtBits(m);
+    const sb = (col, row, i) => { G[row][col] = (fb >>> i) & 1; };
+    for (let i = 0; i <= 5; i++) sb(8, i, i);
+    sb(8, 7, 6); sb(8, 8, 7); sb(7, 8, 8);
+    for (let i = 9; i < 15; i++) sb(14 - i, 8, i);
+    for (let i = 0; i < 8; i++) sb(n - 1 - i, 8, i);
+    for (let i = 8; i < 15; i++) sb(8, n - 15 + i, i);
+    G[n - 8][8] = 1;
+    if (ver >= 7) { const vb = verBits(); for (let i = 0; i < 18; i++) { const b = (vb >>> i) & 1, r = Math.floor(i / 3), c = n - 11 + (i % 3); G[r][c] = b; G[c][r] = b; } }
+    const p = penalty(G); if (p < bp) { bp = p; best = G; }
+  }
+  return best;
+}
+function svg(text, px){
+  const G = build(text), n = G.length, q = 4, s = n + q * 2; let d = "";
+  for (let r = 0; r < n; r++) { let c = 0; while (c < n) { if (G[r][c]) { let e = c; while (e < n && G[r][e]) e++; d += "M" + (c + q) + " " + (r + q) + "h" + (e - c) + "v1h-" + (e - c) + "z"; c = e; } else c++; } }
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + s + " " + s + '" width="' + (px || 220) + '" height="' + (px || 220) + '" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+}
+root.QR77 = { matrix: build, svg: svg };
+if (typeof module !== "undefined" && module.exports) module.exports = root.QR77;
+})(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));
+</script>
+<script id="v77-js">/* ===== v77: راه‌اندازی از راه دور — لینک و QR دعوت با انقضا (فروشنده و حراست)، درخواست حراست، نشان «منتظر تأیید» =====
+   سرور: sql/v77-invites.sql (invite_*، guard_request_*، setup_status). QR: window.QR77 (فایل 86).
+   بخش مدیر: «راه‌اندازی و دعوت» (کلید st-<سازمان>) از v50Render ساخته می‌شود.
+   مهمان: لینک #join=TOKEN (فروشنده) یا #guard=TOKEN (حراست) را می‌گیرد و پنجره‌ی دعوت نشان می‌دهد.
+   کلید localStorage: inv77 = دعوت ذخیره‌شده تا بعد از ورود/ثبت‌نام (۳ روز). */
+(function(){
+"use strict";
+const E = s => esc(String(s == null ? "" : s));
+const fa = v => Number(v || 0).toLocaleString("fa-IR");
+const $$ = id => document.getElementById(id);
+const rpc = async (n, a) => { const r = await sb.rpc(n, a || {}); if (r.error) throw r.error; return r.data; };
+const MSGS = [
+  [/Too many invites/, "لینک فعال زیاد داری؛ یکی را باطل کن."], [/Invalid invite/, "این دعوت منقضی یا باطل شده است. از مدیر لینک تازه بخواه."],
+  [/Membership already exists/, "قبلاً عضو این سازمان هستی یا درخواستت در انتظار تأیید است."], [/Too many requests/, "تعداد درخواست‌های منتظر زیاد است؛ به مدیر بگو بررسی کند."],
+  [/Invalid name/, "نام را درست بنویس (۲ تا ۴۰ حرف)."], [/Code already used|Code used/, "این کد قبلاً به کس دیگری داده شده."], [/Subscription required/, "اشتراک سازمان تمام شده است."],
+  [/Not authorized/, "برای این کار دسترسی نداری."], [/Authentication required/, "اول وارد شو."]
+];
+const ERR = e => { const s = String((e && (e.gcode || e.message)) || e || ""); for (const m of MSGS) if (m[0].test(s)) return m[1]; return "انجام نشد؛ اینترنت را چک کن و دوباره امتحان کن."; };
+let tt7 = 0;
+const toast = t => { let e = $$("hz-toast"); if (!e) { e = document.createElement("div"); e.id = "hz-toast"; e.className = "hz-toast"; e.setAttribute("role", "status"); document.body.appendChild(e); } e.textContent = t; e.classList.add("on"); clearTimeout(tt7); tt7 = setTimeout(() => e.classList.remove("on"), 2600); };
+const base = () => location.origin + location.pathname.replace(/[^/]*$/, "");
+const linkOf = (kind, tok) => base() + "#" + (kind === "guard" ? "guard" : "join") + "=" + tok;
+const left = t => { const m = Math.floor((new Date(t) - Date.now()) / 60000); if (m <= 0) return "تمام شده"; if (m < 60) return fa(m) + " دقیقه"; if (m < 2880) return fa(Math.floor(m / 60)) + " ساعت"; return fa(Math.floor(m / 1440)) + " روز"; };
+const orgOf = O => ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).find(m => m.organization_id === O) || {};
+const copy = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok || "کپی شد"); } catch (e) { try { prompt("این متن را کپی کن:", t); } catch (x) {} } };
+const share = async t => { try { if (navigator.share) await navigator.share({ text: t }); else window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener"); } catch (e) {} };
+const DUR = { seller: [[24, "۲۴ ساعت"], [168, "۷ روز"], [720, "۳۰ روز"]], guard: [[1, "۱ ساعت"], [24, "۲۴ ساعت"], [168, "۷ روز"]] };
+const USES = { seller: [[1, "۱ نفر"], [5, "۵ نفر"], [20, "۲۰ نفر"], [100, "۱۰۰ نفر"]], guard: [[1, "۱ نفر"], [3, "۳ نفر"], [10, "۱۰ نفر"]] };
+const DEF = { seller: [168, 20], guard: [24, 3] };
+
+/* ================= بخش مدیر: راه‌اندازی و دعوت ================= */
+function msgOf(kind, O, tok, until){
+  const nm = orgOf(O).organization_name || "سازمان", lk = linkOf(kind, tok);
+  return kind === "guard" ? "حراست «" + nm + "»: این لینک را باز کن و اسمت را بفرست تا مدیر تأییدت کند.\n" + lk + "\n(تا " + left(until) + " دیگر معتبر است)"
+    : "به «" + nm + "» در اپ فروش بپیوند: این لینک را باز کن، وارد شو یا ثبت‌نام کن؛ بعد مدیر تأییدت می‌کند.\n" + lk + "\n(تا " + left(until) + " دیگر معتبر است)";
+}
+function panel(el, kind, inv){
+  const O = el.dataset.org, T = kind === "guard" ? "حراست" : "فروشنده";
+  const act = inv.filter(i => i.kind === kind && i.state === "active");
+  const sel = (id, arr, d) => '<select id="' + id + '-' + kind + '" class="iv-sel">' + arr.map(x => '<option value="' + x[0] + '"' + (x[0] === d ? " selected" : "") + '>' + x[1] + '</option>').join("") + '</select>';
+  let h = '<div class="org-sub">لینک و QR دعوت ' + T + '</div><div class="sub">' + (kind === "guard" ? "حراست با لینک اسمش را می‌فرستد؛ تو تأیید می‌کنی و کد شخصی خودکار ساخته می‌شود." : "فروشنده با لینک (یا اسکن QR) وارد می‌شود؛ درخواستش پیش تو می‌آید تا تأیید کنی.") + '</div>' +
+    '<div class="iv-ctl"><label>اعتبار' + sel("iv-d", DUR[kind], DEF[kind][0]) + '</label><label>ظرفیت' + sel("iv-u", USES[kind], DEF[kind][1]) + '</label></div>' +
+    '<button type="button" class="btn" data-iv="mk" data-k="' + kind + '">ساخت لینک و QR</button>';
+  const sh = el._show && el._show.kind === kind ? act.find(i => i.token === el._show.token) : null;
+  if (sh) {
+    const lk = linkOf(kind, sh.token);
+    let qr = ""; try { qr = QR77.svg(lk, 210); } catch (e) { qr = '<div class="sub">ساخت QR انجام نشد؛ از لینک استفاده کن.</div>'; }
+    h += '<div class="iv-card"><div class="iv-qr">' + qr + '</div><div class="iv-lk" dir="ltr">' + E(lk) + '</div><div class="sub">معتبر تا ' + E(left(sh.expires_at)) + ' دیگر · ' + fa(sh.used) + ' از ' + fa(sh.max_uses) + ' نفر استفاده کردند</div>' +
+      '<div class="iv-btns"><button type="button" class="mini" data-iv="cl" data-t="' + E(sh.token) + '" data-k="' + kind + '">کپی لینک</button><button type="button" class="mini" data-iv="cm" data-t="' + E(sh.token) + '" data-k="' + kind + '" data-u="' + E(sh.expires_at) + '">کپی پیام</button><button type="button" class="mini" data-iv="sh" data-t="' + E(sh.token) + '" data-k="' + kind + '" data-u="' + E(sh.expires_at) + '">ارسال</button></div></div>';
+  }
+  if (act.length) h += '<div class="iv-list">' + act.map(i => '<div class="iv-r"><span>' + E(left(i.expires_at)) + ' مانده · ' + fa(i.used) + '/' + fa(i.max_uses) + '</span><span class="iv-btns"><button type="button" class="mini" data-iv="qr" data-t="' + E(i.token) + '" data-k="' + kind + '">نمایش QR</button><button type="button" class="mini" data-iv="rv" data-id="' + E(i.id) + '">باطل</button></span></div>').join("") + '</div>';
+  return h;
+}
+function pendingBox(el, mem, grq, doors){
+  const n = mem.length + grq.length; if (!n) return "";
+  const rf = typeof ROLE_FA !== "undefined" ? ROLE_FA : {};
+  let h = '<div class="iv-pend"><b>' + fa(n) + ' نفر منتظر تأیید</b>';
+  mem.forEach(x => { h += '<div class="iv-r"><span>' + E(x.full_name || x.name || "کاربر جدید") + ' <small class="iv-chip">' + E(rf[x.role] || "فروشنده") + '</small></span><span class="iv-btns"><button type="button" class="mini ok" data-iv="mok" data-id="' + E(x.membership_id) + '">تأیید</button><button type="button" class="mini" data-iv="mno" data-id="' + E(x.membership_id) + '">رد</button></span></div>'; });
+  if (grq.length && doors.length) h += '<label class="iv-door">درب حراست جدید<select id="iv-door" class="iv-sel"><option value="">بدون درب (بعداً)</option>' + doors.map(d => '<option value="' + E(d.id) + '">' + E(d.name) + '</option>').join("") + '</select></label>';
+  grq.forEach(x => { h += '<div class="iv-r"><span>' + E(x.name) + ' <small class="iv-chip g">حراست</small></span><span class="iv-btns"><button type="button" class="mini ok" data-iv="gok" data-id="' + E(x.id) + '" data-n="' + E(x.name) + '">تأیید و ساخت کد</button><button type="button" class="mini" data-iv="gno" data-id="' + E(x.id) + '">رد</button></span></div>'; });
+  return h + '</div>';
+}
+function steps(el, st){
+  const O = el.dataset.org, done = [st.branches > 0, st.doors > 0, st.guards > 0, st.members > 0 || st.pending_members > 0 || st.invites > 0, st.sales > 0];
+  const n = done.filter(Boolean).length;
+  const S = (i, t, sub, body) => '<div class="iv-s ' + (done[i] ? "ok" : "") + '"><span class="iv-n">' + (done[i] ? "✓" : fa(i + 1)) + '</span><div><b>' + t + '</b>' + (done[i] ? "" : '<small>' + sub + '</small>' + (body || "")) + '</div></div>';
+  const inp = (cls, ph, a, bt) => '<div class="iv-row"><input class="' + cls + '" maxlength="40" autocomplete="off" placeholder="' + ph + '"><button type="button" class="mini" data-iv="' + a + '">' + bt + '</button></div>';
+  return '<div class="iv-prog"><b>راه‌اندازی: ' + fa(n) + ' از ۵</b><div class="iv-bar"><i style="width:' + (n * 20) + '%"></i></div></div>' +
+    S(0, "بخش (شعبه)", "فروشنده‌ها و پورسانت‌ها به بخش وصل می‌شوند.", inp("iv-br", "نام بخش (مثلاً فروشگاه مرکزی)", "br", "افزودن")) +
+    S(1, "درب حراست", "هر درب که حراست کنارش می‌نشیند، مثلاً «درب اصلی».", inp("iv-dr", "نام درب (مثلاً درب اصلی)", "dr", "افزودن")) +
+    S(2, "افراد حراست", "از «لینک دعوت حراست» پایین استفاده کن یا مستقیم بساز.", '<div class="iv-row"><input class="iv-gn" maxlength="40" autocomplete="off" placeholder="اسم حراست"><button type="button" class="mini" data-iv="gd">ساخت با کد خودکار</button></div>') +
+    S(3, "دعوت فروشنده‌ها", "لینک یا QR دعوت فروشنده را بساز و بفرست.", "") +
+    S(4, "اولین فروش", "از تب «افزودن» یک فروش ثبت کن تا گزارش‌ها پر شوند.", "");
+}
+async function setup(el){
+  const O = el.dataset.org;
+  if (!el._wired) { el._wired = true; el.addEventListener("click", ev => { const b = ev.target.closest("[data-iv]"); if (b) act(el, b); }); }
+  const [st, inv, grq, mem, doors] = await Promise.all([rpc("setup_status", { p_org: O }), rpc("invite_list", { p_org: O }), rpc("guard_request_list", { p_org: O }),
+    rpc("list_organization_members", { p_organization_id: O }).catch(() => []), rpc("gate_door_list", { p_org: O }).catch(() => [])]);
+  const pm = (mem || []).filter(x => x.status === "pending" && x.role !== "organization_admin");
+  let h = pendingBox(el, pm, grq || [], doors || []);
+  if (el._res) h += '<div class="iv-res"><b>' + E(el._res.title) + '</b><pre dir="rtl">' + E(el._res.text) + '</pre><div class="iv-btns"><button type="button" class="mini" data-iv="rc">کپی پیام</button><button type="button" class="mini" data-iv="rs">ارسال</button><button type="button" class="mini" data-iv="rx">بستن</button></div></div>';
+  h += steps(el, st) + panel(el, "seller", inv || []) + panel(el, "guard", inv || []);
+  el.innerHTML = h;
+  setBadge(O, pm.length + (grq || []).length);
+}
+function rnd6(){ const a = new Uint32Array(1); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : (a[0] = Math.floor(Math.random() * 4e9)); return String(100000 + (a[0] % 900000)); }
+async function gadm(body){
+  const r = await sb.functions.invoke("guard-admin", { body: body }); let d = r.data;
+  if (r.error && r.error.context && r.error.context.json) { try { d = await r.error.context.json(); } catch (e) {} }
+  if (!d || !d.ok) { const e = new Error((d && d.error) || "server"); e.gcode = (d && d.error) || "server"; throw e; }
+  return d;
+}
+async function makeGuard(O, name, door){
+  let code, cr, tries = 0;
+  for (;;) { code = rnd6(); try { cr = await gadm({ action: "create", org: O, name: name, code: code, branch: null }); break; } catch (e) { if (/Code already used|Code used/.test(String(e.gcode || e.message)) && ++tries < 4) continue; throw e; } }
+  if (door) { let gid = cr.guard_id || (cr.guard && cr.guard.id) || null;
+    if (!gid) { const l = await rpc("gate_guard_list", { p_org: O }); const m = (l || []).filter(x => x.name === name); gid = m.length ? m[m.length - 1].id : null; }
+    if (gid) await rpc("gate_guard_set_door", { p_org: O, p_guard: gid, p_door: door }); }
+  const o = orgOf(O);
+  return { title: "کد حراست «" + name + "» ساخته شد", code: code, text: "سلام " + name + "\nورود حراست «" + (o.organization_name || "سازمان") + "»:\n۱) اپ را باز کن: " + base() + "\n۲) در صفحه‌ی ورود، تب «حراست» را بزن\n۳) کد سازمان: " + (o.invite_code || "") + "\n۴) کد شخصی: " + code };
+}
+async function act(el, b){
+  const a = b.dataset.iv, O = el.dataset.org, g = (cls) => ((el.querySelector("." + cls) || {}).value || "").trim();
+  const run = async fn => { b.disabled = true; try { await fn(); } catch (e) { toast(ERR(e)); } b.disabled = false; };
+  const refresh = async () => { await setup(el); try { badge(true); } catch (e) {} };
+  if (a === "mk") { const k = b.dataset.k; return run(async () => { const h = +el.querySelector("#iv-d-" + k).value, u = +el.querySelector("#iv-u-" + k).value; const r = await rpc("invite_create", { p_org: O, p_kind: k, p_hours: h, p_max: u }); el._show = { kind: k, token: r.token }; await refresh(); }); }
+  if (a === "qr") { el._show = { kind: b.dataset.k, token: b.dataset.t }; return setup(el); }
+  if (a === "cl") return copy(linkOf(b.dataset.k, b.dataset.t), "لینک کپی شد");
+  if (a === "cm") return copy(msgOf(b.dataset.k, O, b.dataset.t, b.dataset.u), "پیام کپی شد");
+  if (a === "sh") return share(msgOf(b.dataset.k, O, b.dataset.t, b.dataset.u));
+  if (a === "rv") { if (!await UI.confirm("این لینک باطل شود؟ کسی که لینک را دارد دیگر نمی‌تواند از آن استفاده کند.")) return; return run(async () => { await rpc("invite_revoke", { p_org: O, p_id: b.dataset.id }); el._show = null; await refresh(); }); }
+  if (a === "br") { const n = g("iv-br"); if (n.length < 2) return toast("نام بخش را بنویس."); return run(async () => { await rpc("create_branch", { p_organization_id: O, p_name: n }); await refresh(); }); }
+  if (a === "dr") { const n = g("iv-dr"); if (n.length < 2) return toast("نام درب را بنویس."); return run(async () => { await rpc("gate_door_save", { p_org: O, p_door: null, p_name: n }); await refresh(); }); }
+  if (a === "gd") { const n = g("iv-gn"); if (n.length < 2) return toast("اسم حراست را بنویس."); return run(async () => { el._res = await makeGuard(O, n, ""); await refresh(); }); }
+  if (a === "mok" || a === "mno") { if (a === "mno" && !await UI.confirm("این درخواست رد شود؟")) return; return run(async () => { await rpc("review_organization_membership", { p_membership_id: b.dataset.id, p_decision: a === "mok" ? "approved" : "rejected" }); toast(a === "mok" ? "عضو تأیید شد" : "رد شد"); try { if (typeof ORG_T !== "undefined") ORG_T = 0; } catch (e) {} await refresh(); }); }
+  if (a === "gok") { const n = b.dataset.n, door = (el.querySelector("#iv-door") || {}).value || ""; return run(async () => { el._res = await makeGuard(O, n, door); await rpc("guard_request_decide", { p_org: O, p_id: b.dataset.id, p_approve: true }); await refresh(); }); }
+  if (a === "gno") { if (!await UI.confirm("این درخواست حراست رد شود؟")) return; return run(async () => { await rpc("guard_request_decide", { p_org: O, p_id: b.dataset.id, p_approve: false }); await refresh(); }); }
+  if (a === "rc") return copy(el._res.text, "پیام کپی شد");
+  if (a === "rs") return share(el._res.text);
+  if (a === "rx") { el._res = null; return setup(el); }
+}
+
+/* ---- باز کردن بخش از جاهای دیگر (کارت شروع سریع، نشان) ---- */
+function open(O){
+  try { setPage("org"); } catch (e) { const n = $$("n-org"); if (n) n.click(); }
+  const go = () => { const d = document.querySelector('#v50-card details[data-key="st-' + O + '"]'); if (!d) return false; d.open = true; setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 250); return true; };
+  if (!go()) { let k = 0; const t = setInterval(() => { if (go() || ++k > 10) clearInterval(t); }, 300); }
+}
+
+/* ================= نشان «N نفر منتظر تأیید» ================= */
+const PEND = {}; let badgeT = 0, bannerEl = null;
+function setBadge(O, n){ PEND[O] = n; paintBadge(); }
+function paintBadge(){
+  const tot = Object.keys(PEND).reduce((a, k) => a + (PEND[k] || 0), 0), nb = $$("n-org");
+  if (nb) { let i = nb.querySelector(".b77"); if (!i) { i = document.createElement("i"); i.className = "b77"; nb.appendChild(i); } i.textContent = fa(tot); i.classList.toggle("hide", !tot); }
+  const home = $$("p-home"); if (!home) return;
+  if (!bannerEl) { bannerEl = document.createElement("div"); bannerEl.id = "pb77"; bannerEl.className = "glass panel hide"; bannerEl.addEventListener("click", () => { const O = bannerEl.dataset.org; if (O) open(O); }); }
+  if (bannerEl.parentNode !== home) home.insertBefore(bannerEl, home.firstChild);
+  const first = Object.keys(PEND).find(k => PEND[k] > 0);
+  bannerEl.dataset.org = first || "";
+  bannerEl.classList.toggle("hide", !tot);
+  bannerEl.innerHTML = tot ? '<b>' + fa(tot) + ' نفر منتظر تأیید</b><span>بزن تا بررسی کنی</span>' : "";
+}
+async function badge(force){
+  if (typeof USER === "undefined" || !USER || typeof sb === "undefined" || !sb) { Object.keys(PEND).forEach(k => delete PEND[k]); paintBadge(); return; }
+  if (document.hidden && !force) return; if (!force && Date.now() - badgeT < 25000) return; badgeT = Date.now();
+  const adm = ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).filter(m => m.status === "approved" && m.role === "organization_admin");
+  const keep = new Set(adm.map(m => m.organization_id)); Object.keys(PEND).forEach(k => { if (!keep.has(k)) delete PEND[k]; });
+  for (const m of adm) { try { const s = await rpc("setup_status", { p_org: m.organization_id }); PEND[m.organization_id] = (+s.pending_members || 0) + (+s.pending_guards || 0); } catch (e) {} }
+  paintBadge();
+}
+setInterval(() => badge(false), 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) badge(false); });
+setTimeout(() => badge(false), 2500);
+setInterval(() => { if (!bannerEl || !bannerEl.parentNode) paintBadge(); }, 4000);
+
+/* ================= مهمان: باز کردن لینک دعوت ================= */
+const SK = "inv77";
+const store = { get(){ try { const v = JSON.parse(localStorage.getItem(SK) || "null"); if (v && Date.now() - v.at < 3 * 864e5) return v; } catch (e) {} return null; }, set(v){ try { localStorage.setItem(SK, JSON.stringify(v)); } catch (e) {} }, clear(){ try { localStorage.removeItem(SK); } catch (e) {} } };
+(function grab(){
+  const m = /[#&](join|guard)=([A-Za-z0-9]{8,24})/.exec(location.hash || ""); if (!m) return;
+  store.set({ k: m[1], t: m[2].toUpperCase(), at: Date.now() });
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+})();
+let ov = null, shown = "";
+function modal(h){ if (!ov) { ov = document.createElement("div"); ov.id = "inv77"; ov.setAttribute("role", "dialog"); document.body.appendChild(ov); } ov.innerHTML = '<div class="iv-m">' + h + '</div>'; }
+function closeModal(){ if (ov) { ov.remove(); ov = null; } }
+async function flow(){
+  const v = store.get(); if (!v || typeof sb === "undefined" || !sb) return;
+  const key = v.k + v.t + (typeof USER !== "undefined" && USER ? "1" : "0"); if (shown === key) return; shown = key;
+  let pk; try { pk = await rpc("invite_peek", { p_token: v.t }); } catch (e) { shown = ""; return; }
+  if (!pk || !pk.ok) { store.clear(); modal('<h3>دعوت معتبر نیست</h3><p>این لینک منقضی یا باطل شده است. از مدیر یک لینک تازه بخواه.</p><button type="button" class="btn" data-i7="x">باشه</button>'); return; }
+  const org = E(pk.org_name || "سازمان");
+  if (pk.kind === "seller") {
+    if (typeof USER === "undefined" || !USER) { modal('<h3>دعوت به «' + org + '»</h3><p>برای ادامه وارد شو یا ثبت‌نام کن. بعد از ورود، درخواستت خودکار برای مدیر ارسال می‌شود.</p><button type="button" class="btn" data-i7="x">ادامه</button>'); return; }
+    try { const r = await rpc("invite_join", { p_token: v.t }); store.clear(); try { if (typeof ORG_T !== "undefined") ORG_T = 0; if (typeof loadOrg === "function") loadOrg(); } catch (e) {}
+      modal('<h3>درخواست ارسال شد ✓</h3><p>درخواست عضویتت در «' + E(r.organization_name || pk.org_name) + '» برای مدیر رفت. وقتی تأیید کند اعلان می‌گیری.</p><button type="button" class="btn" data-i7="x">باشه</button>');
+    } catch (e) { store.clear(); modal('<h3>انجام نشد</h3><p>' + E(ERR(e)) + '</p><button type="button" class="btn" data-i7="x">باشه</button>'); }
+    return;
+  }
+  /* حراست */
+  const have = '<button type="button" class="iv-l" data-i7="have" data-o="' + E(pk.org_code || "") + '">کد شخصی دارم؛ وارد شوم</button>';
+  modal('<h3>دعوت حراست «' + org + '»</h3><p>اسمت را بنویس تا برای مدیر برود. مدیر که تأیید کند، کد شخصی را برایت می‌فرستد.</p><input id="i7-name" maxlength="40" autocomplete="off" placeholder="اسم و فامیل"><button type="button" class="btn" data-i7="gs">ارسال درخواست</button>' + have);
+}
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-i7]"); if (!b) return; const a = b.dataset.i7;
+  if (a === "x") { closeModal(); return; }
+  if (a === "have") { store.clear(); goGuard(b.dataset.o); closeModal(); return; }
+  if (a === "gs") {
+    const v = store.get(), n = (($$("i7-name") || {}).value || "").trim(); if (!v) return closeModal(); if (n.length < 2) { $$("i7-name").focus(); return; }
+    b.disabled = true;
+    try { const r = await rpc("guard_request_submit", { p_token: v.t, p_name: n }); store.clear();
+      modal('<h3>درخواست ارسال شد ✓</h3><p>مدیر «' + E(r.org_name || "سازمان") + '» که تأیید کند، کد شخصی را برایت می‌فرستد. بعد از گرفتن کد، همین‌جا وارد شو.</p><button type="button" class="btn" data-i7="have" data-o="' + E(r.org_code || "") + '">رفتن به ورود حراست</button><button type="button" class="iv-l" data-i7="x">بعداً</button>');
+    } catch (e) { b.disabled = false; toast(ERR(e)); }
+  }
+});
+function goGuard(code){
+  try { if (code) localStorage.setItem("hz_guard_org", code); } catch (e) {}
+  if (typeof USER !== "undefined" && USER) { toast("اول از حساب فعلی خارج شو؛ بعد از تب «حراست» وارد شو."); return; }
+  const t = $$("t-guard"); if (t) t.click(); const o = $$("gl-org"); if (o && code) o.value = code;
+}
+setInterval(flow, 1500); setTimeout(flow, 500);
+
+window.INV = { setup, open, badge };
+})();
+</script>
+<style id="v78-css">
+/* ===== v78: راهنمای کوتاه + کارت سلامت ===== */
+#g78-fab{position:fixed;inset-inline-start:12px;bottom:96px;z-index:10040;width:38px;height:38px;border-radius:50%;border:1px solid var(--line,#cfdff0);background:var(--glass,#fff);color:var(--ink,#223A5E);font:inherit;font-weight:700;font-size:1.05rem;box-shadow:0 6px 16px rgba(34,58,94,.22);cursor:pointer}
+#g78-fab.hide{display:none}#g78-fab.pulse{background:var(--blue,#355982);color:#fff;animation:g78p 1.8s ease-in-out infinite}
+@keyframes g78p{0%,100%{box-shadow:0 0 0 0 rgba(53,89,130,.5)}50%{box-shadow:0 0 0 10px rgba(53,89,130,0)}}
+@media (prefers-reduced-motion:reduce){#g78-fab.pulse{animation:none}}
+#g78{position:fixed;inset:0;z-index:10050;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,20,35,.5)}
+.g78-m{width:100%;max-width:460px;max-height:86vh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:18px 16px max(18px,env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--bg,#f4f7fb);color:var(--ink,#223A5E)}
+html[data-theme=dark] .g78-m{background:#0d1522;color:#e8eef8}
+.g78-h{display:flex;justify-content:space-between;align-items:center}.g78-h b{font-size:1.05rem}.g78-x{border:0;background:none;color:inherit;font-size:1.1rem;cursor:pointer;padding:6px}
+.g78-tabs{display:flex;gap:6px}.g78-tabs button{flex:1;min-height:38px;border-radius:99px;border:1px solid var(--line,#cfdff0);background:none;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+.g78-tabs button.on{background:var(--blue,#355982);color:#fff;border-color:transparent}
+.g78-m ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.g78-m li{display:flex;gap:10px;padding:10px 12px;border-radius:16px;border:1px solid var(--line,#cfdff0)}
+.g78-n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:var(--glass,#fff);border:1px solid var(--line,#cfdff0)}
+.g78-m li b{display:block;font-size:.9rem}.g78-m li small{display:block;font-size:.8rem;opacity:.8;line-height:1.8}
+/* کارت سلامت مالک */
+.hl-chips{display:flex;flex-wrap:wrap;gap:6px}.hl-c{padding:5px 12px;border-radius:99px;background:var(--drv-soft,rgba(0,0,0,.05));font-size:.8rem}.hl-c.bad{background:rgba(239,68,68,.15);color:#b91c1c}.hl-c.warn{background:rgba(245,158,11,.18);color:#92400e}.hl-c.ok{background:rgba(22,163,74,.15);color:#166534}
+html[data-theme=dark] .hl-c.bad{color:#fca5a5}html[data-theme=dark] .hl-c.warn{color:#fcd34d}html[data-theme=dark] .hl-c.ok{color:#86efac}
+.hl-w{display:flex;flex-direction:column;gap:4px;font-size:.84rem;margin:6px 0}.hl-w div::before{content:"⚠";margin-inline-end:6px}
+.hl-t{display:flex;flex-direction:column}.hl-r{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.82rem}.hl-r:last-child{border-bottom:0}.hl-r small{opacity:.7}
+.hl-e{font-size:.78rem;direction:ltr;text-align:left;word-break:break-word}
+</style>
+<script id="v78-js">/* ===== v78: راهنمای کوتاه سه نقش + ثبت خطای اپ برای پنل سلامت =====
+   دکمه‌ی «؟» گوشه‌ی صفحه (فقط وقتی وارد شده‌ای یا میز حراست باز است). خطاها با log_client_error (SQL v78) فرستاده می‌شوند. */
+(function(){
+"use strict";
+const $$ = id => document.getElementById(id);
+const E = s => esc(String(s == null ? "" : s));
+
+/* ---- ثبت خطا: حداکثر ۵ خطای متفاوت در هر بار باز شدن اپ؛ خطای اینترنت نادیده گرفته می‌شود ---- */
+let sent = 0; const seen = {};
+function report(src, msg){
+  try {
+    msg = String(msg || "").slice(0, 300);
+    if (!msg || /ResizeObserver|Script error|Non-Error promise|Load failed|Failed to fetch|NetworkError|AbortError|network/i.test(msg)) return;
+    if (seen[msg] || sent >= 5) return; seen[msg] = 1; sent++;
+    if (typeof sb === "undefined" || !sb) return;
+    sb.rpc("log_client_error", { p_ver: typeof APP_VER !== "undefined" ? APP_VER : 0, p_src: String(src || "").slice(0, 120), p_msg: msg }).then(function(){}, function(){});
+  } catch (e) {}
+}
+window.addEventListener("error", e => report((e.filename || "").split("/").pop() + ":" + (e.lineno || ""), e.message));
+window.addEventListener("unhandledrejection", e => { const r = e.reason; report("promise", (r && r.message) || r); });
+
+/* ---- راهنما ---- */
+const G = {
+  seller: ["فروشنده", [
+    ["ثبت فروش", "دکمه‌ی گرد «+» پایین صفحه را بزن، مبلغ و توضیح را بنویس و ذخیره کن."],
+    ["فروش امروز", "در صفحه‌ی خانه روی کارت «فروش امروز» بزن تا فقط فروش‌های امروز را ببینی."],
+    ["فهرست فروش‌ها", "دکمه‌ی «فروش‌ها» پایین صفحه: جستجو کن و بازه (امروز، ماه، سال) را انتخاب کن."],
+    ["اینترنت ضعیف است؟", "فروش روی گوشی نگه داشته می‌شود و وقتی اینترنت برگشت، خودکار ارسال می‌شود."],
+    ["عضویت در سازمان", "کد یا لینک دعوت را از مدیر بگیر. بعد از تأیید مدیر، به سازمان وصل می‌شوی."]]],
+  manager: ["مدیر", [
+    ["راه‌اندازی", "دکمه‌ی «سازمان» ← بخش «راه‌اندازی و دعوت»: بخش، درب، حراست و لینک یا QR دعوت را همان‌جا بساز."],
+    ["نشان قرمز", "عدد روی دکمه‌ی «سازمان» یعنی چند نفر منتظر تأیید تو هستند. بزن و تأیید یا رد کن."],
+    ["داشبورد زنده", "بخش «داشبورد زنده امروز» هر ۱۰ ثانیه فروش تازه را نشان می‌دهد."],
+    ["حراست و راننده‌ها", "حوادث، فاکتورهای حراست و دفتر راننده‌ها (پورسانت و تسویه) در همان صفحه‌ی سازمان است."],
+    ["اشتراک", "بخش «اشتراک و پرداخت»: ۷ روز دموی رایگان، بعد پرداخت کارت‌به‌کارت یا ثبت کد اشتراک."]]],
+  guard: ["حراست", [
+    ["ورود و خروج", "با «ثبت ورود آقا یا خانم» و «ثبت خروج آقا یا خانم» هر نفر را ثبت کن."],
+    ["خرید", "بعد از خروج می‌پرسد «خرید کرد؟». اگر بله، فاکتور را وارد کن؛ اگر نه، دلیل را انتخاب کن."],
+    ["ثبت اشتباه", "ثبت‌های اخیر پایین صفحه است؛ ثبت اشتباه را تا ۱۴ دقیقه می‌توانی برگردانی."],
+    ["حادثه", "دکمه‌ی «گزارش حادثه» را بزن، نوع و اهمیت را انتخاب کن و کوتاه توضیح بده."],
+    ["راننده‌ها", "اگر کارت «دفتر راننده‌ها» دیده می‌شود، ورود گروه، فاکتور و خروج را از همان‌جا ثبت کن."]]]
+};
+function guardOpen(){ const g = $$("gd-ov"); if (!g || !g.children.length) return false; try { return getComputedStyle(g).display !== "none" && !g.classList.contains("hide"); } catch (e) { return false; } }
+function role(){
+  if (guardOpen()) return "guard";
+  const L = (typeof MY_ORGS !== "undefined" && MY_ORGS) || [];
+  return L.some(m => m.status === "approved" && (m.role === "organization_admin" || m.role === "accountant")) ? "manager" : "seller";
+}
+let fab = null, sheet = null;
+const seenKey = r => "guide78_" + r;
+const wasSeen = r => { try { return localStorage.getItem(seenKey(r)) === "1"; } catch (e) { return false; } };
+const mark = r => { try { localStorage.setItem(seenKey(r), "1"); } catch (e) {} };
+function draw(r){
+  const tabs = Object.keys(G).map(k => '<button type="button" class="' + (k === r ? "on" : "") + '" data-g78="tab" data-r="' + k + '">' + G[k][0] + '</button>').join("");
+  const steps = G[r][1].map((s, i) => '<li><span class="g78-n">' + (i + 1).toLocaleString("fa-IR") + '</span><div><b>' + E(s[0]) + '</b><small>' + E(s[1]) + '</small></div></li>').join("");
+  sheet.innerHTML = '<div class="g78-m"><div class="g78-h"><b>راهنمای کوتاه</b><button type="button" class="g78-x" data-g78="x" aria-label="بستن">✕</button></div><div class="g78-tabs" role="tablist">' + tabs + '</div>' + diagram(r) + '<ol>' + steps + '</ol><button type="button" class="btn" data-g78="x">فهمیدم</button><div class="g78-foot"><a href="terms.html" target="_blank" rel="noopener">قوانین و حریم خصوصی</a></div></div>';
+}
+function diagram(r){
+  const hi = k => k === r ? "#355982" : "none", tx = k => k === r ? "#fff" : "currentColor";
+  if (r === "guard") return '<svg class="g78-svg" viewBox="0 0 260 90" width="260" height="90" role="img" aria-label="میز حراست"><rect x="6" y="8" width="118" height="52" rx="14" fill="#16a34a"/><text x="65" y="40" text-anchor="middle" font-size="14" fill="#fff">ورود</text><rect x="136" y="8" width="118" height="52" rx="14" fill="#dc2626"/><text x="195" y="40" text-anchor="middle" font-size="14" fill="#fff">خروج</text><text x="130" y="82" text-anchor="middle" font-size="11" fill="currentColor">دو دکمه‌ی بزرگ؛ هر نفر یک بار</text></svg>';
+  const L = r === "manager" ? [["خانه", 0], ["فروش‌ها", 0], ["+", 0], ["سازمان", 1]] : [["خانه", 0], ["فروش‌ها", 0], ["+", 1], ["سازمان", 0]];
+  const k = r === "manager" ? "manager" : "seller";
+  const body = L.map((x, i) => '<rect x="' + (8 + i * 62) + '" y="12" width="56" height="40" rx="12" fill="' + (x[1] ? "#355982" : "none") + '" stroke="#8aa4c4"/><text x="' + (36 + i * 62) + '" y="37" text-anchor="middle" font-size="12" fill="' + (x[1] ? "#fff" : "currentColor") + '">' + x[0] + '</text>').join("") + (r === "manager" ? '<circle cx="198" cy="14" r="8" fill="#dc2626"/><text x="198" y="18" text-anchor="middle" font-size="10" fill="#fff">2</text>' : "");
+  return '<svg class="g78-svg" viewBox="0 0 260 90" width="260" height="90" role="img" aria-label="نوار پایین اپ">' + body + '<text x="130" y="80" text-anchor="middle" font-size="11" fill="currentColor">' + (r === "manager" ? "عدد قرمز یعنی منتظر تأیید تو" : "برای ثبت فروش این دکمه را بزن") + '</text></svg>';
+}
+function open(r){
+  r = r || role(); mark(r);
+  if (!sheet) { sheet = document.createElement("div"); sheet.id = "g78"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); document.body.appendChild(sheet); }
+  draw(r); if (fab) fab.classList.remove("pulse");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-g78]"); if (!b) return; const a = b.dataset.g78;
+  if (a === "x") { if (sheet) { sheet.remove(); sheet = null; } }
+  else if (a === "tab") draw(b.dataset.r);
+  else if (a === "fab") open();
+});
+function tick(){
+  const logged = typeof USER !== "undefined" && USER, show = logged || guardOpen();
+  if (!show) { if (fab) fab.classList.add("hide"); return; }
+  if (!fab) { fab = document.createElement("button"); fab.id = "g78-fab"; fab.type = "button"; fab.setAttribute("aria-label", "راهنمای کوتاه"); fab.dataset.g78 = "fab"; fab.textContent = "؟"; document.body.appendChild(fab); }
+  fab.classList.remove("hide"); fab.classList.toggle("pulse", !wasSeen(role()));
+}
+setInterval(tick, 2000); setTimeout(tick, 800);
+window.GUIDE = { open };
+})();
+</script>
+<style id="v79-css">
+/* ===== v79 ===== */
+.td79{display:flex;flex-direction:column;gap:6px}.td79-i{display:flex;gap:10px;align-items:center;text-align:start;min-height:44px;padding:8px 12px;border-radius:14px;border:1px solid var(--line,#cfdff0);background:none;color:inherit;font:inherit;font-size:.84rem;cursor:pointer}
+.row79{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row79 .btn{flex:1;min-width:130px}.fl79{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.im79{width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border-radius:14px;border:1px solid var(--line,#cfdff0);background:var(--glass,#fff);color:inherit;font:inherit;font-size:.85rem;direction:rtl}
+#lk79{position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,35,.55)}
+.lk79-m{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;padding:22px 18px;border-radius:22px;background:var(--bg,#f4f7fb);color:var(--ink,#223A5E)}
+html[data-theme=dark] .lk79-m{background:#0d1522;color:#e8eef8}.lk79-m p{margin:0;font-size:.88rem;line-height:1.9}
+.g78-svg{display:block;margin:0 auto;max-width:100%}.g78-foot{text-align:center;font-size:.78rem;opacity:.8}.g78-foot a{color:inherit}
+</style>
+<script id="v79-js">/* ===== v79: کارهای امروز، پشتیبان، ورود مشتری از اکسل، پیام قفل اشتراک، تست جداسازی (مالک) ===== */
+/* سرور: sql/v79-ops.sql */
+(function(){
+"use strict";
+const $$ = id => document.getElementById(id);
+const E = s => esc(String(s == null ? "" : s));
+const fa = v => Number(v || 0).toLocaleString("fa-IR");
+const rpc = async (n, a) => { const r = await sb.rpc(n, a || {}); if (r.error) throw r.error; return r.data; };
+const toast = t => { let e = $$("hz-toast"); if (!e) { e = document.createElement("div"); e.id = "hz-toast"; e.className = "hz-toast"; e.setAttribute("role", "status"); document.body.appendChild(e); } e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2600); };
+const NEED = e => /Could not find the function|does not exist|schema cache/i.test(String(e && e.message));
+const myOrgs = () => ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []);
+const adminOrg = () => { const m = myOrgs().find(x => x.status === "approved" && x.role === "organization_admin"); return m ? m.organization_id : null; };
+const goSection = (key, O) => {
+  try { setPage("org"); } catch (e) { const n = $$("n-org"); if (n) n.click(); }
+  let tries = 0; const t = setInterval(() => { const d = document.querySelector('#v50-card details[data-key="' + key + "-" + O + '"]'); if (d) { clearInterval(t); d.open = true; setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 250); } else if (++tries > 20) clearInterval(t); }, 250);
+};
+const download = (name, text, type) => { const b = new Blob(["﻿", text], { type: type || "application/json" }), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); };
+const csvCell = v => { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const today = () => new Date().toISOString().slice(0, 10);
+
+/* ---------- بخش «کارهای امروز، پشتیبان و مشتری‌ها» ---------- */
+function todoItems(t, O) {
+  const L = [];
+  if (t.pending_members > 0) L.push(["🙋", fa(t.pending_members) + " نفر منتظر تأیید عضویت", "st", O]);
+  if (t.pending_guards > 0) L.push(["💂", fa(t.pending_guards) + " درخواست حراست منتظر تأیید", "st", O]);
+  if (t.unconfirmed_payments > 0) L.push(["💳", fa(t.unconfirmed_payments) + " پرداخت پورسانت هنوز تأیید دریافت نشده", "", O]);
+  if (t.awaiting_bonuses > 0) L.push(["🎁", fa(t.awaiting_bonuses) + " پاداش منتظر حسابدار", "", O]);
+  if (t.open_incidents > 0) L.push(["🚨", fa(t.open_incidents) + " حادثه‌ی بازِ حراست", "gt", O]);
+  if ((t.idle_sellers || []).length) L.push(["😴", "فروشنده‌های بدون فروش در ۳ روز اخیر: " + t.idle_sellers.join("، "), "", O]);
+  if (t.sub_state === "trial" || t.sub_state === "grace" || t.sub_state === "expired" || (t.sub_days_left != null && t.sub_days_left <= 7 && t.sub_state !== "none")) L.push(["⏳", t.sub_state === "expired" ? "اشتراک تمام شده است" : t.sub_state === "grace" ? "اشتراک در مهلت است؛ تمدید کن" : "اشتراک تا " + fa(t.sub_days_left) + " روز دیگر تمام می‌شود", "sb", O]);
+  if (t.branches === 0) L.push(["🏬", "هنوز بخشی نساخته‌ای", "st", O]);
+  if (t.guards === 0) L.push(["🛂", "هنوز حراستی تعریف نشده", "st", O]);
+  return L;
+}
+function lastBackup(O) { try { return localStorage.getItem("bk79_" + O) || ""; } catch (e) { return ""; } }
+async function ops(el) {
+  const O = el.dataset.org;
+  el.innerHTML = '<div class="sub">در حال بارگذاری…</div>';
+  let t = null, err = null;
+  try { t = await rpc("org_todo", { p_org: O }); } catch (e) { err = e; }
+  if (err && NEED(err)) { el.innerHTML = '<div class="sub">این بخش بعد از اجرای SQL نسخه‌ی ۷۹ فعال می‌شود.</div>'; return; }
+  const items = t ? todoItems(t, O) : [];
+  const lb = lastBackup(O);
+  el.innerHTML =
+    '<div class="drv-sec"><b class="sub-h">امروز چه کار کنم؟</b>' +
+    (items.length ? '<div class="td79">' + items.map(i => '<button type="button" class="td79-i" data-v79="go" data-k="' + i[2] + '" data-o="' + i[3] + '"><span>' + i[0] + '</span><span>' + E(i[1]) + '</span></button>').join("") + "</div>" : '<div class="sub">کار فوری نداری. ✓</div>') + "</div>" +
+    '<div class="drv-sec"><b class="sub-h">پشتیبان‌گیری</b><div class="sub">یک نسخه از فروش‌ها، مشتری‌ها و ورود و خروج‌ها روی گوشی خودت ذخیره می‌شود. هفته‌ای یک‌بار بگیر و در جای امن (مثلاً فضای ابری) نگه دار.' + (lb ? " آخرین پشتیبانِ این گوشی: " + E(lb) : " هنوز پشتیبانی نگرفته‌ای.") + '</div>' +
+    '<div class="row79"><button type="button" class="btn" data-v79="bk" data-o="' + O + '">دانلود پشتیبان کامل</button><button type="button" class="btn ghost" data-v79="csv" data-o="' + O + '">دانلود فروش‌ها (اکسل)</button></div></div>' +
+    '<div class="drv-sec"><b class="sub-h">ورود مشتری‌ها از اکسل</b><div class="sub">در اکسل دو ستون نام و تلفن را انتخاب و کپی کن، بعد اینجا بچسبان. یا فایل CSV بده. تکراری‌ها خودکار حذف می‌شوند.</div>' +
+    '<textarea class="im79" id="im79-' + O + '" rows="5" placeholder="علی رضایی&#9;09121234567"></textarea>' +
+    '<div class="row79"><label class="btn ghost fl79">فایل CSV<input type="file" accept=".csv,text/csv,text/plain" data-v79="file" data-o="' + O + '" hidden></label><button type="button" class="btn" data-v79="imp" data-o="' + O + '">وارد کن</button></div><div class="sub" id="imr79-' + O + '"></div></div>';
+}
+function parseRows(txt) {
+  const rows = []; let first = true;
+  String(txt || "").split(/\r?\n/).forEach(line => {
+    line = line.trim(); if (!line) return;
+    const c = line.split(/\t|;|,|،/).map(x => x.trim().replace(/^"|"$/g, ""));
+    if (first) { first = false; if (/^(نام|name|مشتری)/i.test(c[0])) return; }
+    let n = c[0] || "", p = c[1] || "";
+    if (/^[\d۰-۹+\s-]{6,}$/.test(n) && p && !/^[\d۰-۹+\s-]{6,}$/.test(p)) { const x = n; n = p; p = x; }
+    if (n) rows.push({ name: n, phone: p });
+  });
+  return rows;
+}
+async function doImport(O) {
+  const ta = $$("im79-" + O), out = $$("imr79-" + O); if (!ta) return;
+  const rows = parseRows(ta.value); if (!rows.length) return toast("اول لیست را بچسبان.");
+  out.textContent = "در حال وارد کردن…"; let add = 0, dup = 0, bad = 0;
+  for (let i = 0; i < rows.length; i += 500) { const r = await rpc("customers_import", { p_org: O, p_rows: rows.slice(i, i + 500) }); add += r.added; dup += r.duplicates; bad += r.invalid; }
+  out.textContent = fa(add) + " مشتری اضافه شد" + (dup ? "، " + fa(dup) + " تکراری" : "") + (bad ? "، " + fa(bad) + " نامعتبر" : "") + ".";
+  ta.value = ""; toast("وارد شد");
+}
+async function readFile(inp, O) {
+  const f = inp.files && inp.files[0]; if (!f) return; const buf = await f.arrayBuffer();
+  let s = new TextDecoder("utf-8").decode(buf); if (s.indexOf("�") >= 0) { try { s = new TextDecoder("windows-1256").decode(buf); } catch (e) {} }
+  const ta = $$("im79-" + O); if (ta) ta.value = s; inp.value = "";
+}
+async function backup(O, csv) {
+  const d = await rpc("org_backup_export", { p_org: O });
+  if (csv) {
+    const h = ["تاریخ", "شماره فاکتور", "شرح", "مبلغ", "واحد", "پرداخت", "وضعیت"];
+    const lines = [h.join(",")].concat((d.sales || []).map(s => [s.sold_at, s.invoice_no, s.description, s.amount_minor, s.currency_code, s.payment_method, s.status].map(csvCell).join(",")));
+    download("sales-" + today() + ".csv", lines.join("\r\n"), "text/csv;charset=utf-8");
+  } else download("backup-" + today() + ".json", JSON.stringify(d), "application/json");
+  if (!csv) { try { localStorage.setItem("bk79_" + O, new Date().toLocaleDateString("fa-IR")); } catch (e) {} }
+  toast("فایل ساخته شد");
+}
+
+/* ---------- تست جداسازی (مالک) ---------- */
+async function isoTest(b) {
+  const out = $$("iso79"); if (!out) return; b.disabled = true; out.innerHTML = '<div class="sub">در حال تست…</div>';
+  try {
+    const r = await rpc("owner_isolation_test"), bad = (r.rows || []).filter(x => x.ok !== true);
+    out.innerHTML = '<div class="hl-chips"><span class="hl-c ' + (r.failed ? "bad" : "ok") + '">' + (r.failed ? fa(r.failed) + " مورد مشکل دارد" : "همه‌ی " + fa(r.total) + " بررسی سالم است") + '</span></div>' +
+      (bad.length ? '<div class="hl-t">' + bad.map(x => '<div class="hl-r"><span>' + E(x.fn) + '</span><small>' + E(x.note) + "</small></div>").join("") + "</div>" : '<div class="sub">مدیر یک سازمان نتوانست داده‌ی سازمان دیگر را ببیند. داده‌های آزمایشی بعد از تست پاک شدند.</div>');
+  } catch (e) { out.innerHTML = '<div class="sub">' + (NEED(e) ? "اول SQL نسخه‌ی ۷۹ را اجرا کن." : "تست انجام نشد.") + "</div>"; }
+  b.disabled = false;
+}
+
+/* ---------- پیام روشنِ «اشتراک تمام شده» ---------- */
+let lastLock = 0;
+function lockModal() {
+  if (Date.now() - lastLock < 20000) return; lastLock = Date.now();
+  const O = adminOrg(); let m = $$("lk79"); if (m) m.remove();
+  m = document.createElement("div"); m.id = "lk79"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
+  m.innerHTML = '<div class="lk79-m"><b>این بخش قفل است</b><p>' + (O ? "اشتراک سازمان شما تمام شده یا پلن فعلی این بخش را شامل نمی‌شود. با تمدید، همه‌چیز دوباره باز می‌شود و اطلاعات شما حفظ است." : "اشتراک سازمان تمام شده است. به مدیر سازمان بگو اشتراک را تمدید کند.") + '</p>' + (O ? '<button type="button" class="btn" data-v79="renew" data-o="' + O + '">تمدید اشتراک</button>' : "") + '<button type="button" class="btn ghost" data-v79="lkx">بستن</button></div>';
+  document.body.appendChild(m);
+}
+const _f = window.fetch;
+if (_f) window.fetch = function () {
+  const u = String(arguments[0] && arguments[0].url || arguments[0] || "");
+  const p = _f.apply(this, arguments);
+  if (u.indexOf("/rpc/") > -1) p.then(r => { if (r && r.status >= 400 && r.status < 500) r.clone().text().then(t => { if (/Subscription required/.test(t)) lockModal(); }).catch(() => {}); }).catch(() => {});
+  return p;
+};
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-v79]"); if (!b) return; const a = b.dataset.v79, O = b.dataset.o;
+  try {
+    if (a === "go") { const k = b.dataset.k; if (k === "st" && window.INV) INV.open(O); else if (k) goSection(k, O); }
+    else if (a === "bk") { b.disabled = true; await backup(O, false); b.disabled = false; }
+    else if (a === "csv") { b.disabled = true; await backup(O, true); b.disabled = false; }
+    else if (a === "imp") { b.disabled = true; await doImport(O); b.disabled = false; }
+    else if (a === "iso") await isoTest(b);
+    else if (a === "renew") { const x = $$("lk79"); if (x) x.remove(); goSection("sb", O); }
+    else if (a === "lkx") { const x = $$("lk79"); if (x) x.remove(); }
+  } catch (err) { b.disabled = false; toast("انجام نشد؛ دوباره امتحان کن."); }
+});
+document.addEventListener("change", e => { const i = e.target.closest('[data-v79="file"]'); if (i) readFile(i, i.dataset.o).catch(() => toast("فایل خوانده نشد.")); });
+window.OPS79 = { ops };
+})();
 </script>

@@ -5563,9 +5563,14 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 79; window.APP_VER = APP_VER;
+const APP_VER = 80; window.APP_VER = APP_VER;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 80, date: "2026-11-25", items: [
+    { e: "🧭", k: "new", t: "صفحه‌ی مدیر در ۴ تب", p: "امروز، گزارش‌ها، تیم و تنظیمات؛ دیگر همه‌چیز زیر هم نیست." },
+    { e: "✨", k: "new", t: "حالت ساده برای همه", p: "اپ ساده شروع می‌شود و هر وقت خواستی «نمایش بیشتر» را می‌زنی." },
+    { e: "🙌", k: "new", t: "فروشنده فقط کار خودش را می‌بیند", p: "میان‌برهای مدیریتی از صفحه‌ی فروشنده برداشته شد." }
+  ] },
   { v: 79, date: "2026-11-25", items: [
     { e: "✅", k: "new", t: "کارهای امروز مدیر", p: "همه‌ی کارهای منتظر (تأیید افراد، حادثه، پرداخت، اشتراک) در یک کارت." },
     { e: "💾", k: "new", t: "پشتیبان‌گیری", p: "دانلود نسخه‌ی کامل داده‌ها و فروش‌ها به‌صورت اکسل." },
@@ -8755,6 +8760,9 @@ function sync(){
     v = store(() => localStorage.getItem("onb_v49_" + uid)) ? "0" : "1";
     store(() => localStorage.setItem(K(uid), v));
   }
+  /* v80: یک‌بار برای همه حالت ساده پیش‌فرض می‌شود؛ بعد از آن انتخاب خود کاربر می‌ماند */
+  if (v !== "1" && !store(() => localStorage.getItem("ui80_" + uid))) { v = "1"; store(() => localStorage.setItem(K(uid), "1")); }
+  store(() => localStorage.setItem("ui80_" + uid, "1"));
   set(v === "1", false);
 }
 setInterval(sync, 700); sync(); paint();
@@ -9109,7 +9117,7 @@ async function act(el, b){
 /* ---- باز کردن بخش از جاهای دیگر (کارت شروع سریع، نشان) ---- */
 function open(O){
   try { setPage("org"); } catch (e) { const n = $$("n-org"); if (n) n.click(); }
-  const go = () => { const d = document.querySelector('#v50-card details[data-key="st-' + O + '"]'); if (!d) return false; d.open = true; setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 250); return true; };
+  const go = () => { const d = document.querySelector('#v50-card details[data-key="st-' + O + '"]'); if (!d) return false; d.open = true; try { ROLES80.openGroupFor("st-" + O); } catch (e) {} setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 250); return true; };
   if (!go()) { let k = 0; const t = setInterval(() => { if (go() || ++k > 10) clearInterval(t); }, 300); }
 }
 
@@ -9323,7 +9331,7 @@ const myOrgs = () => ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []);
 const adminOrg = () => { const m = myOrgs().find(x => x.status === "approved" && x.role === "organization_admin"); return m ? m.organization_id : null; };
 const goSection = (key, O) => {
   try { setPage("org"); } catch (e) { const n = $$("n-org"); if (n) n.click(); }
-  let tries = 0; const t = setInterval(() => { const d = document.querySelector('#v50-card details[data-key="' + key + "-" + O + '"]'); if (d) { clearInterval(t); d.open = true; setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 250); } else if (++tries > 20) clearInterval(t); }, 250);
+  let tries = 0; const t = setInterval(() => { const d = document.querySelector('#v50-card details[data-key="' + key + "-" + O + '"]'); if (d) { clearInterval(t); d.open = true; try { ROLES80.openGroupFor(key + "-" + O); } catch (e) {} setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 250); } else if (++tries > 20) clearInterval(t); }, 250);
 };
 const download = (name, text, type) => { const b = new Blob(["﻿", text], { type: type || "application/json" }), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); };
 const csvCell = v => { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
@@ -9439,5 +9447,86 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("change", e => { const i = e.target.closest('[data-v79="file"]'); if (i) readFile(i, i.dataset.o).catch(() => toast("فایل خوانده نشد.")); });
 window.OPS79 = { ops };
+})();
+</script>
+<style id="v80-css">
+/* ===== v80: تب‌های مدیر + صفحه‌ی ساده‌تر برای فروشنده ===== */
+.tb80{display:flex;gap:6px;margin:10px 0 6px;padding:4px;border-radius:99px;background:var(--drv-soft,rgba(0,0,0,.05))}
+.tb80 button{flex:1;min-height:38px;border:0;border-radius:99px;background:none;color:inherit;font:inherit;font-size:.84rem;cursor:pointer}
+.tb80 button.on{background:var(--blue,#355982);color:#fff;font-weight:700}
+.tb80.hide,.tb80 button.hide{display:none}
+.org-card.tabs80 details[data-g]{display:none}
+.org-card.tabs80[data-tab="today"] details[data-g="today"],.org-card.tabs80[data-tab="rep"] details[data-g="rep"],.org-card.tabs80[data-tab="team"] details[data-g="team"],.org-card.tabs80[data-tab="set"] details[data-g="set"]{display:block}
+/* فروشنده: میان‌بُر «سازمان» لازم نیست (کار مدیر است) */
+html.role-seller.ui-simple #p-home .qa button[onclick*="n-org"],html.role-seller.ui-simple #p-home button[onclick*="n-org"]{display:none}
+</style>
+<script id="v80-js">/* ===== v80: ساده‌سازی — صفحه بر اساس نقش + ۴ تب برای مدیر ===== */
+/* فقط نمایش را عوض می‌کند؛ هیچ داده یا تابع سروری عوض نمی‌شود.
+   کلاس‌های html: role-seller / role-manager (از MY_ORGS)، و تب‌های org-card: امروز، گزارش‌ها، تیم، تنظیمات. */
+(function(){
+"use strict";
+const root = document.documentElement;
+const GROUPS = [["today", "امروز"], ["rep", "گزارش‌ها"], ["team", "تیم"], ["set", "تنظیمات"]];
+const MAP = { ops: "today", lv: "today", gt: "rep", gi: "rep", gv: "rep", dv: "rep", fn: "rep", au: "rep", st: "team", ga: "team", sb: "set", ow: "set" };
+const SIMPLE_HIDE = { gt: 1, gi: 1, gv: 1, dv: 1, ga: 1, au: 1 };   /* همان‌هایی که CSS حالت ساده پنهان می‌کند */
+const pre = k => String(k || "").split("-")[0];
+const store = (f) => { try { return f(); } catch (e) { return null; } };
+
+/* ---- کلاس نقش ---- */
+function roleSync(){
+  const U = typeof USER !== "undefined" && USER, L = ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).filter(m => m.status === "approved");
+  const mgr = L.some(m => m.role === "organization_admin" || m.role === "area_manager" || m.role === "branch_manager" || m.role === "accountant");
+  root.classList.toggle("role-manager", !!(U && mgr));
+  root.classList.toggle("role-seller", !!(U && L.length && !mgr));
+}
+setInterval(roleSync, 1500); roleSync();
+
+/* ---- تب‌های مدیر ---- */
+const tabKey = O => "tab80_" + O;
+function visibleGroup(card, g){
+  const simple = root.classList.contains("ui-simple");
+  return Array.from(card.querySelectorAll("details[data-g]")).some(d => d.dataset.g === g && !(simple && SIMPLE_HIDE[pre(d.dataset.key)]));
+}
+function paintTabs(card){
+  const bar = card.querySelector(".tb80"); if (!bar) return;
+  let cur = card.dataset.tab, shown = 0;
+  bar.querySelectorAll("button").forEach(b => { const v = visibleGroup(card, b.dataset.g); b.classList.toggle("hide", !v); if (v) shown++; });
+  if (!visibleGroup(card, cur)) { const f = GROUPS.find(g => visibleGroup(card, g[0])); cur = f ? f[0] : "today"; card.dataset.tab = cur; }
+  bar.querySelectorAll("button").forEach(b => { const on = b.dataset.g === cur; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+  bar.classList.toggle("hide", shown < 2);
+  card.classList.toggle("tabs80", shown >= 2);
+}
+function build(card){
+  if (card.dataset.t80) return;
+  const ds = Array.from(card.querySelectorAll("details[data-key]"));
+  ds.forEach(d => { const g = MAP[pre(d.dataset.key)]; if (g) d.dataset.g = g; });
+  const mapped = ds.filter(d => d.dataset.g); if (mapped.length < 3) return;
+  const O = (ds[0].dataset.key.split("-").slice(1).join("-")) || "";
+  card.dataset.t80 = "1";
+  const saved = store(() => localStorage.getItem(tabKey(O)));
+  card.dataset.tab = GROUPS.some(g => g[0] === saved) ? saved : "today";
+  card.dataset.o80 = O;
+  const bar = document.createElement("div"); bar.className = "tb80"; bar.setAttribute("role", "tablist");
+  bar.innerHTML = GROUPS.map(g => '<button type="button" role="tab" data-g="' + g[0] + '">' + g[1] + "</button>").join("");
+  const oh = card.querySelector(".oh"); if (oh) oh.insertAdjacentElement("afterend", bar); else card.insertBefore(bar, card.firstChild);
+  bar.addEventListener("click", e => {
+    const b = e.target.closest("button[data-g]"); if (!b) return;
+    card.dataset.tab = b.dataset.g; store(() => localStorage.setItem(tabKey(O), b.dataset.g)); paintTabs(card);
+    window.scrollTo({ top: Math.max(0, card.getBoundingClientRect().top + window.scrollY - 70), behavior: "smooth" });
+  });
+  paintTabs(card);
+}
+function scan(){ document.querySelectorAll("#v50-card .org-card").forEach(c => { build(c); if (c.dataset.t80) paintTabs(c); }); }
+let q = 0; const later = () => { clearTimeout(q); q = setTimeout(scan, 80); };
+function watch(){
+  const b = document.getElementById("v50-card"); if (!b) return false;
+  new MutationObserver(later).observe(b, { childList: true });
+  scan(); return true;
+}
+const t = setInterval(() => { if (watch()) clearInterval(t); }, 600);
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-ui-tg]")) setTimeout(scan, 60); });
+/* بخش‌هایی که از جای دیگر باز می‌شوند (دعوت، اشتراک): تب درست را باز کن */
+document.addEventListener("toggle", () => {}, true);
+window.ROLES80 = { scan, openGroupFor(key){ const d = document.querySelector('#v50-card details[data-key="' + key + '"]'); if (!d) return; const c = d.closest(".org-card"); if (c && d.dataset.g && c.dataset.t80) { c.dataset.tab = d.dataset.g; paintTabs(c); } } };
 })();
 </script>

@@ -988,6 +988,7 @@ input:focus,select:focus{box-shadow:var(--inss),0 0 0 3px rgba(77,121,168,.4)!im
           <select id="tg-unit" style="flex:1 1 100%"><option value="IRR">هدف به ریال</option><option value="IRT">هدف به تومان</option><option value="KT">هدف به هزار تومان</option></select><input id="tg-in" class="ltr" inputmode="decimal" placeholder="مبلغ هدف">
           <input id="cm-in" class="ltr" inputmode="decimal" placeholder="پورسانت ٪" style="max-width:96px">
           <button id="tg-save" type="button">ذخیره</button>
+          <div id="tg-eq" class="tg-eq hide" aria-live="polite"></div>
         </div>
       </div>
     </div>
@@ -2096,6 +2097,18 @@ async function rjShow(){
   if (r === "copy") { try { await navigator.clipboard.writeText(JSON.stringify(list.map(x => ({ ...x.row, items: x.items, error: x.err })), null, 1)); say("کپی شد.", "ok"); } catch (e) { say("کپی نشد."); } }
   else if (r === "del") { rjSet(rjGet().filter(x => USER && x.u !== USER.id)); say("از فهرست پاک شد.", "ok"); }
 }
+/* v84: اگر فروش قبلاً به سرور رسیده (جواب اولین ارسال گم شده)، ارسال دوباره خطا می‌دهد ولی فروش سالم است؛ ردش نکن */
+async function onServer(id){
+  try { const r = await withTO(sb.from("sales").select("id").eq("id", id).maybeSingle(), 15000); return !!(r && r.data && r.data.id); } catch (e) { return false; }
+}
+let RJCLEAN = false;
+async function rjClean(){
+  if (RJCLEAN || !USER) return; RJCLEAN = true;
+  const all = rjGet(), mine = all.filter(x => x.u === USER.id); if (!mine.length) return;
+  const gone = new Set();
+  for (const x of mine) { if (x.row && x.row.id && await onServer(x.row.id)) gone.add(x.row.id); }
+  if (gone.size) rjSet(rjGet().filter(x => !(x.u === USER.id && x.row && gone.has(x.row.id))));
+}
 async function saveSaleRemote(row, items, cust){
   if (!navigator.onLine) return qAdd(row, items, cust);
   try {
@@ -2121,7 +2134,7 @@ function qPill(){
 }
 async function flushQueue(){
   if (FLUSHING || !sb || !USER || !navigator.onLine) return;
-  FLUSHING = true;
+  FLUSHING = true; rjClean();
   let sent = 0, dropped = 0, netFail = false;
   try {
     const done = new Map();
@@ -2131,6 +2144,7 @@ async function flushQueue(){
         const r = await withTO(sb.rpc("save_sale", { p_sale: x.row, p_items: x.items, p_customer: x.cust || null }), 20000);
         if (r.error && !isPermanent(r.error, x.row.id)) { netFail = true; if (isAuthErr(r.error)) say("نشست ورود منقضی شده؛ دوباره وارد شو. فروش‌هایت روی گوشی محفوظ است."); break; }
         done.set(x.row.id, x.t);
+        if (r.error && await onServer(x.row.id)) { sent++; continue; }
         if (r.error) { dropped++; rjSet(rjGet().concat([{ ...x, err: r.error.message }])); say("یک فروش رد شد و در «ردشده‌ها» نگه داشته شد: " + r.error.message); } else sent++;
       } catch (e) { netFail = true; break; }
     }
@@ -4376,6 +4390,7 @@ function v50Render(){
     if (adm) s += section("gv-" + O, "فاکتورهای ثبت‌شده توسط حراست (تطبیق با فروش)", gateInvLoad, {}, m);
     if (adm || r === "accountant") s += section("dv-" + O, "راننده‌ها: گزارش، تسویه و دفتر", el => (window.DRV ? DRV.load(el) : (el.innerHTML = "")), {}, m);
     if (adm) s += section("ga-" + O, "مدیریت حراست (میز و افراد)", gateAdminLoad, {}, m);
+    if (adm && window.FT84) s += section("ft-" + O, "قابلیت‌ها (روشن و خاموش کردن بخش‌ها)", el => FT84.load(el), {}, m);
     if (adm && window.PL93) s += section("pl-" + O, "قوانین سازمان (حذف فروش توسط فروشنده)", el => PL93.load(el), {}, m);
     if (adm && window.SUB) s += section("sb-" + O, "اشتراک و پرداخت", el => SUB.load(el), {}, m);
     if (adm && window.SUB && SUB.isOwner()) s += section("ow-" + O, "پنل مالک: کد، پرداخت‌ها و قفل", el => SUB.owner(el), {}, m);
@@ -5574,9 +5589,19 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 83; window.APP_VER = APP_VER;
+const APP_VER = 86; window.APP_VER = APP_VER;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 86, date: "2026-11-28", items: [
+    { e: "📝", k: "fix", t: "نوشته‌ی فروش در فهرست دیده می‌شود", p: "نام کالا و توضیح فروش حالا کامل (تا سه خط) نشان داده می‌شود و دکمه‌ها زیرش می‌آیند." },
+    { e: "🎯", k: "new", t: "تعیین هدف ساده‌تر شد", p: "زیر مبلغ هدف، معادل تومان و به حروف نشان داده می‌شود. هدف ماه قبل هم خودکار برای ماه جدید ادامه پیدا می‌کند." }
+  ] },
+  { v: 85, date: "2026-11-28", items: [
+    { e: "🔧", k: "fix", t: "فروش‌هایی که قبلاً ثبت شده بودند دیگر «ردشده» نمی‌شوند", p: "اگر جواب ارسال گم شود و گوشی دوباره بفرستد، اپ می‌فهمد فروش سالم است و خطا نمی‌دهد. موارد ردشده‌ی قبلی هم خودکار پاک می‌شوند." }
+  ] },
+  { v: 84, date: "2026-11-28", items: [
+    { e: "🎛️", k: "new", t: "قابلیت‌ها: اپ ساده شروع می‌شود", p: "مدیر در تنظیمات هر قابلیت (حراست، راننده‌ها، حسابداری) را روشن یا خاموش می‌کند. پیش‌فرض: اپ کوچک و ساده." }
+  ] },
   { v: 83, date: "2026-11-26", items: [
     { e: "🗑️", k: "new", t: "حذف فروش اشتباه توسط خود فروشنده", p: "تا مدتی که مدیر تعیین می‌کند (پیش‌فرض ۲۴ ساعت). بعد از ۱۰ دقیقه دلیل لازم است و مدیر خبر می‌گیرد." }
   ] },
@@ -9505,7 +9530,7 @@ html.role-seller.ui-simple #p-home .qa button[onclick*="n-org"],html.role-seller
 "use strict";
 const root = document.documentElement;
 const GROUPS = [["today", "امروز"], ["rep", "گزارش‌ها"], ["team", "تیم"], ["set", "تنظیمات"]];
-const MAP = { ops: "today", lv: "today", gt: "rep", gi: "rep", gv: "rep", dv: "rep", fn: "rep", au: "rep", st: "team", ga: "team", sb: "set", ow: "set", pl: "set" };
+const MAP = { ops: "today", lv: "today", gt: "rep", gi: "rep", gv: "rep", dv: "rep", fn: "rep", au: "rep", st: "team", ga: "team", sb: "set", ow: "set", pl: "set", ft: "set" };
 const SIMPLE_HIDE = { gt: 1, gi: 1, gv: 1, dv: 1, ga: 1, au: 1 };   /* همان‌هایی که CSS حالت ساده پنهان می‌کند */
 const pre = k => String(k || "").split("-")[0];
 const store = f => { try { return f(); } catch (e) { return null; } };
@@ -9697,17 +9722,18 @@ const fa = n => Number(n || 0).toLocaleString("fa-IR");
 const rpc = async (n, a) => { const r = await sb.rpc(n, a || {}); if (r.error) throw r.error; return r.data; };
 const flag = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
 const U = {}, UT = {};   /* usage cache per org */
-const FEAT = { gate: ["gt", "gi", "gv", "ga"], drv: ["dv"] };
 async function usage(O){
   if (U[O] && Date.now() - UT[O] < 90000) return U[O];
   try { U[O] = await rpc("org_usage", { p_org: O }); UT[O] = Date.now(); } catch (e) { U[O] = U[O] || null; UT[O] = Date.now() - 60000; }
   return U[O];
 }
-function hidden(O, u){
+function hidden(O, u, hasFt){
   const H = {}; if (!u) return H;
   const gateUsed = u.guards > 0 || u.gate_events > 0 || u.incidents > 0, drvUsed = u.drivers > 0 || u.drv_visits > 0;
-  if (!gateUsed && flag("show82_" + O + "_gate") !== "1") ["gt", "gi", "gv", "ga"].forEach(k => H[k] = "gate");
-  if (!drvUsed && flag("show82_" + O + "_drv") !== "1") H.dv = "drv";
+  const on = k => !window.FT84 || FT84.has(O, k) || flag("show82_" + O + "_" + k) === "1";
+  if (!gateUsed && !on("gate")) ["gt", "gi", "gv", "ga"].forEach(k => H[k] = "gate");
+  if (!drvUsed && !on("drv")) H.dv = "drv";
+  if (hasFt && !on("fin")) H.fn = "fin";
   return H;
 }
 function applyHide(card, O, H){
@@ -9718,7 +9744,7 @@ function applyHide(card, O, H){
   if (!feats.length) { if (en) en.remove(); }
   else {
     if (!en) { en = document.createElement("div"); en.className = "en82"; card.appendChild(en); }
-    const label = { gate: "میز حراست (ورود و خروج، حوادث)", drv: "دفتر راننده‌ها" };
+    const label = { gate: "میز حراست (ورود و خروج، حوادث)", drv: "دفتر راننده‌ها", fin: "حسابداری و پورسانت" };
     en.innerHTML = '<b>بخش‌های خاموش</b><small>این بخش‌ها هنوز استفاده نشده‌اند و برای ساده‌تر شدن صفحه پنهان‌اند.</small>' + feats.map(f => '<button type="button" class="btn ghost" data-e82="' + f + '" data-o="' + O + '">+ فعال‌سازی ' + label[f] + "</button>").join("");
   }
   if (ch && window.ROLES80) ROLES80.scan();
@@ -9743,14 +9769,14 @@ async function run(){
   const cs = document.querySelectorAll("#v50-card .org-card[data-t80]");
   for (const card of cs) {
     const O = card.dataset.o80; if (!O) continue;
-    const u = await usage(O); applyHide(card, O, hidden(O, u));
+    const u = await usage(O); if (window.FT84) await FT84.get(O); applyHide(card, O, hidden(O, u, !!card.querySelector('details[data-key^="ft-"]')));
     if (card.querySelector('details[data-key^="ops-"]')) { const box = card.querySelector(".sc82"); if (!box || !box._at || Date.now() - box._at > 30000) { await cards(card, O); const b = card.querySelector(".sc82"); if (b) b._at = Date.now(); } }
   }
 }
 setInterval(run, 4000); setTimeout(run, 1500);
 const jump = (card, key) => { const O = card.dataset.o80; if (window.ROLES80) ROLES80.openGroupFor(key + "-" + O); const d = card.querySelector('details[data-key="' + key + "-" + O + '"]'); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 200); } };
 document.addEventListener("click", e => {
-  const en = e.target.closest("[data-e82]"); if (en) { flag("show82_" + en.dataset.o + "_" + en.dataset.e82, "1"); const card = en.closest(".org-card"); if (card) applyHide(card, en.dataset.o, hidden(en.dataset.o, U[en.dataset.o])); return; }
+  const en = e.target.closest("[data-e82]"); if (en) { const O = en.dataset.o, f = en.dataset.e82; en.disabled = true; (window.FT84 ? FT84.set(O, f, true) : Promise.reject()).catch(() => flag("show82_" + O + "_" + f, "1")).then(() => { const card = en.closest(".org-card"); if (card) applyHide(card, O, hidden(O, U[O], !!card.querySelector('details[data-key^="ft-"]'))); }); return; }
   const s = e.target.closest("[data-s82]"); if (s) {
     const card = s.closest(".org-card"), O = card.dataset.o80, t = (card.querySelector(".sc82") || {})._s, td = t && t.todo || {}, k = s.dataset.s82;
     if (k === "sales") jump(card, "lv");
@@ -9791,5 +9817,133 @@ document.addEventListener("click", async e => {
 });
 window.DELPOL = { ms: O => (M[O] || 1440) * 60000, mins: O => M[O] || 1440 };
 window.PL93 = { load };
+})();
+</script>
+<style id="v84-css">.ft84{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line,rgba(128,128,128,.2));cursor:pointer}
+.ft84 input{width:22px;height:22px;margin-top:2px;flex:none}
+.ft84 span{display:flex;flex-direction:column;gap:2px}
+.ft84 small{opacity:.7}
+</style>
+<script id="v84-js">/* ===== v84: قابلیت‌ها — مدیر هر قابلیت را برای سازمان خودش روشن یا خاموش می‌کند ===== */
+/* سرور: sql/v84-features.sql. پیش‌فرض همه خاموش‌اند؛ قابلیتی که قبلاً استفاده شده باشد خودکار دیده می‌شود. */
+(function(){
+"use strict";
+const E = s => esc(String(s == null ? "" : s));
+const rpc = async (n, a) => { const r = await sb.rpc(n, a || {}); if (r.error) throw r.error; return r.data; };
+const LIST = [
+  ["gate", "میز حراست", "ثبت ورود و خروج، حوادث و فاکتورهای حراست."],
+  ["drv", "دفتر راننده‌ها", "گزارش و تسویه‌ی راننده‌ها."],
+  ["fin", "حسابداری و پورسانت", "مغایرت‌گیری، بستن ماه و پورسانت پلکانی."]];
+const M = {}, T = {};
+async function get(O, force){
+  if (!force && M[O] && Date.now() - T[O] < 20000) return M[O];
+  try { const d = await rpc("org_features_get", { p_org: O }); M[O] = d.modules || []; T[O] = Date.now(); } catch (e) { if (!M[O]) M[O] = null; T[O] = Date.now() - 12000; }
+  return M[O];
+}
+const has = (O, k) => !!(M[O] && M[O].indexOf(k) >= 0);
+async function set(O, k, on){ const d = await rpc("org_features_set", { p_org: O, p_module: k, p_on: !!on }); M[O] = d.modules || []; T[O] = Date.now(); return M[O]; }
+async function load(el){
+  const O = el.dataset.org; await get(O, true);
+  el.innerHTML = '<div class="drv-sec"><b class="sub-h">قابلیت‌ها</b><div class="sub">اپ با کمترین بخش‌ها شروع می‌شود (فروش، تیم، امروز). هر قابلیتی که لازم داری روشن کن؛ هر وقت نخواستی خاموشش کن. خاموش کردن داده‌ها را پاک نمی‌کند.</div>' +
+    LIST.map(f => '<label class="ft84"><input type="checkbox" data-f84="' + f[0] + '" data-o="' + E(O) + '"' + (has(O, f[0]) ? " checked" : "") + '><span><b>' + f[1] + "</b><small>" + f[2] + "</small></span></label>").join("") + '<div class="sub" id="ftr84-' + E(O) + '"></div></div>';
+}
+document.addEventListener("change", async e => {
+  const c = e.target.closest && e.target.closest("[data-f84]"); if (!c) return; const O = c.dataset.o, out = document.getElementById("ftr84-" + O);
+  c.disabled = true;
+  try { await set(O, c.dataset.f84, c.checked); if (out) out.textContent = "ذخیره شد."; if (window.ROLES80) ROLES80.scan(); } catch (err) { c.checked = !c.checked; if (out) out.textContent = "ذخیره نشد؛ دوباره امتحان کن."; }
+  c.disabled = false;
+});
+window.FT84 = { get, has, set, load, list: LIST };
+})();
+</script>
+<style id="v86-css">/* ===== v86: متن فروش در فهرست دیده شود + تنظیم هدف ساده‌تر ===== */
+.row.glass{flex-wrap:wrap}
+.row.glass .mid{flex:1 1 140px;min-width:140px}
+.row.glass .mid span{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.7}
+.row.glass .row-actions{flex:1 1 100%;justify-content:flex-start;flex-wrap:wrap;padding-top:4px}
+.tg-eq{flex:1 1 100%;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.18);font-size:.82rem;line-height:1.9}
+.tg-eq b{display:block;font-size:.98rem}
+.tg-eq .w{display:block;opacity:.9}
+.tg-eq .warn{display:block;margin-top:4px;color:#FFE1A8;font-weight:700}
+.tg-eq.hide{display:none}
+#tg-txt.tg-cta{display:inline-block;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.22);font-weight:700;cursor:pointer}
+html[data-theme=dark] .tg-eq{background:rgba(255,255,255,.08)}
+</style>
+<script id="v86-js">/* ===== v86 ===== */
+/* ۱) معادل تومان زیر مبلغ هدف  ۲) ادامه‌ی خودکار هدف ماه قبل  ۳) دکمه‌ی روشن «تعیین هدف» */
+(function(){
+  function words(toman){
+    toman = Math.round(toman); if (!(toman > 0)) return "";
+    const fa = n => Number(n).toLocaleString("fa-IR");
+    const parts = []; let r = toman;
+    const b = Math.floor(r / 1e9); r -= b * 1e9;
+    const m = Math.floor(r / 1e6); r -= m * 1e6;
+    const t = Math.floor(r / 1e3); r -= t * 1e3;
+    if (b) parts.push(fa(b) + " میلیارد"); if (m) parts.push(fa(m) + " میلیون");
+    if (t) parts.push(fa(t) + " هزار"); if (r) parts.push(fa(r));
+    return parts.join(" و ") + " تومان";
+  }
+  function eqUpdate(){
+    const el = $("tg-eq"); if (!el) return;
+    const v = num($("tg-in").value);
+    if (!(v > 0)) { el.classList.add("hide"); el.innerHTML = ""; return; }
+    const rial = Math.round(v * unitF()), toman = rial / 10;
+    el.classList.remove("hide");
+    el.innerHTML = '<b>معادل ' + fmt(toman, "IRR") + ' تومان</b><span class="w">' + words(toman) + '</span><span class="w">(' + fmt(rial, "IRR") + ' ریال)</span>' +
+      (UNIT === "IRR" ? '<span class="warn">⚠️ واحد الان «ریال» است. اگر مبلغ را به تومان نوشتی، بالا «هدف به تومان» را انتخاب کن.</span>' : '');
+  }
+  $("tg-in").addEventListener("input", () => { fmtAmountInput($("tg-in")); eqUpdate(); });
+  $("tg-unit").addEventListener("change", () => setTimeout(() => { fmtAmountInput($("tg-in")); eqUpdate(); }, 0));
+  $("tg-btn").addEventListener("click", () => setTimeout(() => { fmtAmountInput($("tg-in")); eqUpdate(); }, 0));
+
+  /* هدف خالی ← ذخیره نشود؛ و اگر کاربر عمداً هدف را پاک کرد، ماه بعد خودکار برنگردد */
+  function offKey(){ return "tg_off_" + (USER ? USER.id : "") + "_" + currentTargetRange().start; }
+  $("tg-save").addEventListener("click", () => {
+    try { if ($("tg-in").value.trim() === "") localStorage.setItem(offKey(), "1"); else localStorage.removeItem(offKey()); } catch (e) {}
+  }, true);
+
+  /* ادامه‌ی خودکار هدف ماه قبل */
+  window.TG_CARRIED = null;
+  const _ls = loadSettings;
+  loadSettings = async function(cur){
+    await _ls(cur);
+    try {
+      if (!sb || !USER || !WS || getTarget(cur) > 0) return;
+      try { if (localStorage.getItem(offKey())) return; } catch (e) {}
+      const range = currentTargetRange();
+      const q = await sb.from("sales_targets").select("target_amount_minor,currency_code")
+        .eq("workspace_type", "personal").eq("seller_user_id", USER.id).eq("seller_workspace_id", WS.id)
+        .eq("period_type", "monthly").in("currency_code", ["IRR", "IRT"]).lt("start_date", range.start)
+        .order("start_date", { ascending: false }).limit(1).maybeSingle();
+      const prev = q.data;
+      if (!prev || !(Number(prev.target_amount_minor) > 0)) return;
+      const rial = Number(prev.target_amount_minor) * (prev.currency_code === "IRT" ? 10 : 1);
+      const ins = await sb.from("sales_targets").insert({
+        workspace_type: "personal", seller_user_id: USER.id, seller_workspace_id: WS.id,
+        target_name: "هدف ماهانه", target_amount_minor: Math.round(rial),
+        currency_code: cur, period_type: "monthly", start_date: range.start, end_date: range.end
+      }).select("id").single();
+      if (ins.error) return;
+      TARGETS[cur] = Math.round(rial); TARGET_IDS[cur] = ins.data.id; window.TG_CARRIED = range.start;
+    } catch (e) {}
+  };
+
+  /* متن زیر هدف */
+  const _render = render;
+  render = function(){
+    _render.apply(this, arguments);
+    try {
+      const cur = $("h-cur").value, tg = getTarget(cur), t = $("tg-txt");
+      if (!(tg > 0)) {
+        t.textContent = "هدفی نگذاشته‌ای. برای تعیین هدف اینجا بزن 👈";
+        t.classList.add("tg-cta"); t.onclick = () => $("tg-btn").click();
+        $("tg-btn").textContent = "تعیین هدف";
+      } else {
+        t.classList.remove("tg-cta"); t.onclick = null;
+        if (window.TG_CARRIED && window.TG_CARRIED === currentTargetRange().start)
+          t.textContent += " · هدف ماه قبل خودکار ادامه یافت؛ برای تغییر «هدف و پورسانت» را بزن.";
+      }
+    } catch (e) {}
+  };
 })();
 </script>

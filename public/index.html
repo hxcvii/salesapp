@@ -4390,6 +4390,7 @@ function v50Render(){
     if (adm) s += section("gv-" + O, "فاکتورهای ثبت‌شده توسط حراست (تطبیق با فروش)", gateInvLoad, {}, m);
     if (adm || r === "accountant") s += section("dv-" + O, "راننده‌ها: گزارش، تسویه و دفتر", el => (window.DRV ? DRV.load(el) : (el.innerHTML = "")), {}, m);
     if (adm) s += section("ga-" + O, "مدیریت حراست (میز و افراد)", gateAdminLoad, {}, m);
+    if ((adm || r === "accountant") && window.ACC87) s += section("ac-" + O, "اتصال به نرم‌افزار حسابداری (شاتوت و …)", el => ACC87.load(el), {}, m);
     if (adm && window.FT84) s += section("ft-" + O, "قابلیت‌ها (روشن و خاموش کردن بخش‌ها)", el => FT84.load(el), {}, m);
     if (adm && window.PL93) s += section("pl-" + O, "قوانین سازمان (حذف فروش توسط فروشنده)", el => PL93.load(el), {}, m);
     if (adm && window.SUB) s += section("sb-" + O, "اشتراک و پرداخت", el => SUB.load(el), {}, m);
@@ -5139,7 +5140,7 @@ async function gather(){
         const { data, error } = await sb.from("commission_payments").select("id,amount_minor,currency_code").eq("workspace_type", "organization").eq("organization_id", O).neq("payment_status", "paid").lt("created_at", d3).limit(50);
         if (error) throw error; if (data && data.length) items.push({ k: "stale", o: O, org: nm, id: "stale", title: fa(data.length) + " پرداخت بیش از ۳ روز تأییدنشده", amt: "", meta: "گیرنده‌ها هنوز «دریافت شد» را نزده‌اند؛ یادآوری کنید." });
       }));
-      if (mgr) t.push(safe(async () => { const d = await rpc("org_live_dashboard", { p_org: O }); live.push({ org: nm, t: +d.t_total || 0, ys: +d.y_sofar || 0, n: +d.t_count || 0 }); }));
+      if (mgr) t.push(safe(async () => { const d = await rpc("org_live_dashboard", { p_org: O }); live.push({ o: O, org: nm, t: +d.t_total || 0, ys: +d.y_sofar || 0, n: +d.t_count || 0 }); }));
       await Promise.all(t);
     }));
     items.sort((a, b) => (PR[a.k] || 9) - (PR[b.k] || 9));
@@ -5170,7 +5171,7 @@ function todayHtml(){
   const hr = new Date().getHours();
   return '<div class="glass p3-card"><div class="p3-hd"><b>امروز چه شد</b><button type="button" class="mini" data-p3="go">جزئیات زنده</button></div>' + st.live.map(x => {
     const p = x.ys > 0 ? Math.round((x.t - x.ys) * 100 / x.ys) : null;
-    return '<div class="p3-live">' + (st.live.length > 1 ? '<small>' + E(x.org) + '</small>' : "") + '<b>' + R(x.t) + '</b><div class="p3-row"><span>' + fa(x.n) + ' فروش</span>' +
+    return '<div class="p3-live">' + (st.live.length > 1 ? '<small>' + E(x.org) + '</small>' : "") + '<small data-a89-man="' + E(x.o) + '" style="display:' + (window.ACC89 && ACC89.has(x.o) ? "block" : "none") + '">ثبت دستی فروشنده‌ها در اپ</small>' + '<b>' + R(x.t) + '</b><div class="p3-row"><span>' + fa(x.n) + ' فروش</span>' +
       (p == null ? "" : '<span class="p3-chip ' + (p >= 0 ? "up" : "dn") + '">' + (p >= 0 ? "▲ " : "▼ ") + fa(Math.abs(p)) + '٪ نسبت به دیروز تا همین ساعت</span>') + '</div>' +
       (x.ys > 0 && hr >= 12 && x.t < x.ys * 0.7 ? '<div class="p3-warn">⚠️ فروش امروز تا همین ساعت ' + fa(100 - Math.round(x.t * 100 / x.ys)) + '٪ کمتر از دیروز است.</div>' : "") + '</div>';
   }).join("") + '</div>';
@@ -5589,9 +5590,21 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 86; window.APP_VER = APP_VER;
+const APP_VER = 89; window.APP_VER = APP_VER;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 89, date: "2026-12-01", items: [
+    { e: "📊", k: "new", t: "کارت «امروز طبق حسابداری»", p: "مدیر و حسابدار روی صفحه‌ی اصلی فروش امروز طبق فاکتورها، درصد ثبت‌های دستیِ سنددار و چراغ اتصال صندوق را می‌بینند (وقتی اتصال حسابداری فعال باشد)." },
+    { e: "🔔", k: "new", t: "اعلان قطع صندوق و خلاصه‌ی شب", p: "اگر صندوق در ساعت کاری ساکت شود اعلان می‌آید و ساعت ۸ شب خلاصه‌ی فروش روز فرستاده می‌شود. اعلان این گوشی باید روشن باشد." },
+    { e: "🔧", k: "fix", t: "هر فاکتور فقط سند یک فروش است", p: "اگر یک فروش دو بار دستی ثبت شود، دومی «بدون سند» دیده می‌شود." }
+  ] },
+  { v: 88, date: "2026-12-01", items: [
+    { e: "🛡️", k: "new", t: "هشدار پل حسابداری برای مدیر", p: "اگر برنامه‌ی صندوق ساکت شود، فاکتوری بدون نام فروشنده بیاید یا نام فروشنده‌ای وصل نشده باشد، در «امروز چه کار کنم؟» می‌بینی." },
+    { e: "✅", k: "fix", t: "پیام فروشنده درباره‌ی ثبت دستی دقیق‌تر شد", p: "فقط وقتی اتصال حسابداری وصل است و نام فروشنده وصل شده باشد می‌گوید لازم نیست دستی ثبت کنی؛ وگرنه می‌گوید فعلاً دستی ثبت کن." }
+  ] },
+  { v: 87, date: "2026-11-28", items: [
+    { e: "🔗", k: "new", t: "فروش از حسابداری خودکار می‌آید", p: "اگر سازمان به نرم‌افزار حسابداری وصل شود، فاکتورهای هر فروشنده خودکار در گوشی خودش می‌آید و دیگر لازم نیست دستی ثبت کند." }
+  ] },
   { v: 86, date: "2026-11-28", items: [
     { e: "📝", k: "fix", t: "نوشته‌ی فروش در فهرست دیده می‌شود", p: "نام کالا و توضیح فروش حالا کامل (تا سه خط) نشان داده می‌شود و دکمه‌ها زیرش می‌آیند." },
     { e: "🎯", k: "new", t: "تعیین هدف ساده‌تر شد", p: "زیر مبلغ هدف، معادل تومان و به حروف نشان داده می‌شود. هدف ماه قبل هم خودکار برای ماه جدید ادامه پیدا می‌کند." }
@@ -9396,6 +9409,11 @@ function todoItems(t, O) {
   if (t.late_deletes > 0) L.push(["🗑️", fa(t.late_deletes) + " فروش در ۲۴ ساعت اخیر توسط فروشنده حذف شد", "au", O]);
   if ((t.idle_sellers || []).length) L.push(["😴", "فروشنده‌های بدون فروش در ۳ روز اخیر: " + t.idle_sellers.join("، "), "", O]);
   if (t.sub_state === "trial" || t.sub_state === "grace" || t.sub_state === "expired" || (t.sub_days_left != null && t.sub_days_left <= 7 && t.sub_state !== "none")) L.push(["⏳", t.sub_state === "expired" ? "اشتراک تمام شده است" : t.sub_state === "grace" ? "اشتراک در مهلت است؛ تمدید کن" : "اشتراک تا " + fa(t.sub_days_left) + " روز دیگر تمام می‌شود", "sb", O]);
+  const A = t.acc;
+  if (A && A.state === "silent") L.push(["🔌", "پل حسابداری " + fa(A.silent_minutes) + " دقیقه است ساکت است؛ کامپیوتر صندوق را چک کن (روشن بودن، اینترنت)", "ac", O]);
+  if (A && A.state === "never") L.push(["🔌", "برنامه‌ی صندوق هنوز وصل نشده؛ مرحله‌ی نصب روی کامپیوتر صندوق را کامل کن", "ac", O]);
+  if (A && A.no_seller > 0) L.push(["🧾", fa(A.no_seller) + " فاکتور در ۷ روز اخیر بدون فروشنده آمد؛ موقع صدور فاکتور باید کد پرسنلی فروشنده وارد شود", "ac", O]);
+  if (A && A.unmapped > 0) L.push(["🔗", "نام/کد این فروشنده‌ها هنوز به کسی وصل نشده: " + (A.unmapped_names || []).join("، "), "ac", O]);
   if (t.branches === 0) L.push(["🏬", "هنوز بخشی نساخته‌ای", "st", O]);
   if (t.guards === 0) L.push(["🛂", "هنوز حراستی تعریف نشده", "st", O]);
   return L;
@@ -9530,7 +9548,7 @@ html.role-seller.ui-simple #p-home .qa button[onclick*="n-org"],html.role-seller
 "use strict";
 const root = document.documentElement;
 const GROUPS = [["today", "امروز"], ["rep", "گزارش‌ها"], ["team", "تیم"], ["set", "تنظیمات"]];
-const MAP = { ops: "today", lv: "today", gt: "rep", gi: "rep", gv: "rep", dv: "rep", fn: "rep", au: "rep", st: "team", ga: "team", sb: "set", ow: "set", pl: "set", ft: "set" };
+const MAP = { ops: "today", lv: "today", gt: "rep", gi: "rep", gv: "rep", dv: "rep", fn: "rep", au: "rep", st: "team", ga: "team", sb: "set", ow: "set", pl: "set", ft: "set", ac: "set" };
 const SIMPLE_HIDE = { gt: 1, gi: 1, gv: 1, dv: 1, ga: 1, au: 1 };   /* همان‌هایی که CSS حالت ساده پنهان می‌کند */
 const pre = k => String(k || "").split("-")[0];
 const store = f => { try { return f(); } catch (e) { return null; } };
@@ -9751,16 +9769,16 @@ function applyHide(card, O, H){
 }
 /* ---- کارت‌های خلاصه ---- */
 function cardsHtml(s){
-  const t = s.todo || {}, wait = (t.pending_members || 0) + (t.pending_guards || 0), att = (t.open_incidents || 0) + (t.unconfirmed_payments || 0) + (t.awaiting_bonuses || 0) + (t.late_deletes || 0) + (t.idle_sellers || []).length;
+  const t = s.todo || {}, wait = (t.pending_members || 0) + (t.pending_guards || 0), att = (t.open_incidents || 0) + (t.unconfirmed_payments || 0) + (t.awaiting_bonuses || 0) + (t.late_deletes || 0) + (t.idle_sellers || []).length + ((t.acc && t.acc.alerts) || 0);
   const c = (k, ic, lab, val, cls) => '<button type="button" class="sc82-c ' + cls + '" data-s82="' + k + '"><span>' + ic + "</span><b>" + val + "</b><small>" + lab + "</small></button>";
-  return c("sales", "💰", "فروش امروز (تومان)", s.sales == null ? "—" : fa(Math.round(s.sales / 10)), "") + c("wait", "🙋", "منتظر تأیید", fa(wait), wait ? "warn" : "") + c("att", "⚠️", "نیاز به توجه", fa(att), att ? "bad" : "ok");
+  return c("sales", "💰", s.acc ? "ثبت دستی امروز (تومان)" : "فروش امروز (تومان)", s.sales == null ? "—" : fa(Math.round(s.sales / 10)), "") + c("wait", "🙋", "منتظر تأیید", fa(wait), wait ? "warn" : "") + c("att", "⚠️", "نیاز به توجه", fa(att), att ? "bad" : "ok");
 }
 async function cards(card, O){
   let box = card.querySelector(".sc82"); if (!box) { box = document.createElement("div"); box.className = "sc82"; const a = card.querySelector(".tb80x") || card.querySelector(".tb80") || card.querySelector(".oh"); (a || card.firstChild).insertAdjacentElement("afterend", box); }
   if (box._busy) return; box._busy = true;
   try {
     const [todo, live] = await Promise.all([rpc("org_todo", { p_org: O }).catch(() => null), rpc("org_live_dashboard", { p_org: O }).catch(() => null)]);
-    box._s = { todo, sales: live ? +live.t_total || 0 : null };
+    box._s = { todo, sales: live ? +live.t_total || 0 : null, acc: !!(todo && todo.acc) };
     box.innerHTML = cardsHtml(box._s);
   } finally { box._busy = false; }
 }
@@ -9945,5 +9963,368 @@ html[data-theme=dark] .tg-eq{background:rgba(255,255,255,.08)}
       }
     } catch (e) {}
   };
+})();
+</script>
+<style id="v87-css">/* ===== v87: اتصال حسابداری ===== */
+.acc87 .keybox{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;word-break:break-all;padding:10px 12px;border-radius:14px;background:rgba(53,89,130,.1);user-select:all;margin:8px 0}
+.acc87 .st{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:rgba(53,89,130,.08);margin:8px 0;font-size:.86rem;line-height:1.8}
+.acc87 .st.ok{background:rgba(46,160,90,.14)}
+.acc87 .st.bad{background:rgba(220,90,60,.14)}
+.acc87 .mp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(53,89,130,.12);font-size:.84rem}
+.acc87 .mp b{flex:1 1 100%}
+.acc87 .mp select{flex:1 1 100%;min-height:40px}
+.acc87 .mp.un b{color:#c2542d}
+.acc87 table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:6px}
+.acc87 th,.acc87 td{padding:6px 4px;text-align:right;border-bottom:1px solid rgba(53,89,130,.12)}
+.acc87 .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.acc87 .row-btns button,.acc87 .go{min-height:40px;padding:0 14px;border-radius:99px;border:0;background:var(--blue,#355982);color:#fff;font:inherit;font-size:.84rem;cursor:pointer}
+.acc87 .row-btns button.sec{background:rgba(53,89,130,.14);color:inherit}
+.acc87 label{display:block;font-size:.82rem;margin:8px 0 4px}
+.acc87 input,.acc87 select{width:100%}
+.acc87 ol{padding-inline-start:20px;font-size:.82rem;line-height:2}
+#acc87-note{margin:0 0 8px;padding:9px 14px;border-radius:99px;font-size:.78rem;background:rgba(46,160,90,.14);text-align:center}
+.row.acc87r .dot{background:rgba(46,160,90,.18)!important}
+#acc87-note.warn{background:rgba(220,90,60,.16);border-radius:16px;line-height:1.8}
+</style>
+<script id="v87-js">/* ===== v87: پل حسابداری =====
+   سرور: sql/v87-accounting-bridge.sql  ·  برنامه‌ی صندوق: bridge/
+   مدیر: اتصال را فعال می‌کند و اسم فروشنده‌ی حسابداری را به عضو اپ وصل می‌کند.
+   فروشنده: فاکتورهای خودش خودکار در فهرست و جمع ماه و هدف می‌آید. */
+(function(){
+"use strict";
+const E = s => esc(String(s == null ? "" : s));
+const rpc = async (n, a) => { const r = await sb.rpc(n, a || {}); if (r.error) throw r.error; return r.data; };
+const fa = n => Number(n).toLocaleString("fa-IR");
+const rl = n => fa(Math.round(Number(n) || 0)) + " ریال";
+const msg = e => String((e && e.message) || e || "خطا");
+function ago(t){
+  if (!t) return "";
+  const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000));
+  if (m < 1) return "همین الان";
+  if (m < 60) return fa(m) + " دقیقه پیش";
+  if (m < 1440) return fa(Math.round(m / 60)) + " ساعت پیش";
+  return fa(Math.round(m / 1440)) + " روز پیش";
+}
+function summary(i){
+  const names = (i.items || []).map(x => x && x.n).filter(Boolean);
+  if (!names.length) return "فاکتور شماره " + i.invoice_no;
+  return names.slice(0, 3).join("، ") + (names.length > 3 ? " و " + fa(names.length - 3) + " قلم دیگر" : "");
+}
+
+const _stc = {};
+async function myStatus(O){
+  const c = _stc[O]; if (c && Date.now() - c.t < 60000) return c.v;
+  const v = await rpc("acc_my_status", { p_org: O }); _stc[O] = { t: Date.now(), v }; return v;
+}
+/* ---------- فروشنده: فاکتورهای حسابداری وارد فهرست می‌شوند ---------- */
+async function merge(){
+  if (!sb || !USER || typeof DATA === "undefined") return;
+  let orgs;
+  try { orgs = (await rpc("acc_my_orgs") || []).map(x => x.organization_id); } catch (e) { return; }
+  if (!orgs.length) { window.ACC_ON = false; return; }
+  const from = new Date(Date.now() - 70 * 864e5).toISOString(), to = new Date(Date.now() + 864e5).toISOString();
+  const manual = DATA.filter(s => s._org && !s._pending && orgs.indexOf(s.organization_id) > -1);
+  const used = new Set(), acc = [];
+  for (const O of orgs) {
+    let inv = [];
+    try { inv = await rpc("acc_my_invoices", { p_org: O, p_from: from, p_to: to }) || []; } catch (e) { continue; }
+    const man = manual.filter(s => s.organization_id === O);
+    inv.slice().sort((a, b) => new Date(a.invoiced_at) - new Date(b.invoiced_at)).forEach(i => {
+      let match = null;
+      if (i.kind === "sale") {
+        let best = 1e18;
+        man.forEach(s => {
+          if (used.has(s.id)) return;
+          if (Math.round(Number(s.gross_minor != null ? s.gross_minor : s.amount_minor)) !== Number(i.amount_minor)) return;
+          const d = Math.abs(new Date(s.sold_at) - new Date(i.invoiced_at));
+          if (d <= 36e6 && d < best) { best = d; match = s; }
+        });
+        if (match) used.add(match.id);
+      }
+      const amt = (i.kind === "return" ? -1 : 1) * Number(i.amount_minor);
+      acc.push({ id: "acc:" + i.id, description: (match && match.description) || summary(i),
+        amount_minor: amt, gross_minor: amt, currency_code: "IRR", sold_at: i.invoiced_at, created_at: i.invoiced_at,
+        payment_method: null, customer_id: null, organization_id: O, _acc: true, _no: i.invoice_no, _kind: i.kind });
+    });
+  }
+  DATA = DATA.filter(s => !s._acc && !used.has(s.id));
+  DATA.forEach(s => { s._wait = !!(s._org && !s._pending && orgs.indexOf(s.organization_id) > -1); });
+  DATA = DATA.concat(acc).sort((a, b) => new Date(b.sold_at) - new Date(a.sold_at));
+  window.ACC_ON = true;
+  try {
+    let n = document.getElementById("acc87-note");
+    if (!n) { const l = document.getElementById("list-recent"); if (l && l.parentNode) { n = document.createElement("div"); n.id = "acc87-note"; l.parentNode.insertBefore(n, l); } }
+    if (n) {
+      let bad = null;
+      for (const O of orgs) {
+        let st = null; try { st = await myStatus(O); } catch (e) { st = null; }
+        if (!st) { bad = bad || "نامشخص"; continue; }
+        if (st.active && !st.mapped) bad = "نام";
+        else if (st.active && !st.live && bad !== "نام") bad = "قطع";
+      }
+      window.ACC_ON = !bad;
+      n.className = "acc87n" + (bad ? " warn" : "");
+      n.textContent = !bad ? "✅ فروش‌های تو خودکار از حسابداری می‌آید؛ دستی فقط برای فروشی ثبت کن که فاکتور ندارد."
+        : bad === "نام" ? "⚠️ هنوز کد پرسنلی (یا نام) تو در حسابداری به حسابت وصل نشده؛ فعلاً فروش‌هایت را دستی ثبت کن و به مدیر بگو وصل کند."
+        : bad === "قطع" ? "⚠️ اتصال به حسابداری فعلاً قطع است؛ تا وصل شود فروش‌هایت را دستی ثبت کن (بعداً با فاکتور تطبیق داده می‌شود)."
+        : "⚠️ وضعیت اتصال حسابداری معلوم نشد؛ اگر فاکتورت نیامد، دستی ثبت کن.";
+    }
+  } catch (e) {}
+  try { render(); } catch (e) {}
+}
+const _ll = window.loadList;
+window.loadList = async function(){ const r = await _ll.apply(this, arguments); try { await merge(); } catch (e) {} return r; };
+
+const _re = window.rowEl;
+window.rowEl = function(s){
+  const row = _re(s);
+  try {
+    const sm = row.querySelector(".mid small");
+    if (s && s._acc) {
+      const a = row.querySelector(".row-actions"); if (a) a.remove();
+      if (sm) sm.textContent = fdt(s.sold_at) + " · " + (s._kind === "return" ? "↩ برگشت از فروش" : "✅ سند حسابداری") + " · شماره " + s._no;
+      row.classList.add("acc87r");
+    } else if (s && s._wait && sm) sm.textContent += " · ⏳ منتظر سند حسابداری";
+  } catch (e) {}
+  return row;
+};
+
+/* ---------- مدیر / حسابدار ---------- */
+async function load(el){
+  const O = el.dataset.org, adm = el.dataset.role === "organization_admin";
+  el.classList.add("acc87");
+  el.innerHTML = '<div class="sub">در حال دریافت…</div>';
+  let st;
+  try { st = await rpc("acc_bridge_state", { p_org: O }); } catch (e) { el.innerHTML = '<div class="sub">' + E(msg(e)) + "</div>"; return; }
+  if (!st.exists) {
+    if (!adm) { el.innerHTML = '<div class="sub">هنوز اتصال حسابداری فعال نشده؛ مدیر سازمان باید فعالش کند.</div>'; return; }
+    el.innerHTML = '<div class="sub">فاکتورهای نرم‌افزار حسابداری خودکار به گوشی هر فروشنده می‌رسد. دیگر لازم نیست فروشنده دستی ثبت کند و بحث «من فروختم» تمام می‌شود. فقط باید موقع صدور فاکتور، کد پرسنلی یا نام فروشنده در فاکتور وارد شود.</div>' +
+      '<label>نام نرم‌افزار حسابداری</label><input id="a87-src" value="شاتوت">' +
+      '<label>مبلغ فاکتورها در آن نرم‌افزار به چه واحدی است؟</label><select id="a87-unit"><option value="1">ریال</option><option value="10">تومان</option></select>' +
+      '<div class="row-btns"><button id="a87-go" type="button">فعال‌سازی اتصال</button></div><div class="sub" id="a87-out"></div>';
+    el.querySelector("#a87-go").onclick = async () => {
+      const b = el.querySelector("#a87-go"); b.disabled = true;
+      try {
+        const r = await rpc("acc_bridge_setup", { p_org: O, p_source: el.querySelector("#a87-src").value, p_unit: Number(el.querySelector("#a87-unit").value), p_rotate: false });
+        showKey(el, O, r.key, el.querySelector("#a87-src").value);
+      } catch (e) { el.querySelector("#a87-out").textContent = "ناموفق: " + msg(e); b.disabled = false; }
+    };
+    return;
+  }
+  const live = st.last_seen && (Date.now() - new Date(st.last_seen).getTime()) < 20 * 60000;
+  let h = '<div class="st ' + (live ? "ok" : "bad") + '">' + (st.last_seen ? (live ? "🟢 وصل است" : "🔴 قطع است") + " · آخرین ارتباط " + ago(st.last_seen) : "⏳ هنوز برنامه‌ی صندوق وصل نشده") + "</div>";
+  h += '<div class="sub">' + E(st.source) + " · " + fa(st.total) + " فاکتور دریافت شده</div>";
+  if (st.last) h += '<div class="sub">آخرین فاکتور: شماره ' + E(st.last.no) + " · " + rl(st.last.amount_minor) + " (معادل " + fa(Math.round(st.last.amount_minor / 10)) + " تومان) · " + E(st.last.seller || "") + " · " + ago(st.last.at) + "<br>اگر این مبلغ با فاکتور واقعی نمی‌خواند، واحد را پایین عوض کن.</div>";
+  const un = (st.map || []).filter(m => !m.membership_id);
+  if (un.length) h += '<div class="st bad">⚠️ ' + fa(un.length) + " نام/کد فروشنده هنوز به کسی وصل نشده؛ تا وصل نشود فروشش به هیچ گوشی‌ای نمی‌رسد.</div>";
+  h += '<b class="sub-h">کد پرسنلی یا اسم در حسابداری ← عضو اپ</b>';
+  (st.map || []).forEach(m => {
+    h += '<div class="mp' + (m.membership_id ? "" : " un") + '"><b>' + E(m.label) + " · " + fa(m.n) + " فاکتور</b><select data-k=\"" + E(m.key) + '"><option value="">— وصل نشده —</option>' +
+      (st.members || []).map(x => '<option value="' + E(x.membership_id) + '"' + (x.membership_id === m.membership_id ? " selected" : "") + ">" + E(x.name) + "</option>").join("") + "</select></div>";
+  });
+  if (!(st.map || []).length) h += '<div class="sub">هنوز نام یا کدی نیامده؛ بعد از اولین فاکتور اینجا پر می‌شود.</div>';
+  if (adm) h += '<label>واحد مبلغ در نرم‌افزار حسابداری</label><select id="a87-unit2"><option value="1"' + (st.unit === 1 ? " selected" : "") + '>ریال</option><option value="10"' + (st.unit === 10 ? " selected" : "") + ">تومان</option></select>";
+  h += '<div class="row-btns"><button id="a87-rep" type="button">گزارش این ماه: حسابداری یا ثبت دستی</button>' +
+    (adm ? '<button id="a87-save" class="sec" type="button">ذخیره‌ی واحد</button><button id="a87-rot" class="sec" type="button">ساخت کلید جدید</button>' : "") + '</div><div class="sub" id="a87-out"></div><div id="a87-rp"></div>';
+  el.innerHTML = h;
+  const out = el.querySelector("#a87-out");
+  el.querySelectorAll(".mp select").forEach(s => s.onchange = async () => {
+    try { await rpc("acc_map_set", { p_org: O, p_key: s.dataset.k, p_membership: s.value || null }); if (window.ACC89) ACC89.refresh(); out.textContent = "ذخیره شد."; s.parentNode.classList.toggle("un", !s.value); }
+    catch (e) { out.textContent = "ذخیره نشد: " + msg(e); }
+  });
+  el.querySelector("#a87-rep").onclick = () => report(el, O);
+  const sv = el.querySelector("#a87-save");
+  if (sv) sv.onclick = async () => { try { await rpc("acc_bridge_setup", { p_org: O, p_source: st.source, p_unit: Number(el.querySelector("#a87-unit2").value), p_rotate: false }); out.textContent = "ذخیره شد؛ از فاکتورهای بعدی اعمال می‌شود (برنامه‌ی صندوق ۳ روز اخیر را دوباره می‌فرستد و درست می‌شوند)."; } catch (e) { out.textContent = "ذخیره نشد: " + msg(e); } };
+  const rt = el.querySelector("#a87-rot");
+  if (rt) rt.onclick = async () => {
+    if (!await UI.confirm("کلید جدید ساخته شود؟ کلید قبلی از کار می‌افتد و باید فایل تنظیمات تازه را روی کامپیوتر صندوق بگذاری.")) return;
+    try { const r = await rpc("acc_bridge_setup", { p_org: O, p_source: st.source, p_unit: Number(el.querySelector("#a87-unit2").value), p_rotate: true }); showKey(el, O, r.key, st.source); } catch (e) { out.textContent = "ناموفق: " + msg(e); }
+  };
+}
+function showKey(el, O, key, source){
+  const cfg = JSON.stringify({ url: "https://hdblioqfcudgkgdfwnlh.supabase.co", anon: "sb_publishable_utooTW20Fux-zUDQW9UZPQ_uw3NZgRV", org: O, key: key, source: source || "", mode: "csv", folder: "C:\\ExportShatoot", intervalSeconds: 60 }, null, 2);
+  el.innerHTML = '<div class="st ok">✅ اتصال ساخته شد</div><div class="sub">این کلید فقط همین‌جا و همین یک‌بار نشان داده می‌شود. فایل تنظیمات را دانلود کن و کنار برنامه‌ی صندوق (پوشه‌ی bridge) بگذار.</div><div class="keybox">' + E(key) + "</div>" +
+    '<div class="row-btns"><button id="a87-dl" type="button">دانلود فایل تنظیمات (config.json)</button></div><ol><li>پوشه‌ی bridge را روی کامپیوتر صندوق بگذار.</li><li>config.json را داخل همان پوشه بگذار.</li><li>اول test.bat را بزن؛ باید چند فاکتور نمونه نشان بدهد. بعد روی install.bat دوبار کلیک کن. تمام.</li></ol>';
+  el.querySelector("#a87-dl").onclick = () => {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([cfg], { type: "application/json" })); a.download = "config.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+}
+async function report(el, O){
+  const box = el.querySelector("#a87-rp"); box.innerHTML = '<div class="sub">در حال دریافت…</div>';
+  try {
+    const ji = jalaliInfo(), from = new Date(ji.start), to = new Date(ji.start); to.setDate(to.getDate() + ji.len);
+    const r = await rpc("acc_org_report", { p_org: O, p_from: from.toISOString(), p_to: to.toISOString() });
+    let h = "<b class=\"sub-h\">" + E(ji.name) + "</b><table><tr><th>فروشنده</th><th>حسابداری</th><th>ثبت دستی</th><th>اختلاف</th></tr>";
+    (r.sellers || []).forEach(s => { const d = (Number(s.man_total) || 0) - (Number(s.acc_total) || 0); h += "<tr><td>" + E(s.name) + "</td><td>" + fa(Math.round((Number(s.acc_total) || 0) / 10)) + "</td><td>" + fa(Math.round((Number(s.man_total) || 0) / 10)) + "</td><td>" + (d ? fa(Math.round(d / 10)) : "—") + "</td></tr>"; });
+    h += "</table><div class=\"sub\">همه‌ی مبلغ‌ها به تومان. «اختلاف» = ثبت دستی منهای حسابداری؛ مثبت یعنی فروشنده بیشتر از حسابداری ثبت کرده.</div>";
+    if ((r.unmapped || []).length) h += '<div class="st bad">⚠️ فاکتور بدون عضو اپ: ' + r.unmapped.map(u => E(u.label) + " (" + fa(u.n) + " فاکتور، " + fa(Math.round(u.total / 10)) + " تومان)").join("، ") + "</div>";
+    if ((r.unproven || []).length) {
+      h += '<b class="sub-h">فروش‌های دستی بدون سند در حسابداری</b><table><tr><th>فروشنده</th><th>مبلغ (تومان)</th><th>توضیح</th></tr>';
+      r.unproven.forEach(u => { h += "<tr><td>" + E(u.name || "؟") + "<br><small>" + E(fdt(u.at)) + "</small></td><td>" + fa(Math.round(u.amount_minor / 10)) + "</td><td>" + E(u.desc || "") + "</td></tr>"; });
+      h += "</table>";
+    } else h += '<div class="st ok">✅ همه‌ی ثبت‌های دستی سند حسابداری دارند.</div>';
+    box.innerHTML = h;
+  } catch (e) { box.innerHTML = '<div class="sub">' + E(msg(e)) + "</div>"; }
+}
+window.ACC87 = { load, merge };
+})();
+</script>
+<style id="v89-css">/* ===== v89: کارت امروز طبق حسابداری ===== */
+#acc89 .a89{padding:16px;margin:0 0 14px;border-top:4px solid #8aa0bd}
+#acc89 .a89.ok{border-top-color:#2ea05a}
+#acc89 .a89.bad{border-top-color:#dc4b3e}
+.a89-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.a89-hd b{font-size:1.02rem}
+.a89-lamp{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:.78rem;font-weight:600;background:rgba(110,130,160,.16)}
+.a89-lamp i{width:10px;height:10px;border-radius:50%;background:#8aa0bd}
+.a89-lamp.ok{background:#e3f4e8;color:#1d6b35}.a89-lamp.ok i{background:#2ea05a}
+.a89-lamp.bad{background:#fdeceb;color:#b3261e}.a89-lamp.bad i{background:#dc4b3e}
+.a89-org{display:block;color:var(--mute);font-size:.78rem;margin-top:4px}
+.a89-big{font-size:1.9rem;font-weight:700;color:var(--blue);line-height:1.5;margin-top:4px}
+.a89-big small{font-size:.9rem;font-weight:500}
+.a89-sub,.a89-note,.a89-foot{color:var(--mute);font-size:.8rem;line-height:1.8}
+.a89-note{margin-top:8px}
+.a89-foot{font-size:.75rem;margin-top:6px}
+.a89-warn{margin-top:8px;padding:10px 12px;border-radius:12px;background:#fdeceb;color:#8f1d17;font-size:.82rem;line-height:1.8}
+.a89-warn.soft{background:#fff4dc;color:#7a4b00}
+.a89-acc{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.a89-acc>div:first-child{display:flex;align-items:center;gap:12px}
+.a89-acc b{font-size:1.7rem;line-height:1.3}
+.a89-acc b.ok{color:#1d6b35}.a89-acc b.mid{color:#8a5a00}.a89-acc b.bad{color:#b3261e}
+.a89-acc span{font-size:.84rem;line-height:1.8}
+.a89-acc small{color:var(--mute);font-size:.78rem}
+.a89-bar{height:8px;border-radius:99px;background:rgba(53,89,130,.14);overflow:hidden;margin-top:6px}
+.a89-bar i{display:block;height:100%;border-radius:99px}
+.a89-bar i.ok{background:#2ea05a}.a89-bar i.mid{background:#d99a1b}.a89-bar i.bad{background:#dc4b3e}
+.a89-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.a89-btns button{flex:1;margin:0;width:auto;min-height:44px;padding:0 14px;border-radius:14px;border:0;background:var(--blue);color:#fff;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer}
+.a89-btns button.sec{background:rgba(53,89,130,.14);color:var(--ink)}
+html[data-theme=dark] .a89-big{color:#A9C8EE}
+html[data-theme=dark] .a89-lamp.ok{background:#112C19;color:#BCEDCB}
+html[data-theme=dark] .a89-lamp.bad{background:#2A0E0C;color:#E69F9B}
+html[data-theme=dark] .a89-warn{background:#2A0E0C;color:#E69F9B}
+html[data-theme=dark] .a89-warn.soft{background:#2b2108;color:#f0d08a}
+html[data-theme=dark] .a89-acc b.ok{color:#7ed39b}
+html[data-theme=dark] .a89-acc b.mid{color:#f0c060}
+html[data-theme=dark] .a89-acc b.bad{color:#E69F9B}
+html[data-theme=dark] .a89-btns button{background:#355982;color:#fff}
+html[data-theme=dark] .a89-btns button.sec{background:#0D1C2D;color:#E6EDF7}
+</style>
+<script id="v89-js">/* ===== v89: کارت «امروز طبق حسابداری» روی صفحه‌ی اصلی (مدیر سازمان و حسابدار) =====
+   سرور: sql/v89-accuracy-card.sql + sql/v89b-accuracy-card-fix.sql (acc_today_card).
+   فقط وقتی اتصال حسابداری سازمان فعال باشد دیده می‌شود. */
+(function(){
+"use strict";
+const E = s => esc(String(s == null ? "" : s));
+const fa = n => Number(n || 0).toLocaleString("fa-IR");
+const rpc = async (n, a) => { const r = await sb.rpc(n, a || {}); if (r.error) throw r.error; return r.data; };
+const LIVE_MS = 30 * 60000;
+let C = {}, uid = null, T = 0, busy = false, sig = "", sub = null;
+const orgs = () => ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).filter(m => m.status === "approved" && (m.role === "organization_admin" || m.role === "accountant"));
+const hm = t => new Date(t).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+const tehranHour = () => Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Tehran" }).format(new Date()));
+const dayKey = t => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran" }).format(new Date(t));
+function ago(t){
+  const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000));
+  if (m < 1) return "همین الان";
+  if (m < 60) return fa(m) + " دقیقه پیش";
+  if (m < 1440) return fa(Math.round(m / 60)) + " ساعت پیش";
+  return fa(Math.round(m / 1440)) + " روز پیش";
+}
+function light(d){
+  const seen = d.last_seen ? new Date(d.last_seen).getTime() : 0;
+  if (seen && Date.now() - seen < LIVE_MS) return ["ok", "صندوق وصل است"];
+  if (!seen) return d.health.state === "never" ? ["bad", "صندوق وصل نشده"] : ["off", "منتظر اولین اتصال"];
+  const h = tehranHour();
+  return h >= 8 && h <= 22 ? ["bad", "صندوق قطع است"] : ["off", "صندوق خاموش (خارج از ساعت کاری)"];
+}
+function cardHtml(m, c, multi){
+  const O = m.organization_id;
+  if (!c.d || dayKey(c.at) !== dayKey(Date.now())) return '<div class="glass a89"><div class="a89-hd"><b>امروز طبق حسابداری</b></div><div class="a89-note">' + (c.err ? "وضعیت حسابداری دریافت نشد؛ اینترنت را چک کن." : "در حال دریافت…") + '</div></div>';
+  const d = c.d, h = d.health, L = c.err ? ["off", "وضعیت به‌روز نیست"] : light(d), toman = Math.round((Number(d.acc_total) || 0) / 10);
+  let x = '<div class="glass a89 ' + L[0] + '"><div class="a89-hd"><b>امروز طبق حسابداری</b><span class="a89-lamp ' + L[0] + '"><i aria-hidden="true"></i>' + L[1] + '</span></div>';
+  if (multi) x += '<small class="a89-org">' + E(m.organization_name) + '</small>';
+  x += '<div class="a89-big">' + fa(toman) + ' <small>تومان</small></div><div class="a89-sub">' + fa(d.acc_n) + ' فاکتور فروش' + (c.last ? " · آخرین فاکتور " + ago(c.last) : "") + '</div>';
+  if (L[0] === "bad") x += '<div class="a89-warn">⚠️ ' + (d.last_seen ? "آخرین ارتباط " + ago(d.last_seen) + ". " : "") + "عدد امروز ممکن است ناقص باشد؛ کامپیوتر صندوق را چک کن (روشن بودن و اینترنت).</div>";
+  if (d.man_n > 0) {
+    const p = Number(d.accuracy) || 0, cls = p >= 95 ? "ok" : p >= 80 ? "mid" : "bad";
+    x += '<div class="a89-acc"><div><b class="' + cls + '">' + fa(p) + '٪</b><span>ثبت‌های دستی امروز سند دارند<br><small>' + fa(d.proven_n) + " از " + fa(d.man_n) + (d.unproven_n ? " · " + fa(d.unproven_n) + " فروش بدون سند" : "") + '</small></span></div><div class="a89-bar" aria-hidden="true"><i class="' + cls + '" style="width:' + Math.min(100, Math.max(0, p)) + '%"></i></div></div>';
+  } else x += '<div class="a89-note">امروز هنوز ثبت دستیِ قابل‌سنجشی نیست.</div>';
+  if (d.unchecked_n > 0) x += '<div class="a89-note">' + fa(d.unchecked_n) + " ثبت دستی از فروشنده‌هایی که به حسابداری وصل نشده‌اند سنجیده نشده است.</div>";
+  const un = [];
+  if (h.unmapped > 0) un.push(fa(h.unmapped) + " نام/کد فروشنده وصل نشده");
+  if (h.no_seller > 0) un.push(fa(h.no_seller) + " فاکتور بدون فروشنده (۷ روز اخیر)");
+  if (un.length) x += '<div class="a89-warn soft">🔗 ' + un.join(" · ") + "</div>";
+  x += '<div class="a89-btns"><button type="button" data-a89="rep" data-o="' + E(O) + '">' + (d.unproven_n ? "دیدن فروش‌های بدون سند" : "گزارش حسابداری") + "</button>" +
+    (sub === false ? '<button type="button" class="sec" data-a89="push">🔔 روشن‌کردن اعلان این گوشی</button>' : "") + "</div>";
+  x += '<div class="a89-foot">' + (c.err ? "به‌روز نشد · " : "") + "عدد ساعت " + hm(c.at) + "</div></div>";
+  return x;
+}
+function paint(){
+  document.querySelectorAll("[data-a89-man]").forEach(e => { const s = C[e.dataset.a89Man] && C[e.dataset.a89Man].on ? "block" : "none"; if (e.style.display !== s) e.style.display = s; });
+  const ph = $("p-home"); if (!ph) return;
+  const list = orgs().filter(m => { const c = C[m.organization_id]; return c && c.on; });
+  let box = $("acc89");
+  if (!list.length) { if (box) box.remove(); sig = ""; return; }
+  if (!box) { box = document.createElement("div"); box.id = "acc89"; sig = ""; }
+  if (ph.firstElementChild !== box) ph.insertBefore(box, ph.firstElementChild);
+  const html = list.map(m => cardHtml(m, C[m.organization_id], list.length > 1)).join("");
+  if (html !== sig) { sig = html; box.innerHTML = html; }
+}
+async function pushState(){
+  try {
+    if (!pushOK()) { sub = null; return; }
+    const r = await navigator.serviceWorker.getRegistration(PUSH_SCOPE);
+    sub = !!(r && await r.pushManager.getSubscription() && Notification.permission === "granted");
+  } catch (e) { sub = null; }
+}
+async function load(){
+  if (busy) return; busy = true; T = Date.now();
+  const me = uid;
+  try {
+    await pushState();
+    await Promise.all(orgs().map(async m => {
+      const O = m.organization_id;
+      try {
+        const d = await rpc("acc_today_card", { p_org: O });
+        if (me !== uid) return;
+        if (!d || !d.health) { C[O] = { on: false }; return; }
+        let last = C[O] && C[O].last;
+        try { const s = await rpc("acc_bridge_state", { p_org: O }); last = s && s.last ? s.last.at : null; } catch (e) {}
+        if (me === uid) C[O] = { on: true, d, last, at: Date.now(), err: false };
+      } catch (e) { if (me === uid && C[O] && C[O].on) C[O].err = true; }
+    }));
+  } finally { busy = false; paint(); }
+}
+function openReport(O){
+  const n = $("n-org"); if (n) n.click();
+  let tries = 0;
+  const t = setInterval(() => {
+    const d = document.querySelector('#v50-card details[data-key="ac-' + O + '"]');
+    if (d) {
+      if (!d.dataset.a89) { d.dataset.a89 = "1"; try { ROLES80.openGroupFor("ac-" + O); } catch (e) {} d.open = true; setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 250); }
+      const b = d.querySelector("#a87-rep");
+      if (b) { clearInterval(t); delete d.dataset.a89; b.click(); return; }
+    }
+    if (++tries > 40) { clearInterval(t); if (d) delete d.dataset.a89; }
+  }, 250);
+}
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-a89]"); if (!b) return;
+  if (b.dataset.a89 === "rep") return openReport(b.dataset.o);
+  b.disabled = true;
+  try { await pushOn(); } catch (e) { say("فعال‌سازی اعلان ناموفق بود."); }
+  await pushState(); b.disabled = false; paint();
+});
+function tick(){
+  if (typeof sb === "undefined" || !sb || typeof USER === "undefined" || !USER) { if (uid) { uid = null; C = {}; paint(); } return; }
+  if (uid !== USER.id) { uid = USER.id; C = {}; T = 0; paint(); }
+  const ph = $("p-home");
+  if (orgs().length && !document.hidden && ph && Date.now() - T > (ph.classList.contains("hide") ? 180000 : 60000)) load();
+  else paint();
+}
+setInterval(tick, 1500); tick();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - T > 15000) T = 0; });
+window.ACC89 = { has: O => !!(C[O] && C[O].on), refresh(){ T = 0; tick(); } };
 })();
 </script>

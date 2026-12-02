@@ -5709,9 +5709,12 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 98; window.APP_VER = APP_VER;
+const APP_VER = 99; window.APP_VER = APP_VER;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 99, date: "2026-12-02", items: [
+    { e: "🔒", k: "fix", t: "تست جداسازی سازمان‌ها", p: "پیام نتیجه‌ی تست جداسازی در پنل مالک روشن‌تر شد (تعداد کل بررسی‌ها و هشدارها)." }
+  ] },
   { v: 98, date: "2026-12-02", items: [
     { e: "🛠️", k: "new", t: "صفحه‌ی مخصوص مالک", p: "حساب مالک اپ بعد از ورود فقط پنل مالک را می‌بیند: اشتراک‌ها، پرداخت‌ها، کدها و خطاها." }
   ] },
@@ -9646,7 +9649,7 @@ async function isoTest(b) {
   const out = $$("iso79"); if (!out) return; b.disabled = true; out.innerHTML = '<div class="sub">در حال تست…</div>';
   try {
     const r = await rpc("owner_isolation_test"), bad = (r.rows || []).filter(x => x.ok !== true);
-    out.innerHTML = '<div class="hl-chips"><span class="hl-c ' + (r.failed ? "bad" : "ok") + '">' + (r.failed ? fa(r.failed) + " مورد مشکل دارد" : "همه‌ی " + fa(r.total) + " بررسی سالم است") + '</span></div>' +
+    out.innerHTML = '<div class="hl-chips"><span class="hl-c ' + (r.failed ? "bad" : "ok") + '">' + (r.failed ? fa(r.failed) + " مورد مشکل دارد (از " + fa(r.total) + " بررسی)" : "همه‌ی " + fa(r.total) + " بررسی سالم است" + (r.warnings ? " · " + fa(r.warnings) + " هشدار" : "")) + '</span></div>' +
       (bad.length ? '<div class="hl-t">' + bad.map(x => '<div class="hl-r"><span>' + E(x.fn) + '</span><small>' + E(x.note) + "</small></div>").join("") + "</div>" : '<div class="sub">مدیر یک سازمان نتوانست داده‌ی سازمان دیگر را ببیند. داده‌های آزمایشی بعد از تست پاک شدند.</div>');
   } catch (e) { out.innerHTML = '<div class="sub">' + (NEED(e) ? "اول SQL نسخه‌ی ۷۹ را اجرا کن." : "تست انجام نشد.") + "</div>"; }
   b.disabled = false;

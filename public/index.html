@@ -5590,9 +5590,18 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 89; window.APP_VER = APP_VER;
+const APP_VER = 92; window.APP_VER = APP_VER;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 92, date: "2026-12-02", items: [
+    { e: "✨", k: "new", t: "دستیار فروش", p: "از دکمه‌ی ✨ بالای خانه بپرس: فروش امروز، افت بخش‌ها، مشتری‌های وقت پیگیری، کسری‌ها و کارها. دستیار فقط پیشنهاد می‌دهد و با یک لمس تو «ساخت کار» انجام می‌شود." }
+  ] },
+  { v: 91, date: "2026-12-02", items: [
+    { e: "✅", k: "new", t: "کارها", p: "مدیر کار می‌سازد و به عضو سازمان می‌دهد؛ هر کس کارهای خودش را می‌بیند و تیک می‌زند. اعلان کار تازه به مسئول می‌رسد. دکمه‌ی «کارها» در منوی پایین است." }
+  ] },
+  { v: 90, date: "2026-12-02", items: [
+    { e: "🔍", k: "new", t: "جست‌وجوی سراسری", p: "بالای صفحه‌ی خانه با اسم، شماره‌ی موبایل، کد کالا یا بخشی از متن، مشتری‌ها، کالاها، فروش‌ها و کارها را پیدا کن." }
+  ] },
   { v: 89, date: "2026-12-01", items: [
     { e: "📊", k: "new", t: "کارت «امروز طبق حسابداری»", p: "مدیر و حسابدار روی صفحه‌ی اصلی فروش امروز طبق فاکتورها، درصد ثبت‌های دستیِ سنددار و چراغ اتصال صندوق را می‌بینند (وقتی اتصال حسابداری فعال باشد)." },
     { e: "🔔", k: "new", t: "اعلان قطع صندوق و خلاصه‌ی شب", p: "اگر صندوق در ساعت کاری ساکت شود اعلان می‌آید و ساعت ۸ شب خلاصه‌ی فروش روز فرستاده می‌شود. اعلان این گوشی باید روشن باشد." },
@@ -10326,5 +10335,638 @@ function tick(){
 setInterval(tick, 1500); tick();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - T > 15000) T = 0; });
 window.ACC89 = { has: O => !!(C[O] && C[O].on), refresh(){ T = 0; tick(); } };
+})();
+</script>
+<style id="v90-css">/* ===== v90: جست‌وجوی سراسری (کادر خانه + صفحه‌ی تمام‌صفحه). رنگ‌ها از متغیرهای خود اپ (تم روشن) ===== */
+.s90-row{display:flex;gap:10px;align-items:stretch;margin:0 0 14px}
+.s90-bar{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:13px 16px;color:var(--mute);font:inherit;font-size:.88rem;text-align:start;cursor:pointer;border:0}
+.s90-bar svg,.s90-ai svg{flex:none}
+.s90-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s90-ai{width:50px;flex:none;display:grid;place-items:center;color:var(--blue);font:inherit;cursor:pointer;border:0}
+#s90-ov{position:fixed;inset:0;z-index:9000;display:none;overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 40px;background:linear-gradient(180deg,#EAF2FB,#D3E3F4)}
+#s90-ov.on{display:block}
+#s90-ov>div{max-width:520px;margin:0 auto}
+.s90-in{display:flex;gap:8px;align-items:center}
+.s90-in input{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:18px;padding:13px 14px;font:inherit;color:var(--ink)}
+.s90-x{width:46px;height:46px;flex:none;border-radius:16px;display:grid;place-items:center;color:var(--blue);font:inherit;cursor:pointer;border:0}
+.s90-gh{font-size:.8rem;color:var(--mute);margin:16px 4px 4px}
+.s90-r{display:flex;gap:10px;align-items:center;width:100%;text-align:start;padding:11px 14px;margin-top:6px;border-radius:20px;font:inherit;color:var(--ink);cursor:pointer;border:0}
+.s90-r .ic{width:36px;height:36px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:.95rem;background:#E6EFF9}
+.s90-r div{flex:1;min-width:0;font-size:.88rem}
+.s90-r small{display:block;color:var(--mute);font-size:.78rem}
+.s90-sg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.s90-sg button{padding:8px 13px;border-radius:99px;font:inherit;font-size:.82rem;color:var(--ink);cursor:pointer;border:0}
+.s90-ov-note{color:var(--mute);font-size:.82rem;margin-top:14px}
+#s90-ov mark{background:#fff4dc;color:#8a5a00;border-radius:5px;padding:0 2px}
+html[data-theme=dark] #s90-ov{background:linear-gradient(180deg,#0E1A2C,#13233A)}
+html[data-theme=dark] .s90-in input{background:#121C32;border-color:#2B3C5C;color:#E6EDF7}
+html[data-theme=dark] .s90-r .ic{background:#1F3453}
+html[data-theme=dark] #s90-ov mark{background:#3A2D10;color:#F0C26B}
+html[data-theme=dark] .s90-bar,html[data-theme=dark] .s90-ai,html[data-theme=dark] .s90-x{color:#A9C8EE}
+</style>
+<script id="v90-js">/* ===== v90: جست‌وجوی سراسری (مشتری، کالا، فروش، کار) =====
+   فقط کلاینت؛ از چیزی می‌خواند که اپ از قبل برای همین کاربر دارد (DATA، CUSTS، کاتالوگ گوشی، کارها).
+   پس هر نقش فقط همان چیزی را می‌بیند که خودش اجازه دارد (فروشنده فقط فروش خودش). */
+(function(){
+"use strict";
+const fa = n => Number(n || 0).toLocaleString("fa-IR");
+const E = s => esc(String(s == null ? "" : s));
+/* ی/ي، ک/ك، ارقام فارسی/عربی/لاتین یکسان می‌شوند؛ طول متن عوض نمی‌شود تا هایلایت درست بماند */
+const norm = s => String(s == null ? "" : s).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[‌‎‏]/g, " ").toLowerCase();
+const hl = (t, v) => { t = String(t == null ? "" : t); const i = norm(t).indexOf(v); return i < 0 || !v ? E(t) : E(t.slice(0, i)) + "<mark>" + E(t.slice(i, i + v.length)) + "</mark>" + E(t.slice(i + v.length)); };
+const LIM = 5;
+const ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+const AI = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>';
+let ov = null;
+
+function catalog(){
+  try { const m = JSON.parse(localStorage.getItem("prod_cache_" + (USER ? USER.id : "x")) || "{}") || {}; return Object.keys(m).map(k => ({ code: k, name: m[k].name || "", price: m[k].price })); } catch (e) { return []; }
+}
+function custStats(){
+  const m = {};
+  (DATA || []).forEach(s => { if (!s.customer_id) return; const o = m[s.customer_id] || (m[s.customer_id] = { n: 0, last: 0 }); o.n++; o.last = Math.max(o.last, +new Date(s.sold_at)); });
+  return m;
+}
+const money = s => { try { return fmt(s.amount_minor, s.currency_code) + " " + (CUR_FA[s.currency_code] || ""); } catch (e) { return ""; } };
+const tasks = () => (window.TK91 && TK91.all ? TK91.all() : []);
+
+function group(title, items, total){
+  if (!items.length) return "";
+  return '<div class="s90-gh">' + title + (total > items.length ? " · " + fa(total) + " مورد (۵ تای اول)" : "") + "</div>" + items.join("");
+}
+function row(kind, id, ic, main, sub){
+  return '<button type="button" class="s90-r glass" data-k="' + kind + '" data-v="' + E(id) + '"><span class="ic">' + ic + "</span><div>" + main + "<small>" + sub + "</small></div></button>";
+}
+function results(){
+  const q = norm(ov.querySelector("input").value.trim());
+  const box = ov.querySelector("#s90-res");
+  if (!q) {
+    box.innerHTML = '<div class="s90-gh">پیشنهاد</div><div class="s90-sg"><button type="button" class="glass" data-q="مانتو">مانتو</button><button type="button" class="glass" data-q="۰۹۱۲">۰۹۱۲…</button><button type="button" class="glass" data-q="کار">کار</button><button type="button" class="glass" data-q="شال">شال</button></div><div class="s90-ov-note">با اسم، شماره‌ی موبایل، کد کالا یا بخشی از متن فروش و کار جست‌وجو کن.</div>';
+    return;
+  }
+  const f = t => norm(t).includes(q);
+  const st = custStats(), now = Date.now();
+  const cu = (CUSTS || []).filter(c => f((c.name || "") + " " + (c.phone || "")));
+  const pr = catalog().filter(p => f(p.code + " " + p.name));
+  const sa = (DATA || []).filter(s => f((s.description || "") + " " + (s.invoice_no || "") + " " + ((CUST_MAP[s.customer_id] || {}).name || "")));
+  const tk = tasks().filter(t => f(t.title + " " + (t.assignee_name || "") + " " + (t.section || "")));
+  let h = "";
+  h += group("مشتری‌ها", cu.slice(0, LIM).map(c => {
+    const s = st[c.id], d = s ? Math.floor((now - s.last) / 864e5) : null;
+    return row("cust", c.id, "👤", hl(c.name, q), hl(c.phone || "بدون شماره", q) + (s ? " · " + fa(s.n) + " خرید · " + (d <= 0 ? "امروز" : fa(d) + " روز پیش") : ""));
+  }), cu.length);
+  h += group("کالاها", pr.slice(0, LIM).map(p => row("prod", p.code, "🏷", hl(p.name || "بدون نام", q), "کد " + hl(p.code, q) + (p.price ? " · " + fa(Math.round(p.price / 10)) + " تومان" : ""))), pr.length);
+  h += group("فروش‌ها", sa.slice(0, LIM).map(s => row("sale", s.id, "🧾", hl(s.description || "فروش", q), E(fdt(s.sold_at)) + " · " + E(money(s)))), sa.length);
+  h += group("کارها", tk.slice(0, LIM).map(t => row("task", t.id, t.status === "done" ? "✅" : "✔", hl(t.title, q), E(t.assignee_name || "") + (t.due_on ? " · مهلت " + E(new Date(t.due_on + "T12:00:00Z").toLocaleDateString("fa-IR", { timeZone: "Asia/Tehran", day: "numeric", month: "long" })) : ""))), tk.length);
+  box.innerHTML = h || '<div class="empty glass" style="margin-top:14px">چیزی برای «' + E(ov.querySelector("input").value.trim()) + '» پیدا نشد. اسم را کوتاه‌تر بنویس یا فقط چند رقم کد کالا را بزن.</div>';
+}
+function build(){
+  ov = document.createElement("div"); ov.id = "s90-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "جست‌وجو");
+  ov.innerHTML = '<div><div class="s90-in"><input type="search" placeholder="اسم، شماره، کد کالا یا کار…" aria-label="جست‌وجو" autocomplete="off"><button type="button" class="s90-x glass" aria-label="بستن"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="s90-res"></div></div>';
+  document.body.appendChild(ov);
+  ov.querySelector("input").addEventListener("input", results);
+  ov.querySelector(".s90-x").onclick = close;
+  ov.addEventListener("click", e => {
+    const q = e.target.closest("[data-q]"); if (q) { const i = ov.querySelector("input"); i.value = q.dataset.q; results(); i.focus(); return; }
+    const r = e.target.closest("[data-k]"); if (!r) return;
+    const k = r.dataset.k, v = r.dataset.v;
+    close();
+    if (k === "cust") { const c = (CUSTS || []).find(x => x.id === v); if (c && c.phone) location.href = "tel:" + c.phone; else say("برای این مشتری شماره‌ای ثبت نشده."); }
+    else if (k === "prod") { try { navigator.clipboard.writeText(v); } catch (e) {} setPage("add"); say("کد کالا " + v + " کپی شد؛ در فرم فروش بچسبان.", "ok"); }
+    else if (k === "sale") setPage("list");
+    else if (k === "task") setPage("tasks");
+  });
+}
+function open(){
+  if (!USER) return;
+  if (!ov) build();
+  ov.querySelector("input").value = ""; results();
+  ov.classList.add("on"); setTimeout(() => ov.querySelector("input").focus(), 50);
+}
+function close(){ if (ov) ov.classList.remove("on"); }
+document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+window.S90 = { open, close };
+
+/* ---- مسیریاب مشترک برای صفحه‌های تازه (کارها، دستیار): setPage را بدون دست‌زدن به منطق قبلی گسترش می‌دهد ---- */
+const XP = window.XPG = { list: {}, add(name, navId){ XP.list[name] = navId || null; }, toast(t){
+  let e = document.getElementById("xp-toast"); if (!e) { e = document.createElement("div"); e.id = "xp-toast"; e.setAttribute("role", "status"); document.body.appendChild(e); }
+  e.textContent = t; e.classList.add("on"); clearTimeout(XP._t); XP._t = setTimeout(() => e.classList.remove("on"), 2400); } };
+const _base = window.setPage;
+window.setPage = function(p){
+  const names = Object.keys(XP.list), isX = names.includes(p);
+  if (!isX) { names.forEach(n => { const e = document.getElementById("p-" + n); if (e) e.classList.add("hide"); const b = XP.list[n] && document.getElementById(XP.list[n]); if (b) b.classList.remove("on"); }); return _base.apply(this, arguments); }
+  _base("home");
+  document.getElementById("p-home").classList.add("hide");
+  document.getElementById("n-home").classList.remove("on");
+  names.forEach(n => { const e = document.getElementById("p-" + n); if (e) e.classList.toggle("hide", n !== p); const b = XP.list[n] && document.getElementById(XP.list[n]); if (b) b.classList.toggle("on", n === p); });
+  window.scrollTo({ top: 0 });
+  document.dispatchEvent(new CustomEvent("xpg", { detail: p }));
+};
+/* دکمه‌ی برگشت گوشی صفحه‌ی اصلی را باز می‌گرداند؛ اگر یکی از صفحه‌های قدیمی دوباره دیده شد، صفحه‌های تازه بسته می‌شوند */
+const _mo = new MutationObserver(() => {
+  if (["home", "add", "list", "org"].some(x => { const e = document.getElementById("p-" + x); return e && !e.classList.contains("hide"); }))
+    Object.keys(XP.list).forEach(n => { const e = document.getElementById("p-" + n); if (e) e.classList.add("hide"); const b = XP.list[n] && document.getElementById(XP.list[n]); if (b) b.classList.remove("on"); });
+});
+["home", "add", "list", "org"].forEach(x => { const e = document.getElementById("p-" + x); if (e) _mo.observe(e, { attributes: true, attributeFilter: ["class"] }); });
+
+/* کادر بالای خانه + دکمه‌ی دستیار */
+function mount(){
+  const ph = document.getElementById("p-home"); if (!ph || document.getElementById("s90-row")) return;
+  const d = document.createElement("div"); d.id = "s90-row"; d.className = "s90-row";
+  d.innerHTML = '<button type="button" class="s90-bar glass" data-s90="open">' + ICON + "<span>جست‌وجوی مشتری، کالا، فروش و کار…</span></button>" +
+    '<button type="button" class="s90-ai glass" data-s90="ai" aria-label="دستیار فروش">' + AI + "</button>";
+  ph.insertBefore(d, ph.firstElementChild);
+  d.addEventListener("click", e => { const b = e.target.closest("[data-s90]"); if (!b) return; if (b.dataset.s90 === "open") open(); else if (window.AI92) AI92.open(); });
+}
+mount();
+
+/* خانه‌ی مدیر (v54) بقیه‌ی بخش‌ها را داخل «بیشتر» می‌برد؛ پس جای کادر جست‌وجو و کارت‌های تازه را همیشه درست نگه می‌داریم:
+   کادر جست‌وجو اولِ صفحه، بعد کارت کارها و دستیار زیر کارت اصلی خانه */
+function place(){
+  const ph = document.getElementById("p-home"); if (!ph) return;
+  const row = document.getElementById("s90-row");
+  if (row && (row.parentElement !== ph || ph.firstElementChild !== row)) ph.insertBefore(row, ph.firstElementChild);
+  let prev = ph.querySelector(":scope > #p3-home") || ph.querySelector(":scope > .hero") || row; if (!prev) return;
+  ["tk91-home", "ai92-home"].forEach(id => { const e = document.getElementById(id); if (!e) return; if (e.parentElement !== ph || prev.nextElementSibling !== e) prev.after(e); prev = e; });
+}
+XP.place = place; place(); setInterval(place, 1500);
+})();
+</script>
+<style id="v91-css">/* ===== v91: کارها (+ پیام کوتاه مشترک صفحه‌های تازه). رنگ‌ها از متغیرهای اپ؛ تم روشن پیش‌فرض ===== */
+#xp-toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9500;width:min(400px,calc(100% - 32px));padding:11px 16px;border-radius:18px;background:var(--blue);color:#fff;font-size:.85rem;text-align:center;box-shadow:var(--shadow);display:none}
+#xp-toast.on{display:block}
+.xp-h{display:flex;align-items:center;gap:10px;margin:6px 0 4px}
+.xp-h h2{flex:1;margin:0;font-size:1.25rem}
+.xp-back{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;color:var(--blue);font:inherit;cursor:pointer;border:0}
+.tk91-prog{margin-top:8px}
+.tk91-bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}
+.tk91-bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--blue2),var(--blue));transition:width .25s}
+.tk91-addb{width:100%;margin-top:14px;padding:13px;border-radius:20px;color:#fff;font:inherit;font-weight:700;cursor:pointer;border:0;background:linear-gradient(135deg,var(--blue2),var(--blue));box-shadow:0 8px 16px rgba(53,89,130,.25)}
+.tk91-form{margin-top:12px;padding:14px;display:none}
+.tk91-form.on{display:block}
+.tk91-form input[type=text],.tk91-form select{width:100%;border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px;font:inherit;color:var(--ink);margin-top:8px}
+.tk91-form label{display:block;font-size:.8rem;color:var(--mute);margin-top:12px}
+.tk91-ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tk91-ch button,.tk91-flt button{padding:7px 15px;border-radius:99px;font:inherit;font-size:.82rem;color:var(--mute);cursor:pointer;border:0;background:#fff;box-shadow:var(--shadow)}
+.tk91-ch button.on,.tk91-flt button.on{color:#fff;background:linear-gradient(135deg,var(--blue2),var(--blue))}
+.tk91-go{width:100%;margin-top:14px;padding:12px;border-radius:16px;color:#fff;font:inherit;font-weight:700;cursor:pointer;border:0;background:linear-gradient(135deg,var(--blue2),var(--blue))}
+.tk91-go:disabled{opacity:.6}
+.tk91-flt{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 0;padding:2px 16px 6px;scrollbar-width:none}
+.tk91-flt button{flex:none}
+#tk91-list{margin-top:10px;padding:6px 16px}
+.tk91-r{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.tk91-r:first-child{border-top:0}
+.tk91-ck{width:28px;height:28px;border-radius:10px;border:2px solid var(--blue2);display:grid;place-items:center;flex:none;margin-top:1px;color:#fff;background:none;cursor:pointer;padding:0}
+.tk91-ck svg{opacity:0}
+.tk91-r.done .tk91-ck{background:linear-gradient(135deg,var(--blue2),var(--blue));border-color:transparent}
+.tk91-r.done .tk91-ck svg{opacity:1}
+.tk91-t{flex:1;min-width:0;font-size:.92rem;font-weight:600;overflow-wrap:anywhere}
+.tk91-r.done .tk91-t{text-decoration:line-through;color:var(--mute);font-weight:400}
+.tk91-m{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-weight:400}
+.tk91-p{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.76rem;white-space:nowrap;background:#E6EFF9;color:var(--blue)}
+.tk91-p.w{background:#fff4dc;color:#8a5a00}
+.tk91-p.ok{background:#eafaf0;color:#1d6b35}
+.tk91-p.bad{background:#fdecec;color:#b42318}
+.tk91-del{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--mute);background:none;cursor:pointer;border:0;padding:0}
+.tk91-empty{padding:22px 8px;text-align:center;color:var(--mute);font-size:.88rem}
+.tk91-auto{margin-top:12px;padding:12px 14px}
+.tk91-auto b{font-size:.86rem}
+.tk91-auto button{display:flex;gap:8px;width:100%;text-align:start;padding:7px 0;font:inherit;font-size:.84rem;color:var(--ink);background:none;border:0;cursor:pointer}
+.tk91-orgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tk91-orgs button{padding:6px 14px;border-radius:99px;font:inherit;font-size:.8rem;color:var(--mute);background:#fff;box-shadow:var(--shadow);cursor:pointer;border:0}
+.tk91-orgs button.on{color:#fff;background:linear-gradient(135deg,var(--blue2),var(--blue))}
+#tk91-home{margin-bottom:14px;padding:14px 16px}
+#tk91-home .sec{display:flex;justify-content:space-between;align-items:center}
+#tk91-home .sec b{font-size:.95rem}
+#tk91-home .sec button{font:inherit;font-size:.8rem;color:var(--blue2);background:none;border:0;cursor:pointer}
+html[data-theme=dark] .tk91-form input[type=text],html[data-theme=dark] .tk91-form select{background:#121C32;border-color:#2B3C5C;color:#E6EDF7}
+html[data-theme=dark] .tk91-ch button,html[data-theme=dark] .tk91-flt button,html[data-theme=dark] .tk91-orgs button{background:#1F3453;color:#A9C8EE}
+html[data-theme=dark] .tk91-ch button.on,html[data-theme=dark] .tk91-flt button.on,html[data-theme=dark] .tk91-orgs button.on{color:#fff;background:linear-gradient(135deg,#5F8FC4,#355982)}
+html[data-theme=dark] .tk91-p{background:#1F3453;color:#8FB8E8}
+html[data-theme=dark] .tk91-p.w{background:#3A2D10;color:#F0C26B}
+html[data-theme=dark] .tk91-p.ok{background:#17351F;color:#7FDB9C}
+html[data-theme=dark] .tk91-p.bad{background:#3b1717;color:#ffb4ab}
+html[data-theme=dark] .xp-back{color:#A9C8EE}
+</style>
+<script id="v91-js">/* ===== v91: کارها =====
+   سرور: sql/v91-tasks.sql (جدول org_tasks + توابع task_list / task_assignees / task_add / task_set_done / task_delete).
+   مدیر کار می‌سازد و به عضو می‌دهد؛ هر عضو برای خودش هم می‌سازد؛ مسئول فقط کارهای خودش را می‌بیند و تیک می‌زند.
+   تا وقتی tasks_supported در سرور نباشد، دکمه‌ی «کارها» دیده نمی‌شود. */
+(function(){
+"use strict";
+const g = id => document.getElementById(id);
+const fa = n => Number(n || 0).toLocaleString("fa-IR");
+const E = s => esc(String(s == null ? "" : s));
+const rpc = async (n, a) => { const r = await sb.rpc(n, a || {}); if (r.error) throw r.error; return r.data; };
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
+const TZ = "Asia/Tehran";
+const isoOf = d => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
+const todayIso = () => isoOf(new Date());
+const plus = n => isoOf(new Date(Date.now() + n * 864e5));
+const toast = t => XPG.toast(t);
+const CK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const TRASH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+const NAVI = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>';
+
+let SUP = null, uid = null, T = [], AS = [], AS_ORG = null, flt = "all", due = "today", busy = false, T0 = 0, ERR = false, AUTO = [];
+const orgs = () => (MY_ORGS || []).filter(m => m.status === "approved");
+function curOrg(){
+  const o = orgs(); if (!o.length) return null;
+  const k = ls("tk91_org_" + (USER ? USER.id : ""));
+  return o.find(m => m.organization_id === k) || o[0];
+}
+const isMgr = m => !!m && ["organization_admin", "area_manager", "branch_manager"].includes(m.role);
+
+function dueLabel(t){
+  if (!t.due_on) return null;
+  const td = todayIso();
+  if (t.due_on === td) return ["امروز", "w"];
+  if (t.due_on === plus(1)) return ["فردا", "i"];
+  if (t.due_on < td && t.status === "open") return ["عقب‌افتاده", "bad"];
+  return [new Date(t.due_on + "T12:00:00Z").toLocaleDateString("fa-IR", { timeZone: TZ, day: "numeric", month: "long" }), "i"];
+}
+function sorted(a){
+  const open = a.filter(t => t.status !== "done").sort((x, y) => (x.due_on || "9999") < (y.due_on || "9999") ? -1 : (x.due_on || "9999") > (y.due_on || "9999") ? 1 : String(y.created_at).localeCompare(String(x.created_at)));
+  const done = a.filter(t => t.status === "done").sort((x, y) => String(y.done_at).localeCompare(String(x.done_at)));
+  return open.concat(done);
+}
+function row(t, full){
+  const dl = dueLabel(t), done = t.status === "done";
+  let m = "";
+  if (full) {
+    m = '<div class="tk91-m"><span class="tk91-p">' + E(t.mine ? "من" : t.assignee_name) + "</span>" + (dl ? '<span class="tk91-p ' + dl[1] + '">' + E(dl[0]) + "</span>" : "") + (t.section ? '<span class="tk91-p">' + E(t.section) + "</span>" : "") + (done ? '<span class="tk91-p ok">انجام شد</span>' : "") + "</div>";
+  } else if (dl) m = '<div class="tk91-m"><span class="tk91-p ' + dl[1] + '">' + E(dl[0]) + "</span></div>";
+  return '<div class="tk91-r' + (done ? " done" : "") + '"><button type="button" class="tk91-ck" data-t="ck" data-id="' + E(t.id) + '" aria-label="تغییر وضعیت">' + CK + '</button><div class="tk91-t">' + E(t.title) + m + "</div>" +
+    (full && t.can_delete ? '<button type="button" class="tk91-del" data-t="del" data-id="' + E(t.id) + '" aria-label="حذف کار">' + TRASH + "</button>" : "") + "</div>";
+}
+function filtered(){
+  const td = todayIso();
+  return sorted(T.filter(t => flt === "all" || (flt === "today" && t.status !== "done" && t.due_on && t.due_on <= td) || (flt === "open" && t.status !== "done") || (flt === "done" && t.status === "done") || (flt === "mine" && t.mine)));
+}
+
+/* ---------- ساخت صفحه ---------- */
+function mount(){
+  if (g("p-tasks")) return;
+  const d = document.createElement("div"); d.id = "p-tasks"; d.className = "hide";
+  d.innerHTML = '<div class="xp-h"><button type="button" class="xp-back glass" data-t="back" aria-label="برگشت">→</button><h2>کارها</h2></div>' +
+    '<div class="tk91-orgs" id="tk91-orgs"></div>' +
+    '<div class="tk91-prog"><div class="sub" id="tk91-p"></div><div class="tk91-bar"><i id="tk91-b"></i></div></div>' +
+    '<button type="button" class="tk91-addb" data-t="addtog">+ کار تازه</button>' +
+    '<div class="tk91-form glass" id="tk91-form"><input type="text" id="tk91-title" maxlength="200" placeholder="کار تازه را بنویس…" aria-label="عنوان کار">' +
+    '<div id="tk91-asw"><label for="tk91-as">مسئول</label><select id="tk91-as"></select></div>' +
+    '<label>مهلت</label><div class="tk91-ch" id="tk91-due"><button type="button" data-due="today" class="on">امروز</button><button type="button" data-due="tomorrow">فردا</button><button type="button" data-due="3">۳ روز دیگر</button><button type="button" data-due="">بدون مهلت</button></div>' +
+    '<div id="tk91-secw"><label for="tk91-sec">بخش (اختیاری)</label><select id="tk91-sec"></select></div>' +
+    '<button type="button" class="tk91-go" data-t="save">ثبت کار</button></div>' +
+    '<div id="tk91-auto"></div>' +
+    '<div class="tk91-flt" id="tk91-flt"><button type="button" data-f="all" class="on">همه</button><button type="button" data-f="today">امروز</button><button type="button" data-f="open">باز</button><button type="button" data-f="done">انجام‌شده</button><button type="button" data-f="mine">مال من</button></div>' +
+    '<div class="glass" id="tk91-list"></div>';
+  const anchor = g("p-org") || g("p-list");
+  anchor.after(d);
+  XPG.add("tasks", "n-tasks");
+  d.addEventListener("click", onClick);
+
+  const nb = document.createElement("button"); nb.id = "n-tasks"; nb.type = "button"; nb.className = "hide"; nb.setAttribute("aria-label", "کارها"); nb.innerHTML = NAVI + "<span>کارها</span>";
+  nb.onclick = () => setPage("tasks");
+  const l = g("n-list"); if (l) l.after(nb);
+
+  const ph = g("p-home"), hero = ph && ph.querySelector(".hero");
+  const hc = document.createElement("div"); hc.id = "tk91-home"; hc.className = "glass hide";
+  hc.addEventListener("click", onClick);
+  if (hero) hero.after(hc); else if (ph) ph.appendChild(hc);
+}
+
+/* ---------- نمایش ---------- */
+function paint(){
+  const m = curOrg(), ok = !!(SUP && m);
+  const nb = g("n-tasks"); if (nb) nb.classList.toggle("hide", !ok);
+  const td = todayIso();
+  /* کارت خانه: کارهای باز خودم که امروز یا قدیمی‌ترند */
+  const hc = g("tk91-home");
+  if (hc) {
+    const mine = sorted(T.filter(t => t.mine && t.status !== "done" && t.due_on && t.due_on <= td)).slice(0, 3);
+    if (!ok || !mine.length) hc.classList.add("hide");
+    else { hc.classList.remove("hide"); hc.innerHTML = '<div class="sec"><b>کارهای امروز من</b><button type="button" data-t="all">همه‌ی کارها</button></div>' + mine.map(t => row(t, false)).join(""); }
+  }
+  const pg = g("p-tasks"); if (!pg) return;
+  const oc = g("tk91-orgs"), os = orgs();
+  oc.innerHTML = os.length > 1 ? os.map(o => '<button type="button" data-o="' + E(o.organization_id) + '" class="' + (m && o.organization_id === m.organization_id ? "on" : "") + '">' + E(o.organization_name || "سازمان") + "</button>").join("") : "";
+  const n = T.filter(t => t.status === "done").length;
+  g("tk91-p").textContent = !m ? "" : fa(n) + " از " + fa(T.length) + " کار انجام شده";
+  g("tk91-b").style.width = (T.length ? n / T.length * 100 : 0) + "%";
+  g("tk91-flt").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === flt));
+  const L = g("tk91-list");
+  if (!m) L.innerHTML = '<div class="tk91-empty">کارها مخصوص اعضای سازمان است. بعد از پیوستن به یک سازمان اینجا کار می‌سازی و تیک می‌زنی.</div>';
+  else if (SUP === false) L.innerHTML = '<div class="tk91-empty">این بخش هنوز روی سرور فعال نشده است.</div>';
+  else if (ERR && !T.length) L.innerHTML = '<div class="tk91-empty">کارها دریافت نشد؛ اینترنت را چک کن و دوباره بیا.</div>';
+  else {
+    const a = filtered();
+    L.innerHTML = a.length ? a.map(t => row(t, true)).join("") : '<div class="tk91-empty">' + (T.length ? "کاری در این فهرست نیست." : "هنوز کاری نداری. بالای صفحه یک کار تازه اضافه کن.") + "</div>";
+  }
+  /* فرم: مسئول و بخش */
+  const sel = g("tk91-as"), keepA = sel.value;
+  g("tk91-asw").classList.toggle("hide", AS.length < 2);
+  sel.innerHTML = AS.map(a => '<option value="' + E(a.user_id) + '">' + E(a.name) + "</option>").join("");
+  if (keepA && AS.some(a => a.user_id === keepA)) sel.value = keepA;
+  const br = (m && MY_BR && MY_BR[m.membership_id]) || [], sc = g("tk91-sec"), keepS = sc.value;
+  g("tk91-secw").classList.toggle("hide", !br.length);
+  sc.innerHTML = '<option value="">—</option>' + br.map(b => '<option value="' + E(b.name) + '">' + E(b.name) + "</option>").join("");
+  if (keepS) sc.value = keepS;
+  paintAuto();
+}
+function paintAuto(){
+  const b = g("tk91-auto"); if (!b) return;
+  b.innerHTML = AUTO.length ? '<div class="tk91-auto glass"><b>پیشنهاد خودکار سیستم</b>' + AUTO.map(x => '<button type="button" data-t="org"><span>' + x[0] + "</span><span>" + E(x[1]) + "</span></button>").join("") + "</div>" : "";
+}
+async function loadAuto(){
+  const m = curOrg(); AUTO = [];
+  if (!isMgr(m)) { paintAuto(); return; }
+  try {
+    const t = await rpc("org_todo", { p_org: m.organization_id }), L = [];
+    if (t.pending_members > 0) L.push(["🙋", fa(t.pending_members) + " نفر منتظر تأیید عضویت"]);
+    if (t.awaiting_bonuses > 0) L.push(["🎁", fa(t.awaiting_bonuses) + " پاداش منتظر حسابدار"]);
+    if (t.open_incidents > 0) L.push(["🚨", fa(t.open_incidents) + " حادثه‌ی بازِ حراست"]);
+    if (t.late_deletes > 0) L.push(["🗑️", fa(t.late_deletes) + " فروش در ۲۴ ساعت اخیر حذف شد"]);
+    if ((t.idle_sellers || []).length) L.push(["😴", "بدون فروش در ۳ روز اخیر: " + t.idle_sellers.slice(0, 3).join("، ")]);
+    AUTO = L.slice(0, 4);
+  } catch (e) { AUTO = []; }
+  paintAuto();
+}
+
+/* ---------- داده ---------- */
+async function load(){
+  if (busy || !USER) return;
+  const m = curOrg();
+  if (!m) { T = []; paint(); return; }
+  busy = true;
+  try {
+    if (SUP === null) { try { SUP = !!(await rpc("tasks_supported")); } catch (e) { SUP = false; } }
+    if (SUP) {
+      const O = m.organization_id;
+      const [l, a] = await Promise.all([rpc("task_list", { p_org: O }), AS_ORG === O ? Promise.resolve(AS) : rpc("task_assignees", { p_org: O })]);
+      if (curOrg() && curOrg().organization_id === O) { T = l || []; AS = a || []; AS_ORG = O; }
+      ERR = false;
+    }
+  } catch (e) { ERR = true; }
+  T0 = Date.now(); busy = false; paint();
+}
+async function toggle(id){
+  const t = T.find(x => x.id === id); if (!t) return;
+  const nd = t.status !== "done", old = { s: t.status, d: t.done_at };
+  t.status = nd ? "done" : "open"; t.done_at = nd ? new Date().toISOString() : null; paint();
+  try { await rpc("task_set_done", { p_id: id, p_done: nd }); }
+  catch (e) { t.status = old.s; t.done_at = old.d; paint(); toast("نشد؛ اینترنت را چک کن و دوباره بزن."); }
+}
+async function create(title, o){
+  o = o || {};
+  const m = curOrg(); if (!m || !SUP) throw new Error("no-tasks");
+  const r = await rpc("task_add", { p_org: m.organization_id, p_title: title, p_assignee: o.assignee || null, p_due: o.due || null, p_section: o.section || null });
+  await load();
+  return r;
+}
+async function save(btn){
+  const title = g("tk91-title").value.trim();
+  if (title.length < 2) { toast("عنوان کار را بنویس (حداقل ۲ حرف)."); g("tk91-title").focus(); return; }
+  const d = due === "today" ? todayIso() : due === "tomorrow" ? plus(1) : due === "3" ? plus(3) : null;
+  btn.disabled = true;
+  try {
+    await create(title, { assignee: AS.length > 1 ? g("tk91-as").value : null, due: d, section: g("tk91-sec").value || null });
+    g("tk91-title").value = ""; g("tk91-form").classList.remove("on"); toast("کار تازه ثبت شد.");
+  } catch (e) { toast("ثبت نشد؛ اینترنت را چک کن و دوباره بزن."); }
+  btn.disabled = false;
+}
+async function del(id){
+  if (!await UI.confirm("این کار حذف شود؟")) return;
+  try { await rpc("task_delete", { p_id: id }); T = T.filter(t => t.id !== id); paint(); toast("کار حذف شد."); }
+  catch (e) { toast("حذف نشد؛ فقط سازنده‌ی کار یا مدیر سازمان می‌تواند حذف کند."); }
+}
+function onClick(e){
+  const b = e.target.closest("[data-t],[data-f],[data-due],[data-o]"); if (!b) return;
+  if (b.dataset.f) { flt = b.dataset.f; paint(); return; }
+  if (b.dataset.due !== undefined && b.closest("#tk91-due")) { due = b.dataset.due; g("tk91-due").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); return; }
+  if (b.dataset.o) { ls("tk91_org_" + USER.id, b.dataset.o); T = []; AS = []; AS_ORG = null; paint(); load(); loadAuto(); return; }
+  const a = b.dataset.t;
+  if (a === "ck") toggle(b.dataset.id);
+  else if (a === "del") del(b.dataset.id);
+  else if (a === "back") setPage("home");
+  else if (a === "all") setPage("tasks");
+  else if (a === "org") setPage("org");
+  else if (a === "addtog") { const f = g("tk91-form"); f.classList.toggle("on"); if (f.classList.contains("on")) g("tk91-title").focus(); }
+  else if (a === "save") save(b);
+}
+
+mount();
+document.addEventListener("xpg", e => { if (e.detail === "tasks") { load(); loadAuto(); } });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "tk91-title") save(document.querySelector("#tk91-form .tk91-go")); });
+/* بار اول بعد از ورود و تازه‌سازی ملایم؛ با عوض‌شدن کاربر همه‌چیز از نو */
+setInterval(() => {
+  const u = USER ? USER.id : null;
+  if (u !== uid) { uid = u; SUP = null; T = []; AS = []; AS_ORG = null; AUTO = []; T0 = 0; flt = "all"; paint(); }
+  if (!u || document.hidden || busy) return;
+  if (orgs().length && Date.now() - T0 > 120000) load();
+  else if (!orgs().length && T.length) { T = []; paint(); }
+}, 2500);
+
+window.TK91 = { all: () => T, create, reload: load, supported: () => SUP === true, org: curOrg, open: () => setPage("tasks"), today: todayIso, plus };
+})();
+</script>
+<style id="v92-css">/* ===== v92: دستیار فروش (مرحله‌ی ۱، بدون سرور تازه). رنگ‌ها از متغیرهای اپ؛ تم روشن پیش‌فرض ===== */
+.ai92-sg{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ai92-sg button{padding:8px 13px;border-radius:99px;font:inherit;font-size:.82rem;color:var(--ink);cursor:pointer;border:0}
+.ai92-chat{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.ai92-m{max-width:90%;padding:11px 14px;border-radius:20px;font-size:.88rem;box-shadow:var(--shadow);overflow-wrap:anywhere}
+.ai92-m.u{align-self:flex-start;background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border-end-start-radius:6px}
+.ai92-m.a{align-self:flex-end;background:#fff;color:var(--ink);border-end-end-radius:6px}
+.ai92-m .r{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:.78rem}
+.ai92-m .r>span:first-child{width:84px;flex:none;color:var(--mute)}
+.ai92-m .r>span:last-child{flex:none;min-width:54px;text-align:end}
+.ai92-m .r .bar{flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.ai92-m .r .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--blue2),var(--blue))}
+.ai92-m .r .bar i.bad{background:linear-gradient(90deg,#ff9a8f,#ef4444)}
+.ai92-m small{color:var(--mute)}
+.ai92-act{margin-top:9px;padding:10px 12px;border-radius:16px;background:#E6EFF9;font-size:.82rem}
+.ai92-act button{margin-top:8px;padding:7px 14px;border-radius:14px;color:#fff;font:inherit;font-size:.8rem;cursor:pointer;border:0;background:linear-gradient(135deg,#ff7a6b,#ef4444)}
+.ai92-act button:disabled{background:var(--line);color:var(--mute);cursor:default}
+.ai92-ask{display:flex;gap:8px;margin-top:14px}
+.ai92-ask input{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:18px;padding:12px 14px;font:inherit;color:var(--ink)}
+.ai92-ask button{padding:0 18px;border-radius:18px;color:#fff;font:inherit;font-weight:600;cursor:pointer;border:0;background:linear-gradient(135deg,var(--blue2),var(--blue));box-shadow:0 8px 16px rgba(53,89,130,.25)}
+.ai92-dot{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--blue2);animation:ai92b 1s infinite}
+.ai92-dot:nth-child(2){animation-delay:.15s}.ai92-dot:nth-child(3){animation-delay:.3s}
+@keyframes ai92b{50%{transform:translateY(-4px);opacity:.5}}
+@media(prefers-reduced-motion:reduce){.ai92-dot{animation:none}}
+#ai92-home{margin-bottom:14px;padding:14px 16px}
+#ai92-home b{font-size:.95rem}
+#ai92-home .sub{margin-top:4px}
+#p-ai,#p-tasks{padding-bottom:100px}
+html[data-theme=dark] .ai92-m.a{background:#16253B;color:#E6EDF7}
+html[data-theme=dark] .ai92-act{background:#1F3453}
+html[data-theme=dark] .ai92-ask input{background:#121C32;border-color:#2B3C5C;color:#E6EDF7}
+html[data-theme=dark] .ai92-sg button{color:#E6EDF7}
+</style>
+<script id="v92-js">/* ===== v92: دستیار فروش — مرحله‌ی ۱ (بدون سرور تازه و بدون مدل هوش مصنوعی) =====
+   پرسش‌های آماده + متن آزاد با تطبیق کلیدواژه. جواب را از داده‌ها و گزارش‌هایی می‌سازد که خود کاربر اجازه‌ی دیدنشان را دارد:
+   فروش‌های خودش (DATA)، داشبورد و گزارش سازمان (فقط مدیر/حسابدار، همان RPCهای قبلی)، دفتر تقاضا، کارها.
+   دستیار فقط «پیشنهاد» می‌دهد؛ هیچ کاری بدون لمس کاربر انجام نمی‌شود (مثلاً «ساخت کار»). */
+(function(){
+"use strict";
+const g = id => document.getElementById(id);
+const fa = n => Number(n || 0).toLocaleString("fa-IR");
+const E = s => esc(String(s == null ? "" : s));
+const rpc = async (n, a) => { const r = await sb.rpc(n, a || {}); if (r.error) throw r.error; return r.data; };
+const TZ = "Asia/Tehran";
+const norm = s => String(s == null ? "" : s).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[‌‎‏]/g, " ").toLowerCase();
+const dayKey = t => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(t));
+const dayMs = k => Date.parse(k + "T00:00:00Z");
+const age = t => Math.round((dayMs(dayKey(Date.now())) - dayMs(dayKey(t))) / 864e5);
+const tod = t => { const p = new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "numeric", hourCycle: "h23", timeZone: TZ }).formatToParts(new Date(t)); const v = k => +(p.find(x => x.type === k) || {}).value || 0; return v("hour") * 60 + v("minute"); };
+const tm = rial => fa(Math.round((Number(rial) || 0) / 10)) + " تومان";   /* ریال ← تومان */
+const pct = (a, b) => b > 0 ? Math.round((a - b) * 100 / b) : null;
+const org = () => (window.TK91 && TK91.org && TK91.org()) || ((MY_ORGS || []).filter(m => m.status === "approved")[0] || null);
+const isAdm = m => !!m && ["organization_admin", "accountant"].includes(m.role);
+const isMgr = m => !!m && ["organization_admin", "area_manager", "branch_manager"].includes(m.role);
+const net = s => { const a = typeof rial === "function" ? rial(s.amount_minor, s.currency_code) : (s.currency_code === "IRR" ? Number(s.amount_minor) : null); if (a === null) return null; let r = 0; try { r = (typeof REF !== "undefined" && REF[s.id] && REF[s.id].r) || 0; } catch (e) {} return a - (s.refunded_minor ? (typeof rial === "function" ? rial(s.refunded_minor, s.currency_code) || 0 : Number(s.refunded_minor)) : r); };
+const secName = id => { const m = org(); const br = (m && MY_BR && MY_BR[m.membership_id]) || []; const h = br.find(b => b.id === id); return h ? h.name : "بدون بخش"; };
+const bars = L => { const mx = Math.max.apply(null, [1].concat(L.map(x => x.v))); return L.map(x => '<div class="r"><span>' + E(x.l) + '</span><div class="bar"><i class="' + (x.bad ? "bad" : "") + '" style="width:' + Math.max(3, Math.round(x.v * 100 / mx)) + '%"></i></div><span>' + E(x.t) + "</span></div>").join(""); };
+const act = (text, title) => '<div class="ai92-act">' + E(text) + '<br><button type="button" data-mk="' + E(title) + '">ساخت کار</button></div>';
+
+/* ---------- جواب‌ها ---------- */
+async function aSales(){
+  const m = org();
+  if (isMgr(m)) {
+    try {
+      const d = await rpc("org_live_dashboard", { p_org: m.organization_id });
+      const t = +d.t_total || 0, ys = +d.y_sofar || 0, p = pct(t, ys), br = (d.branches || []).filter(x => +x.total > 0);
+      let h = "فروش خالص امروز " + (m.organization_name ? "«" + E(m.organization_name) + "» " : "") + "تا الان <b>" + tm(t) + "</b> است" + (p == null ? "." : (p >= 0 ? "؛ " + fa(p) + "٪ بیشتر" : "؛ " + fa(-p) + "٪ کمتر") + " از دیروز تا همین ساعت.");
+      if (br.length > 1) { const tot = br.reduce((a, x) => a + +x.total, 0) || 1; h += "<br>سهم بخش‌ها:" + bars(br.map(x => ({ l: x.name, v: +x.total, t: fa(Math.round(+x.total * 100 / tot)) + "٪" }))); }
+      return h;
+    } catch (e) { /* اگر داشبورد در دسترس نبود، از فروش‌های خود کاربر جواب می‌دهیم */ }
+  }
+  const own = (DATA || []).filter(s => !s._pending);
+  const now = tod(Date.now());
+  const T = own.filter(s => age(s.sold_at) === 0), Y = own.filter(s => age(s.sold_at) === 1 && tod(s.sold_at) <= now);
+  const sum = a => a.reduce((x, s) => x + (net(s) || 0), 0), t = sum(T), y = sum(Y), p = pct(t, y);
+  if (!T.length) return "امروز هنوز فروشی ثبت نکرده‌ای." + (y > 0 ? " دیروز تا همین ساعت " + tm(y) + " فروخته بودی." : "");
+  let h = "امروز تا الان <b>" + tm(t) + "</b> فروخته‌ای (" + fa(T.length) + " فروش)" + (p == null ? "." : (p >= 0 ? "؛ " + fa(p) + "٪ بیشتر" : "؛ " + fa(-p) + "٪ کمتر") + " از دیروز تا همین ساعت.");
+  const by = {}; T.forEach(s => { const k = s.branch_id || "none"; by[k] = (by[k] || 0) + (net(s) || 0); });
+  const ks = Object.keys(by);
+  if (ks.length > 1) { const tot = t || 1; h += "<br>سهم بخش‌ها:" + bars(ks.map(k => ({ l: k === "none" ? "بدون بخش" : secName(k), v: by[k], t: fa(Math.round(by[k] * 100 / tot)) + "٪" })).sort((a, b) => b.v - a.v)); }
+  return h + (isMgr(m) ? "<br><small>این عدد فقط فروش‌های خودِ توست؛ داشبورد سازمان در دسترس نبود.</small>" : "");
+}
+async function report(days){
+  const m = org(); if (!isAdm(m)) return null;
+  const r = await sb.rpc("org_sales_report", { p_organization_id: m.organization_id, p_from: new Date(Date.now() - days * 864e5).toISOString(), p_to: new Date(Date.now() + 36e5).toISOString() });
+  if (r.error) throw r.error; return r.data || [];
+}
+async function aDrop(){
+  const m = org(); let rows = null, own = false;
+  try { rows = await report(14); } catch (e) { rows = null; }
+  if (!rows) { own = true; rows = (DATA || []).filter(s => !s._pending).map(s => ({ sold_at: s.sold_at, branch_name: s.branch_id ? secName(s.branch_id) : "بدون بخش", amount_minor: s.amount_minor, currency_code: s.currency_code, refunded_minor: 0, id: s.id })); }
+  const cur = {}, prev = {};
+  rows.forEach(s => { const a = age(s.sold_at), v = net(s); if (v === null) return; const k = s.branch_name || "بدون بخش"; if (a >= 0 && a < 7) cur[k] = (cur[k] || 0) + v; else if (a >= 7 && a < 14) prev[k] = (prev[k] || 0) + v; });
+  const L = Object.keys(prev).filter(k => prev[k] > 0).map(k => ({ k, c: cur[k] || 0, p: prev[k], d: pct(cur[k] || 0, prev[k]) })).sort((a, b) => a.d - b.d);
+  if (!L.length) return "برای مقایسه‌ی دو هفته هنوز فروش کافی ثبت نشده است.";
+  const down = L.filter(x => x.d <= -10);
+  let h = down.length ? "این بخش‌ها نسبت به هفته‌ی قبل افت دارند:" + bars(down.map(x => ({ l: x.k, v: Math.abs(x.d), t: "▼ " + fa(-x.d) + "٪", bad: true }))) : "هیچ بخشی نسبت به هفته‌ی قبل افت قابل‌توجه (بیش از ۱۰٪) ندارد. 👍";
+  if (own) h += "<br><small>فقط فروش‌های خودت حساب شد.</small>";
+  if (down.length) h += act("پیشنهاد: افت بخش «" + down[0].k + "» را با مسئول بخش بررسی کن.", "بررسی افت فروش بخش " + down[0].k);
+  return h;
+}
+async function aFollow(){
+  const m = org(); let list = [];
+  try {
+    const rows = await report(90);
+    if (rows) {
+      const by = {}; rows.forEach(s => { const n = (s.customer_name || "").trim(); if (!n) return; const o = by[n] || (by[n] = { n: 0, last: 0 }); o.n++; o.last = Math.max(o.last, +new Date(s.sold_at)); });
+      list = Object.keys(by).map(k => ({ name: k, n: by[k].n, d: age(by[k].last) })).filter(x => x.d >= 30 && x.n >= 2);
+    }
+  } catch (e) { list = []; }
+  if (!list.length && !isAdm(m)) {
+    const by = {}; (DATA || []).forEach(s => { const c = CUST_MAP && CUST_MAP[s.customer_id]; if (!c) return; const o = by[c.id] || (by[c.id] = { name: c.name, n: 0, last: 0 }); o.n++; o.last = Math.max(o.last, +new Date(s.sold_at)); });
+    list = Object.keys(by).map(k => ({ name: by[k].name, n: by[k].n, d: age(by[k].last) })).filter(x => x.d >= 30);
+  }
+  list.sort((a, b) => b.n - a.n || b.d - a.d);
+  if (!list.length) return "الان مشتری‌ای نیست که بیشتر از ۳۰ روز خرید نکرده باشد (یا هنوز مشتری ثابتی ثبت نشده است).";
+  const top = list.slice(0, 5);
+  return fa(list.length) + " مشتری بیشتر از ۳۰ روز است خرید نکرده‌اند:<br>" + top.map(x => E(x.name) + " <small>(" + fa(x.n) + " خرید · " + fa(x.d) + " روز پیش)</small>").join("<br>") +
+    act("پیشنهاد: یک کار برای تماس با این مشتری‌ها ساخته شود.", "تماس با " + top.slice(0, 3).map(x => x.name).join("، ") + " برای پیگیری");
+}
+async function aGap(){
+  const m = org(); if (!m || !sb) return "دفتر تقاضا مخصوص اعضای سازمان است.";
+  const cols = "item_name,qty,branch_id,created_at";
+  let q = sb.from("demand_entries").select(cols).gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(1000);
+  q = isMgr(m) ? q.eq("organization_id", m.organization_id) : q.eq("membership_id", m.membership_id);
+  const r = await q; if (r.error) return "دفتر تقاضا در دسترس نیست یا هنوز فعال نشده است.";
+  const by = {}; (r.data || []).forEach(x => { const k = String(x.item_name || "").trim(); if (!k) return; by[k] = (by[k] || 0) + (+x.qty || 1); });
+  const L = Object.keys(by).map(k => ({ l: k, v: by[k], t: fa(by[k]) + " بار" })).sort((a, b) => b.v - a.v).slice(0, 4);
+  if (!L.length) return "در ۳۰ روز اخیر کسری یا درخواست ردشده‌ای ثبت نشده است.";
+  return "بیشترین درخواستِ ردشده در ۳۰ روز اخیر" + (isMgr(m) ? "" : " (ثبت‌های خودت)") + ":" + bars(L) + act("پیشنهاد: موجودی «" + L[0].l + "» را با مسئول خرید یا بخش بررسی کن.", "بررسی کسری " + L[0].l);
+}
+async function aTasks(){
+  if (!window.TK91 || !TK91.supported()) return "بخش کارها برای تو فعال نیست (فقط اعضای سازمان).";
+  try { await TK91.reload(); } catch (e) {}
+  const T = TK91.all(), td = TK91.today(), open = T.filter(t => t.status !== "done"), today = open.filter(t => t.due_on && t.due_on <= td);
+  if (!open.length) return "همه‌ی کارها انجام شده است. 🎉";
+  const first = (today[0] || open[0]);
+  return "الان " + fa(open.length) + " کار باز داری که " + fa(today.length) + " تا برای امروز (یا عقب‌افتاده) است. اولین مورد: «" + E(first.title) + "».";
+}
+const INTENTS = [
+  { k: ["کسری", "تقاضا", "نبود", "نداریم", "موجود نیست"], f: aGap },
+  { k: ["پیگیری", "مشتری", "تماس", "نخریده", "خرید نکرده"], f: aFollow },
+  { k: ["افت", "کم شده", "بخش", "کاهش", "ضعیف"], f: aDrop },
+  { k: ["فروش", "امروز", "درآمد", "فروختم", "فروختی"], f: aSales },
+  { k: ["کار", "وظیفه", "تسک", "مونده"], f: aTasks }
+];
+function pick(q){
+  const n = norm(q); let best = null, bs = 0;
+  INTENTS.forEach(it => { const s = it.k.filter(w => n.includes(norm(w))).length; if (s > bs) { bs = s; best = it; } });
+  return best;
+}
+
+/* ---------- صفحه ---------- */
+const HELP = "در این نسخه درباره‌ی فروش امروز، افت بخش‌ها، مشتری‌های وقت پیگیری، کسری‌ها و کارها جواب می‌دهم. یکی از پرسش‌های بالا را بزن.";
+function say(t){
+  const c = g("ai92-chat");
+  c.insertAdjacentHTML("beforeend", '<div class="ai92-m u">' + E(t) + '</div><div class="ai92-m a" id="ai92-ty"><i class="ai92-dot"></i><i class="ai92-dot"></i><i class="ai92-dot"></i></div>');
+  const it = pick(t), ty = g("ai92-ty");
+  window.scrollTo(0, document.body.scrollHeight);
+  (async () => {
+    let h; try { h = it ? await it.f() : HELP; } catch (e) { h = "الان نتوانستم جواب را بسازم؛ اینترنت را چک کن و دوباره بپرس."; }
+    ty.removeAttribute("id"); ty.innerHTML = h;
+    window.scrollTo(0, document.body.scrollHeight);
+  })();
+}
+function mount(){
+  if (g("p-ai")) return;
+  const d = document.createElement("div"); d.id = "p-ai"; d.className = "hide";
+  d.innerHTML = '<div class="xp-h"><button type="button" class="xp-back glass" data-a="back" aria-label="برگشت">→</button><h2>دستیار فروش</h2></div>' +
+    '<div class="sub">جواب‌ها از روی داده‌های خودت ساخته می‌شود. دستیار فقط پیشنهاد می‌دهد و بدون لمس تو کاری انجام نمی‌دهد.</div>' +
+    '<div class="ai92-sg"><button type="button" class="glass" data-q="فروش امروز چطور بود؟">فروش امروز</button><button type="button" class="glass" data-q="کدام بخش افت کرده؟">افت بخش‌ها</button><button type="button" class="glass" data-q="کی باید پیگیری بشه؟">پیگیری مشتری</button><button type="button" class="glass" data-q="کسری‌های این ماه چیست؟">کسری‌ها</button><button type="button" class="glass" data-q="کارهای امروز چی مونده؟">کارها</button></div>' +
+    '<div class="ai92-chat" id="ai92-chat" aria-live="polite"><div class="ai92-m a">سلام! من دستیار فروش‌ام. یکی از پرسش‌های بالا را بزن یا خودت بنویس.</div></div>' +
+    '<div class="ai92-ask"><input id="ai92-in" placeholder="سؤالت را بنویس…" aria-label="سؤال" maxlength="200"><button type="button" data-a="send">ارسال</button></div>';
+  (g("p-tasks") || g("p-org")).after(d);
+  XPG.add("ai", null);
+  d.addEventListener("click", e => {
+    const b = e.target.closest("[data-q],[data-a],[data-mk]"); if (!b) return;
+    if (b.dataset.q) say(b.dataset.q);
+    else if (b.dataset.mk) mk(b);
+    else if (b.dataset.a === "back") setPage("home");
+    else if (b.dataset.a === "send") { const i = g("ai92-in"), v = i.value.trim(); if (v) { i.value = ""; say(v); } }
+  });
+  g("ai92-in").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); d.querySelector('[data-a="send"]').click(); } });
+
+  const ph = g("p-home"), hero = ph && ph.querySelector(".hero");
+  const hc = document.createElement("div"); hc.id = "ai92-home"; hc.className = "glass";
+  hc.innerHTML = '<b>از دستیار بپرس</b><div class="sub">فروش امروز، افت بخش‌ها، مشتری‌های وقت پیگیری و کسری‌ها را در یک جمله بپرس.</div><div class="ai92-sg"><button type="button" class="glass" data-h="فروش امروز چطور بود؟">فروش امروز چطور بود؟</button><button type="button" class="glass" data-h="کی باید پیگیری بشه؟">کی باید پیگیری بشه؟</button></div>';
+  hc.addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (!b) return; setPage("ai"); say(b.dataset.h); });
+  const anchor = g("tk91-home") || hero; if (anchor) anchor.after(hc); else if (ph) ph.appendChild(hc);
+}
+/* «ساخت کار» فقط با لمس کاربر؛ به کارهای واقعی (v91) وصل است */
+async function mk(b){
+  if (!window.TK91 || !TK91.supported()) { XPG.toast("بخش کارها برای تو فعال نیست."); return; }
+  b.disabled = true;
+  try { await TK91.create(b.dataset.mk, { due: TK91.today() }); b.textContent = "کار ساخته شد ✓"; XPG.toast("کار تازه به فهرست کارها اضافه شد."); }
+  catch (e) { b.disabled = false; XPG.toast("کار ساخته نشد؛ اینترنت را چک کن و دوباره بزن."); }
+}
+mount();
+window.AI92 = { open: () => setPage("ai"), ask: q => { setPage("ai"); say(q); } };
 })();
 </script>

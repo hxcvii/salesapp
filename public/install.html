@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نصب اپ Tony8</title>
+<meta name="theme-color" content="#D0E1F2">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest-1.webmanifest?v=2">
+<link rel="icon" type="image/png" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icon-192.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tony8">
+<style>
+@font-face{font-family:IRANSansX;font-weight:400;font-display:swap;src:url(iransansx-400.woff) format("woff")}
+@font-face{font-family:IRANSansX;font-weight:500;font-display:swap;src:url(iransansx-500.woff) format("woff")}
+@font-face{font-family:IRANSansX;font-weight:600;font-display:swap;src:url(iransansx-600.woff) format("woff")}
+@font-face{font-family:IRANSansX;font-weight:700;font-display:swap;src:url(iransansx-700.woff) format("woff")}
+:root{--ink:#223A5E;--mute:#3A5F8E;--blue:#355982;--blue2:#6E9ECC;--line:#CFDFF0;--soft:#E6EFF9;
+  --glass:rgba(255,255,255,.66);--glass-b:rgba(255,255,255,.85);--shadow:0 10px 30px rgba(34,58,94,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#D0E1F2}
+body{margin:0;font-family:IRANSansX,Tahoma,sans-serif;color:var(--ink);min-height:100vh;min-height:100dvh;
+  background:radial-gradient(520px 380px at 90% -5%,#D0E1F2 0,transparent 70%),radial-gradient(480px 380px at -10% 35%,#E6EFF9 0,transparent 70%),radial-gradient(520px 420px at 100% 100%,#D0E1F2 0,transparent 70%),#F3F8FD;
+  background-attachment:fixed;padding:max(18px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+.wrap{max-width:440px;margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.logo{width:92px;height:92px;border-radius:26px;box-shadow:0 14px 28px rgba(34,58,94,.34);margin-top:10px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;color:#fff;font-weight:700;font-size:.85rem;background:linear-gradient(135deg,var(--blue2),var(--blue));box-shadow:0 6px 14px rgba(34,58,94,.28)}
+.pill svg{width:18px;height:18px}
+h1{margin:2px 0 0;font-size:1.4rem;line-height:1.5}
+.lead{margin:0;color:var(--mute);font-size:.92rem;line-height:1.9;max-width:340px}
+.card{width:100%;padding:18px 16px;border-radius:26px;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--glass-b);box-shadow:var(--shadow);text-align:right}
+.card h2{margin:0 0 10px;font-size:1rem;text-align:center}
+ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;counter-reset:s}
+li{counter-increment:s;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:18px;background:rgba(255,255,255,.7);border:1px solid var(--line);font-size:.9rem;line-height:1.7}
+li::before{content:counter(s,persian);flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.85rem;background:linear-gradient(135deg,var(--blue2),var(--blue))}
+li b{color:var(--blue)}
+li svg{width:20px;height:20px;vertical-align:-4px;color:var(--blue);margin:0 2px}
+.btn{width:100%;min-height:54px;border:0;border-radius:20px;font:inherit;font-weight:700;font-size:1rem;color:#fff;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(135deg,var(--blue2),var(--blue));box-shadow:0 10px 22px rgba(34,58,94,.32)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:rgba(255,255,255,.8);color:var(--blue);border:1px solid var(--line);box-shadow:none;min-height:46px;font-size:.9rem}
+.link{background:none;border:0;color:var(--mute);font:inherit;font-size:.84rem;text-decoration:underline;cursor:pointer;padding:8px}
+.note{font-size:.82rem;color:var(--mute);line-height:1.9;margin:0}
+.after{display:flex;gap:10px;align-items:flex-start;font-size:.86rem;line-height:1.9}
+.after i{flex:none;width:34px;height:34px;border-radius:12px;background:var(--soft);display:grid;place-items:center;color:var(--blue)}
+.after i svg{width:19px;height:19px}
+.ok{color:#1d6b35;background:#e3f4e8;border-radius:16px;padding:12px;font-weight:700;font-size:.92rem}
+.hide{display:none!important}
+.arrow{animation:bob 1.2s ease-in-out infinite;color:var(--blue)}
+@keyframes bob{50%{transform:translateY(6px)}}
+.toast{position:fixed;inset-inline:0;bottom:24px;margin:auto;width:max-content;max-width:90%;padding:10px 18px;border-radius:999px;background:var(--ink);color:#fff;font-size:.85rem;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.arrow{animation:none}}
+</style>
+</head>
+<body>
+<main class="wrap" id="root">
+  <img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAABmJLR0QA/wD/AP+gvaeTAAAYpElEQVR4nO2de1jUVt7Hk7k4woyIt6q9oNJWxPYBtVWwai3dBUWqQFlbxekKWMTBcqmIqPB2xequFyoWq4CKYFFRkS4obKXyVFqUKvripdhaX++KolBaBFQYZvL+EchkZpKZZK6J+/s8j5Cc5JycHL7+zu9cgyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYBtQe2fAAri6unp7e48YMWLo0KFCoRDDMDycOKA8JULowvVPGSZo9E6623RC2traLl26dOHChevXr1O9NyfgsYCcnZ1jYmLmzp07cuRIfTXoHNCF2z6iCQmWlZVFR0dbruQsicjeGTAFFEWjoqJWr17dv39/PMTo34Yu3EoRLZjgzZs309LSTConW8A/AfXr12/Pnj3Tp09/llRCF7GysjI2NralpYVlIdkOgb0zwI6RI0dWV1dTqoe/KqGLuHfv3vDwcB31CIXCsWPHsikz68InAfn4+FRXV48cOfJZUgllOIZh6enpycnJarVapxAUCkVpaamPjw+bkrMivHGig4KC9u7d27t3b1t6r3bxozs6OpYtW1ZcXKxfCG5ubhUVFRKJpK2tzdfX99q1a2aUqGXghwVKSEgoLCw0Rz0EHK/7Hjx4EBISQqmeAQMG7N69WyKRIAgik8kyMzPFYjHjIrQWQntnwAhisTgzMzMpKQlF0WdGJXTht27dCg0NvXLlin45SKXSwsJCd3f3nnSRwUMGq9Xq6upqRuVoNThdhTk6OhYVFfn5+eGnVq047B7x7NmzkZGRzc3N+uUgFovz8/PfffddTRCGYAj29OnTSZMm3b17l3XJWg7uWqCBAweWlJQQpcZTd5jhDSUlJVFRUW1tbfrlIBKJvvrqqxkzZmhlBsHwSzKZrLy8nEFxWguOWqDRo0eXlpYOGzYMP+WsLTE/QbVa/eWXX27evFlHrzgikSgrM2tW4CytUKxbQAiCKJVKLy+v+vp6FoVrUbhogby8vI4dOzZ06FD8lMu2xMycdHR0LF26NDc3l7IcxGLxjh07Zs2cRXkVRygUtrW1nTx50sA9VoVzFsjf3//AgQMymYx3toTtDS0tLZGRkadOnaIsh169eu3YsWOG/wzC2GggWSAEQe7cuTN+/HhKA2YDuNWM//jjj4uLi42qh4A7toRtxIaGhg8++IBOPb17987Ly9PxezTP0pbUSy+9NG7cOMo7bQBXBCQQCNLS0rZv3y4Wi58ZldCFX758OTAw8Ndff6UsCicnp8LCQl9fX+qSojI0kyZNor7Z+nBiMFUikeTl5X344YfPkkroEqyqqlq0aFFraytlUQwaNOjgwYOvv/46QqMVSsaMGcP0Vktjfwvk5ORUWlrKSj0EnFUJXcR9+/b9/e9/p1OPi4tLWVlZt3rwWMxE5OLiwuQ2a2BnJ3rw4MFlZWV4Fc5fd5hJRLVavWHDhszMTDpvd8L4Cbl5uc8995wmCKMQEEV0DOlUdrq4uNClbFXsWYWNGDGivLz8lVde4bWjwyRiV1dXUlJSYWEhXVH4+fnl5OTgg309yVHdRxWIIZhYLJZKpZT9kNbGblXYlClTfvrpJ9PUQ8CFKsxoxKampjlz5hhQz+zZs3fn7dZSD54CcycIQfr27cv8ZgtiHwsUEBBQVFTUq1cvvqjE5JzcunVLLpffunWLshxQFI2Li0temYyiKBO5UPYJ4Tx9+tRodGtgBwEtWLAgMzNTJNJ6NK9VQhd+8eLF+fPnNzU1UZaDRCLJyMgICQlhamho6i/8gM4xtzZ2cKIDAgIcHR3xYzq/j2vhJkRRq9WVlZWPHz+mvOrs7Lxnzx5vb2+E0lnGEETf3tD71Eql8qWXXqLLuVXh3FDGfwPDhg0rKCjAVyMx14oBAd24cWPixInWzTQN9u8H+m/D29v7u+++61YPGww4QJcvX7ZI3kwABGRTQt4PKSoqGjBgADmQUWvLoAP0448/WiqHbAEB2QgURZOWJW3fvh2f1GwIyvrLIMePHzcrc2bAibGwZx6pVJqdle3v7697gbFODEiqtrb25s2b5mTPHEBAVsfV1TU/P3+U2yi2fYMaKOuvntYf3Xw028DvVljE+xMG9HXACNTELwTD1D2n2NOOricdSuIuBKOALlCtRhBEjakRDFFjauRO05PL99qZ53DatGmZmZl9+/Zl2tpi2YC/devWlClTOjs72RadpeC3BVobN31gXwe1Wq1S4f+6f+I/1MRPVXcAOVD3np671Kru055YeKBarVI1PupYc+gqw7wJBIKlS5cmJiYKBDSOJo0xYmWl1qxZY0f18F5A+H9DvKMYP0eIU81PBCP+4aekYKQnuLtGIPUmE2nhcW82PllbdLXpEaO/lkwm27ZtW0BAAPEIs96SpgFfUVFx5MgRs5I2G34LyKAyMC1lIBplICRlYCSNkBLByM/AEOx/r7WkFV973KlikqtRo0bl5+e7urrq5dZyDhCCtbS0JCYmmpKgReG3gBDEgDIQbRNCVoZGPWT9aUUmzBuCHTnTkHPstprZbBtfX9+cnTkymcyUwVHGAlOpVFFRUffv32cawWrwXEA99QytMrpDMYwslG55aaowUp2lSRlDEJVKnf3tjdKzDUzyIhQKk5OTY2NiBQKBcfWY4QBhGLZixYrKykomubI2/BYQpuXx0CpDc0Ll3GiiYBr1YQjypEP1z4O/nvm/P5jkpF+/fjt37vTx8aEQAGXDisU76o75L1++/OuvvzYtNYvDbwEhiDFlkKow3cYwRqmu7rvuNz/5n/yfbzdSj6Xr8Nprr+Xn5w8fPpyVSEwYwVCpVEuXLt23bx+Lx1gZnguIRhmaOqsnCMNId/VYLW3PR+Pj/HrnUcrXF1ralUyyEBwcvGXLFmKCCots6wUallRnZye+uxSLB1kfnguIRhlkj4hy3hfJ8JDEhCEIgp2oa1y7v65DabzBJRKJ/vGPf0RHR+Nbz2ieoGvnzHi9nvhtbW3z588/ceKEWclZAX4LiEoZGPkiyTXGSK0y0qm2t11UdfurI78ZmFZG8Nxzz+Xuyn3rrbd0XC6afJrVgG9ubg4NDT137pwpiVgZfgtIx+3V6k3Ur9U0Ho/Wr+6oaiy77Mre7xlt6e3t7Z2Xmzd48GAzMs60AY/vOnX1KtMecBvD9+kcGEKuwnQqLZJzo/kDaVr+mipMqVSvyj/HUD1hYWGHSw7j6jHFtLBpwNfW1s6YMYOz6uG/BaJTBnGFqgojNasxBENaHncmZp2+eJ1iazAdZDJZRkZGcHAw09rKPAeo7D9lCoXCXsstGMJzAekoA9NSBsnwaMY6SL8QBEHuNrXHf1V9+6HxJXljx47dsWPHyy+/TJ8TuiusdYRh2JaMLf/81z/1t/nlGjwXkMbQkE40rrHmGqYjIgzBEOzn681LtlX/0dph+Akoin7yyScpKSn4QjZdVZqSZUMO0NOnT+Pj47/55hvTErcxvBeQ7kC6bhWGIIh2b3WPmI7X1qfknH5qbHxUKpVu27otMDDQxIV/+tk1GLGhoSEsLKy2ttboszgCvwWkP5FDZ3wU05FVT291QcWVtP3njY6Puo10+zr/a7eRbsbyQRvIykqdPXs2PDz8wYMHzKPYnWehFUbynbVqF90pPrifpMY2F57fUHDOqHo++uijyspKXD1MOnvY5Zh0jrN///6goCB+qYf3FghHpwrTnsOBkC1Tp1K1IuvE0dPUK9UJevfunZaWJp8nN/RQyzXgu1RdqampWVlZrBPkAPwWUPuTzv59tbZE0Z25QarCmh89jU6ruHCVeqU6wcsvv5ybm+vh4cFWIaY14O/evRu1KKqmpobdwzgDv6swNabl3BiY4nP7Qeu81P8YVU9QUND333/v4eHBIhNmNODr6uoC3gvQUY+7u3t3c48P8NsCdWNsis/Fq40L/1X++yNDPXIymeyLtC/mzJlDsf5BzwGySAN+9+7dKSkp5H5CsVgcHh7+7rvv3rlzJyMj486dO6Y9xZbwe1nPL8VLXIY6EYso8CUWKuJUrVarVCcu3Fm0/rv2J4bmZnh6eubuysU7CXXcceMComxt6QeSQtrb22NjYw8fPkyO0b9///j4eDc3N5FIhH86+NChQwUFBRzvS+R3FWZ0is+/f7gS/vm3htWzYMGCY98d01KP2dkykNTt27f9/f111PPaa6+tW7fO3d1dLBaLRCKRSOTg4BAWFpaRkWGvfVsYwm8BdUMzxWdX6cWlXx7vUtH+D3ZwcNi6deumLzYZWK9uRFJs9IYhWGVlpa+vL3mHaBRF33vvvZSUlP79+4tEInEPuIw8PT137drFne8T6sPFb2UwZ/GHE537SHoWoOJLUdWYGlOpsX/lnkzbc9rA39fd3b2oqOivf/0r04eZ5wBhGJaxJSMuLo685ZRMJouNjQ0ICCAUg0M+dXBwmD59+vDhw8+cOdPRYWTUxfbw24kmGR7Nr84uVVxaeXHlb3SxUBRdtGhRamqqRCIx0InMJhtGGvC///67YpHi++PfkwNdXV3j4+Off/55YQ+490N5GhgYOHHixJiYmLq6OnaZszL8FpDWWBeGYAjy+IlywerDx8/S7lbh7OycszPH19fXUGuLzcNprmiunTp1KjIykryGC0XR6dOnf/TRRxKJREc0+jIiQlxcXA4ePJiYmFhWVsYun9aE31VY9Ifezn0kPbsqqH//43HIsoOn62g/njX17amHCg8x/zSJmSMYGIZt3bo1Ojr60aNHRKBMJouLi5s5c2avXr0o6ywDIQ4ODoGBgSKRyO5fuiTguwUi5hZiv//5+P3EA79cb6S8TSQSJSYmJi1Lwrc6MGRsjDjNTKXU2toaFxen09pydXX99NNPiWrLqPmhvCEpKWnIkCFLlixhMnfb2vBbQMRQatOfj4MT9tOpZ8SIEbt27Xpj3Bv68XWTMjkP2gmePn06OjqavD00iqIzZ84MDQ3FDQ+TOosyBE8qLCyss7Nz+fLldtcQvwWE/8Ea/2gP+nQfnXo+mP1B+ub0PrI+7NM2pQGPYVjaF2kbNmwgdwBKpdJly5a9/vrrbI0N+RS3nfgSIhRFo6KiGhoa0tPT2b6XZeF9P1Bjc9us+L2U6pFKpVmZWTtzdvbpw1o9WjBuwD98+FAul69bt06n+7ijo6O+vl4oFIpJEJ4N+VQ/BD8WCAQoihLqwZP97LPPpk2bZtarmQ2/hzIqdkQsXnv4t5sUQ6T46MSrr77KZGjCIiMYZ86ciYyMNDCA5eXllZSU5OTkxMr8kA0P2QLhp62trRMmTLh37x7TIrM0/BaQSCjQ72hGUVSxSLF69Wq8f5lWGQwlxUBAKpVq48aNmzZtUqmMTJB98cUXU1NT3dzcGFZbhNXR1xBxUFpaGhoayrTILA2/m/H6swoHDRqUl5unUCi0vsVhytwvgw14UmBjY6NcLi8oKGDizz569Ojo0aNOTk4eHh7kSkq/xW5YPeTqzM3Nra6u7sqVK6xf0hLw2wLp4Ovru23rtiFDhhAh+sbGZJtE2do6WX0yMjKyoYHRBkJkpk6dunbt2gEDBlDaHiaGh3zw22+/2evDzbx3onGkUumWLVu++eYbsnoooZSUCajV6vTN6cHBwSaoB0GQH374Yfbs2b/88ou+E81EPWQLhKLoqFGjNPsx2hZ+V2E4Xl5eh0sOv+PzDvVlY1oxYQTj/v37c0Pn7t2715zJOm1tbUeOHHF1dR09ejQuIJ2mloEDPAXyQb9+/fbv329yZkyG31WYWCxesWJFwpIEoVCov70Ou/qLsraiuq2qqioyMvLhw4cWeQWhULht27bZs2czrK3oNIR/8cn2Xw3jsQVyc3MrOlT0t5C/0W7ErIeZIxhdXV0bN26Mi4uz4NdJMQwrLy+fPHky/uVlky2QUCi8cuXKzz//bKmMMYSXPhCKogqF4kTVibFjx5oS36QRjKtXr/r5+a1fv95oW50tSqVy8eLFHR0drCyQ/oFdPhnGPwHJZLL8/PyNGzY6ODgQgbQ6MKcBT+LAgQM+Pj7nz59nnRwzbt68iXswJlsgBEGYzzKwIDwTkJ+fX83pmqCgIIprlL6OOWAIPhdsnnyeQqFob2fxiQwTKC4uNtMCPf/881bNISW8caIdHR3Xr1sfERGBILq7HmrNrieHGOvsMepTX7hwYZ58Xn097QQjCyKVSu/du8eq+0f/QCaTdXV12SC3BPywQO7u7pXHK7vVw9y0mNGAxzAsOzt72vRptlEPvtZHqexePWKaKcLdfNvkloDr0zkEAsEniz9ZtWqVkYUTFuqDxRNqamqKiIioqqqyTKLMkEqleB80fmrCAaE/W8JpAQ0bNmz79u2TJ03WCmWgFXbznbWvlJeXx8fHm9a/bA5vvPEGMX5nWoeQXT4dz10B+fv779yx09nZmRxorqkx2IDv6upKXZ26ZcsWsx5hKiEhISa7PviBXZZCc1RACxcuTN/EaK6dpRrwly5dUkQrLl68yC6ahXBzc5PL5SaIhnxqvV4GA3DRif7444/TN6XrbP9uCLMb8Dm7cv7yl7/YSz2Ojo7Z2dm4k8ewH4iyQ+jkyZO2zzznmvETJkyoOFYhEokoXWOzGvBUgS1/tsTGxZaUlFj0JVjg6OhYWFg4depU06ot8n8zFxcX239BjFsWSCAQfLn5y25fUl89lnaAampq3p76th3VM2XKlBMnTpDVY7IFOnXqlF2+P8ctH8jPz8/T05P5/SY7QJ2dnatWrcrOzrb4wJZRBALBCy+8MHny5NDQUHzXBHMcZ+I0MzPTtu/RDbcEhLdEaJVhbHYpQytVX18fsSDi1KlT+peEQuGcOXOCg4PxSaWUCAQC8uxBgUDAag6hg4ODRCJhPk+DyUF9ff2hQ4eMvrg14JaAxo8f331kufpLxyUqLCxMWJrQ0tKif6ezs/Py5cvffPNNhjPe8RDKVRNmCoKtBbLjx7+55UQ/ePAAXwFomrNs+LY///xzScKSoqIiykePGTNmxYoVAwcOZLXcmO3kZVbNcoYHdXV1b775pl26oTlngVhPC2dcf1X/VL1gwQLK9VNCoXDevHlyuZxcbTExP1YSBKsDlUoVGRlpL/VwTkDXr10fM2YMCwfIGBiCKZXKTZs2paWlURr5F198MSkpafTo0UaNDTnE4obHZMF9/vnn9t0imFsCqqqqGjNmjAUdoNu3b0dERJw5c4byqq+vb1xcHD6KyUQ3zA2PbSxQSUnJmjVrTCsZS8EtH2js2LEnqig+C2qaA1RQULAkYQnlRLBevXrFxMTMmDGDVZ2Fr5rAU7C7BTp//vw777xD3nnILnBrUn1DQ4OLi4unB7OuIHoHqLW1dfEni9evX0/pHLzwwgvr16/39vZmsrMTcWpatWXO0ISBg8uXL/v6+jY3G/9InrXhlgVCEKRPnz41p2vwJQoErBpl586dC48Iv36d4vuVKIr6+/srFIo+ffowr7N09lUhkrLqgYEbampqZs6c2dhIvZ2NjeGcgPDhsLLSMuJL7NSDYlQCUqvUGRkZn6/5nNLw9O3bNzEx8a233mJebeGDKjZulhs+OHLkyNy5c8lbvdoXLgoIQZBp06Yd2H9ALBbTGhs9STU8aFi4cOHx48cpE/Tw8Fi5cuXgwYOZbwdmeF8V21sgBEE2bNiQnJxs++EXA3BUQPjOYjt37sQ3/de5pC+gH6t+jIiIoPzYFoqiQUFBCoVCIpEYNjbkUy70EJIPmpub5XL50aNHWZejleGugBAEeT/4/ZxdOWKRWCecLCAMw7Kys5KTkymrLXx0wsvLi2GdhWOvZjndg0pLSxUKxd27d00vSqvBaQHh31/K3ZWL12U45AZ8a2urIlpBNx9j3LhxK1eu1B+dMCAj7vQQ4gcPHz6MiYkpLCw0pwytCtcFhCDIrFmzduftJjREmJ/zF87L5XLyTqgE+OhEWFgYWStGzY99vWOdA6VSmZWV9dlnn1GO+3IHHggInyeUn58vdZQSAvr222/DwsMoGyODBg1KSUnx9PRk4uvgIdYzPCYITqlUFhQUpKam3rhxw3JFaC34ISB81cuhwkODBg3CEOxwyeH5YfMpF9G9/fbbCQkJ/fr1M+rr6Oy8jEe3rwW6f/9+fn7+1q1befGpORzeCAhBkBHDRxSXFF+9ejU0NFT/uzUODg6xsbH+/v7M6ywbDE0YFRyGYZcuXaqqqiotLa2oqLD90lIz4ZOAEARxcnJ68uQJZYMrICDA3d1dQAJFUQE95LiUnS6GQ5jfqX+ppaWlvb392rVr9fX1tbW1dlkQCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB84/8BZ8/yOAYhqj4AAAAASUVORK5CYII=" alt="Tony8" width="92" height="92">
+  <span class="pill" id="pill"></span>
+  <h1 id="h1">اپ را روی گوشی نصب کن</h1>
+  <p class="lead" id="lead"></p>
+
+  <div id="done" class="ok hide">نصب شد ✓ حالا اپ را از صفحه‌ی اصلی گوشی‌ات باز کن.</div>
+
+  <button type="button" class="btn hide" id="go">نصب اپ</button>
+
+  <section class="card hide" id="steps"></section>
+
+  <div class="card" id="after">
+    <h2>بعد از نصب</h2>
+    <div class="after"><i id="afi"></i><span id="aft"></span></div>
+  </div>
+
+  <button type="button" class="btn ghost hide" id="copy">کپی لینک این صفحه</button>
+  <a class="link" id="open" href="./">فعلاً نصب نمی‌کنم؛ ادامه در مرورگر</a>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+var $ = function(i){ return document.getElementById(i); };
+var ua = navigator.userAgent || "";
+var std = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+/* اگر از آیکون صفحه‌ی اصلی باز شده، مستقیم برو داخل اپ (iOS گاهی همین صفحه را آدرس آیکون می‌گیرد) */
+if (std) { location.replace("./"); return; }
+
+var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+var android = /Android/i.test(ua);
+var inApp = /FBAN|FBAV|Instagram|Line\/|Telegram|WhatsApp|; wv\)|Snapchat|Twitter|Bale|Eitaa|Rubika|Soroush/i.test(ua);
+var safari = ios && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA/i.test(ua) && !inApp;
+
+var ICON = {
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  bag: '<path d="M6 8h12l-1 11H7z"/><path d="M9 8a3 3 0 016 0"/>',
+  shield: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+  user: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.4-6 7.500-6s7.500 2 7.500 6"/>',
+  key: '<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 018 0v3"/>'
+};
+var svg = function(p){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+
+var ROLES = {
+  manager: { pill: "ویژه‌ی مدیریت", ic: "chart", lead: "گزارش فروش، تیم و تأییدها را از گوشی دنبال کن.", ai: "user", at: "با حساب مدیریت خودت وارد شو." },
+  seller:  { pill: "ویژه‌ی فروشندگان", ic: "bag", lead: "ثبت فروش، هدف روزانه و فاکتورهایت همیشه همراهت.", ai: "user", at: "وارد شو یا ثبت‌نام کن. اگر لینک یا QR دعوت از مدیر گرفته‌ای، بعد از نصب آن را هم باز کن." },
+  guard:   { pill: "ویژه‌ی حراست", ic: "shield", lead: "ثبت ورود و خروج خریداران، سریع و ساده.", ai: "key", at: "در صفحه‌ی ورود تب «حراست» را بزن و کد سازمان و کد شخصی‌ات را وارد کن." }
+};
+var q = new URLSearchParams(location.search).get("for");
+var R = ROLES[q] || { pill: "اپ فروش", ic: "bag", lead: "با نصب، اپ تمام‌صفحه و سریع‌تر باز می‌شود.", ai: "user", at: "وارد شو یا ثبت‌نام کن." };
+$("pill").innerHTML = svg(ICON[R.ic]) + R.pill;
+$("lead").textContent = R.lead;
+$("afi").innerHTML = svg(ICON[R.ai]);
+$("aft").textContent = R.at;
+
+var SHARE = svg('<path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1"/>');
+var PLUS = svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>');
+var DOTS = svg('<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>');
+
+function steps(title, items, arrow){
+  var s = $("steps"); s.classList.remove("hide");
+  s.innerHTML = '<h2>' + title + '</h2><ol>' + items.map(function(t){ return '<li><span>' + t + '</span></li>'; }).join("") + '</ol>' +
+    (arrow ? '<div class="arrow" style="text-align:center;margin-top:8px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v14M6 13l6 6 6-6"/></svg></div>' : "");
+}
+function toast(t){ var e = $("toast"); e.textContent = t; e.classList.add("on"); setTimeout(function(){ e.classList.remove("on"); }, 1800); }
+function copyBtn(){
+  var b = $("copy"); b.classList.remove("hide");
+  b.onclick = function(){
+    var u = location.href;
+    var ok = function(){ toast("لینک کپی شد"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, function(){ prompt("لینک را کپی کن", u); });
+    else prompt("لینک را کپی کن", u);
+  };
+}
+
+var ev = null, shownSteps = false;
+function draw(){
+  if (!ev) {
+    if (ios) {
+      if (safari) steps("نصب روی آیفون", ["دکمه‌ی <b>Share</b> " + SHARE + " پایین Safari را بزن", "پایین بیا و <b>افزودن به صفحه‌ی اصلی</b> " + PLUS + " را انتخاب کن", "<b>افزودن</b> را بزن؛ آیکون Tony8 روی صفحه‌ی اصلی ساخته می‌شود"], true);
+      else { steps("برای نصب، Safari لازم است", ["این لینک را کپی کن (دکمه‌ی پایین)", "برنامه‌ی <b>Safari</b> را باز کن و لینک را در آدرس‌بار بچسبان", "بعد مراحل نصب را همین‌جا می‌بینی"]); copyBtn(); }
+    } else if (android) {
+      if (inApp) { steps("برای نصب، Chrome لازم است", ["لینک را کپی کن (دکمه‌ی پایین)", "برنامه‌ی <b>Chrome</b> را باز کن و لینک را بچسبان", "بعد دکمه‌ی «نصب اپ» ظاهر می‌شود"]); copyBtn(); }
+      else steps("نصب روی اندروید", ["منوی مرورگر " + DOTS + " را بزن", "<b>نصب برنامه</b> یا <b>افزودن به صفحه‌ی اصلی</b> را انتخاب کن", "<b>نصب</b> را تأیید کن"]);
+    } else {
+      steps("نصب روی کامپیوتر", ["این صفحه برای گوشی ساخته شده؛ بهتر است QR را با گوشی اسکن کنی", "یا همین‌جا در مرورگر ادامه بده"]);
+    }
+  }
+}
+window.addEventListener("beforeinstallprompt", function(e){
+  e.preventDefault(); ev = e;
+  $("steps").classList.add("hide"); $("copy").classList.add("hide");
+  $("go").classList.remove("hide");
+});
+$("go").onclick = function(){
+  if (!ev) return;
+  ev.prompt();
+  ev.userChoice.then(function(c){ if (c && c.outcome === "accepted") installed(); });
+  ev = null; $("go").classList.add("hide");
+};
+function installed(){
+  $("go").classList.add("hide"); $("steps").classList.add("hide"); $("copy").classList.add("hide");
+  $("done").classList.remove("hide"); $("open").textContent = "باز کردن اپ در همین مرورگر";
+}
+window.addEventListener("appinstalled", installed);
+$("open").addEventListener("click", function(){ try { localStorage.setItem("inst72", "1"); } catch (e) {} });
+
+/* ایندکس دادن به SW برای فعال‌شدن دکمه‌ی نصب در اندروید */
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(function(){});
+/* اندروید: چند لحظه صبر کن تا رویداد نصب بیاید؛ اگر نیامد، راهنمای دستی را نشان بده */
+setTimeout(function(){ if (!shownSteps) { shownSteps = true; draw(); } }, android ? 1800 : 0);
+})();
+</script>
+</body>
+</html>

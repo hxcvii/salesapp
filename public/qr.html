@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>کارت‌های QR — Tony8</title>
+<meta name="theme-color" content="#D0E1F2">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icon-192.png?v=2">
+<style>
+@font-face{font-family:IRANSansX;font-weight:400;font-display:swap;src:url(iransansx-400.woff) format("woff")}
+@font-face{font-family:IRANSansX;font-weight:500;font-display:swap;src:url(iransansx-500.woff) format("woff")}
+@font-face{font-family:IRANSansX;font-weight:600;font-display:swap;src:url(iransansx-600.woff) format("woff")}
+@font-face{font-family:IRANSansX;font-weight:700;font-display:swap;src:url(iransansx-700.woff) format("woff")}
+:root{--ink:#223A5E;--mute:#3A5F8E;--blue:#355982;--line:#CFDFF0;--soft:#E6EFF9;--glass:rgba(255,255,255,.7);--shadow:0 10px 30px rgba(34,58,94,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#D0E1F2}
+body{margin:0;font-family:IRANSansX,Tahoma,sans-serif;color:var(--ink);min-height:100dvh;
+  background:radial-gradient(520px 380px at 90% -5%,#D0E1F2 0,transparent 70%),radial-gradient(480px 380px at -10% 35%,#E6EFF9 0,transparent 70%),#F3F8FD;
+  background-attachment:fixed;padding:max(18px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
+.wrap{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{text-align:center}
+header img{width:64px;height:64px;border-radius:19px;box-shadow:0 10px 22px rgba(34,58,94,.3)}
+h1{margin:10px 0 4px;font-size:1.25rem}
+.sub{margin:0;color:var(--mute);font-size:.88rem;line-height:1.9}
+.addr{align-self:center;max-width:100%;overflow-wrap:anywhere;padding:6px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:.78rem;color:var(--mute);direction:ltr;text-align:center}
+.warn{padding:12px 14px;border-radius:16px;background:#fff4dc;color:#7a4b00;font-size:.86rem;line-height:1.9}
+.item{padding:12px;border-radius:26px;background:var(--glass);border:1px solid #fff;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.item img.card{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--line);background:#fff}
+.btns{display:flex;gap:10px}
+.btn{flex:1;min-height:48px;border:0;border-radius:18px;font:inherit;font-weight:700;font-size:.92rem;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#4F7FB3,#2F4F7A);box-shadow:0 8px 18px rgba(34,58,94,.26)}
+.btn.ghost{background:#fff;color:var(--blue);border:1px solid var(--line);box-shadow:none}
+.btn:active{transform:scale(.98)}
+.u{direction:ltr;text-align:center;font-size:.74rem;color:var(--mute);overflow-wrap:anywhere}
+.tips{padding:14px 16px;border-radius:22px;background:var(--glass);border:1px solid #fff;font-size:.84rem;line-height:2;color:var(--mute)}
+.tips b{color:var(--ink)}
+.hide{display:none!important}
+.toast{position:fixed;inset-inline:0;bottom:24px;margin:auto;width:max-content;max-width:90%;padding:10px 18px;border-radius:999px;background:var(--ink);color:#fff;font-size:.85rem;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+@page{size:A6;margin:0}
+@media print{
+  html,body{background:#fff!important}
+  body{padding:0}
+  .wrap{max-width:none;gap:0;display:block}
+  header,.addr,.warn,.tips,.btns,.u,#all,.toast{display:none!important}
+  .item{padding:0;border:0;box-shadow:none;background:none;border-radius:0;break-after:page;page-break-after:always}
+  .item img.card{width:105mm;height:148mm;border:0;border-radius:0}
+  -webkit-print-color-adjust:exact;print-color-adjust:exact
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <img src="icon-192.png?v=2" alt="Tony8" width="64" height="64">
+    <h1>کارت‌های QR نصب و ورود</h1>
+    <p class="sub">هر کارت به صفحه‌ی شروع اپ می‌رود؛ همان‌جا شخص «نصب اپ» یا «ورود با مرورگر» را انتخاب می‌کند.</p>
+  </header>
+  <div class="addr" id="addr"></div>
+  <div class="warn hide" id="warn"></div>
+  <section id="cards" style="display:flex;flex-direction:column;gap:16px"></section>
+  <button type="button" class="btn" id="all">چاپ هر سه کارت (اندازه‌ی A6)</button>
+  <div class="tips">
+    <b>برای اسکن بهتر:</b> کارت را روشن و صاف چاپ کن، روی رنگ تیره و کاغذ سفید؛ QR نباید از ۲٫۵ سانتی‌متر کوچک‌تر شود. اگر چاپ نمی‌کنی، «ذخیره‌ی عکس» را بزن و در پیام‌رسان بفرست.
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+/* ===== v77: سازنده‌ی کد QR (بدون کتابخانه‌ی بیرونی، بدون اینترنت) =====
+   حالت بایت، سطح تصحیح خطا M، نسخه‌های ۱ تا ۱۰ (تا حدود ۲۱۴ بایت). برای لینک دعوت کافی است.
+   QR77.matrix(text) ← آرایه‌ی دوبعدی ۰/۱؛ QR77.svg(text, px) ← رشته‌ی SVG */
+(function(root){
+"use strict";
+/* [تعداد بایت تصحیح در هر بلوک، [تعداد بلوک، بایت داده] ...] برای سطح M */
+const BLK = { 1: [10, [1, 16]], 2: [16, [1, 28]], 3: [26, [1, 44]], 4: [18, [2, 32]], 5: [24, [2, 43]], 6: [16, [4, 27]], 7: [18, [4, 31]],
+  8: [22, [2, 38], [2, 39]], 9: [22, [3, 36], [2, 37]], 10: [26, [4, 43], [1, 44]] };
+const ALIGN = { 1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50] };
+const dataCw = v => BLK[v].slice(1).reduce((a, g) => a + g[0] * g[1], 0);
+const EXP = new Array(512), LOG = new Array(256);
+(function(){ let x = 1; for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; } for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255]; })();
+const mul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+function rsGen(n){ let g = [1]; for (let i = 0; i < n; i++) { const r = new Array(g.length + 1).fill(0); for (let j = 0; j < g.length; j++) { r[j] ^= g[j]; r[j + 1] ^= mul(g[j], EXP[i]); } g = r; } return g; }
+function rsEnc(data, n){ const g = rsGen(n), r = new Array(n).fill(0); for (let i = 0; i < data.length; i++) { const f = data[i] ^ r[0]; r.shift(); r.push(0); if (f) for (let j = 0; j < n; j++) r[j] ^= mul(g[j + 1], f); } return r; }
+function utf8(s){ return Array.from(unescape(encodeURIComponent(s)), c => c.charCodeAt(0)); }
+
+function build(text, fm){
+  const bytes = utf8(text);
+  let ver = 0;
+  for (let v = 1; v <= 10; v++) { const need = 4 + (v < 10 ? 8 : 16) + bytes.length * 8; if (need <= dataCw(v) * 8) { ver = v; break; } }
+  if (!ver) throw new Error("QR: متن بلند است");
+  /* بیت‌های داده */
+  const bits = [], put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+  const cap = dataCw(ver) * 8;
+  for (let i = 0; i < 4 && bits.length < cap; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  const cw = []; for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; cw.push(b); }
+  for (let p = 0; cw.length < dataCw(ver); p ^= 1) cw.push(p ? 0x11 : 0xec);
+  /* بلوک‌ها و تصحیح خطا */
+  const ecn = BLK[ver][0], blocks = []; let pos = 0;
+  BLK[ver].slice(1).forEach(g => { for (let i = 0; i < g[0]; i++) { const d = cw.slice(pos, pos + g[1]); pos += g[1]; blocks.push({ d, e: rsEnc(d, ecn) }); } });
+  const out = [], maxD = Math.max.apply(null, blocks.map(b => b.d.length));
+  for (let i = 0; i < maxD; i++) blocks.forEach(b => { if (i < b.d.length) out.push(b.d[i]); });
+  for (let i = 0; i < ecn; i++) blocks.forEach(b => out.push(b.e[i]));
+  const fin = []; out.forEach(c => put2(fin, c, 8)); const rem = ver >= 2 && ver <= 6 ? 7 : 0; for (let i = 0; i < rem; i++) fin.push(0);
+  function put2(a, val, len){ for (let i = len - 1; i >= 0; i--) a.push((val >>> i) & 1); }
+
+  const n = ver * 4 + 17, M = [], F = [];
+  for (let i = 0; i < n; i++) { M.push(new Array(n).fill(0)); F.push(new Array(n).fill(false)); }
+  const set = (r, c, v) => { M[r][c] = v ? 1 : 0; F[r][c] = true; };
+  const finder = (r0, c0) => { for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) { const rr = r0 + r, cc = c0 + c; if (rr < 0 || cc < 0 || rr >= n || cc >= n) continue;
+    set(rr, cc, (r >= 0 && r <= 6 && (c === 0 || c === 6)) || (c >= 0 && c <= 6 && (r === 0 || r === 6)) || (r >= 2 && r <= 4 && c >= 2 && c <= 4)); } };
+  finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+  for (let i = 8; i < n - 8; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const al = ALIGN[ver];
+  al.forEach(r => al.forEach(c => { if ((r <= 8 && c <= 8) || (r <= 8 && c >= n - 9) || (r >= n - 9 && c <= 8)) return; for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) set(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1); }));
+  set(n - 8, 8, 1);
+  /* جای اطلاعات قالب و نسخه را رزرو کن */
+  for (let i = 0; i < 9; i++) { if (!F[8][i]) { F[8][i] = true; } if (!F[i][8]) { F[i][8] = true; } }
+  for (let i = 0; i < 8; i++) { F[8][n - 1 - i] = true; F[n - 1 - i][8] = true; }
+  if (ver >= 7) for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { F[i][n - 11 + j] = true; F[n - 11 + j][i] = true; }
+  /* قرار دادن داده به‌صورت زیگزاگ */
+  let k = 0, up = true;
+  const data = [];
+  for (let c = n - 1; c > 0; c -= 2) {
+    if (c === 6) c--;
+    for (let i = 0; i < n; i++) { const r = up ? n - 1 - i : i; for (let d = 0; d < 2; d++) { const cc = c - d; if (!F[r][cc]) { data.push([r, cc, k < fin.length ? fin[k++] : 0]); } } }
+    up = !up;
+  }
+  const MASK = [(r, c) => (r + c) % 2 === 0, (r, c) => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0, (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+    (r, c) => (r * c) % 2 + (r * c) % 3 === 0, (r, c) => ((r * c) % 2 + (r * c) % 3) % 2 === 0, (r, c) => ((r + c) % 2 + (r * c) % 3) % 2 === 0];
+  const fmtBits = m => { let d = (0 << 3) | m, r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) & 1 ? 0x537 : 0); return (((d << 10) | (r & 0x3ff)) ^ 0x5412); };
+  const verBits = () => { let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) & 1 ? 0x1f25 : 0); return (ver << 12) | (r & 0xfff); };
+  function penalty(G){
+    let p = 0;
+    for (let t = 0; t < 2; t++) for (let i = 0; i < n; i++) { let run = 1; for (let j = 1; j < n; j++) { const a = t ? G[j][i] : G[i][j], b = t ? G[j - 1][i] : G[i][j - 1]; if (a === b) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
+    for (let i = 0; i < n - 1; i++) for (let j = 0; j < n - 1; j++) { const v = G[i][j]; if (v === G[i][j + 1] && v === G[i + 1][j] && v === G[i + 1][j + 1]) p += 3; }
+    const pat = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], pat2 = pat.slice().reverse();
+    for (let t = 0; t < 2; t++) for (let i = 0; i < n; i++) for (let j = 0; j <= n - 11; j++) { let a = true, b = true; for (let q = 0; q < 11; q++) { const v = t ? G[j + q][i] : G[i][j + q]; if (v !== pat[q]) a = false; if (v !== pat2[q]) b = false; } if (a) p += 40; if (b) p += 40; }
+    let dark = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) dark += G[i][j]; p += Math.floor(Math.abs(dark * 100 / (n * n) - 50) / 5) * 10;
+    return p;
+  }
+  let best = null, bp = 1e9;
+  for (let m = (fm == null ? 0 : fm); m < (fm == null ? 8 : fm + 1); m++) {
+    const G = M.map(r => r.slice());
+    data.forEach(d => { G[d[0]][d[1]] = d[2] ^ (MASK[m](d[0], d[1]) ? 1 : 0); });
+    const fb = fmtBits(m);
+    const sb = (col, row, i) => { G[row][col] = (fb >>> i) & 1; };
+    for (let i = 0; i <= 5; i++) sb(8, i, i);
+    sb(8, 7, 6); sb(8, 8, 7); sb(7, 8, 8);
+    for (let i = 9; i < 15; i++) sb(14 - i, 8, i);
+    for (let i = 0; i < 8; i++) sb(n - 1 - i, 8, i);
+    for (let i = 8; i < 15; i++) sb(8, n - 15 + i, i);
+    G[n - 8][8] = 1;
+    if (ver >= 7) { const vb = verBits(); for (let i = 0; i < 18; i++) { const b = (vb >>> i) & 1, r = Math.floor(i / 3), c = n - 11 + (i % 3); G[r][c] = b; G[c][r] = b; } }
+    const p = penalty(G); if (p < bp) { bp = p; best = G; }
+  }
+  return best;
+}
+function svg(text, px){
+  const G = build(text), n = G.length, q = 4, s = n + q * 2; let d = "";
+  for (let r = 0; r < n; r++) { let c = 0; while (c < n) { if (G[r][c]) { let e = c; while (e < n && G[r][e]) e++; d += "M" + (c + q) + " " + (r + q) + "h" + (e - c) + "v1h-" + (e - c) + "z"; c = e; } else c++; } }
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + s + " " + s + '" width="' + (px || 220) + '" height="' + (px || 220) + '" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+}
+root.QR77 = { matrix: build, svg: svg };
+if (typeof module !== "undefined" && module.exports) module.exports = root.QR77;
+})(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));
+
+</script>
+<script>
+(function(){
+"use strict";
+var $ = function(i){ return document.getElementById(i); };
+var BASE = location.origin + location.pathname.replace(/[^/]*$/, "");
+var CARDS = [
+  { id: "seller", pill: "ویژه‌ی فروشندگان", head: "اپ فروش را نصب کن", url: BASE + "install.html?for=seller", file: "tony8-qr-seller.png" },
+  { id: "guard", pill: "ویژه‌ی حراست", head: "ورود حراست", url: BASE + "install.html?for=guard", file: "tony8-qr-guard.png" },
+  { id: "all", pill: "اپ فروش", head: "شروع کار با Tony8", url: BASE + "install.html", file: "tony8-qr.png" }
+];
+var W = 1050, H = 1485, DARK = "#0B1A33";
+
+$("addr").textContent = BASE;
+if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname)) {
+  var w = $("warn"); w.classList.remove("hide");
+  w.textContent = "این آدرس فقط روی همین دستگاه کار می‌کند. صفحه را از آدرس اصلی سایت باز کن تا QR برای همه کار کند.";
+}
+function toast(t){ var e = $("toast"); e.textContent = t; e.classList.add("on"); setTimeout(function(){ e.classList.remove("on"); }, 2000); }
+
+function rr(c, x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function loadImg(src){ return new Promise(function(ok){ var i = new Image(); i.onload = function(){ ok(i); }; i.onerror = function(){ ok(null); }; i.src = src; }); }
+
+/* مربع‌های ساده و بدون گوشه‌ی گرد: در آزمون، این شکل در همه‌ی اندازه‌ها و تاری‌ها خوانده شد و شکل گرد نه */
+function drawQR(c, M, x0, y0, m){
+  var n = M.length;
+  c.fillStyle = DARK;
+  for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (M[r][k]) c.fillRect(x0 + k * m, y0 + r * m, m, m);
+}
+
+async function draw(card){
+  var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  var c = cv.getContext("2d");
+  c.direction = "rtl"; c.textBaseline = "alphabetic";
+  var g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#EAF2FB"); g.addColorStop(1, "#C6DBF0");
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.fillStyle = "#fff"; rr(c, 48, 48, W - 96, H - 96, 60); c.fill();
+  c.lineWidth = 3; c.strokeStyle = "#CFDFF0"; c.stroke();
+
+  var logo = await loadImg("icon-512.png?v=2");
+  if (logo) { c.save(); rr(c, W / 2 - 75, 104, 150, 150, 40); c.clip(); c.drawImage(logo, W / 2 - 75, 104, 150, 150); c.restore(); }
+
+  c.textAlign = "center";
+  c.fillStyle = "#223A5E"; c.font = "700 54px IRANSansX, Tahoma, sans-serif"; c.fillText("Tony8", W / 2, 336);
+
+  c.font = "700 30px IRANSansX, Tahoma, sans-serif";
+  var pw = c.measureText(card.pill).width + 90, pg = c.createLinearGradient(W / 2 - pw / 2, 0, W / 2 + pw / 2, 0);
+  pg.addColorStop(0, "#4F7FB3"); pg.addColorStop(1, "#2F4F7A");
+  c.fillStyle = pg; rr(c, W / 2 - pw / 2, 368, pw, 62, 31); c.fill();
+  c.fillStyle = "#fff"; c.fillText(card.pill, W / 2, 410);
+
+  c.fillStyle = "#223A5E"; c.font = "700 56px IRANSansX, Tahoma, sans-serif"; c.fillText(card.head, W / 2, 530);
+  c.fillStyle = "#3A5F8E"; c.font = "500 32px IRANSansX, Tahoma, sans-serif"; c.fillText("با دوربین گوشی اسکن کن", W / 2, 590);
+
+  var M = QR77.matrix(card.url), n = M.length, T = 600, tx = (W - T) / 2, ty = 634;
+  c.fillStyle = "#fff"; rr(c, tx, ty, T, T, 44); c.fill();
+  c.lineWidth = 4; c.strokeStyle = "#CFDFF0"; c.stroke();
+  var m = Math.floor((T - 40) / (n + 8)), tot = m * (n + 8);
+  drawQR(c, M, Math.floor(tx + (T - tot) / 2) + 4 * m, Math.floor(ty + (T - tot) / 2) + 4 * m, m);
+
+  var steps = ["QR را با دوربین گوشی اسکن کن", "«نصب اپ» یا «ورود با مرورگر» را بزن"];
+  steps.forEach(function(t, i){
+    var y = 1292 + i * 56, rx = W - 150;
+    c.fillStyle = "#2F4F7A"; c.beginPath(); c.arc(rx, y - 11, 21, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#fff"; c.textAlign = "center"; c.font = "700 26px IRANSansX, Tahoma, sans-serif"; c.fillText(i ? "۲" : "۱", rx, y - 1);
+    c.fillStyle = "#223A5E"; c.textAlign = "right"; c.font = "500 31px IRANSansX, Tahoma, sans-serif"; c.fillText(t, rx - 38, y);
+  });
+
+  c.textAlign = "center"; c.direction = "ltr"; c.fillStyle = "#3A5F8E"; c.font = "400 23px IRANSansX, Tahoma, sans-serif";
+  c.fillText(card.url.replace(/^https?:\/\//, ""), W / 2, 1414);
+  return cv;
+}
+
+function blobOf(cv){ return new Promise(function(ok){ cv.toBlob(ok, "image/png"); }); }
+async function save(card, cv){
+  var b = await blobOf(cv); if (!b) return toast("ساخت عکس انجام نشد");
+  var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = card.file; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000); toast("عکس ذخیره شد");
+}
+async function share(card, cv){
+  var b = await blobOf(cv); if (!b) return;
+  var f = new File([b], card.file, { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: "Tony8" }); } catch (e) {} }
+  else save(card, cv);
+}
+
+async function main(){
+  try { await Promise.all(["400", "500", "700"].map(function(w){ return document.fonts.load(w + " 30px IRANSansX"); })); } catch (e) {}
+  var host = $("cards");
+  for (var i = 0; i < CARDS.length; i++) {
+    var card = CARDS[i], cv;
+    try { cv = await draw(card); } catch (e) { host.insertAdjacentHTML("beforeend", '<div class="warn">ساخت کارت انجام نشد.</div>'); continue; }
+    var it = document.createElement("article"); it.className = "item";
+    var im = document.createElement("img"); im.className = "card"; im.alt = "کارت QR " + card.pill; im.src = cv.toDataURL("image/png");
+    var bt = document.createElement("div"); bt.className = "btns";
+    var b1 = document.createElement("button"); b1.type = "button"; b1.className = "btn"; b1.textContent = "ذخیره‌ی عکس";
+    var b2 = document.createElement("button"); b2.type = "button"; b2.className = "btn ghost"; b2.textContent = "ارسال";
+    (function(card, cv){ b1.onclick = function(){ save(card, cv); }; b2.onclick = function(){ share(card, cv); }; })(card, cv);
+    bt.appendChild(b1); bt.appendChild(b2);
+    var u = document.createElement("div"); u.className = "u"; u.textContent = card.url;
+    it.appendChild(im); it.appendChild(bt); it.appendChild(u); host.appendChild(it);
+  }
+  window.__cardsReady = true;
+}
+$("all").onclick = function(){ window.print(); };
+main();
+})();
+</script>
+</body>
+</html>

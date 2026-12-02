@@ -5709,9 +5709,12 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 94; window.APP_VER = APP_VER;
+const APP_VER = 95; window.APP_VER = APP_VER;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 95, date: "2026-12-02", items: [
+    { e: "📱", k: "new", t: "لینک و QR دعوت با صفحه\u200cی شروع", p: "کسی که QR یا لینک دعوت را باز می\u200cکند اول صفحه\u200cی شروع را می\u200cبیند و انتخاب می\u200cکند: نصب اپ یا ورود با مرورگر." }
+  ] },
   { v: 94, date: "2026-12-02", items: [
     { e: "🎨", k: "new", t: "صفحه شروع تازه", p: "حالا موقع باز شدن اپ یک صفحه‌ی شروع زیبا با لوگو و تم خود اپ دیده می‌شود." },
     { e: "⚡", k: "fix", t: "ورود حراست سریع‌تر", p: "سرور ورود حراست از قبل آماده می‌شود و موقع ورود پیام «در حال ورود» دیده می‌شود." },
@@ -9219,7 +9222,7 @@ const ERR = e => { const s = String((e && (e.gcode || e.message)) || e || ""); f
 let tt7 = 0;
 const toast = t => { let e = $$("hz-toast"); if (!e) { e = document.createElement("div"); e.id = "hz-toast"; e.className = "hz-toast"; e.setAttribute("role", "status"); document.body.appendChild(e); } e.textContent = t; e.classList.add("on"); clearTimeout(tt7); tt7 = setTimeout(() => e.classList.remove("on"), 2600); };
 const base = () => location.origin + location.pathname.replace(/[^/]*$/, "");
-const linkOf = (kind, tok) => base() + "#" + (kind === "guard" ? "guard" : "join") + "=" + tok;
+const linkOf = (kind, tok) => base() + "install.html#" + (kind === "guard" ? "guard" : "join") + "=" + tok;
 const left = t => { const m = Math.floor((new Date(t) - Date.now()) / 60000); if (m <= 0) return "تمام شده"; if (m < 60) return fa(m) + " دقیقه"; if (m < 2880) return fa(Math.floor(m / 60)) + " ساعت"; return fa(Math.floor(m / 1440)) + " روز"; };
 const orgOf = O => ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).find(m => m.organization_id === O) || {};
 const copy = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok || "کپی شد"); } catch (e) { try { prompt("این متن را کپی کن:", t); } catch (x) {} } };
@@ -9232,7 +9235,7 @@ const DEF = { seller: [168, 20], guard: [24, 3] };
 function msgOf(kind, O, tok, until){
   const nm = orgOf(O).organization_name || "سازمان", lk = linkOf(kind, tok);
   return kind === "guard" ? "حراست «" + nm + "»: این لینک را باز کن و اسمت را بفرست تا مدیر تأییدت کند.\n" + lk + "\n(تا " + left(until) + " دیگر معتبر است)"
-    : "به «" + nm + "» در اپ فروش بپیوند: این لینک را باز کن، وارد شو یا ثبت‌نام کن؛ بعد مدیر تأییدت می‌کند.\n" + lk + "\n(تا " + left(until) + " دیگر معتبر است)";
+    : "به «" + nm + "» در اپ فروش بپیوند: این لینک را باز کن، اپ را نصب کن (یا با مرورگر ادامه بده)، بعد وارد شو یا ثبت‌نام کن؛ مدیر تأییدت می‌کند.\n" + lk + "\n(تا " + left(until) + " دیگر معتبر است)";
 }
 function panel(el, kind, inv){
   const O = el.dataset.org, T = kind === "guard" ? "حراست" : "فروشنده";

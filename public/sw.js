@@ -2,7 +2,7 @@
    - صفحه‌ی اصلی: اول شبکه، ولی اگر تا ۳ ثانیه جواب نیامد، نسخه‌ی ذخیره‌شده فوری باز می‌شود (و در پس‌زمینه تازه می‌شود)
    - فونت، عکس، آیکون و کتابخانه: اول حافظه (فوری)، و در پس‌زمینه تازه می‌شوند
    - Supabase و CDN هرگز دست نمی‌خورند */
-const V = "sales-v93";
+const V = "sales-v94";
 const V_CDN = "sales-cdn-v1";
 const CORE = ["./", "icon-192.png", "icon-512.png", "manifest-1.webmanifest", "supabase.min.js", "iransansx-400.woff", "iransansx-500.woff", "iransansx-600.woff", "iransansx-700.woff"];
 const STATIC = /\.(?:png|webp|woff2?|js|webmanifest|svg|ico)$/i;
@@ -49,7 +49,7 @@ function staticFast(e){
   const r = e.request;
   const net = fetch(r).then(res => toCache(r, res));
   e.waitUntil(net.catch(() => {}));
-  return caches.match(r).then(m => m || net.catch(() => Response.error()));
+  return caches.match(r).then(m => m || net.catch(() => fetch(r.url, { cache: "reload" })).catch(() => Response.error()));
 }
 
 self.addEventListener("fetch", e => {

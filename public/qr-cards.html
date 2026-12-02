@@ -175,11 +175,11 @@ var W = 1080, H = 1760;
 var INK = "#223A5E", MUTE = "#3A5F8E", BLUE = "#355982", BLUE2 = "#6E9ECC", LINE = "#CFDFF0";
 
 var ROLES = [
-  { key: "manager", name: "مدیریت", pill: "ویژه‌ی مدیریت", icon: ["M4 20V10M10 20V4M16 20v-7M22 20H2"],
+  { key: "manager", name: "مدیریت", card: "کارت ورود مدیریت", pill: "ویژه‌ی مدیریت", icon: ["M4 20V10M10 20V4M16 20v-7M22 20H2"],
     sub: "گزارش فروش، تیم و تأییدها را از گوشی دنبال کن", step3: "ورود با حساب مدیریت" },
-  { key: "seller", name: "فروشندگان", pill: "ویژه‌ی فروشندگان", icon: ["M6 8h12l-1 11H7z", "M9 8a3 3 0 016 0"],
+  { key: "seller", name: "فروشندگان", card: "کارت ورود فروشندگان", pill: "ویژه‌ی فروشندگان", icon: ["M6 8h12l-1 11H7z", "M9 8a3 3 0 016 0"],
     sub: "ثبت فروش، هدف روزانه و فاکتورهایت همیشه همراهت", step3: "ثبت‌نام یا ورود" },
-  { key: "guard", name: "حراست", pill: "ویژه‌ی حراست", icon: ["M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z", "M9 12l2.2 2.2L15.5 10"],
+  { key: "guard", name: "حراست", card: "کارت ورود حراست", pill: "ویژه‌ی حراست", icon: ["M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z", "M9 12l2.2 2.2L15.5 10"],
     sub: "ثبت ورود و خروج خریداران، سریع و ساده", step3: "تب حراست؛ کد سازمان و کد شخصی" }
 ];
 
@@ -244,7 +244,7 @@ function drawCard(cv, role, link){
   c.save(); c.shadowColor = "rgba(34,58,94,.34)"; c.shadowBlur = 36; c.shadowOffsetY = 16; c.fillStyle = "#000"; rr(c, lx, ly, ls, ls, ls * .27); c.fill(); c.restore();
   c.save(); rr(c, lx, ly, ls, ls, ls * .27); c.clip(); c.drawImage(iconImg, lx, ly, ls, ls); c.restore();
   c.fillStyle = INK; font(c, 700, 64); c.fillText("Tony8", W / 2, 292);
-  c.fillStyle = MUTE; font(c, 400, 30); c.fillText("دستیار فروش و مدیریت تیم فروش", W / 2, 340);
+  c.fillStyle = MUTE; font(c, 600, 40); c.fillText(role.card, W / 2, 342);
 
   /* برچسب نقش */
   font(c, 700, 34); var tw = c.measureText(role.pill).width, pw = tw + 110, ph = 72, px = (W - pw) / 2, py = 380;

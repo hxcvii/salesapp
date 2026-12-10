@@ -17,20 +17,63 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout working branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: chore/sync-v103-source
           fetch-depth: 0
 
-      - name: Extract package and replace source directory only
+      - name: Safely validate and extract source archive
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p /tmp/tony8-v103
-          unzip -q Tony8-v103-FINAL.zip -d /tmp/tony8-v103
+          python3 - <<'PY'
+          import json, pathlib, shutil, stat, zipfile
+
+          archive = pathlib.Path("Tony8-v103-FINAL.zip")
+          target = pathlib.Path("/tmp/tony8-v103")
+          expected_root = "Tony8-v103-FINAL/"
+          if not archive.is_file():
+              raise SystemExit("Required archive is missing")
+          if target.exists():
+              shutil.rmtree(target)
+          target.mkdir(parents=True)
+
+          with zipfile.ZipFile(archive) as z:
+              names = z.namelist()
+              if not names:
+                  raise SystemExit("Archive is empty")
+              for info in z.infolist():
+                  name = info.filename
+                  p = pathlib.PurePosixPath(name)
+                  mode = info.external_attr >> 16
+                  if p.is_absolute() or ".." in p.parts or name.startswith("/"):
+                      raise SystemExit("Unsafe archive path: " + name)
+                  if stat.S_ISLNK(mode):
+                      raise SystemExit("Symlinks are not allowed in archive")
+                  if not name.startswith(expected_root):
+                      raise SystemExit("Unexpected archive root: " + name)
+              z.extractall(target)
+
+          package = target / "Tony8-v103-FINAL"
+          src = package / "src"
+          manifest_path = src / "manifest.json"
+          public_index = package / "public" / "index.html"
+          if not manifest_path.is_file() or not public_index.is_file():
+              raise SystemExit("Archive is missing required v103 files")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          if not isinstance(manifest, list) or len(manifest) < 100:
+              raise SystemExit("Unexpected or incomplete source manifest")
+          for item in manifest:
+              rel = pathlib.PurePosixPath(item["file"])
+              if rel.is_absolute() or ".." in rel.parts:
+                  raise SystemExit("Unsafe manifest path: " + str(rel))
+              if not (src / pathlib.Path(*rel.parts)).is_file():
+                  raise SystemExit("Manifest source file missing: " + str(rel))
+          print("Validated source manifest entries:", len(manifest))
+          PY
           PACKAGE=/tmp/tony8-v103/Tony8-v103-FINAL
-          test -f "$PACKAGE/src/manifest.json"
-          test -f "$PACKAGE/public/index.html"
+          rm -rf src
+          mkdir -p src
           cp -a "$PACKAGE/src/." src/
 
       - name: Verify source against preserved v103 output
@@ -42,7 +85,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/
+          git add -- src/
           if git diff --cached --quiet; then
             echo "Source already matches archive."
             exit 0

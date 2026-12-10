@@ -1,0 +1,51 @@
+name: Sync Tony8 v103 source from archive
+
+on:
+  push:
+    branches:
+      - chore/sync-v103-source
+    paths:
+      - ".github/workflows/sync-v103-source.yml"
+      - "Tony8-v103-FINAL.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  sync-source:
+    if: ${{ !contains(github.event.head_commit.message, 'sync v103 source from archive') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+        with:
+          ref: chore/sync-v103-source
+          fetch-depth: 0
+
+      - name: Extract package and replace source directory only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/tony8-v103
+          unzip -q Tony8-v103-FINAL.zip -d /tmp/tony8-v103
+          PACKAGE=/tmp/tony8-v103/Tony8-v103-FINAL
+          test -f "$PACKAGE/src/manifest.json"
+          test -f "$PACKAGE/public/index.html"
+          cp -a "$PACKAGE/src/." src/
+
+      - name: Verify source against preserved v103 output
+        run: node build.js --check public/index.html
+
+      - name: Commit source changes on working branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/
+          if git diff --cached --quiet; then
+            echo "Source already matches archive."
+            exit 0
+          fi
+          git commit -m "chore: sync v103 source from archive"
+          git push origin HEAD:chore/sync-v103-source

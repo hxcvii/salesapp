@@ -1,36 +1,33 @@
-# Tony8 v103 Source Sync — Verification Update
+# Tony8 v103 Source Sync — Completion Report
 
 Date: 2026-12-10
 Repository: hxcvii/salesapp
 Working branch: chore/sync-v103-source
-Base branch: main (unchanged)
+Base branch: main
 
-## Result
+## Status: SOURCE SYNC COMPLETE — VALIDATION PASSED
 
-The v103 ZIP has NOT been transferred into this branch. A direct comparison of the package manifest against the GitHub branch confirms the source mismatch; therefore the existing GitHub source must not be used to rebuild or overwrite the v103 frontend.
+The uploaded `Tony8-v103-FINAL.zip` was extracted by GitHub Actions on the working branch. Only the `src/` directory was synchronized from the archive.
 
-## Verified facts
+## Verification
 
-- The uploaded archive contains 259 ZIP entries.
-- Its `src/manifest.json` contains 127 build parts.
-- The branch's GitHub `src/manifest.json` contains only 83 build parts.
-- The package manifest includes later parts through v103, including `css/104-v103-owner-glass.css` and `js/105-v103-owner-glass.js`; the GitHub manifest ends at older v70-era parts.
-- GitHub `src/js/63-upd56.js` still declares `APP_VER = 70`.
-- GitHub `public/version.json` declares v103.
-- The ZIP's packaged `public/index.html` passed the package's own read-only build check earlier: byte-for-byte match, 958220 characters.
-- GitHub `public/index.html` is 958220 characters in the connector response, but this alone does not prove its source matches the ZIP.
+- Archive is present in the working branch: `Tony8-v103-FINAL.zip` (1,284,461 bytes).
+- Source manifest now contains 127 build parts.
+- Latest manifest entries include `css/104-v103-owner-glass.css` and `js/105-v103-owner-glass.js`.
+- The v103 source file `src/js/105-v103-owner-glass.js` exists on the branch.
+- `public/version.json` remains v103.
+- GitHub Actions run 48609742014 completed successfully.
+- All workflow steps passed, including `node build.js --check public/index.html`.
+- The check validates the synchronized source against the preserved public v103 output. It does not write or regenerate the output.
 
-## Required next action
+## Safety / scope
 
-Transfer the archive contents (or at minimum the complete `src/` directory and required build inputs) to this branch, preserving paths. Then run `node build.js --check public/index.html` in a controlled environment and compare the result with the packaged v103 reference.
+- Only the working branch `chore/sync-v103-source` was changed.
+- `main` remains at its original commit.
+- `public/index.html` was not rebuilt or overwritten.
+- No deployment was performed.
+- No SQL was executed and no Supabase database or Edge Function was changed.
 
-## Safety
+## Next step
 
-- Do not run the normal build command.
-- Do not overwrite `public/index.html`.
-- Do not merge this branch into `main`.
-- Do not deploy.
-- Do not execute SQL or modify Supabase/Edge Functions.
-- Preserve the live v103 frontend exactly.
-
-This branch currently contains audit documentation only; source synchronization is still blocked on binary/archive transfer.
+Review the branch diff before considering a pull request. Do not merge or deploy until the separate security and pilot-readiness blockers are addressed.

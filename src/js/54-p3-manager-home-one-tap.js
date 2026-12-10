@@ -44,7 +44,7 @@ async function gather(){
         const { data, error } = await sb.from("commission_payments").select("id,amount_minor,currency_code").eq("workspace_type", "organization").eq("organization_id", O).neq("payment_status", "paid").lt("created_at", d3).limit(50);
         if (error) throw error; if (data && data.length) items.push({ k: "stale", o: O, org: nm, id: "stale", title: fa(data.length) + " پرداخت بیش از ۳ روز تأییدنشده", amt: "", meta: "گیرنده‌ها هنوز «دریافت شد» را نزده‌اند؛ یادآوری کنید." });
       }));
-      if (mgr) t.push(safe(async () => { const d = await rpc("org_live_dashboard", { p_org: O }); live.push({ org: nm, t: +d.t_total || 0, ys: +d.y_sofar || 0, n: +d.t_count || 0 }); }));
+      if (mgr) t.push(safe(async () => { const d = await rpc("org_live_dashboard", { p_org: O }); live.push({ o: O, org: nm, t: +d.t_total || 0, ys: +d.y_sofar || 0, n: +d.t_count || 0 }); }));
       await Promise.all(t);
     }));
     items.sort((a, b) => (PR[a.k] || 9) - (PR[b.k] || 9));
@@ -75,7 +75,7 @@ function todayHtml(){
   const hr = new Date().getHours();
   return '<div class="glass p3-card"><div class="p3-hd"><b>امروز چه شد</b><button type="button" class="mini" data-p3="go">جزئیات زنده</button></div>' + st.live.map(x => {
     const p = x.ys > 0 ? Math.round((x.t - x.ys) * 100 / x.ys) : null;
-    return '<div class="p3-live">' + (st.live.length > 1 ? '<small>' + E(x.org) + '</small>' : "") + '<b>' + R(x.t) + '</b><div class="p3-row"><span>' + fa(x.n) + ' فروش</span>' +
+    return '<div class="p3-live">' + (st.live.length > 1 ? '<small>' + E(x.org) + '</small>' : "") + '<small data-a89-man="' + E(x.o) + '" style="display:' + (window.ACC89 && ACC89.has(x.o) ? "block" : "none") + '">ثبت دستی فروشنده‌ها در اپ</small>' + '<b>' + R(x.t) + '</b><div class="p3-row"><span>' + fa(x.n) + ' فروش</span>' +
       (p == null ? "" : '<span class="p3-chip ' + (p >= 0 ? "up" : "dn") + '">' + (p >= 0 ? "▲ " : "▼ ") + fa(Math.abs(p)) + '٪ نسبت به دیروز تا همین ساعت</span>') + '</div>' +
       (x.ys > 0 && hr >= 12 && x.t < x.ys * 0.7 ? '<div class="p3-warn">⚠️ فروش امروز تا همین ساعت ' + fa(100 - Math.round(x.t * 100 / x.ys)) + '٪ کمتر از دیروز است.</div>' : "") + '</div>';
   }).join("") + '</div>';

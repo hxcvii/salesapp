@@ -1,0 +1,21 @@
+/* ===== v78: راهنمای کوتاه + کارت سلامت ===== */
+#g78-fab{position:fixed;inset-inline-start:12px;bottom:96px;z-index:10040;width:38px;height:38px;border-radius:50%;border:1px solid var(--line,#cfdff0);background:var(--glass,#fff);color:var(--ink,#223A5E);font:inherit;font-weight:700;font-size:1.05rem;box-shadow:0 6px 16px rgba(34,58,94,.22);cursor:pointer}
+#g78-fab.hide{display:none}#g78-fab.pulse{background:var(--blue,#355982);color:#fff;animation:g78p 1.8s ease-in-out infinite}
+@keyframes g78p{0%,100%{box-shadow:0 0 0 0 rgba(53,89,130,.5)}50%{box-shadow:0 0 0 10px rgba(53,89,130,0)}}
+@media (prefers-reduced-motion:reduce){#g78-fab.pulse{animation:none}}
+#g78{position:fixed;inset:0;z-index:10050;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,20,35,.5)}
+.g78-m{width:100%;max-width:460px;max-height:86vh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:18px 16px max(18px,env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--bg,#f4f7fb);color:var(--ink,#223A5E)}
+html[data-theme=dark] .g78-m{background:#0d1522;color:#e8eef8}
+.g78-h{display:flex;justify-content:space-between;align-items:center}.g78-h b{font-size:1.05rem}.g78-x{border:0;background:none;color:inherit;font-size:1.1rem;cursor:pointer;padding:6px}
+.g78-tabs{display:flex;gap:6px}.g78-tabs button{flex:1;min-height:38px;border-radius:99px;border:1px solid var(--line,#cfdff0);background:none;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+.g78-tabs button.on{background:var(--blue,#355982);color:#fff;border-color:transparent}
+.g78-m ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.g78-m li{display:flex;gap:10px;padding:10px 12px;border-radius:16px;border:1px solid var(--line,#cfdff0)}
+.g78-n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:var(--glass,#fff);border:1px solid var(--line,#cfdff0)}
+.g78-m li b{display:block;font-size:.9rem}.g78-m li small{display:block;font-size:.8rem;opacity:.8;line-height:1.8}
+/* کارت سلامت مالک */
+.hl-chips{display:flex;flex-wrap:wrap;gap:6px}.hl-c{padding:5px 12px;border-radius:99px;background:var(--drv-soft,rgba(0,0,0,.05));font-size:.8rem}.hl-c.bad{background:rgba(239,68,68,.15);color:#b91c1c}.hl-c.warn{background:rgba(245,158,11,.18);color:#92400e}.hl-c.ok{background:rgba(22,163,74,.15);color:#166534}
+html[data-theme=dark] .hl-c.bad{color:#fca5a5}html[data-theme=dark] .hl-c.warn{color:#fcd34d}html[data-theme=dark] .hl-c.ok{color:#86efac}
+.hl-w{display:flex;flex-direction:column;gap:4px;font-size:.84rem;margin:6px 0}.hl-w div::before{content:"⚠";margin-inline-end:6px}
+.hl-t{display:flex;flex-direction:column}.hl-r{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.82rem}.hl-r:last-child{border-bottom:0}.hl-r small{opacity:.7}
+.hl-e{font-size:.78rem;direction:ltr;text-align:left;word-break:break-word}

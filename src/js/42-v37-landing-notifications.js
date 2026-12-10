@@ -70,6 +70,7 @@ async function pushReg(){
   if (w && !r.active) await new Promise(ok => { const f = () => { if (w.state === "activated") { w.removeEventListener("statechange", f); ok(); } }; w.addEventListener("statechange", f); f(); });
   return r;
 }
+window.NT_PUSH = { ok: pushOK, on: pushOn, has: async () => { try { const r = await navigator.serviceWorker.getRegistration(PUSH_SCOPE); return !!(r && await r.pushManager.getSubscription()); } catch (e) { return false; } } };
 async function ntPermShow(){
   let sh = "Notification" in window && Notification.permission === "default";
   if (pushOK()) { try { const r = await navigator.serviceWorker.getRegistration(PUSH_SCOPE); sh = !(r && await r.pushManager.getSubscription()); } catch (e) {} }

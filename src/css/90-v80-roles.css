@@ -1,0 +1,24 @@
+/* ===== v80/v82: تب‌های مدیر + منوی گزارش‌ها + صفحه‌ی ساده‌تر برای فروشنده ===== */
+.tb80{display:flex;gap:6px;margin:10px 0 6px;padding:4px;border-radius:99px;background:var(--drv-soft,rgba(0,0,0,.05))}
+.tb80 button{flex:1;min-height:38px;border:0;border-radius:99px;background:none;color:inherit;font:inherit;font-size:.84rem;cursor:pointer}
+.tb80 button.on{background:var(--blue,#355982);color:#fff;font-weight:700}
+.tb80x{display:flex;gap:6px;margin:0 0 8px}.tb80x button{flex:1;min-height:34px;border-radius:99px;border:1px solid var(--line,#cfdff0);background:none;color:inherit;font:inherit;font-size:.8rem;cursor:pointer}.tb80x button.on{border-color:var(--blue,#355982);font-weight:700}
+.tb80.hide,.tb80x.hide,.tb80 button.hide,.tb80x button.hide{display:none}
+.org-card.tabs80 details[data-g]{display:none}
+.org-card.tabs80[data-tab="today"] details[data-g="today"],.org-card.tabs80[data-tab="team"] details[data-g="team"],.org-card.tabs80[data-tab="set"] details[data-g="set"]{display:block}
+.org-card.tabs80[data-tab="rep"] details[data-g="rep"].on82{display:block}
+details.h82{display:none!important}
+.rm82{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
+.org-card:not([data-tab="rep"]) .rm82{display:none}
+.ri82{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:10px 14px;border-radius:16px;border:1px solid var(--line,#cfdff0);background:none;color:inherit;font:inherit;font-size:.88rem;text-align:start;cursor:pointer}.ri82 i{font-style:normal;opacity:.5}
+.rb82{align-self:flex-start;min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line,#cfdff0);background:none;color:inherit;font:inherit;font-size:.8rem;cursor:pointer}
+/* فروشنده: میان‌بُر «سازمان» لازم نیست (کار مدیر است) */
+html.role-seller.ui-simple #p-home .qa button[onclick*="n-org"],html.role-seller.ui-simple #p-home button[onclick*="n-org"]{display:none}
+.sc82{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.org-card:not([data-tab="today"]).tabs80 .sc82{display:none}
+.sc82-c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:16px;border:1px solid var(--line,#cfdff0);background:none;color:inherit;font:inherit;cursor:pointer}
+.sc82-c span{font-size:1.1rem}.sc82-c b{font-size:1.05rem}.sc82-c small{font-size:.68rem;opacity:.8}
+.sc82-c.warn{background:rgba(245,158,11,.14)}.sc82-c.bad{background:rgba(239,68,68,.13)}.sc82-c.ok{background:rgba(22,163,74,.12)}
+.en82{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding:10px;border-radius:16px;border:1px dashed var(--line,#cfdff0)}.en82 small{font-size:.76rem;opacity:.75}
+.org-card.tabs80:not([data-tab="set"]) .en82{display:none}
+.pl93{width:100%;min-height:44px;margin:8px 0;padding:0 10px;border-radius:14px;border:1px solid var(--line,#cfdff0);background:var(--glass,#fff);color:inherit;font:inherit}

@@ -390,6 +390,11 @@
     "close": "</style>"
   },
   {
+    "file": "css/81-v71-drivers.css",
+    "open": "\n<style id=\"v71-css\">\n",
+    "close": "</style>"
+  },
+  {
     "file": "html/70-markup.html",
     "open": null,
     "close": null
@@ -412,6 +417,221 @@
   {
     "file": "js/79-v69-fixes-exchange.js",
     "open": "\n<script id=\"v69-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "js/81-v71-drivers.js",
+    "open": "\n<script id=\"v71-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "css/82-v72-subscription.css",
+    "open": "\n<style id=\"v72-css\">\n",
+    "close": "</style>"
+  },
+  {
+    "file": "css/83-v72-install.css",
+    "open": "\n<style id=\"v72i-css\">\n",
+    "close": "</style>"
+  },
+  {
+    "file": "css/84-v75-simple.css",
+    "open": "\n<style id=\"v75-css\">\n",
+    "close": "</style>"
+  },
+  {
+    "file": "css/85-v76-quickstart.css",
+    "open": "\n<style id=\"v76-css\">\n",
+    "close": "</style>"
+  },
+  {
+    "file": "js/82-v72-subscription.js",
+    "open": "\n<script id=\"v72-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "js/83-v72-install.js",
+    "open": "\n<script id=\"v72i-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "js/84-v75-simple-mode.js",
+    "open": "\n<script id=\"v75-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "js/85-v76-quickstart.js",
+    "open": "\n<script id=\"v76-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "css/87-v77-invites.css",
+    "open": "\n<style id=\"v77-css\">\n",
+    "close": "</style>"
+  },
+  {
+    "file": "js/86-v77-qr.js",
+    "open": "\n<script id=\"v77q-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "js/87-v77-invites.js",
+    "open": "\n<script id=\"v77-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "css/88-v78-guide.css",
+    "open": "\n<style id=\"v78-css\">\n",
+    "close": "</style>"
+  },
+  {
+    "file": "js/88-v78-guide.js",
+    "open": "\n<script id=\"v78-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "css/89-v79-ops.css",
+    "open": "\n<style id=\"v79-css\">\n",
+    "close": "</style>"
+  },
+  {
+    "file": "js/89-v79-ops.js",
+    "open": "\n<script id=\"v79-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "css/90-v80-roles.css",
+    "open": "\n<style id=\"v80-css\">\n",
+    "close": "</style>"
+  },
+  {
+    "file": "js/90-v80-roles.js",
+    "open": "\n<script id=\"v80-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "css/91-v81-calendar.css",
+    "open": "\n<style id=\"v81-css\">\n",
+    "close": "</style>"
+  },
+  {
+    "file": "js/91-v81-calendar.js",
+    "open": "\n<script id=\"v81-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "js/92-v82-desk.js",
+    "open": "\n<script id=\"v82-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "js/93-v83-policy.js",
+    "open": "\n<script id=\"v83-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "css/94-v84-features.css",
+    "open": "\n<style id=\"v84-css\">",
+    "close": "</style>"
+  },
+  {
+    "file": "js/94-v84-features.js",
+    "open": "\n<script id=\"v84-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "css/95-v86-fixes.css",
+    "open": "\n<style id=\"v86-css\">",
+    "close": "</style>"
+  },
+  {
+    "file": "js/95-v86-fixes.js",
+    "open": "\n<script id=\"v86-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "css/96-v87-accounting.css",
+    "open": "\n<style id=\"v87-css\">",
+    "close": "</style>"
+  },
+  {
+    "file": "js/96-v87-accounting.js",
+    "open": "\n<script id=\"v87-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "css/97-v89-accuracy-card.css",
+    "open": "\n<style id=\"v89-css\">",
+    "close": "</style>"
+  },
+  {
+    "file": "js/97-v89-accuracy-card.js",
+    "open": "\n<script id=\"v89-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "css/98-v90-search.css",
+    "open": "\n<style id=\"v90-css\">",
+    "close": "</style>"
+  },
+  {
+    "file": "js/98-v90-search.js",
+    "open": "\n<script id=\"v90-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "css/99-v91-tasks.css",
+    "open": "\n<style id=\"v91-css\">",
+    "close": "</style>"
+  },
+  {
+    "file": "js/99-v91-tasks.js",
+    "open": "\n<script id=\"v91-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "css/100-v92-assistant.css",
+    "open": "\n<style id=\"v92-css\">",
+    "close": "</style>"
+  },
+  {
+    "file": "js/100-v92-assistant.js",
+    "open": "\n<script id=\"v92-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "css/101-v93-profile-photo.css",
+    "open": "\n<style id=\"v93-css\">",
+    "close": "</style>"
+  },
+  {
+    "file": "js/101-v93-profile-photo.js",
+    "open": "\n<script id=\"v93-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "css/102-v98-owner-only.css",
+    "open": "\n<style id=\"v98-css\">",
+    "close": "</style>"
+  },
+  {
+    "file": "js/102-v98-owner-only.js",
+    "open": "\n<script id=\"v98-js\">",
+    "close": "</script>"
+  },
+  {
+    "file": "css/103-v100-owner-home.css",
+    "open": "\n<style id=\"v100-css\">",
+    "close": "</style>"
+  },
+  {
+    "file": "css/104-v103-owner-glass.css",
+    "open": "\n<style id=\"v103-css\">",
+    "close": "</style>"
+  },
+  {
+    "file": "js/105-v103-owner-glass.js",
+    "open": "\n<script id=\"v103-js\">",
     "close": "</script>"
   }
 ]

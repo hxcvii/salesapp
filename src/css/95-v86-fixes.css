@@ -1,0 +1,12 @@
+/* ===== v86: متن فروش در فهرست دیده شود + تنظیم هدف ساده‌تر ===== */
+.row.glass{flex-wrap:wrap}
+.row.glass .mid{flex:1 1 140px;min-width:140px}
+.row.glass .mid span{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.7}
+.row.glass .row-actions{flex:1 1 100%;justify-content:flex-start;flex-wrap:wrap;padding-top:4px}
+.tg-eq{flex:1 1 100%;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.18);font-size:.82rem;line-height:1.9}
+.tg-eq b{display:block;font-size:.98rem}
+.tg-eq .w{display:block;opacity:.9}
+.tg-eq .warn{display:block;margin-top:4px;color:#FFE1A8;font-weight:700}
+.tg-eq.hide{display:none}
+#tg-txt.tg-cta{display:inline-block;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.22);font-weight:700;cursor:pointer}
+html[data-theme=dark] .tg-eq{background:rgba(255,255,255,.08)}

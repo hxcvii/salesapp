@@ -1,0 +1,55 @@
+/* ===== v91: کارها (+ پیام کوتاه مشترک صفحه‌های تازه). رنگ‌ها از متغیرهای اپ؛ تم روشن پیش‌فرض ===== */
+#xp-toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9500;width:min(400px,calc(100% - 32px));padding:11px 16px;border-radius:18px;background:var(--blue);color:#fff;font-size:.85rem;text-align:center;box-shadow:var(--shadow);display:none}
+#xp-toast.on{display:block}
+.xp-h{display:flex;align-items:center;gap:10px;margin:6px 0 4px}
+.xp-h h2{flex:1;margin:0;font-size:1.25rem}
+.xp-back{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;color:var(--blue);font:inherit;cursor:pointer;border:0}
+.tk91-prog{margin-top:8px}
+.tk91-bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}
+.tk91-bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--blue2),var(--blue));transition:width .25s}
+.tk91-addb{width:100%;margin-top:14px;padding:13px;border-radius:20px;color:#fff;font:inherit;font-weight:700;cursor:pointer;border:0;background:linear-gradient(135deg,var(--blue2),var(--blue));box-shadow:0 8px 16px rgba(53,89,130,.25)}
+.tk91-form{margin-top:12px;padding:14px;display:none}
+.tk91-form.on{display:block}
+.tk91-form input[type=text],.tk91-form select{width:100%;border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px;font:inherit;color:var(--ink);margin-top:8px}
+.tk91-form label{display:block;font-size:.8rem;color:var(--mute);margin-top:12px}
+.tk91-ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tk91-ch button,.tk91-flt button{padding:7px 15px;border-radius:99px;font:inherit;font-size:.82rem;color:var(--mute);cursor:pointer;border:0;background:#fff;box-shadow:var(--shadow)}
+.tk91-ch button.on,.tk91-flt button.on{color:#fff;background:linear-gradient(135deg,var(--blue2),var(--blue))}
+.tk91-go{width:100%;margin-top:14px;padding:12px;border-radius:16px;color:#fff;font:inherit;font-weight:700;cursor:pointer;border:0;background:linear-gradient(135deg,var(--blue2),var(--blue))}
+.tk91-go:disabled{opacity:.6}
+.tk91-flt{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 0;padding:2px 16px 6px;scrollbar-width:none}
+.tk91-flt button{flex:none}
+#tk91-list{margin-top:10px;padding:6px 16px}
+.tk91-r{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.tk91-r:first-child{border-top:0}
+.tk91-ck{width:28px;height:28px;border-radius:10px;border:2px solid var(--blue2);display:grid;place-items:center;flex:none;margin-top:1px;color:#fff;background:none;cursor:pointer;padding:0}
+.tk91-ck svg{opacity:0}
+.tk91-r.done .tk91-ck{background:linear-gradient(135deg,var(--blue2),var(--blue));border-color:transparent}
+.tk91-r.done .tk91-ck svg{opacity:1}
+.tk91-t{flex:1;min-width:0;font-size:.92rem;font-weight:600;overflow-wrap:anywhere}
+.tk91-r.done .tk91-t{text-decoration:line-through;color:var(--mute);font-weight:400}
+.tk91-m{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-weight:400}
+.tk91-p{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.76rem;white-space:nowrap;background:#E6EFF9;color:var(--blue)}
+.tk91-p.w{background:#fff4dc;color:#8a5a00}
+.tk91-p.ok{background:#eafaf0;color:#1d6b35}
+.tk91-p.bad{background:#fdecec;color:#b42318}
+.tk91-del{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--mute);background:none;cursor:pointer;border:0;padding:0}
+.tk91-empty{padding:22px 8px;text-align:center;color:var(--mute);font-size:.88rem}
+.tk91-auto{margin-top:12px;padding:12px 14px}
+.tk91-auto b{font-size:.86rem}
+.tk91-auto button{display:flex;gap:8px;width:100%;text-align:start;padding:7px 0;font:inherit;font-size:.84rem;color:var(--ink);background:none;border:0;cursor:pointer}
+.tk91-orgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tk91-orgs button{padding:6px 14px;border-radius:99px;font:inherit;font-size:.8rem;color:var(--mute);background:#fff;box-shadow:var(--shadow);cursor:pointer;border:0}
+.tk91-orgs button.on{color:#fff;background:linear-gradient(135deg,var(--blue2),var(--blue))}
+#tk91-home{margin-bottom:14px;padding:14px 16px}
+#tk91-home .sec{display:flex;justify-content:space-between;align-items:center}
+#tk91-home .sec b{font-size:.95rem}
+#tk91-home .sec button{font:inherit;font-size:.8rem;color:var(--blue2);background:none;border:0;cursor:pointer}
+html[data-theme=dark] .tk91-form input[type=text],html[data-theme=dark] .tk91-form select{background:#121C32;border-color:#2B3C5C;color:#E6EDF7}
+html[data-theme=dark] .tk91-ch button,html[data-theme=dark] .tk91-flt button,html[data-theme=dark] .tk91-orgs button{background:#1F3453;color:#A9C8EE}
+html[data-theme=dark] .tk91-ch button.on,html[data-theme=dark] .tk91-flt button.on,html[data-theme=dark] .tk91-orgs button.on{color:#fff;background:linear-gradient(135deg,#5F8FC4,#355982)}
+html[data-theme=dark] .tk91-p{background:#1F3453;color:#8FB8E8}
+html[data-theme=dark] .tk91-p.w{background:#3A2D10;color:#F0C26B}
+html[data-theme=dark] .tk91-p.ok{background:#17351F;color:#7FDB9C}
+html[data-theme=dark] .tk91-p.bad{background:#3b1717;color:#ffb4ab}
+html[data-theme=dark] .xp-back{color:#A9C8EE}

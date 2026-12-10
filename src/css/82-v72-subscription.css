@@ -1,0 +1,22 @@
+/* ===== v72: اشتراک — از کلاس‌ها و متغیرهای .drv-* بازاستفاده می‌کند ===== */
+.sub-bn{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:20px;border:1px solid var(--line);background:var(--drv-soft)}
+.sub-bn span{font-size:.8rem;opacity:.85}
+.sub-bn.ok b{color:var(--drv-ok)}.sub-bn.warn b{color:var(--drv-warn)}.sub-bn.bad b{color:var(--drv-bad)}
+.sub-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.sub-bar i{display:block;height:100%;background:var(--drv-acc);border-radius:99px}
+.sub-h{font-size:.95rem}.sub-mu{font-size:.78rem;opacity:.75;font-weight:400}
+.sub-plan{position:relative;margin-top:8px}.sub-plan.rec{border:2px solid var(--drv-acc)}
+.sub-tag{position:absolute;top:-10px;right:14px;padding:2px 10px;border-radius:99px;background:var(--drv-acc);color:#fff;font-size:.72rem}
+html[data-theme=dark] .sub-tag{color:#10213a}
+.sub-pr{display:flex;align-items:baseline;gap:8px}.sub-pr b{font-size:1.7rem;font-weight:600}.sub-pr small{font-size:.8rem;opacity:.75}.sub-pr s{opacity:.5;font-size:.85rem}
+.sub-ft{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:.84rem}
+.sub-ft li::before{content:"✓";color:var(--drv-ok);margin-inline-end:6px;font-weight:700}
+.sub-ft li.no{opacity:.45;text-decoration:line-through}.sub-ft li.no::before{content:"✕";color:var(--drv-bad)}
+.sub-pay{padding:12px 14px;border-radius:20px;border:1px dashed var(--drv-acc);display:flex;flex-direction:column;gap:6px;font-size:.86rem}
+.sub-info{padding:8px 10px;border-radius:12px;background:var(--drv-soft);white-space:pre-wrap;word-break:break-word;direction:rtl}
+.sub-row{display:flex;gap:8px;align-items:flex-end}.sub-row>*{flex:1;min-width:0}.sub-row .drv-b{flex:none}
+.sub-li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.86rem}.sub-li:last-child{border-bottom:0}
+.sub-btns{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.sub-btns .drv-b{flex:none;min-height:36px;padding:0 12px}
+.sub-ch{padding:3px 10px;border-radius:99px;font-size:.76rem;background:var(--drv-soft)}.sub-ch.ok{color:var(--drv-ok)}.sub-ch.warn{color:var(--drv-warn)}.sub-ch.bad{color:var(--drv-bad)}
+.sub-code{direction:ltr;unicode-bidi:embed;font-weight:700;letter-spacing:.5px}
+textarea.drv-in{resize:vertical;min-height:56px}
+.v50b[data-k^="sb-"],.v50b[data-k^="ow-"]{display:flex;flex-direction:column;gap:10px}

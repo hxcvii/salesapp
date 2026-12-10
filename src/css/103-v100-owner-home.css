@@ -1,0 +1,68 @@
+/* v100: پنل مالک؛ تب‌ها، صفحه‌ی امروز، شاخص سلامت */
+.ow100{display:flex;flex-direction:column;gap:12px}
+.ow100-p{display:flex;flex-direction:column;gap:12px}.ow100-p[hidden]{display:none}
+.ow100-tabs{order:-1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px;border-radius:20px;background:var(--glass);border:1px solid var(--glass-b)}
+#own98 .ow100-tabs{order:2;position:sticky;bottom:0;z-index:5;margin:4px -6px -6px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.ow100-t{position:relative;border:0;background:transparent;color:var(--mute);font:inherit;font-size:.75rem;padding:7px 2px 6px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-height:50px}
+.ow100-t i{font-style:normal;font-size:1.15rem;line-height:1}
+.ow100-t.on{background:var(--blue);color:#fff;font-weight:700}
+.ow100-t em{position:absolute;top:3px;inset-inline-end:6px;min-width:17px;height:17px;border-radius:99px;background:#dc2626;color:#fff;font-size:.75rem;font-style:normal;display:grid;place-items:center;padding:0 4px;line-height:1}
+.ow100-hero{padding:16px;border-radius:22px;background:linear-gradient(150deg,var(--blue),var(--blue2));color:#fff;display:flex;flex-direction:column;gap:4px;box-shadow:var(--shadow)}
+.ow100-hero small{opacity:.9;font-size:.82rem}.ow100-hero b{font-size:2rem;line-height:1.2}.ow100-hero b em{font-size:.95rem;font-style:normal;opacity:.9;font-weight:400}
+.ow100-hero span{font-size:.82rem}.ow100-hero .sub-mu{color:#fff}.ow100-up{color:#bbf7d0}.ow100-dn{color:#fecaca}
+.ow100-k{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ow100-kt{border:1px solid var(--line);background:var(--glass);color:var(--ink);border-radius:18px;padding:12px;font:inherit;text-align:start;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.ow100-kt b{font-size:1.5rem}.ow100-kt span{font-size:.8rem;color:var(--mute)}.ow100-kt.hot{border-color:#f59e0b;background:rgba(245,158,11,.12)}
+.ow100-a{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;text-align:start;padding:9px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.ow100-a:last-child{border-bottom:0}.ow100-a span{flex:1;display:flex;flex-direction:column;font-size:.88rem}.ow100-a small{color:var(--mute);font-size:.78rem}.ow100-a u{text-decoration:none;color:var(--mute);font-size:1.3rem}
+.ow100-d{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;margin-inline-end:5px;background:#16a34a}.ow100-d.warn{background:#f59e0b}.ow100-d.bad{background:#dc2626}.ow100-a .ow100-d{margin:0}
+.ow100-o{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px dashed var(--line)}.ow100-o:last-child{border-bottom:0}
+.ow100-oh{display:flex;justify-content:space-between;align-items:center;gap:8px}.ow100-oh b{font-size:.95rem}
+.ow100-w{display:flex;flex-wrap:wrap;gap:6px}.ow100-w span{font-size:.78rem;padding:3px 9px;border-radius:99px;background:rgba(245,158,11,.16);color:#92400e}.ow100-o.bad .ow100-w span{background:rgba(239,68,68,.14);color:#b91c1c}
+html[data-theme=dark] .ow100-w span{color:#fcd34d}html[data-theme=dark] .ow100-o.bad .ow100-w span{color:#fca5a5}
+html[data-theme=dark] .ow100-t.on{background:#2B4C7E}
+html[data-theme=dark] #own98{background:#0B1322}
+html[data-theme=dark] #own98,html[data-theme=dark] .ow100{--ink:#E6EDF7;--mute:#9DB4D6;--line:#2B3C5C;--blue:#2B4C7E;--blue2:#3F6AA8}
+html[data-theme=dark] .ow100-kt,html[data-theme=dark] #own98 .o98-out{background:rgba(24,36,58,.8);color:#E6EDF7}
+/* v101: جست‌وجو/فیلتر، کارت پرداخت با کشیدن، اعلان */
+.ow100-q{width:100%;margin:6px 0 8px}
+.ow100-f{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.ow100-f::-webkit-scrollbar{display:none}
+.ow100-fc{flex:none;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;font-size:.82rem;padding:7px 13px;border-radius:99px;cursor:pointer;min-height:36px}
+.ow100-fc.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.ow100-cnt{display:block;margin:2px 0 4px}
+.ow100-empty{padding:18px 6px;text-align:center;color:var(--mute);font-size:.88rem;display:flex;flex-direction:column;gap:10px;align-items:center}
+.ow100-pw{position:relative;border-radius:18px;margin:8px 0;overflow:hidden;background:var(--line)}
+.ow100-h{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 18px;font-weight:700;font-size:.9rem;opacity:.35;transition:opacity .15s}
+.ow100-h.ok{left:0;color:#166534}.ow100-h.no{right:0;color:#991b1b}
+.ow100-pw[data-s=ok]{background:#bbf7d0}.ow100-pw[data-s=no]{background:#fecaca}.ow100-pw[data-s=ok] .ow100-h.ok,.ow100-pw[data-s=no] .ow100-h.no{opacity:1}
+.ow100-pc{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:4px;touch-action:pan-y;cursor:grab;transition:transform .18s}
+.ow100-pc[style*=translate]{transition:none}
+.ow100-amt{font-size:1.5rem;font-weight:800;color:var(--ink)}.ow100-amt em{font-size:.82rem;font-style:normal;font-weight:400;color:var(--mute)}
+.ow100-un{position:relative;overflow:hidden;margin:8px 0;padding:12px;border-radius:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(22,163,74,.14);border:1px solid #16a34a}
+.ow100-un.no{background:rgba(220,38,38,.12);border-color:#dc2626}.ow100-un span{display:flex;flex-direction:column;font-size:.9rem}.ow100-un small{color:var(--mute);font-size:.78rem}
+.ow100-bar{position:absolute;bottom:0;inset-inline:0;height:4px;background:#16a34a;transform-origin:right;animation:ow100bar 5s linear forwards}.ow100-un.no .ow100-bar{background:#dc2626}
+@keyframes ow100bar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.ow100-bar{animation-duration:5s}.ow100-pc{transition:none}}
+html[data-theme=dark] .ow100-fc{background:rgba(24,36,58,.8)}html[data-theme=dark] .ow100-pw{background:#1c2a44}
+html[data-theme=dark] .ow100-pw[data-s=ok]{background:#14532d}html[data-theme=dark] .ow100-pw[data-s=no]{background:#7f1d1d}
+html[data-theme=dark] .ow100-h.ok{color:#bbf7d0}html[data-theme=dark] .ow100-h.no{color:#fecaca}
+.ow100-pc{background:#fff}html[data-theme=dark] .ow100-pc{background:#16233a}
+/* v102: نمودار، یادداشت، دستیار */
+.ow100-fw{flex-wrap:wrap;overflow:visible}
+.ow100-ch{display:flex;flex-direction:column;gap:6px;padding:8px 0 4px}.ow100-ch>b{font-size:.88rem}
+.ow100-cb{display:flex;gap:6px;height:132px;align-items:stretch}
+.ow100-cc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
+.ow100-cv{height:16px;font-size:.75rem;color:var(--mute);white-space:nowrap}
+.ow100-bw{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.ow100-bw i{display:block;width:62%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--blue2),var(--blue))}.ow100-bw i.z{background:var(--line)}
+.ow100-cc small{font-size:.75rem;color:var(--mute);margin-top:4px;white-space:nowrap}
+.ow100-nt{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ow100-nt p{margin:0;flex-basis:100%;font-size:.85rem;color:var(--ink);background:rgba(120,140,180,.12);border-radius:12px;padding:7px 10px}
+.ow100-tg{font-size:.75rem;padding:3px 10px;border-radius:99px;background:rgba(59,100,160,.14);color:var(--blue)}
+html[data-theme=dark] .ow100-tg{color:#9DC0F5}
+.ow100-ne{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:14px;background:rgba(120,140,180,.1)}
+.ow100-ar{display:flex;gap:8px;margin:8px 0}.ow100-ar .drv-in{flex:1;min-width:0}
+.ow100-aa{padding:10px 12px;border-radius:14px;background:rgba(59,100,160,.1);font-size:.9rem;line-height:1.9;margin:6px 0}
+.ow100-aw{padding:10px 12px;border-radius:14px;background:rgba(120,140,180,.12);font-size:.88rem;display:flex;gap:8px;align-items:center;margin:6px 0}.ow100-aw.warn{background:rgba(245,158,11,.16)}
+.ow100-sp{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--blue);animation:ow100spin .8s linear infinite;flex:none}
+@keyframes ow100spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ow100-sp{animation-duration:2.4s}}

@@ -1,0 +1,13 @@
+/* ===== v81: تقویم فروش ===== */
+.cal81-tg{width:100%;margin:6px 0}
+#cal81{margin:6px 0 12px}
+.m81{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.m81>div{text-align:center}.m81 b{display:block;font-size:1rem}.m81 small{display:block;font-size:.74rem;opacity:.75}
+.m81 button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#cfdff0);background:none;color:inherit;font-size:1.2rem;cursor:pointer}
+.w81,.g81{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.w81 span{text-align:center;font-size:.72rem;opacity:.7;padding:2px 0}
+.c81{min-height:50px;border-radius:12px;border:1px solid var(--line,#cfdff0);background:none;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;cursor:pointer}
+.c81.e{border:0;cursor:default}.c81 b{font-size:.84rem}.c81 small{font-size:.62rem;opacity:.85;white-space:nowrap}
+.c81.l1{background:rgba(53,89,130,.10)}.c81.l2{background:rgba(53,89,130,.22)}.c81.l3{background:rgba(53,89,130,.38)}.c81.l4{background:rgba(53,89,130,.6);color:#fff}
+.c81.t{outline:2px solid var(--blue,#355982);outline-offset:-2px}.c81.s{box-shadow:0 0 0 2px var(--blue,#355982)}
+.row81{display:flex;justify-content:center;margin:8px 0}.row81 .btn{min-width:110px}
+.d81-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;margin:6px 0}.d81-h span{font-size:.8rem;opacity:.8}
+html[data-theme=dark] .c81.l4{color:#fff}

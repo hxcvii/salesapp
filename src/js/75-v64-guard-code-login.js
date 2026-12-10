@@ -17,8 +17,16 @@
     window.hzAuthOff();
     ["t-login", "t-signup", "t-staff"].forEach(i => { const e = $(i); if (e) e.classList.remove("on"); });
     tg.classList.add("on"); $("au-cred").classList.add("hide"); staffPn.classList.add("hide"); pn.classList.remove("hide"); say("");
+    warm();
     try { const o = localStorage.getItem("hz_guard_org") || localStorage.getItem("hz_staff_org"); if (o && !$("gl-org").value) $("gl-org").value = o; } catch (e) {}
   };
+  /* v94: سرورِ ورود حراست را از همین حالا بیدار کن تا بعد از زدن «ورود» معطل نشود */
+  let _warm = 0;
+  function warm(){
+    if (Date.now() - _warm < 240000) return; _warm = Date.now();
+    try { fetch("https://hdblioqfcudgkgdfwnlh.supabase.co/functions/v1/guard-login", { method: "OPTIONS" }).catch(() => {}); } catch (e) {}
+  }
+  const slow = (p, ms) => Promise.race([p, new Promise((_, rj) => setTimeout(() => rj(new Error("timeout")), ms))]);
   const go = async function(){
     if (!sb) return noSb();
     const org = $("gl-org").value.trim().toUpperCase(), code = dg($("gl-code").value);
@@ -27,8 +35,10 @@
     if (!org) return say("کد سازمان را وارد کن.");
     if (!/^[0-9]{4,8}$/.test(code)) return say("کد شخصی باید ۴ تا ۸ رقم و فقط عدد باشد.");
     const b = $("gl-go"); b.disabled = true; say("");
+    try { if (window.SPL) SPL.show("در حال ورود حراست…"); } catch (e) {}
+    let okLogin = false;
     try {
-      const r = await sb.functions.invoke("guard-login", { body: { org: org, code: code } });
+      const r = await slow(sb.functions.invoke("guard-login", { body: { org: org, code: code } }), 25000);
       let d = r.data; if (r.error && r.error.context && r.error.context.json) { try { d = await r.error.context.json(); } catch (e) {} }
       if (!d) say("ارتباط با سرور برقرار نشد.");
       else if (!d.ok) {
@@ -36,11 +46,13 @@
         say(d.locked ? "چند بار اشتباه زدی؛ " + Number(d.minutes || 10).toLocaleString("fa-IR") + " دقیقه صبر کن." : (d.error ? "خطای سرور؛ کمی بعد دوباره امتحان کن." : "کد سازمان یا کد شخصی درست نیست."));
       } else {
         try { localStorage.setItem("hz_guard_org", org); sessionStorage.removeItem("gl_fail"); sessionStorage.removeItem("gl_until"); } catch (e) {}
-        const v = await sb.auth.verifyOtp({ token_hash: d.token_hash, type: "magiclink" });
+        try { if (window.SPL) SPL.text("ورود انجام شد؛ در حال باز کردن میز…"); } catch (e) {}
+        const v = await slow(sb.auth.verifyOtp({ token_hash: d.token_hash, type: "magiclink" }), 25000);
         if (v.error) say("ورود انجام نشد؛ دوباره امتحان کن.");
-        else $("gl-code").value = "";
+        else { $("gl-code").value = ""; okLogin = true; }
       }
-    } catch (e) { say("ارتباط با سرور برقرار نشد."); }
+    } catch (e) { say(e && e.message === "timeout" ? "اینترنت کند است؛ چند ثانیه بعد دوباره امتحان کن." : "ارتباط با سرور برقرار نشد."); }
+    try { if (window.SPL) { if (okLogin) SPL.whenHome(); else SPL.hide(); } } catch (e) {}
     b.disabled = false;
   };
   $("gl-go").onclick = go;

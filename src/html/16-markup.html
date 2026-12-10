@@ -46,6 +46,7 @@
     <div id="pf-org-row" class="pf-row hide"><label>فروش‌هایم کجا ثبت شود؟</label><div id="pf-org-one" class="pf-val hide"></div><select id="pf-org" class="hide"></select></div>
     <div class="pf-row"><label>مبلغ را به چه واحدی می‌نویسی؟</label><select id="s-unit"><option value="IRR">ریال</option><option value="IRT">تومان</option><option value="KT">هزار تومان (۱٬۴۵۰ = ۱٬۴۵۰٬۰۰۰ تومان)</option></select><small class="sub" style="display:block;margin:6px 4px 0">یک بار انتخاب کن؛ در فرم ثبت فروش دیگر نمی‌پرسد. مبلغ در هر دو حالت به ریال ذخیره می‌شود.</small></div>
     <div class="pf-row"><label>لیست محصولات</label><button id="xl-btn" class="link" type="button" style="margin-top:0">📥 وارد کردن لیست محصولات از اکسل</button><input id="xl-file" type="file" accept=".xlsx,.xls,.csv" class="hide"></div>
+    <div class="pf-row"><label>حالت نمایش</label><button id="ui-tg" class="link" type="button" style="margin-top:0" data-ui-tg></button></div>
     <button id="pf-close" class="mini" type="button" style="width:100%;margin-top:6px">بستن</button>
   </div>
   <div class="top">
@@ -72,6 +73,7 @@
           <select id="tg-unit" style="flex:1 1 100%"><option value="IRR">هدف به ریال</option><option value="IRT">هدف به تومان</option><option value="KT">هدف به هزار تومان</option></select><input id="tg-in" class="ltr" inputmode="decimal" placeholder="مبلغ هدف">
           <input id="cm-in" class="ltr" inputmode="decimal" placeholder="پورسانت ٪" style="max-width:96px">
           <button id="tg-save" type="button">ذخیره</button>
+          <div id="tg-eq" class="tg-eq hide" aria-live="polite"></div>
         </div>
       </div>
     </div>
@@ -87,11 +89,11 @@
       <button type="button" id="qa-gap" class="hide" onclick="gapOpen()"><span class="qi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h10a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2"/><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 12h8M8 16h5"/></svg></span>کسری</button>
     </div>
 
-    <div class="sec"><h2>نشان‌های من</h2></div>
-    <div class="bdg" id="badges"></div>
+    <div class="sec adv"><h2>نشان‌های من</h2></div>
+    <div class="bdg adv" id="badges"></div>
 
-    <div class="sec"><h2>مشتریان من</h2></div>
-    <div class="glass panel" id="cu-list"><div class="sub">هنوز مشتری ثبت نشده. هنگام ثبت فروش، شماره‌ی موبایل مشتری را بزن.</div></div>
+    <div class="sec adv"><h2>مشتریان من</h2></div>
+    <div class="glass panel adv" id="cu-list"><div class="sub">هنوز مشتری ثبت نشده. هنگام ثبت فروش، شماره‌ی موبایل مشتری را بزن.</div></div>
 
     <div class="sec"><h2>خلاصه‌ی فروش</h2></div>
     <div class="picks">
@@ -118,13 +120,13 @@
       <button class="rw-btn" type="button" onclick="$('tg-btn').click();window.scrollTo({top:0,behavior:'smooth'})">تنظیم</button>
     </div>
 
-    <div class="chips3">
+    <div class="chips3 adv">
       <div><b id="pk-days">۰</b><span>روز فعال</span></div>
       <div><b id="pk-left">۰</b><span>روز تا پایان ماه</span></div>
       <div><b id="pk-max">—</b><span>بزرگ‌ترین فروش</span></div>
     </div>
 
-    <div class="cc"><div class="cc-top"><div class="cc-bills"><svg viewBox="0 0 150 124" width="122" height="102"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e4e6ec"/></linearGradient><g id="bl"><rect width="86" height="48" rx="10" fill="url(#bg1)" stroke="#fff" stroke-width="1.5"/><circle cx="43" cy="24" r="12.5" fill="#e1e3e9"/><circle cx="12" cy="24" r="4.6" fill="#e1e3e9"/><circle cx="74" cy="24" r="4.6" fill="#e1e3e9"/></g></defs><use href="#bl" transform="translate(52 4) rotate(30 43 24)"/><use href="#bl" transform="translate(34 34) rotate(14 43 24)"/><use href="#bl" transform="translate(10 62) rotate(-4 43 24)"/></svg></div><div class="cc-l"><span class="cc-t" id="cc-t">فروش ۷ روز اخیر</span><b class="cc-v" id="cc-v">۰</b><em class="cc-d" id="cc-d">—</em></div></div><div class="cc-tg"><button id="cc-w" type="button" class="on">۷ روز</button><button id="cc-m" type="button">ماه</button></div><div id="chart"></div><div class="sub cc-s" id="ch-sub"></div></div>
+    <div class="cc adv"><div class="cc-top"><div class="cc-bills"><svg viewBox="0 0 150 124" width="122" height="102"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e4e6ec"/></linearGradient><g id="bl"><rect width="86" height="48" rx="10" fill="url(#bg1)" stroke="#fff" stroke-width="1.5"/><circle cx="43" cy="24" r="12.5" fill="#e1e3e9"/><circle cx="12" cy="24" r="4.6" fill="#e1e3e9"/><circle cx="74" cy="24" r="4.6" fill="#e1e3e9"/></g></defs><use href="#bl" transform="translate(52 4) rotate(30 43 24)"/><use href="#bl" transform="translate(34 34) rotate(14 43 24)"/><use href="#bl" transform="translate(10 62) rotate(-4 43 24)"/></svg></div><div class="cc-l"><span class="cc-t" id="cc-t">فروش ۷ روز اخیر</span><b class="cc-v" id="cc-v">۰</b><em class="cc-d" id="cc-d">—</em></div></div><div class="cc-tg"><button id="cc-w" type="button" class="on">۷ روز</button><button id="cc-m" type="button">ماه</button></div><div id="chart"></div><div class="sub cc-s" id="ch-sub"></div></div>
 
     <div class="sec"><h2>آخرین فروش‌ها</h2><button id="see-all" type="button">دیدن همه</button></div>
     <div id="list-recent"></div>
@@ -184,7 +186,7 @@
       <input id="sale-search" placeholder="جست‌وجو: توضیحات، مشتری، موبایل، روش پرداخت…" autocomplete="off">
       <div class="filter-grid" style="grid-template-columns:1fr">
         
-        <select id="sale-period"><option value="all">همه تاریخ‌ها</option><option value="month">ماه جاری</option><option value="30">۳۰ روز اخیر</option><option value="year">سال جاری</option></select>
+        <select id="sale-period"><option value="today">امروز</option><option value="all" selected>همه تاریخ‌ها</option><option value="month">ماه جاری</option><option value="30">۳۰ روز اخیر</option><option value="year">سال جاری</option></select>
       </div>
       <small id="filter-count" style="color:var(--mute)"></small><button id="csv-btn" class="link" type="button" onclick="exportCsv()">📤 خروجی اکسل (CSV)</button>
     </div>
@@ -196,6 +198,8 @@
     <div class="hero oh-hero"><div class="oh-top"><div><span>سازمان‌های من</span><b id="og-n">۰</b></div><button class="ohb" type="button" onclick="var d=$('org-more');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})">+ پیوستن / ساخت</button></div><div class="oh-st"><div><b id="og-a">۰</b><span>فعال</span></div><div><b id="og-p">۰</b><span>در انتظار تأیید</span></div><div><b id="og-r">—</b><span>نقش اصلی</span></div></div></div>
     <div id="org-list"></div>
     <div id="hz-card"></div>
+
+    <button class="ui-moreb" type="button" data-ui-tg>نمایش قابلیت‌های بیشتر (حراست، راننده، چالش، پاداش)</button>
 
     <details class="acc glass" id="org-more" style="margin-top:14px">
       <summary><i class="ai c4"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></i><span>نام من، پیوستن یا ساخت سازمان</span></summary>
@@ -215,6 +219,7 @@
     </details>
   </div>
 
+  <button class="ui-moreb" type="button" data-ui-tg>نمایش قابلیت‌های بیشتر</button>
   <div class="ver">نسخه <span id="app-ver">۵۴</span> · <a href="#" onclick="onbShow();return false" style="color:inherit">راهنما</a></div>
 
   <div class="nav">
@@ -229,3 +234,4 @@
 </div>
 
 <script src="supabase.min.js"></script>
+<script>if(!window.supabase){try{document.write('<script src="supabase.min.js?r='+Date.now()+'"><\/script>')}catch(e){}}</script>

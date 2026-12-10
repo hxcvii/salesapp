@@ -7,7 +7,7 @@ const reduce = () => { try { return matchMedia("(prefers-reduced-motion: reduce)
 
 /* ---------- تم ---------- */
 const TK = "theme_v59";
-const tpref = () => { try { return localStorage.getItem(TK) || "auto"; } catch (e) { return "auto"; } };
+const tpref = () => { try { return localStorage.getItem(TK) || "light"; } catch (e) { return "light"; } };
 function applyTheme(){
   const p = tpref(), dark = p === "dark" || (p === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");

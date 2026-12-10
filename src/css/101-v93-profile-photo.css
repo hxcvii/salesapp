@@ -1,0 +1,23 @@
+/* ===== v93: عکس پروفایل و تغییر نام هر ۱۴ روز یک بار ===== */
+.avatar.ph93{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;font-size:0!important;color:transparent!important}
+.pf93{margin-top:4px}
+.pf93-ph{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
+.pf93-ph .mini{flex:none}
+.pf93 .sub{display:block;margin-top:6px}
+.pf93 input:disabled{opacity:.6}
+#pf93-crop{position:fixed;inset:0;z-index:9600;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,34,58,.55)}
+#pf93-crop.on{display:flex}
+.pf93-box{width:min(340px,100%);background:#fff;border-radius:26px;padding:18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center}
+.pf93-box h3{margin:0 0 4px;font-size:1.02rem}
+.pf93-box .sub{margin:0 0 12px;font-size:.8rem}
+.pf93-view{position:relative;width:260px;max-width:100%;aspect-ratio:1;margin:0 auto;border-radius:50%;overflow:hidden;background:#E6EFF9;touch-action:none;cursor:grab;box-shadow:0 0 0 3px #fff,0 0 0 5px #6E9ECC}
+.pf93-view canvas{display:block;width:100%;height:100%}
+.pf93-zoom{width:100%;margin:16px 0 4px;accent-color:#355982}
+.pf93-btns{display:flex;gap:8px;margin-top:12px}
+.pf93-btns button{flex:1;padding:12px;border:0;border-radius:16px;font:inherit;font-weight:700;cursor:pointer}
+.pf93-btns .ok{color:#fff;background:linear-gradient(135deg,#6E9ECC,#355982)}
+.pf93-btns .no{color:#355982;background:#E6EFF9}
+.pf93-btns button:disabled{opacity:.6}
+html[data-theme=dark] .pf93-box{background:#10151E;color:#E6EDF7}
+html[data-theme=dark] .pf93-view{background:#1F3453;box-shadow:0 0 0 3px #10151E,0 0 0 5px #5F8FC4}
+html[data-theme=dark] .pf93-btns .no{color:#A9C8EE;background:#1F3453}

@@ -241,7 +241,7 @@ function rowEl(s){
   del.onclick = () => delSale(s);
   const ret = document.createElement("button"); ret.className = "edit-sale"; ret.type = "button"; ret.setAttribute("aria-label", "مرجوعی"); ret.textContent = "↩"; ret.onclick = () => openReturn({ id: s.id });
   /* فروش سازمانی: مرجوعی؛ و تا ۱۰ دقیقه بعد از ثبت، ابطال توسط خود ثبت‌کننده (قانون سمت دیتابیس هم همین است) */
-  const _fresh = s._org && !s._pending && s.created_at && (Date.now() - new Date(s.created_at).getTime()) < 10 * 60 * 1000;
+  const _fresh = s._org && !s._pending && s.created_at && (Date.now() - new Date(s.created_at).getTime()) < ((typeof DELPOL !== "undefined" && DELPOL.ms(s.organization_id)) || 600000);
   const _ed = s._org && !s._pending && s.created_at && (Date.now() - new Date(s.created_at).getTime()) < 86400000 && !s.invoice_no && !(REF[s.id] && (REF[s.id].r || REF[s.id].p));   /* v65: ویرایش فروش سازمانی تا ۲۴ ساعت */
   if (s._org) { actions.append(ret); if (_ed) actions.append(edit); if (_fresh) actions.append(del); if (!s._pending && typeof v69More === "function") actions.append(v69More(s)); }   /* v69: تعویض / افزودن قلم / درخواست اصلاح */ else actions.append(ret, edit, del);
   row.append(dot, mid, r, actions);
@@ -340,6 +340,7 @@ function filteredSales(){
   return DATA.filter(s => {
     if (c !== "all" && s.currency_code !== c) return false;
     const d = new Date(s.sold_at);
+    if (period === "today" && d.toDateString() !== now.toDateString()) return false;
     if (period === "month" && d < ji.start) return false;
     if (period === "30" && d < start30) return false;
     if (period === "year" && d < yearStart) return false;
@@ -347,13 +348,15 @@ function filteredSales(){
     return true;
   });
 }
+(function(){ const t = $("t-today"), pk = t && t.closest(".pk"); if (!pk) return; pk.style.cursor = "pointer"; pk.setAttribute("role", "button");
+  pk.addEventListener("click", () => { try { setPage("list"); const sp = $("sale-period"); if (sp) { sp.value = "today"; renderListOnly(); } window.scrollTo(0, 0); } catch (e) {} }); })();
 ["sale-search","sale-currency","sale-period"].forEach(id => {
   const el = $(id); if (el) el.addEventListener(id === "sale-search" ? "input" : "change", () => renderListOnly());
 });
 function renderListOnly(){
   const arr = filteredSales();
   const _old = DATA.filter(s => s.currency_code !== "IRR").length;
-  $("filter-count").textContent = arr.length.toLocaleString("fa-IR") + " فروش از " + DATA.length.toLocaleString("fa-IR") + (_old ? " · " + _old.toLocaleString("fa-IR") + " فروش با ارز قدیمی (دلار/یورو) در جمع‌ها نیامده؛ دوباره به ریال ثبت و این را حذف کنید." : "");
+  $("filter-count").textContent = ($("sale-period")?.value === "today" ? "فروش امروز: " : "") + arr.length.toLocaleString("fa-IR") + " فروش از " + DATA.length.toLocaleString("fa-IR") + (_old ? " · " + _old.toLocaleString("fa-IR") + " فروش با ارز قدیمی (دلار/یورو) در جمع‌ها نیامده؛ دوباره به ریال ثبت و این را حذف کنید." : "");
   fillList($("list"), arr, "فروشی با این فیلتر پیدا نشد.");
 }
 async function editSale(s){

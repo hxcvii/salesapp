@@ -1,0 +1,20 @@
+/* ===== v76: شروع سریع ۳ مرحله‌ای ===== */
+#qs76{margin:0 0 14px}
+#qs76 .qs-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+#qs76 .qs-h b{font-size:1rem}
+#qs76 .qs-x{background:none;border:0;color:var(--mute);font:inherit;font-size:.78rem;cursor:pointer;padding:4px}
+#qs76 .qs-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 12px}
+#qs76 .qs-bar i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .3s}
+#qs76 .qs-s{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+#qs76 .qs-n{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.82rem;border:1.5px solid var(--line);color:var(--mute)}
+#qs76 .qs-s.on .qs-n{border-color:var(--blue);color:var(--blue)}
+#qs76 .qs-s.ok .qs-n{background:var(--blue);border-color:var(--blue);color:#fff}
+#qs76 .qs-b{flex:1;min-width:0}
+#qs76 .qs-b>b{display:block;font-size:.92rem}
+#qs76 .qs-s.ok .qs-b>b{color:var(--mute);text-decoration:line-through}
+#qs76 .qs-b small{display:block;color:var(--mute);font-size:.78rem;margin-top:2px;line-height:1.6}
+#qs76 .qs-row{display:flex;gap:8px;margin-top:8px;align-items:center}
+#qs76 .qs-row input{flex:1;min-width:0}
+#qs76 .qs-row button{flex:none}
+#qs76 .qs-code{flex:1;text-align:center;font-weight:800;letter-spacing:.12em;padding:10px;border:1px dashed var(--line);border-radius:12px;direction:ltr}
+#qs76 .qs-lnk{background:none;border:0;color:var(--blue);font:inherit;font-weight:700;font-size:.8rem;cursor:pointer;padding:6px 0}

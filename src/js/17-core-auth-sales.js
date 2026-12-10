@@ -29,7 +29,18 @@ function say(t, type){
 }
 $("msg").onclick = () => say("");
 function noSb(){
-  say("اتصال به سرور برقرار نیست. صفحه را دوباره باز کنید و پیام قرمز بالای صفحه را بفرستید.");
+  /* v94: کتابخانه‌ی اتصال روی اینترنت ضعیف لود نشده؛ خودکار دوباره می‌گیریم و صفحه را تازه می‌کنیم */
+  say("اینترنت ضعیف است؛ دارم دوباره وصل می‌شوم…");
+  try {
+    const last = Number(sessionStorage.getItem("sb_retry") || 0);
+    if (Date.now() - last < 20000) { say("اینترنت وصل نیست. اتصال را چک کن و چند ثانیه بعد دوباره امتحان کن."); return true; }
+    sessionStorage.setItem("sb_retry", String(Date.now()));
+    const s = document.createElement("script");
+    s.src = "supabase.min.js?r=" + Date.now();
+    s.onload = () => location.reload();
+    s.onerror = () => say("اینترنت وصل نیست. اتصال را چک کن و چند ثانیه بعد دوباره امتحان کن.");
+    document.head.appendChild(s);
+  } catch (e) {}
   return true;
 }
 function fa(e){

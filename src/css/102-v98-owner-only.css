@@ -1,0 +1,9 @@
+/* v98: حالت «فقط مالک» — صفحه‌ی تمام‌صفحه‌ی مالک؛ بقیه‌ی اپ پشتش پنهان می‌شود */
+body.own98 .app, body.own98 .nav, body.own98 #n-add{display:none!important}
+#own98{position:fixed;inset:0;z-index:99990;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#D0E1F2;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 24px)}
+#own98 .o98-w{max-width:640px;margin:0 auto}
+#own98 .o98-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#own98 .o98-h b{font-size:1.15rem;color:var(--ink)}
+#own98 .o98-h small{display:block;color:var(--mute);font-size:.8rem;margin-top:2px}
+#own98 .o98-out{border:1px solid var(--line);background:var(--glass-b);color:var(--ink);border-radius:12px;padding:8px 14px;font:inherit;font-size:.85rem;cursor:pointer}
+#own98 .o98-b{background:var(--glass);border:1px solid var(--glass-b);border-radius:20px;box-shadow:var(--shadow);padding:14px}

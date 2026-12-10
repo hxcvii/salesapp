@@ -1,0 +1,4 @@
+.ft84{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line,rgba(128,128,128,.2));cursor:pointer}
+.ft84 input{width:22px;height:22px;margin-top:2px;flex:none}
+.ft84 span{display:flex;flex-direction:column;gap:2px}
+.ft84 small{opacity:.7}

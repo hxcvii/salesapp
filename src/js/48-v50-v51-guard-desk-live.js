@@ -68,19 +68,28 @@ function v50Render(){
   const b = box(); if (!b) return;
   if (typeof USER === "undefined" || !USER) { b.innerHTML = ""; delete b.dataset.sig; return; }
   const list = (MY_ORGS || []).filter(m => m.status === "approved");
-  const sig = JSON.stringify(list.map(m => [m.organization_id, m.role, m.membership_id]));
+  if (window.SUB) SUB.probe();
+  const sig = JSON.stringify(list.map(m => [m.organization_id, m.role, m.membership_id])) + (window.SUB && SUB.isOwner() ? "|own" : "");
   if (b.dataset.sig === sig) { deviceCheck(b); return; }
   b.dataset.sig = sig;
   let h = '<div id="v50-gd"></div>';
   list.forEach(m => {
     const r = m.role, O = m.organization_id, adm = r === "organization_admin", mg = adm || r === "area_manager" || r === "branch_manager", fin = adm || r === "accountant";
     let s = "";
+    if (adm && window.OPS79) s += section("ops-" + O, "کارهای امروز، پشتیبان و مشتری‌ها", el => OPS79.ops(el), { open: true }, m);
+    if (adm && window.INV) s += section("st-" + O, "راه‌اندازی و دعوت (لینک، QR، تأیید افراد)", el => INV.setup(el), {}, m);
     if (mg) s += section("lv-" + O, "داشبورد زنده امروز", liveLoad, { open: true }, m);
     if (fin) s += section("fn-" + O, "حسابداری: مغایرت‌گیری، بستن ماه، پورسانت پلکانی", finLoad, {}, m);
     if (mg) s += section("gt-" + O, "گزارش حراست و هشدارها", gateLoad, {}, m);
     if (mg) s += section("gi-" + O, "حوادث حراست", incLoad, {}, m);
     if (adm) s += section("gv-" + O, "فاکتورهای ثبت‌شده توسط حراست (تطبیق با فروش)", gateInvLoad, {}, m);
+    if (adm || r === "accountant") s += section("dv-" + O, "راننده‌ها: گزارش، تسویه و دفتر", el => (window.DRV ? DRV.load(el) : (el.innerHTML = "")), {}, m);
     if (adm) s += section("ga-" + O, "مدیریت حراست (میز و افراد)", gateAdminLoad, {}, m);
+    if ((adm || r === "accountant") && window.ACC87) s += section("ac-" + O, "اتصال به نرم‌افزار حسابداری (شاتوت و …)", el => ACC87.load(el), {}, m);
+    if (adm && window.FT84) s += section("ft-" + O, "قابلیت‌ها (روشن و خاموش کردن بخش‌ها)", el => FT84.load(el), {}, m);
+    if (adm && window.PL93) s += section("pl-" + O, "قوانین سازمان (حذف فروش توسط فروشنده)", el => PL93.load(el), {}, m);
+    if (adm && window.SUB) s += section("sb-" + O, "اشتراک و پرداخت", el => SUB.load(el), {}, m);
+    if (adm && window.SUB && SUB.isOwner()) s += section("ow-" + O, "پنل مالک: کد، پرداخت‌ها و قفل", el => SUB.owner(el), {}, m);
     if (adm) s += section("au-" + O, "سابقه تغییرات فروش", auditLoad, {}, m);
     if (s) h += '<div class="glass panel org-card"><div class="oh"><div class="oh-av">' + E((m.organization_name || "؟").trim().charAt(0)) + '</div><div class="oh-b"><h2>' + E(m.organization_name) + '</h2><span class="rolechip">' + E(ROLE_FA[r] || r) + '</span></div></div>' + s + '</div>';
   });
@@ -90,7 +99,11 @@ function v50Render(){
 }
 const _hz = window.hzRender;
 window.hzRender = function(){ try { if (_hz) _hz.apply(this, arguments); } catch (e) {} try { v50Render(); } catch (e) { if (window.__dbg) window.__dbg("v50: " + e.message); } };
-setInterval(() => { if (document.hidden) return; document.querySelectorAll('#v50-card details[open] .v50b[data-k^="lv-"]').forEach(el => { if (!el._busy) { el._busy = true; Promise.resolve(liveLoad(el)).catch(() => {}).then(() => { el._busy = false; }); } }); }, 60000);
+const liveTick = () => { if (document.hidden) return; document.querySelectorAll('#v50-card details[open] .v50b[data-k^="lv-"]').forEach(el => { if (!el._busy) { el._busy = true; Promise.resolve(liveLoad(el)).catch(() => {}).then(() => { el._busy = false; }); } }); };
+setInterval(liveTick, 10000);
+document.addEventListener("visibilitychange", liveTick);
+window.addEventListener("focus", liveTick);
+window.addEventListener("online", liveTick);
 
 /* ---------- ۱) داشبورد زنده ---------- */
 async function liveLoad(el){
@@ -105,7 +118,7 @@ async function liveLoad(el){
     (ys > 0 && hr >= 12 && t < ys * 0.7 ? '<div class="v50-warn">⚠️ فروش امروز تا همین ساعت ' + fa(100 - pc(t, ys)) + '٪ کمتر از دیروز است.</div>' : "") +
     '<div class="org-sub">بخش‌ها امروز</div>' + (br.length ? br.map(x => '<div class="v50-row" style="display:block"><div style="display:flex;justify-content:space-between"><span>' + E(x.name) + '</span><b>' + R(x.total) + '</b></div><div class="v50-bar"><i style="width:' + Math.max(3, pc(+x.total, bmax)) + '%"></i></div><small class="v50-sm">' + fa(x.count) + ' فروش</small></div>').join("") : '<div class="sub">هنوز فروشی امروز ثبت نشده.</div>') +
     '<div class="org-sub">برترین مشاوران امروز</div>' + (se.length ? se.map((x, i) => '<div class="v50-row"><span>' + fa(i + 1) + '. ' + E(x.name) + '</span><span><b>' + R(x.total) + '</b> <small class="v50-sm">' + fa(x.count) + ' فروش</small></span></div>').join("") : '<div class="sub">—</div>') +
-    '<div class="v50-sm" style="margin-top:8px">به‌روزرسانی ' + tmf(Date.now()) + ' · هر دقیقه خودکار <button type="button" class="mini" data-v50="refresh">الان</button></div>';
+    '<div class="v50-sm" style="margin-top:8px">به‌روزرسانی ' + tmf(Date.now()) + ' · هر ۱۰ ثانیه خودکار <button type="button" class="mini" data-v50="refresh">الان</button></div>';
 }
 
 /* ---------- ۲) حسابداری ---------- */
@@ -502,6 +515,7 @@ function gdPaint(){
     '<div class="gd-grp"><div class="gd-lbl in">' + GI.in + '<span>ثبت ورود</span></div><div class="gd-g2">' + gb("in", "m", "ورود آقا") + gb("in", "f", "ورود خانم") + '</div></div>' +
     '<div class="gd-grp"><div class="gd-lbl out">' + GI.out + '<span>ثبت خروج</span></div><div class="gd-g2">' + gb("out", "m", "خروج آقا", mIn) + gb("out", "f", "خروج خانم", fIn) + '</div></div>' +
     (rush() ? '<div class="hz-mult" role="group" aria-label="تعداد در هر ثبت"><span>تعداد:</span>' + [1, 2, 3, 4, 5].map(n => '<button type="button" data-gd="mult" data-n="' + n + '" class="' + ((G.mult || 1) === n ? 'on' : '') + '">' + fa(n) + '</button>').join("") + '</div>' : "") +
+    (window.DRV && DRV.ok() ? DRV.card() : "") +
     '<button type="button" class="gd-inc" data-gd="inc"><i class="gd-incic">' + GI.warn + '</i><span><b>گزارش حادثه</b><small>سرقت، درگیری، خسارت، پزشکی و …</small></span>' + GI.chev + '</button>';
   if (G.sheet && G.sheet.s === "ask") h += '<div class="hz-buy gd-sheet"><b>خرید کرد؟ (' + (G.sheet.g === "m" ? "آقا" : "خانم") + ')</b><div class="hz-yn"><button type="button" class="hz-y" data-gd="yes">بله</button><button type="button" data-gd="no">نه</button></div><button type="button" class="hz-link" data-gd="unk">نمی‌دانم / ثبت بدون پاسخ</button></div>';
   else if (G.sheet && G.sheet.s === "yes") h += yesForm();
@@ -510,7 +524,9 @@ function gdPaint(){
   const rc = G.recent.slice(0, 6).map(e => { const can = e.id && Date.now() - e.t < 14 * 6e4, un = !e.id, ask = e.type === "out" && e.bought == null; return '<div class="hz-gl"><span class="gd-ev"><i class="gd-ei ' + e.type + '">' + (e.type === "in" ? GI.in : GI.out) + '</i><span>' + (e.type === "in" ? "ورود" : "خروج") + " " + (e.gender === "m" ? "آقا" : "خانم") + (e.type === "out" ? (e.bought === true ? " · خرید" + (e.items ? " (" + fa(e.items) + " قلم)" : "") + (e.invoice_no ? " · فاکتور " + fd(e.invoice_no) : "") : e.bought === false ? " · بدون خرید" : "") : "") + (un ? " · در انتظار" : "") + '</span></span><span><small>' + tmf(e.t) + '</small>' + (ask && (can || un) ? '<button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="1">خرید</button><button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="0">نخرید</button>' : "") + (can || un ? '<button type="button" class="mini" data-gd="void" data-c="' + E(e.cid) + '">برگردان</button>' : "") + '</span></div>'; }).join("");
   o.innerHTML = h + (rc ? '<div class="hz-rec"><div class="gd-rh"><b>آخرین ثبت‌ها</b></div>' + rc + '</div>' : "") + '</div>';
 }
-async function gdLive(){ try { G.live = await rpc("gate_live", { p_org: G.org }); } catch (e) {} await cfgFetch(); if ($("gd-ov") && G.view === "desk") gdPaint(); }
+async function gdLive(){ try { G.live = await rpc("gate_live", { p_org: G.org }); } catch (e) {} await cfgFetch(); try { if (window.DRV) await DRV.probe(G.org); } catch (e) {} if ($("gd-ov") && G.view === "desk") gdPaint(); }
+/* v71: گذرگاه برای دفتر راننده‌ها (فایل 81) */
+window.GDX = { G: () => G, toast: gtoast, rpc: rpc, fa: fa, E: E, dg: dg, ERR: ERR };
 async function gdFlush(){
   if (G.busy || !G.guard && !gq().length) return; G.busy = true;
   try {
@@ -599,6 +615,7 @@ document.addEventListener("click", async ev => {
     try { await rpc("gate_void_event", { p_event: r.id }); G.recent = G.recent.filter(x => x.cid !== cid); gtoast("ثبت برگشت خورد"); await gdLive(); } catch (e) { gtoast("برگرداندن ممکن نشد (فقط تا ۱۵ دقیقه)."); }
   }
   else if (a === "inc") { G.sheet = { s: "inc" }; gdPaint(); }
+  else if (a === "drv") { if (window.DRV) DRV.open(); }
   else if (a === "incx") { G.sheet = null; gdPaint(); }
 });
 /* v68: ورودی‌های فرم خرید (مقدار در G.sheet می‌ماند تا با تازه‌سازی صفحه پاک نشود) */

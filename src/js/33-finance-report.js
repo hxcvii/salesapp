@@ -407,7 +407,7 @@ $("nm-save").onclick = async () => {
   $("nm-save").disabled = true;
   NAMING = true;
   const p = await sb.from("profiles").upsert({ id: USER.id, full_name: name }).select("id");
-  if (p.error) { NAMING = false; $("nm-save").disabled = false; return say("ذخیره نام ناموفق بود: " + p.error.message); }
+  if (p.error) { NAMING = false; $("nm-save").disabled = false; const cd = /NAME_COOLDOWN:(\d+)/.exec(String(p.error.message || "")); return say(cd ? "نامت را تازه عوض کرده‌ای. " + Number(cd[1]).toLocaleString("fa-IR") + " روز دیگر می‌توانی دوباره عوض کنی." : "ذخیره نام ناموفق بود: " + p.error.message); }
   await sb.auth.updateUser({ data: { full_name: name } });
   setTimeout(() => { NAMING = false; }, 1500);
   if (USER.user_metadata) USER.user_metadata.full_name = name;

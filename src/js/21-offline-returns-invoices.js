@@ -203,6 +203,18 @@ async function rjShow(){
   if (r === "copy") { try { await navigator.clipboard.writeText(JSON.stringify(list.map(x => ({ ...x.row, items: x.items, error: x.err })), null, 1)); say("کپی شد.", "ok"); } catch (e) { say("کپی نشد."); } }
   else if (r === "del") { rjSet(rjGet().filter(x => USER && x.u !== USER.id)); say("از فهرست پاک شد.", "ok"); }
 }
+/* v84: اگر فروش قبلاً به سرور رسیده (جواب اولین ارسال گم شده)، ارسال دوباره خطا می‌دهد ولی فروش سالم است؛ ردش نکن */
+async function onServer(id){
+  try { const r = await withTO(sb.from("sales").select("id").eq("id", id).maybeSingle(), 15000); return !!(r && r.data && r.data.id); } catch (e) { return false; }
+}
+let RJCLEAN = false;
+async function rjClean(){
+  if (RJCLEAN || !USER) return; RJCLEAN = true;
+  const all = rjGet(), mine = all.filter(x => x.u === USER.id); if (!mine.length) return;
+  const gone = new Set();
+  for (const x of mine) { if (x.row && x.row.id && await onServer(x.row.id)) gone.add(x.row.id); }
+  if (gone.size) rjSet(rjGet().filter(x => !(x.u === USER.id && x.row && gone.has(x.row.id))));
+}
 async function saveSaleRemote(row, items, cust){
   if (!navigator.onLine) return qAdd(row, items, cust);
   try {
@@ -228,7 +240,7 @@ function qPill(){
 }
 async function flushQueue(){
   if (FLUSHING || !sb || !USER || !navigator.onLine) return;
-  FLUSHING = true;
+  FLUSHING = true; rjClean();
   let sent = 0, dropped = 0, netFail = false;
   try {
     const done = new Map();
@@ -238,6 +250,7 @@ async function flushQueue(){
         const r = await withTO(sb.rpc("save_sale", { p_sale: x.row, p_items: x.items, p_customer: x.cust || null }), 20000);
         if (r.error && !isPermanent(r.error, x.row.id)) { netFail = true; if (isAuthErr(r.error)) say("نشست ورود منقضی شده؛ دوباره وارد شو. فروش‌هایت روی گوشی محفوظ است."); break; }
         done.set(x.row.id, x.t);
+        if (r.error && await onServer(x.row.id)) { sent++; continue; }
         if (r.error) { dropped++; rjSet(rjGet().concat([{ ...x, err: r.error.message }])); say("یک فروش رد شد و در «ردشده‌ها» نگه داشته شد: " + r.error.message); } else sent++;
       } catch (e) { netFail = true; break; }
     }
@@ -263,9 +276,19 @@ async function delSale(s){
   const rk = await UI.choose("دلیل ابطال", "", [{ k: "مبلغ اشتباه ثبت شد", t: "مبلغ اشتباه" }, { k: "کالا یا توضیح اشتباه ثبت شد", t: "کالا/توضیح اشتباه" }, { k: "انصراف مشتری", t: "انصراف مشتری" }, { k: "other", t: "دلیل دیگر…" }, { k: "none", t: "بدون دلیل", g: 1 }]);
   if (rk === null) return;
   const reason = rk === "none" ? "" : rk === "other" ? ((await UI.prompt("دلیل ابطال را بنویس:", "")) || "") : rk;
-  const r = await sb.rpc("delete_sale", { p_id: s.id, p_reason: reason });
-  if (r.error) return say("ابطال ناموفق بود: " + r.error.message);
-  if (!r.data) return say(s._org ? "ابطال انجام نشد؛ فروش سازمانی فقط تا ۱۰ دقیقه بعد از ثبت قابل ابطال است. برای بعد از آن، مرجوعی ثبت کنید." : "ابطال انجام نشد؛ دسترسی لازم وجود ندارد.");
+  const old = s._org && s.created_at && (Date.now() - new Date(s.created_at).getTime()) > 10 * 60 * 1000;
+  if (old && reason.trim().length < 3) return say("برای حذف این فروش باید دلیل بنویسی.");
+  const r = s._org ? await sb.rpc("sale_delete_own", { p_id: s.id, p_reason: reason }) : await sb.rpc("delete_sale", { p_id: s.id, p_reason: reason });
+  if (r.error) {
+    const m = String(r.error.message || "");
+    if (/Window closed/.test(m)) return say("زمان حذف این فروش تمام شده است. اگر لازم است، از «درخواست اصلاح» یا مرجوعی استفاده کن.");
+    if (/Has returns/.test(m)) return say("این فروش مرجوعی دارد و حذف نمی‌شود.");
+    if (/Period is closed/.test(m)) return say("ماه این فروش بسته شده است؛ حذفش ممکن نیست.");
+    if (/Reason required/.test(m)) return say("برای حذف این فروش باید دلیل بنویسی.");
+    if (/Not authorized|Sale not found/.test(m)) return say("این فروش را فقط خودِ ثبت‌کننده می‌تواند حذف کند.");
+    return say("ابطال ناموفق بود؛ دوباره امتحان کن.");
+  }
+  if (!r.data) return say("ابطال انجام نشد؛ دسترسی لازم وجود ندارد.");
   await loadList(); say("فروش ابطال شد (در سوابق باقی می‌ماند).", "ok");
 }
 function render(){

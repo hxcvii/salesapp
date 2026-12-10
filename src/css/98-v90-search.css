@@ -1,0 +1,26 @@
+/* ===== v90: جست‌وجوی سراسری (کادر خانه + صفحه‌ی تمام‌صفحه). رنگ‌ها از متغیرهای خود اپ (تم روشن) ===== */
+.s90-row{display:flex;gap:10px;align-items:stretch;margin:0 0 14px}
+.s90-bar{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:13px 16px;color:var(--mute);font:inherit;font-size:.88rem;text-align:start;cursor:pointer;border:0}
+.s90-bar svg,.s90-ai svg{flex:none}
+.s90-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s90-ai{width:50px;flex:none;display:grid;place-items:center;color:var(--blue);font:inherit;cursor:pointer;border:0}
+#s90-ov{position:fixed;inset:0;z-index:9000;display:none;overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 40px;background:linear-gradient(180deg,#EAF2FB,#D3E3F4)}
+#s90-ov.on{display:block}
+#s90-ov>div{max-width:520px;margin:0 auto}
+.s90-in{display:flex;gap:8px;align-items:center}
+.s90-in input{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:18px;padding:13px 14px;font:inherit;color:var(--ink)}
+.s90-x{width:46px;height:46px;flex:none;border-radius:16px;display:grid;place-items:center;color:var(--blue);font:inherit;cursor:pointer;border:0}
+.s90-gh{font-size:.8rem;color:var(--mute);margin:16px 4px 4px}
+.s90-r{display:flex;gap:10px;align-items:center;width:100%;text-align:start;padding:11px 14px;margin-top:6px;border-radius:20px;font:inherit;color:var(--ink);cursor:pointer;border:0}
+.s90-r .ic{width:36px;height:36px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:.95rem;background:#E6EFF9}
+.s90-r div{flex:1;min-width:0;font-size:.88rem}
+.s90-r small{display:block;color:var(--mute);font-size:.78rem}
+.s90-sg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.s90-sg button{padding:8px 13px;border-radius:99px;font:inherit;font-size:.82rem;color:var(--ink);cursor:pointer;border:0}
+.s90-ov-note{color:var(--mute);font-size:.82rem;margin-top:14px}
+#s90-ov mark{background:#fff4dc;color:#8a5a00;border-radius:5px;padding:0 2px}
+html[data-theme=dark] #s90-ov{background:linear-gradient(180deg,#0E1A2C,#13233A)}
+html[data-theme=dark] .s90-in input{background:#121C32;border-color:#2B3C5C;color:#E6EDF7}
+html[data-theme=dark] .s90-r .ic{background:#1F3453}
+html[data-theme=dark] #s90-ov mark{background:#3A2D10;color:#F0C26B}
+html[data-theme=dark] .s90-bar,html[data-theme=dark] .s90-ai,html[data-theme=dark] .s90-x{color:#A9C8EE}

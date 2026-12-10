@@ -1,54 +1,36 @@
-# Tony8 v103 — Source Sync Audit
+# Tony8 v103 Source Sync — Verification Update
 
 Date: 2026-12-10
+Repository: hxcvii/salesapp
+Working branch: chore/sync-v103-source
+Base branch: main (unchanged)
 
-## Scope and safety
+## Result
 
-This branch is based on `main` and is intentionally isolated:
-- Do not merge this branch into `main` until the v103 source package has been fully synchronized and verified.
-- Do not deploy from this branch.
-- Do not run database migrations or change Edge Functions.
-- Preserve the deployed `public/index.html` v103 artifact.
+The v103 ZIP has NOT been transferred into this branch. A direct comparison of the package manifest against the GitHub branch confirms the source mismatch; therefore the existing GitHub source must not be used to rebuild or overwrite the v103 frontend.
 
-## Confirmed repository state at audit time
+## Verified facts
 
-- Repository: `hxcvii/salesapp`
-- Default branch: `main`
-- Main head at branch creation: `e520bd2e90e36007e178bdd4f561af6d39d429e6`
-- `public/version.json` reports v103.
-- Root `version.json` reports v85.
-- `src/manifest.json` exists and lists source fragments through v70-era files.
-- `public/install.html` is a 458-byte redirect to `../install.html`.
-- README documents that only `public/` is published and that `node build.js` rewrites `public/index.html`.
+- The uploaded archive contains 259 ZIP entries.
+- Its `src/manifest.json` contains 127 build parts.
+- The branch's GitHub `src/manifest.json` contains only 83 build parts.
+- The package manifest includes later parts through v103, including `css/104-v103-owner-glass.css` and `js/105-v103-owner-glass.js`; the GitHub manifest ends at older v70-era parts.
+- GitHub `src/js/63-upd56.js` still declares `APP_VER = 70`.
+- GitHub `public/version.json` declares v103.
+- The ZIP's packaged `public/index.html` passed the package's own read-only build check earlier: byte-for-byte match, 958220 characters.
+- GitHub `public/index.html` is 958220 characters in the connector response, but this alone does not prove its source matches the ZIP.
 
-## Package verification
+## Required next action
 
-The supplied `Tony8-v103-FINAL.zip` contains 259 archive entries. The package's own documented safe check was previously run:
-`node build.js --check public/index.html`
+Transfer the archive contents (or at minimum the complete `src/` directory and required build inputs) to this branch, preserving paths. Then run `node build.js --check public/index.html` in a controlled environment and compare the result with the packaged v103 reference.
 
-Result:
-`OK: خروجی با مرجع یکسان است (958220 نویسه)`
+## Safety
 
-This proves the package source assembles to its packaged v103 HTML. It does not prove that the repository's current `src/` matches the package.
+- Do not run the normal build command.
+- Do not overwrite `public/index.html`.
+- Do not merge this branch into `main`.
+- Do not deploy.
+- Do not execute SQL or modify Supabase/Edge Functions.
+- Preserve the live v103 frontend exactly.
 
-## Blocking items before source synchronization
-
-1. Compare every package source file and `src/manifest.json` against the repository tree.
-2. Identify files present only in the package, files present only in the repository, and same-path content differences.
-3. Review any deletions individually; do not bulk-delete repository files based only on package omission.
-4. Check deployment configuration and branch-preview behavior before opening a PR.
-5. On a clean worktree, run only `node build.js --check public/index.html`; never run plain `node build.js` during this stage.
-6. Confirm the packaged `public/index.html` remains byte-for-byte identical to the currently deployed v103 artifact before any merge.
-
-## Explicitly not done
-
-- No changes to `main`.
-- No production deployment.
-- No database or SQL operations.
-- No Edge Function changes.
-- No replacement of `public/index.html`.
-- No changes to secrets or credentials.
-
-## Next action
-
-Complete a file-by-file comparison against the supplied archive, then create a narrowly scoped synchronization commit on this branch and a draft PR only after verifying that preview deployment cannot affect production.
+This branch currently contains audit documentation only; source synchronization is still blocked on binary/archive transfer.

@@ -46,3 +46,19 @@ Recommendation: complete the backend/function inventory and authorization review
 ## Safe next action
 
 Keep this branch isolated. Fix F-01 and harden the archive workflow in a follow-up commit, then run focused role/tenant isolation and backend-function reviews. Do not merge or deploy as part of this step.
+
+
+## Follow-up fixes — 2026-12-10
+
+- F-01 addressed on the working branch: removed the hard-coded Arastin product-code seed and the fallback that applied it. Product-code format inference now relies on codes learned within the selected organization on the current device; no organization-specific prefix is embedded in this shared source file.
+- F-02 addressed in the archive workflow: checkout action pinned to an immutable commit SHA; archive entries are checked for absolute/traversal paths and symlinks; expected archive root and required v103 files are validated; manifest entries are checked before copying only src/.
+- Workflow trigger is restricted to archive upload changes. Editing the workflow itself no longer re-extracts the ZIP and overwrites subsequent source fixes.
+- The hardened archive workflow run 48610510512 completed successfully. Its safe extraction and preserved-output build-check steps both passed.
+- The follow-up source-only edit was verified by re-reading the committed file: no Arastin-specific seed, prefix, or seed fallback remains.
+- Current branch comparison: 12 commits ahead of main, 0 behind. public/index.html and public/version.json remain unchanged in the branch diff.
+
+## Remaining verification
+
+- The build-check passed during the hardened archive workflow run, before the final source-only F-01 cleanup commit. A fresh build-check after that cleanup has not yet been executed.
+- No browser/device regression tests, backend authorization tests, database changes, merge, or deployment were performed.
+- Merge and production approval remain withheld.

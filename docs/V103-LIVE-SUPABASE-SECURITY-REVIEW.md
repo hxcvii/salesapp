@@ -1,0 +1,117 @@
+# Tony8 v103 — Live Supabase Backend Security Review
+
+Date: 2026-12-10
+Project ref: `hdblioqfcudgkgdfwnlh`
+Git branch reviewed: `chore/sync-v103-source`
+
+## Scope
+
+Read-only inspection of the live Supabase project:
+- project status and PostgreSQL version;
+- active Edge Function inventory and deployed source;
+- Supabase security issues/advisors;
+- current migration history and public table metadata.
+
+No SQL was executed. No database rows were changed. No Edge Function was deployed, disabled, or edited. No production settings were changed.
+
+## Project and active function inventory
+
+Project status: `ACTIVE_HEALTHY`; PostgreSQL 17.11; region `eu-west-1`.
+
+Nine active Edge Functions were found:
+
+| Function | Version | verify_jwt |
+|---|---:|---|
+| send-push | 1 | false |
+| staff-login | 1 | false |
+| guard-login | 1 | false |
+| nh-push-api-v2 | 1 | true |
+| nh-push-send | 2 | false |
+| guard-admin | 1 | false |
+| staff-admin | 1 | false |
+| owner-assistant | 1 | false |
+| nh-push-api | 2 | false |
+
+The deployed sources are retrievable from Supabase even though they are absent from the GitHub source archive. This closes the earlier source-availability gap for static inspection, but not the need to export/version them in Git.
+
+## High-priority finding
+
+### L-01 — Legacy `nh-push-api` remains ACTIVE and exposes service-role operations without caller authentication
+
+Severity: Critical — immediate containment decision required.
+
+Observed deployed source:
+- creates a Supabase client using `SUPABASE_SERVICE_ROLE_KEY`;
+- does not inspect an Authorization bearer token or call `auth.getUser`;
+- does not validate an owner or organization identity;
+- allows an unauthenticated caller to submit an endpoint and subscription keys;
+- performs `nh_subs.upsert(...)` keyed by endpoint;
+- allows `unsubscribe` to delete a row by endpoint alone;
+- allows `test` to retrieve a stored subscription and send a push notification;
+- uses a process-local 20-second map for test throttling, which is not a durable global rate limit.
+
+Because the function is active with `verify_jwt=false`, its handler has no effective authentication boundary. CORS is not an access-control mechanism. The use of service_role bypasses normal row-level access controls.
+
+Potential impact: unauthorized creation/overwriting/deletion of notification subscriptions and triggering test notifications. This function is not proven to expose arbitrary organization business tables, but its privileged access to the `nh_*` notification data is not safely scoped.
+
+### L-02 — Safer `nh-push-api-v2` exists alongside the unsafe legacy endpoint
+
+Severity: High.
+
+The deployed v2 implementation:
+- validates the bearer token with `admin.auth.getUser(token)`;
+- applies a database-backed per-user action rate limit;
+- scopes unsubscribe and test lookups/deletes by both endpoint and `owner_user_id`;
+- calls `nh_push_subscribe` with the authenticated user's ID and rejects an endpoint already owned by another user.
+
+This is a materially stronger implementation. However, the legacy function remains active. The frontend's actual endpoint selection must be confirmed before disabling the old endpoint. Do not assume v2 is already the only caller.
+
+## Other Edge Function observations
+
+- `guard-admin` authenticates the bearer token using `auth.getUser`, then requires an approved `organization_admin` membership for the requested organization before calling privileged guard RPCs.
+- `staff-admin` also validates the bearer token and checks approved `organization_admin` membership scoped to the requested organization before creating staff.
+- `staff-login` and `guard-login` are intentionally unauthenticated login endpoints. They call the corresponding server-side login RPC and only return a magic-link token hash after successful code verification. Their `x-forwarded-for` IP input should be checked against the actual Supabase gateway/proxy behavior before relying on IP-based throttling.
+- `send-push` uses service_role but requires an `x-push-secret` matching server-side push configuration before sending to supplied user IDs. Confirm the secret is high-entropy, rotated, and never exposed to browser code.
+- `nh-push-send` uses service_role and requires `x-nh-secret` to match the server-side cron secret. Keep this secret out of clients and logs.
+- `owner-assistant` requires a bearer token and calls `owner_assistant_context` under that user's JWT before sending the returned context to Anthropic. Confirm the RPC's owner authorization and the privacy disclosure for external AI processing.
+
+These are static source observations, not live exploit tests.
+
+## Live Supabase security findings
+
+The current security issue scan returned:
+
+- 4 SECURITY DEFINER functions executable by `anon`: `acc_ingest`, `guard_request_submit`, `invite_peek`, and `log_client_error`.
+- 166 SECURITY DEFINER functions executable by `authenticated`. This count is not proof that all are vulnerable; each function body must enforce role and organization authorization.
+- Leaked-password protection is disabled.
+- `pg_net` is installed in the `public` schema.
+- `app_private.drv_day_start` has a mutable search_path.
+- 44 tables have RLS enabled but no policies. Some may intentionally be service-role/private tables; verify grants and schema exposure before changing them.
+
+The issue scan showed warnings, not a confirmed exploit for every listed SECURITY DEFINER function.
+
+## Migration history
+
+The live migration history includes the v84 isolation migration and later fixes, plus two push API migrations:
+- `20261207180835 secure_nh_push_api_v2_ownership_rate_limit`
+- `20261207180840 secure_nh_push_api_v2_atomic_subscription_owner`
+
+This confirms the newer API's hardening migrations are recorded as applied. It does not justify replaying them.
+
+## Required next actions — do not auto-execute
+
+1. **Contain the legacy endpoint safely:** first confirm which frontend versions call `nh-push-api` versus `nh-push-api-v2`. If all supported clients use v2, disable or remove the old function after a controlled compatibility check. If older clients still use it, migrate them first. Do not disable it blindly.
+2. Export all nine deployed function sources and store them in a dedicated, reviewed GitHub branch with deployment hashes and version metadata. Do not commit secrets.
+3. Review the four anon-executable SECURITY DEFINER functions and all 166 authenticated-executable functions in batches, prioritizing any function accepting organization/user IDs or mutating records.
+4. Verify `owner_assistant_context`, `app_private.gate_device`, RLS policies, and table grants against two synthetic organizations.
+5. Enable leaked-password protection after confirming the expected sign-in flows and user impact.
+6. Review pg_net schema placement and pin `app_private.drv_day_start` search_path in a separate reviewed migration.
+
+## Decision
+
+- Live Edge Function source retrieval: successful for all nine active functions.
+- One serious legacy notification API exposure: confirmed from deployed source.
+- Tenant isolation: not certified.
+- Production / real customer-data sales: not approved by this review.
+- No live changes were made.
+

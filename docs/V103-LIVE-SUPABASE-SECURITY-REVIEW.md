@@ -115,3 +115,34 @@ This confirms the newer API's hardening migrations are recorded as applied. It d
 - Production / real customer-data sales: not approved by this review.
 - No live changes were made.
 
+
+## تکمیل بررسی مسیر فراخوانی Push — ۱۰ دسامبر ۲۰۲۶
+
+### نتیجه‌ی تطبیق با Frontend فعال
+
+فایل‌های زیر در شاخه‌ی بررسی‌شده خوانده شدند:
+- `public/index.html` نسخه‌ی v103
+- `src/js/42-v37-landing-notifications.js`
+- `src/js/50-v51-notification-settings.js`
+- `public/push-sw.js`
+
+در کد Frontend و خروجی عمومی v103 هیچ URL یا فراخوانی مستقیمی به `nh-push-api` یا `nh-push-api-v2` دیده نشد. مسیر ثبت و حذف اشتراک مرورگر در کد فعلی از RPCهای `save_push_subscription` و `delete_push_subscription` استفاده می‌کند. اعلان آزمایشی نیز RPC `notif_test` را صدا می‌زند.
+
+### تأیید مسیر اعلان آزمایشی در دیتابیس زنده
+
+تعریف واقعی RPCها در دیتابیس خوانده شد:
+- `save_push_subscription` فقط برای کاربر احراز هویت‌شده اجرا می‌شود و در جدول `push_subscriptions` ثبت می‌کند.
+- `delete_push_subscription` حذف را به `auth.uid()` همان کاربر محدود می‌کند.
+- `notif_test` کاربر را احراز هویت می‌کند و URL و secret را از Vault می‌خواند؛ درخواست را با هدر محرمانه‌ی `x-push-secret` ارسال می‌کند.
+- بررسی بولی Vault (بدون نمایش یا افشای مقدار secret یا URL) نشان داد `push_url` به `send-push` اشاره می‌کند و به `nh-push-api` اشاره نمی‌کند.
+- تابع `nh_push_subscribe` برای جدول جداگانه‌ی `nh_subs` موجود است و از تصاحب اشتراک متعلق به کاربر دیگر جلوگیری می‌کند.
+
+### تصمیم عملیاتی
+
+1. در نسخه‌ی v103 بررسی‌شده، وابستگی مستقیم Frontend به API قدیمی پیدا نشد.
+2. با این حال، خاموش‌کردن `nh-push-api` هنوز انجام نمی‌شود؛ ممکن است مصرف‌کننده‌ی قدیمی یا خارجی خارج از مخزن وجود داشته باشد. پیش از حذف باید لاگ‌های فراخوانی و هر مصرف‌کننده‌ی خارج از مخزن بررسی شوند.
+3. `nh-push-api-v2` فعلاً حفظ شود؛ پیاده‌سازی آن کنترل JWT و مالکیت اشتراک را اعمال می‌کند.
+4. یک نکته‌ی جداگانه برای بازبینی باقی است: در `save_push_subscription`، مسیر `ON CONFLICT(endpoint)` مقدار `user_id` را به کاربر جاری تغییر می‌دهد. حذف به مالک محدود است، اما منطق برخورد endpoint در ثبت باید با سیاست مالکیت اشتراک هماهنگ و در تست چندکاربره بررسی شود.
+5. هیچ تابع Edge، دیتابیس، مهاجرت، سایت فعال یا تنظیم Deploy در این مرحله تغییر نکرد.
+
+**وضعیت:** بررسی مسیر Frontend انجام شد؛ خاموش‌سازی API قدیمی به دلیل نبود شواهد کامل از مصرف‌کننده‌های خارج از مخزن، عمداً متوقف مانده است.

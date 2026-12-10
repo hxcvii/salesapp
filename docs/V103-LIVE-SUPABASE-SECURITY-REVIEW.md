@@ -12,7 +12,7 @@ Read-only inspection of the live Supabase project:
 - Supabase security issues/advisors;
 - current migration history and public table metadata.
 
-No SQL was executed. No database rows were changed. No Edge Function was deployed, disabled, or edited. No production settings were changed.
+Only read-only catalog SELECT queries were executed for verification. No DDL/DML was run and no database rows were changed. No Edge Function was deployed, disabled, or edited. No production settings were changed.
 
 ## Project and active function inventory
 

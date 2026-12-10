@@ -1,12 +1,10 @@
 
 /* ===== v58: فرمت کد کالا بر اساس سازمان =====
-   هر سازمان کدگذاری خودش را دارد (مثلاً آراستین: «1000» + ۵ رقم = 100028232). اپ دو کار می‌کند:
-   ۱) از کدهای واقعیِ ثبت‌شده در همین گوشی، پیشوند و طول رایج سازمان را یاد می‌گیرد (برای هر سازمانی کار می‌کند)
-   ۲) برای سازمان‌های شناخته‌شده یک مقدار آغازین دارد (SEED) تا از همان فروش اول مثال درست دیده شود
+   فرمت کد کالا را جداگانه برای هر سازمان از کدهای ثبت‌شده روی همین دستگاه یاد می‌گیرد.
+   هیچ پیشوند یا قالب اختصاصیِ سازمانی در سورس عمومی ثابت نشده است.
    اگر کاربر فقط بخش آخر کد را بزند، کد کامل پیشنهاد می‌شود (خودکار اعمال نمی‌شود) */
 (function(){
 "use strict";
-const SEED = [{ re: /آراستین/, prefix: "1000", tail: 5 }];
 const MAXK = 40;
 const nz = t => String(t || "").replace(/ي/g, "ی").replace(/ك/g, "ک");
 const faD = v => String(v).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
@@ -26,14 +24,11 @@ function fmt(){
     const L = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || b - a)[0], same = codes.filter(x => x.length === L);
     if (same.length >= 3) {
       let pre = same[0]; same.forEach(x => { while (!x.startsWith(pre)) pre = pre.slice(0, -1); });
-      const sd0 = SEED.find(x => x.re.test(nz(c.name)));
-      if (sd0 && pre.startsWith(sd0.prefix)) pre = sd0.prefix;                 /* مقدار شناخته‌شده‌ی سازمان بر حدس مقدم است */
-      else if (pre.length > L - 3) pre = pre.slice(0, Math.max(2, L - 5));      /* چند کد پشت‌سرهم، پیشوند را بیش‌ازحد بلند نمی‌کند: دنباله دست‌کم ۳ رقم */
+      if (pre.length > L - 3) pre = pre.slice(0, Math.max(2, L - 5));      /* چند کد پشت‌سرهم، پیشوند را بیش‌ازحد بلند نمی‌کند: دنباله دست‌کم ۳ رقم */
       if (pre.length >= 2 && pre.length < L) return { prefix: pre, tail: L - pre.length, last: same[same.length - 1] };
     }
   }
-  const sd = SEED.find(x => x.re.test(nz(c.name)));
-  return sd ? { prefix: sd.prefix, tail: sd.tail, last: null } : null;
+  return null;
 }
 function sample(f){ return f.last || (f.prefix + "28232".repeat(3).slice(0, f.tail)); }
 function ph(){ const f = fmt(); return f ? "مثلاً " + faD(sample(f)) : "کد یا بارکد کالا"; }

@@ -316,3 +316,17 @@ Superseded: the authorization-fidelity fixture and assertions completed successf
 - This run passed all **eight** independent-session concurrency scenarios in the workflow, as well as cumulative-allocation arithmetic (including 5,000 deterministic partition-conservation cases), PostgreSQL candidate application, functional assertions, negative authorization assertions, and cleanup.
 - Scope remains explicitly limited: request/edit orderings use a fixture-only lock-protocol helper rather than full seller/manager edit RPC bodies; the database is a minimal disposable PostgreSQL fixture, not schema-faithful Supabase Auth/PostgREST/RLS/ACL or deployed-trigger parity.
 - Remaining release gates: isolated Supabase-compatible staging, full edit-RPC integration, deployed trigger/pg_net verification, and active v103 browser E2E. **HOLD**; no Production migration, merge, or deployment.
+
+
+## Production schema parity audit — read-only snapshot (2026-12-13)
+
+The following was captured through read-only catalog queries against project `hdblioqfcudgkgdfwnlh` (PostgreSQL 17.11, project status ACTIVE_HEALTHY). No DDL, DML, migration, or deployment was executed.
+
+- `sale_returns` and `sale_return_items` both have RLS enabled. Each currently has authenticated SELECT and INSERT policies. Effective table privileges: authenticated has SELECT+INSERT but no UPDATE/DELETE; anon has no table privileges. This confirms the direct INSERT path the candidate intends to close.
+- Current non-internal triggers: `sale_returns.push_return`; `sale_return_items.trg_check_return_amount` and `trg_check_return_quantity`; sales also has `trg_sales_period_lock` and audit trigger. Candidate removes the separate quantity trigger and replaces the amount trigger with cumulative-allocation validation; staging must verify no hidden/inherited trigger remains.
+- Current protected RPCs (`request_return`, `exchange_sale`, `review_return`, seller edit, manager edit) are owned by `postgres`, SECURITY DEFINER, pinned to `search_path = pg_catalog, public`; authenticated EXECUTE is true and anon/PUBLIC EXECUTE is false.
+- Read-only function-definition comparison confirms the live `request_return` and `exchange_sale` do not acquire a parent-sale row lock; live `review_return` locks the return row before reading the sale, and live `_exchange_apply` also locks the return row first. Candidate v2 changes these paths to parent-sale-first, then return-row locking and reauthorization/revalidation.
+- Live schema details exceed the disposable fixture: `sale_items` includes `catalog_item_id` and `unit_name`; `sales` includes invoice, edit, deletion and period-related fields; `sale_return_items` has a unique `(return_id, sale_item_id)` constraint and composite FKs. The CI fixture is therefore a contract fixture, not a schema clone.
+- The current disposable CI workflow has now been extended to apply the prepared seller/manager edit patch and exercise quick-sale/itemized edit behavior. Its new assertions are still synthetic-fixture evidence, not proof of Supabase RLS/Auth or exact catalog parity.
+
+**Release disposition remains HOLD.** Staging and active v103 browser E2E are still required; Production remains unchanged.

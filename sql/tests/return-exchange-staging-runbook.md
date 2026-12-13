@@ -191,3 +191,15 @@ The existing return notification trigger calls the push pathway using `pg_net`. 
 Source: [Supabase pg_net — Async Networking](https://supabase.com/docs/guides/database/extensions/pg_net).
 
 Staging must still verify the deployed `push_send()` implementation uses the documented `net.http_post` queue path, that the enqueue occurs in the same transaction, and that post-commit delivery is idempotent enough for the app's notification semantics. Do not redesign to an outbox solely on the basis of the earlier concern; retain a rollback/commit integration test as a release gate.
+
+
+## Ephemeral PostgreSQL CI harness
+
+A disposable PostgreSQL 17 fixture and assertion suite has been added:
+- `sql/tests/return-exchange-postgres-fixture.sql`
+- `sql/tests/return-exchange-postgres-assertions.sql`
+- `.github/workflows/return-exchange-postgres.yml`
+
+The workflow creates a temporary PostgreSQL service container in GitHub Actions, loads a minimal schema/role/policy/trigger fixture, applies the candidate SQL, and runs assertions for split rounding in both orders, over-return rejection, invalid-row rejection, amount-only legacy handling, seller review, exchange application, historical drift detection, and direct INSERT ACL containment.
+
+This is a schema-contract smoke harness, not a full Supabase clone: it does not prove live RLS behavior, Supabase Auth semantics, pg_net delivery, two-session concurrency, or exact production trigger/ACL parity. Treat a green result as PostgreSQL compile + fixture integration evidence only. Keep the separate isolated Supabase staging gate for final release validation.

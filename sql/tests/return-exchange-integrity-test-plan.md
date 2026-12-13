@@ -45,3 +45,22 @@ Active statuses are `requested`, `approved`, and `completed`; `rejected` does no
 
 ## Release gate
 Run all cases against a disposable staging database using the actual function definitions and real role claims. Do not merge this SQL patch or apply it to Production until every assertion passes.
+
+
+
+## Compatibility cases discovered from the active v103 client
+
+The v103 editor sends `p_items: []` for quick-sale mode (`smode === "quick"`). The live seller RPC permits this and updates the amount/description. The live manager RPC permits this and leaves the empty item set unchanged.
+
+Add these regression cases before considering the SQL patch stageable:
+
+| Case | Input / action | Expected |
+|---|---|---|
+| Q01 | Seller edits a quick sale with no sale_items; changes amount and description; p_items=[] | Accepted under existing seller gates |
+| Q02 | Manager edits a quick sale with no sale_items; changes amount and description; p_items=[] | Accepted under existing manager gates |
+| Q03 | Seller or manager submits p_items=[] for an itemized sale | Rejected; existing item rows remain unchanged |
+| Q04 | Seller or manager submits nonempty valid item rows for a quick sale | Accepted only if full item arithmetic and total match |
+| Q05 | Quick-sale edit with any return history | Rejected under the agreed return-history policy |
+| Q06 | Quick-sale edit with invoice/period lock/edit-window restriction | Rejected under existing policy |
+
+The patch must preserve the two client modes explicitly: empty items are valid for a quick sale only when the sale currently has no item rows; itemized sales require validated nonempty rows. Do not retain stale item rows while accepting a changed total, and do not delete item rows when the client sends an empty array for an itemized sale.

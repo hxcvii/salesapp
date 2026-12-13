@@ -84,8 +84,9 @@ BEGIN
   -- 5) Organization seller request remains pending; manager review approves.
   v_sale := '50000000-0000-0000-0000-000000000001';
   v_item := '50000000-0000-0000-0000-000000000002';
-  INSERT INTO public.organization_memberships(id,user_id,status)
-  VALUES('50000000-0000-0000-0000-000000000003',v_uid,'approved');
+  INSERT INTO public.organization_memberships(id,organization_id,user_id,role,status)
+  VALUES('50000000-0000-0000-0000-000000000003',
+         '50000000-0000-0000-0000-000000000004',v_uid,'seller','approved');
   INSERT INTO public.sales(id,workspace_type,seller_user_id,organization_id,membership_id,branch_id,description,amount_minor,currency_code)
   VALUES(v_sale,'organization',v_uid,'50000000-0000-0000-0000-000000000004',
          '50000000-0000-0000-0000-000000000003','50000000-0000-0000-0000-000000000005',
@@ -96,11 +97,13 @@ BEGIN
     jsonb_build_array(jsonb_build_object('sale_item_id',v_item,'quantity',1,'unit_refund_minor',33)));
   SELECT status INTO v_status FROM public.sale_returns WHERE id=v_return;
   IF v_status <> 'requested' THEN RAISE EXCEPTION 'Seller return expected requested, got %',v_status; END IF;
+  PERFORM set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',false);
   PERFORM public.review_return(v_return,'approve');
   SELECT status INTO v_status FROM public.sale_returns WHERE id=v_return;
   IF v_status <> 'approved' THEN RAISE EXCEPTION 'Review did not approve return'; END IF;
 
   -- 6) Exchange path uses the same normalized refund and creates replacement sale.
+  PERFORM set_config('request.jwt.claim.sub',v_uid::text,false);
   v_sale := '60000000-0000-0000-0000-000000000001';
   v_item := '60000000-0000-0000-0000-000000000002';
   INSERT INTO public.sales(id,workspace_type,seller_user_id,organization_id,membership_id,branch_id,description,amount_minor,currency_code)
@@ -118,6 +121,7 @@ BEGIN
   );
   IF v_exchange->>'status' <> 'requested' THEN RAISE EXCEPTION 'Seller exchange expected requested'; END IF;
   v_return := (v_exchange->>'return_id')::uuid;
+  PERFORM set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',false);
   PERFORM public.review_return(v_return,'approve');
   SELECT exchange_sale_id INTO v_new_sale FROM public.sale_returns WHERE id=v_return;
   IF v_new_sale IS NULL THEN RAISE EXCEPTION 'Approved exchange did not create replacement sale'; END IF;

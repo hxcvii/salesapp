@@ -157,3 +157,51 @@ The earlier broad inventory found all 223 SECURITY DEFINER functions had a confi
 ### Safety boundary
 
 This was a read-only Supabase advisor and catalog review. No password setting, extension, function, grant, schema, migration, production data, merge, or deployment was changed.
+
+
+## Section 33 — unauthenticated RPC implementation review (read-only, 2026-12-13)
+
+### 1) `public.acc_ingest(uuid,text,jsonb)`
+
+- SECURITY DEFINER; fixed search_path; anon and authenticated EXECUTE.
+- Authenticates possession of an organization-specific bridge key using `crypt(p_key, acc_bridge.key_hash)`; no user JWT identity is required by design.
+- Limits one payload to 500 rows and nested items to 80; input text is bounded; invalid keys increment a lockout counter.
+- The lockout bucket is derived from organization UUID plus request IP (`cf-connecting-ip`, falling back to last `x-forwarded-for` value). Ten failures produce a ten-minute lock.
+- Risk: an unauthenticated caller who knows/guesses an organization UUID can intentionally consume that organization's IP bucket and temporarily deny legitimate accounting ingestion from the same apparent IP. Trustworthiness of forwarded-IP headers depends on the Supabase gateway/proxy; do not assume client-supplied headers are authoritative.
+- The function returns an `unmapped` seller-label list after successful ingestion. Review whether returning the whole accumulated list is necessary; it can grow independently of the current batch.
+- No bridge keys, hashes, customer rows, invoice rows, or IP values were queried. No RPC invocation was performed.
+
+### 2) `public.guard_request_submit(text,text)`
+
+- SECURITY DEFINER; fixed search_path; anon and authenticated EXECUTE.
+- Requires a valid, unrevoked, unexpired guard invite with remaining uses; locks invite row; name length 2–40; caps pending requests at 15; increments use count only for a newly inserted request.
+- Notification delivery is best-effort and errors are swallowed.
+- On success, returns organization name and `organizations.invite_code`. This may be intentional for the guard onboarding flow, but it is a second credential-like value disclosed to any holder of a valid guard invite. Confirm the product requirement and whether returning it is necessary.
+- Duplicate pending name returns success and the same organization metadata without consuming another use. Verify this is intended and does not permit unwanted name enumeration.
+
+### 3) `public.invite_peek(text)`
+
+- STABLE SECURITY DEFINER; fixed search_path; anon and authenticated EXECUTE.
+- Returns only metadata for a valid bearer token: invite kind, role, organization name, expiry; for guard invites it also returns organization invite code.
+- Invalid, expired, revoked, or exhausted tokens return only `{ok:false}`.
+- Invite generation uses 12 characters from a 32-character alphabet, derived from UUID random bytes: nominal 60 bits of token space. Tokens are unique-indexed, expire within configured limits, and use counts are bounded. This is a bearer-token design; avoid logging or exposing tokens.
+- Because `invite_peek` returns the organization invite code for guard tokens, treat it as deliberate credential disclosure pending product-owner confirmation, not as proven exploitability. Confirm that the organization code is not sufficient to join as a seller/manager or access another workflow.
+- No invite token or organization code was read.
+
+### 4) `public.log_client_error(integer,text,text)`
+
+- SECURITY DEFINER; fixed search_path; anon and authenticated EXECUTE.
+- Rejects blank messages, bounds source to 120 chars and message to 300 chars, inserts `auth.uid()` (null for anon), and has a global cap of 200 rows/hour plus probabilistic deletion older than 14 days.
+- Risk: global cap is shared by all clients; unauthenticated callers can consume the quota and suppress diagnostic reporting. Message/source content can still contain secrets or personal data if the frontend sends them; add client-side redaction and server-side retention controls.
+- No error-log rows were read or inserted.
+
+### Findings and test priorities
+
+- No direct unauthorized data extraction was demonstrated. The four functions use explicit token/key gates or bounded diagnostic ingestion.
+- Highest priority: verify forwarded-IP trust and isolate rate limits for `acc_ingest`; confirm whether guard invite flows intentionally disclose organization invite code; make client-error quotas resistant to single-source exhaustion and redact PII/secrets.
+- Staging negative tests: malformed key; wrong org/key pairing; repeated failures across IP/header variants; oversized arrays; expired/revoked/used invite; guard invite replay and duplicate name; token from org A against org B; guard code cannot be used to join as seller/manager unless explicitly intended; anonymous error-log quota abuse and payload redaction.
+- Preserve the existing legitimate unauthenticated workflows until client usage and intended behavior are confirmed.
+
+### Scope boundary
+
+Definitions, ACLs, constraints, indexes and helper functions were inspected only. No test RPC was invoked, no production rows were read, no credentials were retrieved, and no function, grant, setting, data, migration, deployment or merge was changed.

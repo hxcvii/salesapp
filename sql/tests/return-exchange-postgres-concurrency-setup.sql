@@ -62,7 +62,7 @@ CREATE OR REPLACE FUNCTION public.test_pause_first_return()
 RETURNS trigger LANGUAGE plpgsql
 AS $$
 BEGIN
-  IF NEW.reason IN ('race-first', 'race-request-review', 'race-request-first-edit') OR NEW.reason LIKE 'تعویض: race-exchange-first%' OR NEW.reason LIKE 'تعویض: race-exchange-vs-exchange-first%' THEN
+  IF NEW.reason IN ('race-first', 'race-request-review', 'race-request-first-edit', 'race-request-first-real-seller-edit') OR NEW.reason LIKE 'تعویض: race-exchange-first%' OR NEW.reason LIKE 'تعویض: race-exchange-vs-exchange-first%' THEN
     PERFORM pg_sleep(4);
   END IF;
   RETURN NEW;
@@ -182,7 +182,7 @@ $$;
 CREATE OR REPLACE FUNCTION public.test_pause_edit_first()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  IF NEW.description='race-edit-first' THEN PERFORM pg_sleep(4); END IF;
+  IF NEW.description IN ('race-edit-first','race-real-manager-edit-first') THEN PERFORM pg_sleep(4); END IF;
   RETURN NEW;
 END
 $$;
@@ -236,3 +236,12 @@ $$;
 CREATE TRIGGER test_pause_exchange_approval
 BEFORE UPDATE ON public.sale_returns
 FOR EACH ROW EXECUTE FUNCTION public.test_pause_exchange_approval();
+
+
+-- Full edit-RPC race fixtures: actual seller and manager RPCs, not protocol helpers.
+INSERT INTO public.sales(id,workspace_type,seller_user_id,organization_id,membership_id,branch_id,description,amount_minor,currency_code)
+VALUES
+ ('78000000-0000-0000-0000-000000000001','organization','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','71000000-0000-0000-0000-000000000004','71000000-0000-0000-0000-000000000003','71000000-0000-0000-0000-000000000005','real seller edit race',100,'IRT'),
+ ('79000000-0000-0000-0000-000000000001','organization','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','71000000-0000-0000-0000-000000000004','71000000-0000-0000-0000-000000000003','71000000-0000-0000-0000-000000000005','real manager edit race',100,'IRT');
+INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code)
+VALUES('78000000-0000-0000-0000-000000000002','78000000-0000-0000-0000-000000000001','real seller edit item',3,34,100,'IRT');

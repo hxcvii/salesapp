@@ -262,3 +262,12 @@ Supabase's current pg_net documentation states that HTTP requests created by `ne
 ## PostgreSQL 17 CI evidence
 
 Workflow [49120915286](https://github.com/hxcvii/salesapp/actions/runs/49120915286) completed successfully on PostgreSQL 17.12. It compiled the candidate against the isolated fixture and passed the functional assertions and deterministic two-session parent-sale locking race. This evidence closes the candidate's basic SQL syntax/fixture integration gate only; it does not close actual Supabase staging, production catalog parity, live RLS/Auth, push delivery, or v103 browser end-to-end gates.
+
+## Latest executable fixture evidence — 2026-12-13
+
+- Latest workflow [49123374719](https://github.com/hxcvii/salesapp/actions/runs/49123374719): **success**.
+- Candidate SQL compiles and executes against the disposable PostgreSQL 17 fixture.
+- All functional assertions and the deterministic two-session parent-sale locking race passed.
+- A preceding failure [49122556824](https://github.com/hxcvii/salesapp/actions/runs/49122556824) was traced to inconsistent organization IDs in the exchange fixture; the fixture was corrected without weakening authorization logic, then the full workflow passed.
+- Update the status interpretation for P01–P13: the candidate has now passed PostgreSQL fixture compile/integration smoke coverage for the scenarios represented by the suite. This does **not** close actual Supabase staging, production catalog parity, live Auth/RLS/ACL, push side-effect, manager/seller real-role, v103 browser, or release review gates.
+- Supabase development branch could not be created on the current plan (Pro+ required); no charge or Production mutation occurred.

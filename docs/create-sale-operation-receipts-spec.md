@@ -795,3 +795,38 @@ This reinforces the create-only boundary: the receipt RPC must not call or emula
 ### Status and safety
 
 All evidence in this section came from PostgreSQL catalogs and function definitions through read-only SELECTs. No business rows were read. No SQL/DDL/DML/RPC write, grant or policy change, index change, frontend edit, merge, or deployment was performed. The customer-scope issue is recorded as a validation requirement for staging, not authorization to alter production.
+
+
+## 29. Public-table ACL versus RLS effective-access reconciliation (read-only, 2026-12-13)
+
+A follow-up catalog check compared effective table privileges for `anon`, `authenticated`, and `service_role` across the 60 public base tables. This is a privilege inventory, not a row-access test.
+
+### Aggregate privilege counts
+
+- `anon`: table-level SELECT/INSERT/UPDATE/DELETE privileges are present on 6 public tables for each operation.
+- `authenticated`: privileges are present on 23 tables for SELECT, 19 for INSERT, 14 for UPDATE, and 13 for DELETE.
+- `service_role`: all four operations are available on all 60 public tables, consistent with its privileged application role.
+
+### Six anon-granted tables have no RLS policies
+
+The six tables are:
+- `gate_doors`
+- `gate_settings`
+- `nh_api_rate_limits`
+- `notif_log`
+- `notif_prefs`
+- `sale_fix_requests`
+
+All six have RLS enabled, but the catalog reports no policies on these tables. The same six also have all four table-level privileges for `authenticated`, with no policies. Under ordinary PostgREST client roles, enabled RLS with no applicable policy is default-deny; the grants alone do not establish that anon/authenticated can read or mutate rows. This is not a confirmed public data exposure.
+
+### Required baseline and verification treatment
+
+1. Preserve both the grants and policy state in the schema manifest; omitting either would misrepresent effective access.
+2. Add negative staging checks proving anon and authenticated cannot SELECT/INSERT/UPDATE/DELETE these six tables directly.
+3. Trace any SECURITY DEFINER functions or Edge Functions that intentionally access these tables; their behavior is separate from direct client access and must be tested through their public interfaces.
+4. Do not revoke privileges or add policies automatically. Revoking could break intended privileged RPC paths; adding policies could expose internal rate-limit, notification, gate, or correction-request data.
+5. For the receipt-RPC test baseline, keep `nh_api_rate_limits` and unrelated notification/gate tables outside the receipt feature's write scope unless an explicitly reviewed dependency is discovered.
+
+### Status
+
+Catalog privilege, RLS-enabled, and policy-presence checks only. No table rows were read. No grants, policies, functions, data, frontend, merge, or deployment were changed.

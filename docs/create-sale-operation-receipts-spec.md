@@ -659,3 +659,45 @@ The live catalog inventory is a schema manifest input, not a restorable baseline
 ### Status
 
 All operations in this inventory were catalog/list/read-only SELECT calls. No row data was queried, no SQL/DDL/DML/RPC write was executed, no grants or RLS changed, no Edge Function was deployed, and no migration, merge, or production release occurred.
+
+
+## 26. Storage, scheduled jobs, and backup-schema exposure check (2026-12-13)
+
+### Storage
+
+- `storage.buckets` currently contains 0 buckets.
+- `storage.objects` currently contains 0 rows.
+- `pg_policies` reports 0 policies in schema `storage`.
+- No application Storage bucket/policy migration needs to be included in the first receipt-RPC test baseline based on the current catalog. Recheck if Storage is introduced later.
+
+### Scheduled jobs
+
+Nine active pg_cron jobs were listed by name and schedule:
+- `acc-notif-scan` — every 15 minutes
+- `daily-digest-v79` — daily at 17:30 UTC
+- `nh-push-end` — daily at 17:00 UTC
+- `nh-push-sales` — every 5 minutes
+- `nh-push-task` — daily at 13:30 UTC
+- `nh-push-wait` — daily at 10:30 UTC
+- `nh-push-wold` — daily at 06:30 UTC
+- `notif-scan-extra` — at minutes 10 and 40 each hour
+- `sales-notif-scan` — every 30 minutes
+
+Only job names, schedules, and active flags were selected; SQL command bodies were not retrieved. The jobs and their called functions must be captured in the final baseline, with secret-bearing command text redacted.
+
+### Backup schema: RLS-disabled tables vs actual API-role access
+
+The `bak_20261120` schema contains 34 backup tables with RLS disabled. A security advisory flags disabled RLS as critical by itself, but follow-up privilege checks resolved the actual API exposure question:
+- `anon` has no USAGE on `bak_20261120`.
+- `authenticated` has no USAGE on `bak_20261120`.
+- Neither role has SELECT, INSERT, UPDATE, or DELETE privileges on any of the 34 backup tables.
+- Therefore, the current catalog does not show these backup tables as accessible to ordinary Supabase anon/authenticated client roles. The initial RLS-only advisory is not evidence of public exposure in this case.
+- The backup schema still contains historical copies of business/auth-related tables and should remain restricted. Do not enable RLS blindly: there are no backup-schema policies, and doing so could break intended privileged maintenance/recovery access. Keep service-role and owner access tightly controlled.
+
+### Migration metadata cross-check
+
+The `supabase_migrations.schema_migrations` table reports 69 rows, consistent with the Supabase migration listing. This confirms the count from a second catalog path, but it does not recover the original SQL text for those versions.
+
+### Status
+
+Read-only catalog and privilege checks only. No schema/table content rows were read, no cron job command bodies were fetched, no grants or RLS changed, and no data, SQL, migration, Edge Function, merge, or deployment action was performed.

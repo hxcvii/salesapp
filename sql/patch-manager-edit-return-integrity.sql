@@ -127,6 +127,116 @@ BEGIN
 END
 $function$;
 
+-- Serialize exchange creation with both seller and manager sale edits.
+CREATE OR REPLACE FUNCTION public.exchange_sale(
+  p_sale_id uuid,
+  p_return_items jsonb,
+  p_new_items jsonb,
+  p_reason text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public'
+AS $function$
+DECLARE
+  v_role text;
+  s public.sales%rowtype;
+  v_status text;
+  v_id uuid := gen_random_uuid();
+  x record;
+  v_name text;
+  n integer := 0;
+  v_reason text := btrim(coalesce(p_reason, ''));
+  v_new jsonb;
+  v_total bigint;
+  v_refund bigint := 0;
+  v_sale uuid;
+BEGIN
+  -- Same parent-row lock used by both edit RPCs and request_return.
+  SELECT * INTO s FROM public.sales WHERE id = p_sale_id FOR UPDATE;
+  IF NOT FOUND OR s.status <> 'completed' THEN RAISE EXCEPTION 'Sale not found'; END IF;
+
+  v_role := app_private._return_auth(p_sale_id);
+  IF s.workspace_type <> 'organization' THEN RAISE EXCEPTION 'Exchange is for organization sales'; END IF;
+  IF v_role NOT IN ('seller', 'manager') THEN RAISE EXCEPTION 'Not authorized'; END IF;
+  IF char_length(v_reason) < 3 OR char_length(v_reason) > 300 THEN RAISE EXCEPTION 'Reason required'; END IF;
+  IF p_new_items IS NULL OR jsonb_typeof(p_new_items) <> 'array'
+     OR jsonb_array_length(p_new_items) NOT BETWEEN 1 AND 30 THEN
+    RAISE EXCEPTION 'No new items';
+  END IF;
+  IF EXISTS (
+    SELECT 1
+    FROM jsonb_to_recordset(p_new_items) AS t(item_name text, quantity numeric, unit_price_minor bigint)
+    WHERE btrim(coalesce(t.item_name, '')) = ''
+       OR char_length(t.item_name) > 120
+       OR t.quantity IS NULL OR t.quantity <= 0 OR t.quantity > 9999
+       OR t.unit_price_minor IS NULL OR t.unit_price_minor < 0
+       OR t.unit_price_minor > 100000000000
+  ) THEN RAISE EXCEPTION 'Invalid new items'; END IF;
+
+  SELECT jsonb_agg(jsonb_build_object(
+           'item_name', btrim(t.item_name),
+           'item_type', coalesce(nullif(t.item_type, ''), 'product'),
+           'quantity', t.quantity,
+           'unit_price_minor', t.unit_price_minor,
+           'line_total_minor', round(t.quantity * t.unit_price_minor)::bigint
+         )),
+         coalesce(sum(round(t.quantity * t.unit_price_minor)::bigint), 0)
+    INTO v_new, v_total
+  FROM jsonb_to_recordset(p_new_items) AS t(
+    item_name text, item_type text, quantity numeric, unit_price_minor bigint
+  );
+  IF v_total <= 0 THEN RAISE EXCEPTION 'New items total must be positive'; END IF;
+
+  v_status := CASE WHEN v_role = 'manager' THEN 'approved' ELSE 'requested' END;
+  INSERT INTO public.sale_returns (
+    id, sale_id, created_by, reason, status, reviewed_by, reviewed_at, exchange_items
+  )
+  VALUES (
+    v_id, p_sale_id, auth.uid(), 'تعویض: ' || v_reason, v_status,
+    CASE WHEN v_status <> 'requested' THEN auth.uid() END,
+    CASE WHEN v_status <> 'requested' THEN now() END, v_new
+  );
+
+  FOR x IN
+    SELECT * FROM jsonb_to_recordset(coalesce(p_return_items, '[]'::jsonb))
+      AS t(sale_item_id uuid, quantity numeric, unit_refund_minor bigint)
+  LOOP
+    IF x.quantity IS NULL OR x.quantity <= 0
+       OR x.unit_refund_minor IS NULL OR x.unit_refund_minor < 0 THEN
+      CONTINUE;
+    END IF;
+    IF x.sale_item_id IS NULL THEN
+      v_name := s.description;
+    ELSE
+      SELECT item_name INTO v_name
+      FROM public.sale_items
+      WHERE id = x.sale_item_id AND sale_id = p_sale_id;
+    END IF;
+    INSERT INTO public.sale_return_items (
+      return_id, sale_id, sale_item_id, item_name, quantity,
+      unit_refund_minor, refund_total_minor, currency_code
+    )
+    VALUES (
+      v_id, p_sale_id, x.sale_item_id, coalesce(v_name, s.description),
+      x.quantity, x.unit_refund_minor,
+      round(x.quantity * x.unit_refund_minor)::bigint, s.currency_code
+    );
+    v_refund := v_refund + round(x.quantity * x.unit_refund_minor)::bigint;
+    n := n + 1;
+  END LOOP;
+
+  IF n = 0 THEN RAISE EXCEPTION 'No items selected'; END IF;
+  IF v_status = 'approved' THEN v_sale := app_private._exchange_apply(v_id); END IF;
+  UPDATE public.sale_returns SET exchange_diff_minor = v_total - v_refund WHERE id = v_id;
+  RETURN jsonb_build_object(
+    'return_id', v_id, 'status', v_status, 'refund_minor', v_refund,
+    'new_total_minor', v_total, 'diff_minor', v_total - v_refund, 'new_sale_id', v_sale
+  );
+END
+$function$;
+
 -- Serialize return creation with both seller and manager sale edits.
 CREATE OR REPLACE FUNCTION public.request_return(
   p_sale_id uuid,

@@ -169,3 +169,21 @@ Any skipped test, missing concurrency session, unresolved historical discrepancy
 - Isolated staging environment: not yet verified.
 - Candidate migration: not yet produced or applied.
 - Production: unchanged by this work.
+
+
+## Additional v2 review gate: historical allocation drift
+
+The candidate's `_assert_sale_return_integrity` now walks each item's active return history in deterministic order (`sale_returns.created_at, sale_returns.id, sale_return_items.created_at, sale_return_items.id`) and compares the cumulative persisted refund against the cumulative target derived from the original `sale_items.line_total_minor` and sold quantity.
+
+Staging must verify:
+- A clean new history is accepted.
+- Old 100-minor / quantity-3 history with 33 + 33 is blocked at the second step (cumulative 66 vs target 67).
+- Old full-return history with 33 + 33 + 33 is blocked (99 vs exact line total 100).
+- Rejected returns do not contribute to active history.
+- Reconciliation is explicit and audited; the migration must never auto-adjust historical money.
+
+This check is drafted but not PostgreSQL-compiled or executed as part of the candidate. A read-only SQL expression test confirmed the example mismatch is detected at steps 2 and 3.
+
+## External notification side-effect gate
+
+The existing return notification trigger calls the push pathway using `pg_net`. The candidate does not redesign that side effect into a transactional outbox. Before release, staging must determine whether an HTTP notification can escape when the originating transaction rolls back. Until this is resolved, do not claim notification atomicity and keep the candidate on HOLD.

@@ -1,0 +1,35 @@
+name: Cloudflare static asset build validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "wrangler.toml"
+      - "public/**"
+      - ".github/workflows/cloudflare-build-validation.yml"
+  push:
+    branches:
+      - fix/manager-edit-return-integrity
+    paths:
+      - "wrangler.toml"
+      - "public/**"
+      - ".github/workflows/cloudflare-build-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-worker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify the active v103 asset exists
+        run: |
+          test -s public/index.html
+          grep -Eq 'const APP_VER = 103[[:space:]]*;' public/index.html
+          test -s public/manifest-1.webmanifest
+      - name: Validate Wrangler static-assets bundle (no deployment)
+        run: npx --yes wrangler@4.148.0 deploy --dry-run --outdir /tmp/salesapp-wrangler-dry-run

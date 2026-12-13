@@ -62,7 +62,7 @@ CREATE OR REPLACE FUNCTION public.test_pause_first_return()
 RETURNS trigger LANGUAGE plpgsql
 AS $$
 BEGIN
-  IF NEW.reason IN ('race-first', 'race-request-review', 'race-request-first-edit') THEN
+  IF NEW.reason IN ('race-first', 'race-request-review', 'race-request-first-edit') OR NEW.reason LIKE 'تعویض: race-exchange-first%' THEN
     PERFORM pg_sleep(4);
   END IF;
   RETURN NEW;
@@ -172,3 +172,21 @@ $$;
 CREATE TRIGGER test_pause_edit_first
 BEFORE UPDATE ON public.sales
 FOR EACH ROW EXECUTE FUNCTION public.test_pause_edit_first();
+
+
+-- Exchange-vs-return fixture: exchange is a reservation too and must serialize
+-- against an ordinary return request on the same parent sale.
+INSERT INTO public.sales(
+ id,workspace_type,seller_user_id,organization_id,membership_id,branch_id,
+ description,amount_minor,currency_code
+) VALUES(
+ '75000000-0000-0000-0000-000000000001','organization',
+ 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','71000000-0000-0000-0000-000000000004',
+ '71000000-0000-0000-0000-000000000003','71000000-0000-0000-0000-000000000005',
+ 'exchange-request race',100,'IRT'
+);
+INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,currency_code,line_total_minor)
+VALUES(
+ '75000000-0000-0000-0000-000000000002',
+ '75000000-0000-0000-0000-000000000001','exchange race item',3,34,'IRT',100
+);

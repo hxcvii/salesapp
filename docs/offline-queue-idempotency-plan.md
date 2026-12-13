@@ -418,3 +418,36 @@ Safety boundaries and open work:
 - Add browser tests for two simultaneous tabs, process termination after dispatch, transaction abort, blocked upgrade, quota errors, and account switching before integration.
 
 No production data or app files were changed.
+
+## 17. Real-browser validation and lease renewal addendum
+
+This addendum supersedes the earlier open-work note in Section 16 that lease renewal and real-browser checks were still outstanding. It records validation on the isolated experimental branch only.
+
+### Browser validation
+
+- PR #7 added real Chromium coverage for two-tab claim competition, owner isolation, persistence after tab close, and quarantine of an expired sending claim.
+- PR #8 extended the same scenarios to Firefox.
+- PR #8 GitHub Actions run 49078376173 completed successfully.
+- PR #9 added lease-renewal checks to both Chromium and Firefox, as well as unit tests.
+- PR #9 GitHub Actions runs 49084294394 and 49084300081 both completed successfully. In both runs, dependency installation, browser installation, Node/IndexedDB tests, and real Chromium/Firefox tests completed with success.
+
+### Lease renewal contract
+
+The experimental adapter now exports `renewLease(db, operationId, authenticatedUserId, leaseId, options)`. It performs a read and conditional write in one IndexedDB readwrite transaction. Renewal is accepted only when:
+- the operation exists and remains in `sending`;
+- the authenticated user matches `ownerUserId`;
+- the supplied lease token exactly matches the current `leaseId`;
+- the lease is still live at the supplied `now` value.
+
+Renewal is rejected for missing rows, wrong owners, stale tokens, expired leases, and quarantined operations. The new expiry is `Math.max(existing leaseUntil, now + leaseMs)`, so renewal cannot shorten an existing lease. The function does not revive an expired claim; expired delivery remains ambiguous and must be reconciled with a server receipt before any retry.
+
+### Remaining limitations
+
+- These are browser-engine tests for the experimental IndexedDB adapter, not end-to-end sale delivery tests.
+- Chromium and Firefox are covered; Safari/WebKit is not yet covered.
+- Browser tab closure is tested; abrupt browser-process termination and device power loss are not proven by this suite.
+- Lease renewal does not coordinate across devices and does not replace server-side idempotency.
+- No receipt table, RPC, migration, RLS policy, active v103 client integration, merge, or deployment was performed.
+- All Supabase receipt behavior remains blocked on a disposable staging project and explicit review.
+
+The two successful PR #9 CI runs do not authorize production rollout. The active client remains `public/index.html` APP_VER 103 and must not be rebuilt from the stale `src/` tree.

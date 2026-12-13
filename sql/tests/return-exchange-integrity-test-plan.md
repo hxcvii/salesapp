@@ -281,3 +281,12 @@ Workflow [49120915286](https://github.com/hxcvii/salesapp/actions/runs/491209152
 - All job steps passed: fixture initialization, candidate application, PostgreSQL assertions (including the new negative cases), and deterministic two-session parent-sale reservation race.
 - This adds role-separation evidence within the minimal fixture only. It does **not** prove actual Supabase Auth/PostgREST/RLS/ACL parity or replace isolated Supabase staging and v103 browser E2E.
 - Release status remains **HOLD**. Production remains unchanged; no migration, merge, or deployment was performed.
+
+
+## Cumulative allocation arithmetic CI — 2026-12-13
+
+- Workflow [49137839607](https://github.com/hxcvii/salesapp/actions/runs/49137839607) completed **success** on the disposable PostgreSQL 17 fixture.
+- The workflow now runs `node --test sql/tests/return-allocation-math.test.js` before fixture setup. The arithmetic suite covers both 100/3 split orders, fractional scale-3 quantities, duplicate aggregation, invalid over-return, and deterministic partition conservation (5,000 generated partitions).
+- The same run also passed candidate application, PostgreSQL functional/authorization assertions, the deterministic two-session parent-sale reservation race, and container cleanup.
+- This is stronger automated arithmetic evidence, not expanded transaction-concurrency coverage. The only independent-session race currently automated remains request-vs-request; request-vs-review/reject, request-vs-edit, exchange-vs-exchange, and mixed three-session races remain open.
+- Actual Supabase staging, PostgREST Auth/RLS/ACL and trigger parity, push/pg_net integration, and active v103 browser E2E remain release gates. **HOLD**; no Production mutation, merge, or deploy.

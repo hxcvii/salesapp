@@ -203,3 +203,13 @@ A disposable PostgreSQL 17 fixture and assertion suite has been added:
 The workflow creates a temporary PostgreSQL service container in GitHub Actions, loads a minimal schema/role/policy/trigger fixture, applies the candidate SQL, and runs assertions for split rounding in both orders, over-return rejection, invalid-row rejection, amount-only legacy handling, seller review, exchange application, historical drift detection, and direct INSERT ACL containment.
 
 This is a schema-contract smoke harness, not a full Supabase clone: it does not prove live RLS behavior, Supabase Auth semantics, pg_net delivery, two-session concurrency, or exact production trigger/ACL parity. Treat a green result as PostgreSQL compile + fixture integration evidence only. Keep the separate isolated Supabase staging gate for final release validation.
+
+
+### CI execution evidence — 2026-12-13
+
+- Workflow run: [49120915286](https://github.com/hxcvii/salesapp/actions/runs/49120915286)
+- Result: **success** on PostgreSQL 17.12.
+- Candidate SQL compiled and committed successfully against the disposable fixture.
+- Functional assertions passed: both 100/3 split orders, exact aggregate refunds, over-return rejection, malformed negative-quantity rejection, amount-only legacy return, seller request/review, exchange approval and replacement sale creation, historical 33+33 drift detection, and authenticated direct-INSERT revocation.
+- Two-session race passed: first request reserved quantity 2 (refund 67); competing request for quantity 2 was blocked by the parent-sale lock, then rejected after the first transaction committed. Exactly one active reservation remained.
+- This is real PostgreSQL execution but against a deliberately minimal fixture. It does not replace staging against the actual Supabase schema, RLS/Auth, pg_net, full production trigger set, or v103 browser end-to-end.

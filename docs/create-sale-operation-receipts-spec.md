@@ -604,3 +604,58 @@ Do not try to reconstruct 69 migration files from names or current schema object
 ### Status
 
 Read-only GitHub branch, commit, and file-history inspection only. No SQL, schema export, database mutation, branch creation, workflow change, merge, or deployment occurred.
+
+
+## 25. Live schema inventory for reproducible baseline planning (2026-12-13)
+
+Read-only catalog inventory was collected from active project `hdblioqfcudgkgdfwnlh` (PostgreSQL 17.11.0.018, status ACTIVE_HEALTHY). No row contents were selected.
+
+### Public schema footprint
+
+- 60 public base tables; all 60 have RLS enabled.
+- 0 public base tables with RLS disabled.
+- 0 public views and 0 materialized views.
+- All 60 public tables currently have `relforcerowsecurity=false`; this is recorded as a catalog fact, not automatically a defect (table owners/service roles may bypass RLS; API role behavior is governed by grants and policies).
+- 52 public RLS policies: 25 SELECT, 14 INSERT, 9 UPDATE, 4 DELETE.
+- 18 non-internal public triggers.
+- 231 functions across `public` and `app_private`: 186 public and 45 app_private; 223 SECURITY DEFINER and 8 invoker.
+- All 223 SECURITY DEFINER functions have an explicit per-function `search_path` setting in the catalog. Three security-definer functions use an intentionally empty search_path and fully qualified object references were verified for `app_private.is_approved_org_member`, `app_private.check_return_amount`, and `app_private.check_return_quantity`. This is a positive configuration signal, not a substitute for reviewing each function body and grants.
+- 7 installed extensions: uuid-ossp 1.1, pg_cron 1.6.4, pgcrypto 1.3, plpgsql 1.0, supabase_vault 0.3.1, pg_net 0.20.4, pg_stat_statements 1.11.
+
+### Core application tables confirmed
+
+The public inventory includes seller/workspace and organization tables, sales/sale_items/customers, returns and return items, targets and commission payments, catalog items, audit logs, notifications/push, staff/gate operations, subscriptions, accounting bridge, demand entries, and tasks. Detailed columns, PKs, and FK metadata were returned for all 60 public tables by the Supabase table inventory tool; no business rows were read.
+
+### Edge Function inventory
+
+Nine active Edge Functions were listed:
+- `nh-push-api` v2
+- `send-push` v1
+- `staff-login` v1
+- `guard-login` v1
+- `nh-push-api-v2` v1
+- `nh-push-send` v2
+- `guard-admin` v1
+- `staff-admin` v1
+- `owner-assistant` v1
+
+The two v2 push API variants have different gateway JWT settings: `nh-push-api` has `verify_jwt=false`, while `nh-push-api-v2` has `verify_jwt=true`. The latter also validates the bearer token with Supabase Auth and derives the actor from the verified user. The staff/guard login endpoints are intentionally unauthenticated at the gateway and perform code-based authentication inside their handlers; the staff-login source calls the `staff_login` RPC and generates a one-time magic-link token hash after successful validation. Admin endpoints with gateway JWT disabled perform explicit bearer-token validation and organization-admin membership checks in their handler. These patterns must be preserved and tested in a future baseline; gateway flags alone do not prove endpoint security.
+
+### Anonymous-executable RPC review flag
+
+Catalog privilege inspection found six functions with an `anon` EXECUTE grant, but only four are effectively callable through the exposed `public` schema (the `app_private` schema has no USAGE for anon):
+- `public.acc_ingest(uuid,text,jsonb)`: SECURITY DEFINER; uses a per-organization bridge key and lockout helper before ingesting invoice rows. Needs negative tests for missing, invalid, locked, and cross-organization keys.
+- `public.guard_request_submit(text,text)`: SECURITY DEFINER; requires a valid, unexpired guard invite token and creates a pending guard request. It returns the organization's invite code in its success payload; confirm this is intentional and necessary, and test that invalid/expired/revoked/used tokens disclose nothing.
+- `public.invite_peek(text)`: SECURITY DEFINER; exposes limited invite metadata for a valid token; guard invites include organization code. Confirm token entropy, expiry, revocation, use limits, and response minimization.
+- `public.log_client_error(integer,text,text)`: SECURITY DEFINER; inserts bounded client error reports and has a global hourly cap. Test abuse limits and ensure messages cannot expose secrets or personal data.
+- `app_private.acc_norm(text)` and `app_private.notif_scan_extra(boolean)` also show an anon function grant, but anon has no USAGE on `app_private`, so they are not callable through that schema under current ACLs. Keep schema USAGE restricted.
+
+These are audit flags, not confirmed vulnerabilities. Do not revoke grants or change endpoint contracts without tracing live callers and testing the intended anonymous flows.
+
+### Baseline readiness assessment
+
+The live catalog inventory is a schema manifest input, not a restorable baseline. It does not yet include a complete canonical DDL export for every table/constraint/index/function/trigger/policy/grant, Supabase Auth configuration, Edge Function source bundle and environment-secret names, Storage policies, cron jobs, or external integrations. The next step is to obtain a sanitized schema-only artifact through a supported export path and verify it by restoring into a disposable isolated Postgres/Supabase environment. Never export row data, auth tokens/password hashes, Vault secret values, service-role keys, or environment secret values into Git.
+
+### Status
+
+All operations in this inventory were catalog/list/read-only SELECT calls. No row data was queried, no SQL/DDL/DML/RPC write was executed, no grants or RLS changed, no Edge Function was deployed, and no migration, merge, or production release occurred.

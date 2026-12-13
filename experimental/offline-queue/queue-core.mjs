@@ -90,10 +90,22 @@ export function shouldRetainOperation(envelope) {
 
 
 /** Select only this authenticated user's dispatchable operations. */
-export function selectDispatchableForOwner(operations, authenticatedUserId) {
+export function selectDispatchableForOwner(operations, authenticatedUserId, confirmedOperationIds = []) {
   if (typeof authenticatedUserId !== 'string' || !authenticatedUserId.trim()) return [];
-  return (Array.isArray(operations) ? operations : []).filter(operation =>
+  const rows = Array.isArray(operations) ? operations : [];
+  const confirmed = new Set(Array.isArray(confirmedOperationIds) ? confirmedOperationIds : []);
+  const candidates = rows.filter(operation =>
     operation && operation.ownerUserId === authenticatedUserId &&
-    ['pending', 'retryable_error'].includes(operation.state ?? 'pending')
+    ['pending', 'retryable_error'].includes(operation.state ?? 'pending') &&
+    (!operation.dependsOnOperationId || confirmed.has(operation.dependsOnOperationId)) &&
+    !rows.some(other => other && other.ownerUserId === authenticatedUserId &&
+      other.saleId === operation.saleId && other.operationId !== operation.operationId &&
+      other.state === 'sending')
   );
+  return candidates.filter(operation => !rows.some(other =>
+    other && other.ownerUserId === authenticatedUserId && other.saleId === operation.saleId &&
+    other.operationId !== operation.operationId &&
+    ['pending', 'retryable_error'].includes(other.state ?? 'pending') &&
+    String(other.createdAt ?? '').localeCompare(String(operation.createdAt ?? '')) < 0
+  ));
 }

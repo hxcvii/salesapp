@@ -75,3 +75,23 @@ test('queue dispatch selection never mixes users or sends non-pending states', (
   assert.deepEqual(selectDispatchableForOwner(rows, 'user-2').map(x => x.operationId), ['b']);
   assert.deepEqual(selectDispatchableForOwner(rows, null), []);
 });
+
+
+test('dependent edits wait for exact create receipt and operations for one sale stay ordered', () => {
+  const rows = [
+    { operationId: 'create-1', saleId: 'sale-9', ownerUserId: 'user-1', operation: 'create', state: 'sending', createdAt: '2026-01-01T00:00:00Z' },
+    { operationId: 'edit-1', saleId: 'sale-9', ownerUserId: 'user-1', operation: 'edit_personal', state: 'pending', dependsOnOperationId: 'create-1', createdAt: '2026-01-01T00:01:00Z' },
+    { operationId: 'create-2', saleId: 'sale-10', ownerUserId: 'user-1', operation: 'create', state: 'pending', createdAt: '2026-01-01T00:02:00Z' },
+  ];
+  assert.deepEqual(selectDispatchableForOwner(rows, 'user-1').map(x => x.operationId), ['create-2']);
+  const confirmed = rows.map(x => x.operationId === 'create-1' ? { ...x, state: 'confirmed' } : x);
+  assert.deepEqual(selectDispatchableForOwner(confirmed, 'user-1', ['create-1']).map(x => x.operationId), ['edit-1', 'create-2']);
+});
+
+test('same-sale later operation is blocked while an earlier operation is pending or sending', () => {
+  const rows = [
+    { operationId: 'edit-a', saleId: 'sale-2', ownerUserId: 'user-1', state: 'pending', createdAt: '2026-01-01T00:00:00Z' },
+    { operationId: 'edit-b', saleId: 'sale-2', ownerUserId: 'user-1', state: 'pending', createdAt: '2026-01-01T00:01:00Z' },
+  ];
+  assert.deepEqual(selectDispatchableForOwner(rows, 'user-1').map(x => x.operationId), ['edit-a']);
+});

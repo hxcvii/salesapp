@@ -585,3 +585,22 @@ Build a migration evidence matrix with one row per live ledger entry and columns
 ### Status and safety
 
 This section was added from read-only Supabase ledger output and a complete, non-truncated recursive Git tree of `main`, plus header inspection of all nine SQL files. No SQL was executed. No database object, migration ledger, data, grant, RLS policy, workflow, frontend, merge, or deployment was changed.
+
+
+## 24. Git history recovery check for missing migration source (2026-12-13)
+
+The repository branch list was checked (13 branches, including main and the active documentation/test branches). No branch named for a migration archive or Supabase migration chain was present. A recursive main tree also contains no `supabase/` directory.
+
+GitHub commit history filtered to `sql/` returned only two commits:
+- `1684f71a877b3c322c55414528fbb2397193c5db` (2026-11-21): introduced `v57-temp-branch-sale.sql` and `v59-hardening.sql`.
+- `85c68fb4a0887896727320ca5940e630bc1c5e7e` (2026-11-22): introduced the seven remaining SQL files (v63, v65, v66, v67, v68 reference, v69 deferred, v69 reference).
+
+These commits add the files; they do not recover the missing historical SQL for the 69 live ledger entries. No earlier SQL source was found in the default branch's path-specific commit history. The available branch inventory also provides no obvious migration-history branch. This does not rule out unqueried external backups or a separate repository, but there is no evidence for a complete migration chain in the current GitHub repository.
+
+### Baseline decision
+
+Do not try to reconstruct 69 migration files from names or current schema objects. Preferred safe route is a sanitized schema-only export from the active Supabase catalog (no rows, secrets, auth credentials, or storage objects), then independently review it and record a clearly named baseline marker that is not represented as the historical 69 migrations. The baseline must include schema objects, functions, triggers, grants, RLS policies, extensions, and relevant auth dependencies; it must be tested in an isolated disposable environment before any candidate migration is considered. Because the project has no active staging instance and zero budget is a hard constraint, no restore/branch or live export/import action was taken in this step.
+
+### Status
+
+Read-only GitHub branch, commit, and file-history inspection only. No SQL, schema export, database mutation, branch creation, workflow change, merge, or deployment occurred.

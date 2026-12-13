@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {canonicalize,createOperationEnvelope,isExactReceipt,mayRemoveFromQueue,classifyDeliveryOutcome,reconcileLegacyEntry,canCoalescePendingCreate} from '../experimental/offline-queue/queue-core.mjs';
+import {canonicalize,createOperationEnvelope,isExactReceipt,mayRemoveFromQueue,classifyDeliveryOutcome,reconcileLegacyEntry,canCoalescePendingCreate,transitionOperation,shouldRetainOperation} from '../experimental/offline-queue/queue-core.mjs';
 const hash = async p => 'sha:' + canonicalize(p);
 const base = {operationId:'op-1',saleId:'sale-1',operation:'create',ownerUserId:'user-1',payload:{amount:100,items:[{sku:'A',qty:1}]}};
 test('canonicalization ignores object key order',()=>assert.equal(canonicalize({b:2,a:1}),canonicalize({a:1,b:2})));
@@ -12,3 +12,50 @@ test('timeouts, 5xx, rate limits and auth remain recoverable',()=>{assert.equal(
 test('only explicit stable validation errors become confirmed rejection',()=>{assert.equal(classifyDeliveryOutcome({confirmed:true,permanent:true,code:'VALIDATION_BAD_TOTAL'}),'confirmed_rejection');assert.equal(classifyDeliveryOutcome({confirmed:true,permanent:true,code:'P0001'}),'needs_review');});
 test('legacy rows are preserved unless exact receipt proves completion',async()=>{const e=await createOperationEnvelope(base,{hash});assert.equal(reconcileLegacyEntry({saleId:'sale-1'},null,true),'needs_review');assert.equal(reconcileLegacyEntry({saleId:'sale-2'},null,false),'preserve_pending');const r={operationId:'op-1',ownerUserId:'user-1',payloadHash:e.payloadHash,status:'committed'};assert.equal(reconcileLegacyEntry(e,r,true),'confirmed');});
 test('coalescing only allows the same unsent create operation and owner',()=>{const a={...base,state:'pending',attemptCount:0};assert.equal(canCoalescePendingCreate(a,{...a}),true);assert.equal(canCoalescePendingCreate(a,{...a,operationId:'op-2'}),false);assert.equal(canCoalescePendingCreate(a,{...a,attemptCount:1}),false);assert.equal(canCoalescePendingCreate(a,{...a,ownerUserId:'user-2'}),false);assert.equal(canCoalescePendingCreate(a,{...a,operation:'edit_personal'}),false);});
+
+
+test('dispatch is serialized by state and increments attempt count', async () => {
+  const e = await createOperationEnvelope(base, { hash });
+  const sending = transitionOperation(e, { type: 'dispatch' });
+  assert.equal(sending.state, 'sending');
+  assert.equal(sending.attemptCount, 1);
+  assert.throws(() => transitionOperation(sending, { type: 'dispatch' }), /cannot dispatch/);
+});
+
+test('a mismatched receipt moves to review and retains the operation', async () => {
+  const e = await createOperationEnvelope(base, { hash });
+  const sending = transitionOperation(e, { type: 'dispatch' });
+  const review = transitionOperation(sending, { type: 'receipt', receipt: { saleId: 'sale-1', exists: true } });
+  assert.equal(review.state, 'needs_review');
+  assert.equal(shouldRetainOperation(review), true);
+});
+
+test('retryable failures can be retried but unknown outcomes stay in review', async () => {
+  const e = await createOperationEnvelope(base, { hash });
+  const sending = transitionOperation(e, { type: 'dispatch' });
+  const retry = transitionOperation(sending, { type: 'delivery_error', error: { status: 503 } });
+  assert.equal(retry.state, 'retryable_error');
+  const retrySending = transitionOperation(retry, { type: 'dispatch' });
+  assert.equal(retrySending.attemptCount, 2);
+  const unknown = transitionOperation(retrySending, { type: 'delivery_error', error: new Error('unknown') });
+  assert.equal(unknown.state, 'needs_review');
+  assert.equal(shouldRetainOperation(unknown), true);
+});
+
+test('auth recovery is explicit and does not auto-dispatch', async () => {
+  const e = await createOperationEnvelope(base, { hash });
+  const sending = transitionOperation(e, { type: 'dispatch' });
+  const locked = transitionOperation(sending, { type: 'delivery_error', error: { status: 401 } });
+  assert.equal(locked.state, 'needs_auth');
+  const restored = transitionOperation(locked, { type: 'auth_restored' });
+  assert.equal(restored.state, 'pending');
+  assert.equal(shouldRetainOperation(restored), true);
+});
+
+test('only an exact committed receipt releases a queue operation', async () => {
+  const e = await createOperationEnvelope(base, { hash });
+  const sending = transitionOperation(e, { type: 'dispatch' });
+  const confirmed = transitionOperation(sending, { type: 'receipt', receipt: { operationId: 'op-1', ownerUserId: 'user-1', payloadHash: e.payloadHash, status: 'committed' } });
+  assert.equal(confirmed.state, 'confirmed');
+  assert.equal(shouldRetainOperation(confirmed), false);
+});

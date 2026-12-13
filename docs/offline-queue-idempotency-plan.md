@@ -202,3 +202,12 @@ Important limitations:
 - These unit tests validate the isolated policy primitives only; they do not prove browser queue integration, Supabase transactionality, RLS behavior, multi-tab locking, or end-to-end offline recovery.
 - No workflow was added to CI yet. A CI job should be introduced only after confirming the repository's existing workflow conventions and test environment.
 - Do not treat this prototype as a release fix. Integration remains blocked on a separate review, browser-level tests, and disposable Supabase staging tests.
+
+
+## 13. Queue state-machine prototype
+
+The isolated core now also includes deterministic transitions for `pending`, `sending`, `retryable_error`, `needs_auth`, `needs_review`, and `confirmed` states. Dispatch from an already-sending state is rejected; retries increment the attempt counter; auth restoration returns an operation to pending but does not dispatch it; only an exact committed receipt releases it from retention.
+
+The expanded local Node test suite reports **14 passing tests, 0 failures**.
+
+This remains a pure state-machine prototype. It does not yet provide durable localStorage/IndexedDB persistence, cross-tab or cross-device locking, queue scheduling, browser integration, or a server transaction. Those are explicit next engineering tasks, not assumed capabilities.

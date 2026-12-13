@@ -56,3 +56,32 @@ export function canCoalescePendingCreate(a,b) {
     a.operationId === b.operationId && a.saleId === b.saleId &&
     a.ownerUserId === b.ownerUserId && a.attemptCount === 0 && b.attemptCount === 0);
 }
+
+
+/** Deterministic state transition; persistence/locking are provided by the caller. */
+export function transitionOperation(envelope, event) {
+  if (!envelope || !event || typeof event.type !== 'string') throw new TypeError('envelope and event are required');
+  const current = envelope.state ?? 'pending';
+  let next = { ...envelope };
+  if (event.type === 'dispatch') {
+    if (!['pending', 'retryable_error'].includes(current)) throw new Error(`cannot dispatch from ${current}`);
+    next.state = 'sending';
+    next.attemptCount = (envelope.attemptCount ?? 0) + 1;
+  } else if (event.type === 'receipt') {
+    next.state = isExactReceipt(envelope, event.receipt) ? 'confirmed' : 'needs_review';
+  } else if (event.type === 'delivery_error') {
+    if (current !== 'sending') throw new Error(`cannot record delivery error from ${current}`);
+    next.state = classifyDeliveryOutcome(event.error);
+  } else if (event.type === 'auth_restored') {
+    if (current !== 'needs_auth') throw new Error(`cannot restore auth from ${current}`);
+    next.state = 'pending';
+  } else {
+    throw new TypeError(`unsupported event: ${event.type}`);
+  }
+  return freezeDeep(next);
+}
+
+/** Keep every non-confirmed operation, including rejected and ambiguous outcomes. */
+export function shouldRetainOperation(envelope) {
+  return Boolean(envelope && envelope.state !== 'confirmed');
+}

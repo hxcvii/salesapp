@@ -19,7 +19,8 @@ test('containment patch preserves the active v103 client', () => {
 test('unknown errors are never promoted to permanent after repeated attempts', () => {
   const fn = section('function isPermanent(', 'function rjPill()');
   assert.doesNotMatch(fn, /TRY59|>=\s*8/);
-  assert.match(fn, /return \/\^\(22\|23\|42\)\//);\n  assert.match(fn, /P0001/);
+  assert.match(fn, /return \/\^\(22\|23\|42\)\//);
+  assert.match(fn, /P0001/);
 });
 
 test('server sale-ID lookup is not used as queue acknowledgement', () => {

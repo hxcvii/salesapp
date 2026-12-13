@@ -733,7 +733,7 @@ Read-only source inspection found a material authorization difference:
 
 - `public.nh_subs` has 3 rows; a count-only query found all 3 currently have `owner_user_id IS NULL`. No endpoint, key, or row content was read.
 - The active `main` frontend `public/index.html` blob SHA `77a82f5ad5c296603d4452eafa43dd9465909a4b` contains no reference to either `nh-push-api` slug or `nh_subs`. Its separate browser push flow calls authenticated `save_push_subscription` / `delete_push_subscription` RPCs on `push_subscriptions`.
-- GitHub default-branch code search found no `nh-push-api`, `nh-push-api-v2`, `nh_push_subscribe`, or `nh_subs` references. This only rules out references in the searched repository's default-branch code; it does not rule out an external/older client or scheduled/third-party caller.
+- GitHub default-branch code search found no `nh-push-api`, `nh-push-api-v2`, `nh_push_subscribe`, or `nh_subs` references. This only rules out references in the searched repository's default-branch code; it does not rule out an external/older client or scheduled/third-party caller. A read-only `function_edge_logs` aggregation over the tool's default last-24-hour window showed 180 calls to `nh-push-send`, one 503 entry for that path without a function ID, and one call to `send-push`; it showed no invocation for either `nh-push-api` or `nh-push-api-v2` in that window. This is only a 24-hour observation, not proof of no historical or external callers.
 
 ### Risk assessment and safe next action
 

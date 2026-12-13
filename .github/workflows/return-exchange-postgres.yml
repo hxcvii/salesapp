@@ -1,0 +1,48 @@
+name: Return-exchange PostgreSQL candidate smoke test
+
+on:
+  push:
+    branches:
+      - fix/manager-edit-return-integrity
+    paths:
+      - "sql/candidates/return-exchange-integrity-v2.sql"
+      - "sql/tests/return-exchange-postgres-fixture.sql"
+      - "sql/tests/return-exchange-postgres-assertions.sql"
+      - ".github/workflows/return-exchange-postgres.yml"
+  workflow_dispatch:
+
+jobs:
+  postgres-candidate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: salesapp_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d salesapp_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: salesapp_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Create isolated schema fixture
+        run: psql -v ON_ERROR_STOP=1 -f sql/tests/return-exchange-postgres-fixture.sql
+      - name: Apply candidate to disposable PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f sql/candidates/return-exchange-integrity-v2.sql
+      - name: Run PostgreSQL assertions
+        run: psql -v ON_ERROR_STOP=1 -f sql/tests/return-exchange-postgres-assertions.sql

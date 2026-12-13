@@ -178,3 +178,14 @@ The latest successful run artifact `16675191879` was downloaded and inspected lo
 - This independently confirms the earlier code-history finding: the byte drift is a single intentional tenant-neutralization change, not a missing module or packaging/build omission.
 - Release decision remains explicit: either accept the tenant-neutral behavior (and communicate that existing Arastin users no longer get the preset until enough samples are learned), or define a tenant-configurable format before release. Do not restore a hard-coded tenant name in shared source.
 - Artifact ZIP digest and both HTML digests were verified after download. No artifact file was committed, no production artifact replaced, and no deployment occurred.
+
+
+
+## 14. Additional tenant-specific copy scan (active v103)
+
+A targeted scan of the active v103 HTML found three textual matches for the Arastin name:
+- Two are inside the v58 product-code block (comment/example plus the executable seed), already covered by the exact parity diff.
+- One additional match is owner-panel helper copy: `اول برای آراستین کد بساز و فعال کن، بعد قفل را روشن کن.`
+- The third match is display guidance in the subscription owner UI, not an authorization check, organization filter, or tenant-routing condition. It nevertheless exposes a first-customer assumption in a product positioned as multi-organization.
+- Track as a separate copy/configurability cleanup. Do not silently edit the preserved v103 artifact or fold it into the parity correction; doing so would create a second independent source/artifact delta and require its own product review/test.
+- This targeted scan does not claim a complete audit of every possible tenant-specific assumption in every source module.

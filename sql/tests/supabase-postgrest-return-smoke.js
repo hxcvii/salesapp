@@ -25,7 +25,7 @@ function signJwt(sub, role) {
 async function call(path, { token, method = 'GET', body } = {}) {
   const headers = { apikey: anonKey, 'Content-Type': 'application/json' };
   if (token) headers.Authorization = 'Bearer ' + token;
-  const response = await fetch(apiUrl.replace(/\\/$/, '') + path, {
+  const response = await fetch(apiUrl.replace(/\/$/, '') + path, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -50,13 +50,13 @@ async function call(path, { token, method = 'GET', body } = {}) {
   assert.equal(request.response.status, 200, 'authenticated request_return RPC must succeed: ' + request.text);
 
   const headers = { apikey: anonKey, Authorization: 'Bearer ' + sellerToken };
-  const returns = await fetch(apiUrl.replace(/\\/$/, '') + '/rest/v1/sale_returns?select=id,status,sale_id&sale_id=eq.' + saleId, { headers });
+  const returns = await fetch(apiUrl.replace(/\/$/, '') + '/rest/v1/sale_returns?select=id,status,sale_id&sale_id=eq.' + saleId, { headers });
   const returnRows = await returns.json();
   assert.equal(returns.status, 200, 'authenticated SELECT on sale_returns must work');
   assert.equal(returnRows.length, 1, 'exactly one return header should be visible');
   assert.equal(returnRows[0].status, 'requested');
 
-  const items = await fetch(apiUrl.replace(/\\/$/, '') + '/rest/v1/sale_return_items?select=quantity,refund_total_minor&sale_id=eq.' + saleId, { headers });
+  const items = await fetch(apiUrl.replace(/\/$/, '') + '/rest/v1/sale_return_items?select=quantity,refund_total_minor&sale_id=eq.' + saleId, { headers });
   const itemRows = await items.json();
   assert.equal(items.status, 200, 'authenticated SELECT on sale_return_items must work');
   assert.equal(itemRows.length, 1);

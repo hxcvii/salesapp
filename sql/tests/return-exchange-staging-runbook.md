@@ -202,7 +202,7 @@ A disposable PostgreSQL 17 fixture and assertion suite has been added:
 
 The workflow creates a temporary PostgreSQL service container in GitHub Actions, loads a minimal schema/role/policy/trigger fixture, applies the candidate SQL, and runs assertions for split rounding in both orders, over-return rejection, invalid-row rejection, amount-only legacy handling, seller review, exchange application, historical drift detection, and direct INSERT ACL containment.
 
-This is a schema-contract smoke harness, not a full Supabase clone: it does not prove live RLS behavior, Supabase Auth semantics, pg_net delivery, two-session concurrency, or exact production trigger/ACL parity. Treat a green result as PostgreSQL compile + fixture integration evidence only. Keep the separate isolated Supabase staging gate for final release validation.
+This is a schema-contract smoke harness, not a full Supabase clone: it does not prove live RLS behavior, Supabase Auth semantics, pg_net delivery, the broader multi-operation concurrency matrix, or exact production trigger/ACL parity. It does execute one deterministic two-session parent-sale reservation race; that single race is not a substitute for the full staging concurrency matrix. Treat a green result as PostgreSQL compile + fixture integration evidence only. Keep the separate isolated Supabase staging gate for final release validation.
 
 
 ### CI execution evidence — 2026-12-13

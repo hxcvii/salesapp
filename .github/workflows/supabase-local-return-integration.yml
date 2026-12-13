@@ -9,15 +9,6 @@ on:
       - "sql/tests/**"
       - "public/**"
       - ".github/workflows/supabase-local-return-integration.yml"
-  push:
-    branches:
-      - fix/manager-edit-return-integrity
-    paths:
-      - "sql/candidates/return-exchange-integrity-v2.sql"
-      - "sql/patch-manager-edit-return-integrity.sql"
-      - "sql/tests/**"
-      - "public/**"
-      - ".github/workflows/supabase-local-return-integration.yml"
 
 permissions:
   contents: read

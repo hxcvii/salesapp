@@ -83,6 +83,28 @@ test('manifest source symlink escape is rejected', () => {
   assert.match(result.stderr, /پیوند نمادین/);
 });
 
+test('manifest symlink is rejected', () => {
+  const dir = fixture([{ file: 'a.js' }], { 'a.js': 'inside' }, 'active');
+  const manifestPath = path.join(dir, 'src', 'manifest.json');
+  const outsideManifest = path.join(dir, 'manifest-outside.json');
+  fs.renameSync(manifestPath, outsideManifest);
+  fs.symlinkSync(outsideManifest, manifestPath);
+  const result = run(dir);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /manifest.json/);
+});
+
+test('src root symlink is rejected', () => {
+  const dir = fixture([{ file: 'a.js' }], { 'a.js': 'inside' }, 'active');
+  const sourceDir = path.join(dir, 'src');
+  const realSourceDir = path.join(dir, 'src-real');
+  fs.renameSync(sourceDir, realSourceDir);
+  fs.symlinkSync(realSourceDir, sourceDir, 'dir');
+  const result = run(dir);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /پوشه src/);
+});
+
 test('--out refuses a symlink to the active file', () => {
   const dir = fixture([{ file: 'a.js' }], { 'a.js': 'new' }, 'active');
   const alias = path.join(dir, 'dist', 'alias.html');
@@ -110,4 +132,4 @@ test('--out refuses a hard link to the active file', () => {
   assert.equal(fs.readFileSync(path.join(dir, 'public/index.html'), 'utf8'), 'active');
 });
 
-console.log(`\n${passed}/10 tests passed`);
+console.log(`\n${passed}/12 tests passed`);

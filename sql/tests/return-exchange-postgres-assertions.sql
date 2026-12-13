@@ -97,6 +97,32 @@ BEGIN
     jsonb_build_array(jsonb_build_object('sale_item_id',v_item,'quantity',1,'unit_refund_minor',33)));
   SELECT status INTO v_status FROM public.sale_returns WHERE id=v_return;
   IF v_status <> 'requested' THEN RAISE EXCEPTION 'Seller return expected requested, got %',v_status; END IF;
+
+  -- Negative authorization: unrelated authenticated user cannot request a return.
+  PERFORM set_config('request.jwt.claim.sub','cccccccc-cccc-cccc-cccc-cccccccccccc',false);
+  v_caught := false;
+  BEGIN
+    PERFORM public.request_return(v_sale,'unrelated user',
+      jsonb_build_array(jsonb_build_object('sale_item_id',v_item,'quantity',1,'unit_refund_minor',33)));
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+    IF v_message <> 'Not authorized' THEN RAISE; END IF;
+    v_caught := true;
+  END;
+  IF NOT v_caught THEN RAISE EXCEPTION 'Unrelated user was allowed to request a return'; END IF;
+
+  -- Negative authorization: the seller who created the request cannot approve it.
+  PERFORM set_config('request.jwt.claim.sub',v_uid::text,false);
+  v_caught := false;
+  BEGIN
+    PERFORM public.review_return(v_return,'approve');
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+    IF v_message <> 'Not authorized' THEN RAISE; END IF;
+    v_caught := true;
+  END;
+  IF NOT v_caught THEN RAISE EXCEPTION 'Seller was allowed to approve own return'; END IF;
+
   PERFORM set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',false);
   PERFORM public.review_return(v_return,'approve');
   SELECT status INTO v_status FROM public.sale_returns WHERE id=v_return;

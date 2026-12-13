@@ -79,7 +79,7 @@ async function call(path, { token, method = 'GET', body } = {}) {
   const sellerReview = await call('/rest/v1/rpc/review_return', {
     token: sellerToken,
     method: 'POST',
-    body: { p_return_id: returnRows[0].id, p_action: 'approve' },
+    body: { p_return_id: returnRows[0].id, p_decision: 'approve' },
   });
   assert.ok(!sellerReview.response.ok, 'seller must not approve a return through review_return');
 

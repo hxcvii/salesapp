@@ -62,7 +62,7 @@ CREATE OR REPLACE FUNCTION public.test_pause_first_return()
 RETURNS trigger LANGUAGE plpgsql
 AS $$
 BEGIN
-  IF NEW.reason IN ('race-first', 'race-request-review', 'race-request-first-edit') OR NEW.reason LIKE 'تعویض: race-exchange-first%' THEN
+  IF NEW.reason IN ('race-first', 'race-request-review', 'race-request-first-edit') OR NEW.reason LIKE 'تعویض: race-exchange-first%' OR NEW.reason LIKE 'تعویض: race-exchange-vs-exchange-first%' THEN
     PERFORM pg_sleep(4);
   END IF;
   RETURN NEW;
@@ -124,6 +124,23 @@ CREATE TRIGGER test_pause_reject_review
 BEFORE UPDATE ON public.sale_returns
 FOR EACH ROW EXECUTE FUNCTION public.test_pause_reject_review();
 
+
+
+-- Separate sale for exchange-vs-exchange reservation race.
+INSERT INTO public.sales(
+ id,workspace_type,seller_user_id,organization_id,membership_id,branch_id,
+ description,amount_minor,currency_code
+) VALUES(
+ '77000000-0000-0000-0000-000000000001','organization',
+ 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','71000000-0000-0000-0000-000000000004',
+ '71000000-0000-0000-0000-000000000003','71000000-0000-0000-0000-000000000005',
+ 'exchange-vs-exchange race',100,'IRT'
+);
+INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,currency_code,line_total_minor)
+VALUES(
+ '77000000-0000-0000-0000-000000000002',
+ '77000000-0000-0000-0000-000000000001','exchange race item',3,34,'IRT',100
+);
 
 -- Protocol-level edit fixtures; these model parent-sale-first locking and the
 -- no-return-history guard, but do not invoke the full production edit RPC.

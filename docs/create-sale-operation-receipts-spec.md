@@ -396,3 +396,49 @@ The authenticated role can EXECUTE save_sale; anon cannot. The function's SECURI
 ### Test and execution status
 
 This was a catalog/function-definition and policy read only. No RPC was invoked, no table data was read or changed, and no SQL mutation, migration, grant, RLS change, merge, or deployment occurred. These observations describe the current database definition at audit time; re-check before implementation.
+
+
+## 20. Create-sale receipt acceptance matrix (design only; 2026-12-13)
+
+The following is the minimum release gate for the proposed create-only RPC. It is not evidence that the RPC exists or has been implemented.
+
+| Test | Setup / action | Required invariant |
+|---|---|---|
+| R01 | First valid create with fresh operation UUID | Exactly one sale, its items/customer association, and one committed receipt |
+| R02 | Retry same actor + operation UUID + byte/canonical-equivalent payload | Return the stored original result; no second sale, item set, or customer side effect |
+| R03 | Retry same actor + operation UUID with changed amount | Deterministic idempotency conflict; original sale and receipt unchanged |
+| R04 | Retry same actor + operation UUID with changed item order/content | Conflict if canonical payload differs; item ordering rule explicitly documented |
+| R05 | Same operation UUID used by a different authenticated actor | No cross-actor receipt disclosure or replay; independent namespace or generic denial |
+| R06 | Different operation UUID but same sale UUID | Reject as sale-ID collision; never update the existing sale |
+| R07 | Two concurrent requests, same actor/op UUID/payload | One logical commit; both callers receive the same committed result |
+| R08 | Two concurrent requests, same actor/op UUID but different payloads | At most one payload commits; the other receives conflict; no mixed data |
+| R09 | Inject failure after receipt reservation | Entire transaction rolls back; no committed receipt or partial business rows |
+| R10 | Inject failure after customer upsert | Customer, sale, items, and receipt all roll back together |
+| R11 | Inject failure during item insertion | No partial item list and no committed sale/receipt |
+| R12 | Invalid personal seller/workspace ownership | Denied before side effects; no receipt or customer row created |
+| R13 | Invalid organization membership or branch scope | Denied before side effects; no receipt or customer row created |
+| R14 | Customer ID belongs to another workspace/actor | Generic scope denial; no overwrite and no existence disclosure |
+| R15 | Existing completed sale ID submitted as new create | Reject; do not enter legacy save_sale update behavior |
+| R16 | Existing voided sale ID submitted as new create | Reject; do not resurrect or mutate the voided sale |
+| R17 | Receipt table queried directly by authenticated/anon roles | No direct read/write access unless a narrowly justified policy is approved |
+| R18 | Transaction commits, response is lost, then client retries | Retry returns the committed receipt result; never create a second sale |
+| R19 | Client changes account while a request is in flight | Old actor's operation cannot be replayed or acknowledged under the new actor |
+| R20 | Legacy queue row without operation UUID/kind | Quarantined/reconciled; never auto-converted into a create operation |
+| R21 | Same sale has pending create followed by edit | Edit cannot overtake create; create-only RPC never accepts the edit payload |
+| R22 | Undo before dispatch vs after dispatch/unknown outcome | Before dispatch may cancel locally; after dispatch requires receipt reconciliation and a compensating workflow |
+
+### Concurrency and isolation design gate
+
+The implementation must define the unique key for receipt identity (at minimum actor_id + operation_id), the unique sale-ID collision behavior, and the exact locking/constraint strategy for concurrent inserts. A pre-check SELECT alone is insufficient to prevent races. The database unique constraint must be the final arbiter, and conflict handling must re-read only the caller's own receipt after the winning transaction commits. Do not rely on client-side locks or local IndexedDB leases for server idempotency.
+
+### Security and observability gate
+
+- Derive actor identity only from auth.uid(); ignore any actor/user ID supplied in JSON.
+- Derive payload hash on the server from a versioned canonical representation; never trust a client-supplied hash.
+- Receipt access is through the RPC result only; do not expose raw receipt table rows.
+- Log operation UUID, actor, sale ID, outcome category, and correlation data without logging customer PII or full sale payloads.
+- Confirm duplicate retry returns the original committed_at and result_version, not newly generated values.
+
+### Status
+
+These cases are acceptance criteria only. No create-sale RPC was invoked or created, no test database exists, and no SQL/DDL/DML, frontend code, grant, RLS policy, merge, or deployment was changed.

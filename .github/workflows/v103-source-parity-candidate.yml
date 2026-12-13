@@ -6,12 +6,6 @@ on:
       - ".github/workflows/v103-source-parity-candidate.yml"
       - "docs/**"
       - "tests/**"
-  push:
-    branches:
-      - spec/create-sale-operation-receipts
-    paths:
-      - ".github/workflows/v103-source-parity-candidate.yml"
-      - "tests/**"
   workflow_dispatch:
 
 permissions:

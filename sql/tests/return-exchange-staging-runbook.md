@@ -235,3 +235,13 @@ Superseded: the authorization-fidelity fixture and assertions completed successf
 - Scope remains a minimal PostgreSQL fixture. This does not establish parity with the live Supabase catalog, RLS/Auth runtime, push pathway, or browser v103 E2E.
 - Supabase development branch creation is currently blocked by the project's plan requirement (Pro or higher). No branch or charge was created. Production remains unchanged.
 - Release status: **HOLD** pending actual isolated Supabase staging, v103 browser checks, ACL/RLS/trigger parity, and independent migration review.
+
+
+## Authorization negative-test CI evidence — 2026-12-13
+
+- Workflow [49125682693](https://github.com/hxcvii/salesapp/actions/runs/49125682693) completed **success** on the disposable PostgreSQL 17 fixture.
+- Added and passed two explicit negative authorization assertions: an unrelated authenticated user cannot call `request_return` against another user's sale, and an authorized seller cannot call `review_return` to approve their own pending return.
+- The test restores the seller identity after the unrelated-user attempt, then switches to the dedicated manager identity for the legitimate approval path. The assertions require the expected `Not authorized` rejection; an unexpected exception or successful unauthorized call fails the suite.
+- All job steps passed: fixture initialization, candidate application, PostgreSQL assertions (including the new negative cases), and deterministic two-session parent-sale reservation race.
+- This adds role-separation evidence within the minimal fixture only. It does **not** prove actual Supabase Auth/PostgREST/RLS/ACL parity or replace isolated Supabase staging and v103 browser E2E.
+- Release status remains **HOLD**. Production remains unchanged; no migration, merge, or deployment was performed.

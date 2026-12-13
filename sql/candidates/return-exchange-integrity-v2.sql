@@ -422,6 +422,48 @@ BEGIN
     ) THEN
       RAISE EXCEPTION 'Existing returns exceed item quantity or line total; reconcile history';
     END IF;
+
+    -- Historical allocations created under the old per-unit formula may be
+    -- internally inconsistent even when their aggregate remains below caps.
+    -- Do not silently bless or compound them: require explicit reconciliation.
+    IF EXISTS (
+      WITH ordered_history AS (
+        SELECT ri.sale_item_id,
+               ri.quantity,
+               ri.refund_total_minor,
+               si.quantity AS sold_quantity,
+               si.line_total_minor,
+               sum(ri.quantity) OVER (
+                 PARTITION BY ri.sale_item_id
+                 ORDER BY r.created_at, r.id, ri.created_at, ri.id
+                 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+               ) AS cumulative_quantity,
+               sum(ri.refund_total_minor) OVER (
+                 PARTITION BY ri.sale_item_id
+                 ORDER BY r.created_at, r.id, ri.created_at, ri.id
+                 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+               ) AS cumulative_refund
+        FROM public.sale_return_items ri
+        JOIN public.sale_returns r ON r.id = ri.return_id
+        JOIN public.sale_items si
+          ON si.id = ri.sale_item_id AND si.sale_id = ri.sale_id
+        WHERE ri.sale_id = p_sale_id
+          AND r.status IN ('requested', 'approved', 'completed')
+      )
+      SELECT 1
+      FROM ordered_history h
+      WHERE h.cumulative_quantity > h.sold_quantity
+         OR h.cumulative_refund <>
+              CASE WHEN h.cumulative_quantity = h.sold_quantity
+                   THEN h.line_total_minor
+                   ELSE round(
+                     h.line_total_minor::numeric
+                     * h.cumulative_quantity / h.sold_quantity
+                   )::bigint
+              END
+    ) THEN
+      RAISE EXCEPTION 'Historical return allocation mismatch; reconcile before approval';
+    END IF;
   END IF;
 END
 $function$;

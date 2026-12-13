@@ -22,6 +22,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
       - uses: supabase/setup-cli@v1
         with:
           version: 2.119.0
@@ -63,6 +67,7 @@ jobs:
         run: bash sql/tests/run-return-exchange-concurrency.sh
       - name: Install Chromium test runtime
         run: |
+          npm init -y
           npm install --no-save playwright@latest
           npx playwright install --with-deps chromium
       - name: Smoke-test active v103 in Chromium without touching Production

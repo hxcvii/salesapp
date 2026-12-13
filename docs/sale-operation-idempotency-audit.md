@@ -138,3 +138,22 @@ This section is based on catalog ACLs, schema privileges, and function definitio
 - This confirms there is a legitimate scheduler caller; it does not justify broad interactive EXECUTE permission. The function ACL/schema grants should be narrowed only after confirming the scheduler owner and Supabase API exposed-schema configuration.
 - Attempts to read `pgrst.db_schemas` and `pgrst.db_extra_search_path` through current database settings returned NULL. Therefore whether `app_private` is exposed through PostgREST remains unknown; schema USAGE plus EXECUTE is a database privilege fact, not proof of API reachability.
 - No cron job was changed, no scanner was invoked, and no notification was sent. Follow-up should verify the effective PostgREST exposed-schema setting from the Supabase project configuration, then test direct RPC reachability in isolated staging before any ACL change.
+
+
+## Section 32 — Supabase security advisor reconciliation (2026-12-13)
+
+A fresh Supabase security issue scan completed successfully. It reported:
+
+- Four anon-callable SECURITY DEFINER public RPCs: `acc_ingest`, `guard_request_submit`, `invite_peek`, and `log_client_error`. These match the previously catalogued unauthenticated entry points. They are not automatically defects; each has a legitimate unauthenticated use case candidate, but must pass negative tests for invalid/expired/revoked/cross-org tokens, response minimization, and abuse limits. Supabase explicitly confirms they are reachable as `/rest/v1/rpc/*` endpoints.
+- 166 authenticated-callable SECURITY DEFINER functions. This is a broad inventory warning, not 166 confirmed vulnerabilities. Each function needs actor/scope authorization review; blanket revocation would likely break application features.
+- Leaked-password protection is disabled in Supabase Auth. This is an account-security hardening item, separate from the sale receipt feature; enablement requires compatibility and product-owner review.
+- `pg_net` is installed in `public`, producing an extension-placement warning. Moving it can affect existing scheduled/network calls and must be planned separately.
+- One mutable-search-path warning: `app_private.drv_day_start(date)`. Targeted inspection shows it is SECURITY INVOKER, owned by postgres, has no explicit EXECUTE grants beyond owner, and has no function-level search_path setting. This is lower priority than a SECURITY DEFINER function but should be fixed in a reviewed migration if it remains in use.
+
+### Correction and interpretation
+
+The earlier broad inventory found all 223 SECURITY DEFINER functions had a configured search_path. The fresh advisor result identifies one separate INVOKER function with mutable search_path; therefore the precise statement is: all 223 SECURITY DEFINER functions in that inventory had a configured search_path, but not every function in the database does.
+
+### Safety boundary
+
+This was a read-only Supabase advisor and catalog review. No password setting, extension, function, grant, schema, migration, production data, merge, or deployment was changed.

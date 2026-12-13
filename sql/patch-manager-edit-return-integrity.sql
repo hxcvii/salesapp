@@ -45,34 +45,43 @@ BEGIN
       AND (s.sold_at AT TIME ZONE 'Asia/Tehran')::date BETWEEN l.period_start AND l.period_end
   ) THEN RAISE EXCEPTION 'Period is closed'; END IF;
   IF p_amount_minor IS NULL OR p_amount_minor <= 0 THEN RAISE EXCEPTION 'Invalid amount'; END IF;
-  IF p_items IS NULL OR jsonb_typeof(p_items) <> 'array' OR jsonb_array_length(p_items) = 0 THEN
+  IF p_items IS NULL OR jsonb_typeof(p_items) <> 'array' THEN
     RAISE EXCEPTION 'Invalid items';
   END IF;
 
-  IF EXISTS (
-    SELECT 1
-    FROM jsonb_to_recordset(p_items) AS x(
-      item_name text, item_type text, quantity numeric, unit_price_minor bigint,
-      discount_minor bigint, tax_minor bigint, line_total_minor bigint, currency_code text
-    )
-    WHERE nullif(btrim(x.item_name), '') IS NULL
-       OR x.item_type IS NULL OR x.item_type NOT IN ('product', 'service')
-       OR x.quantity IS NULL OR x.quantity <= 0
-       OR x.unit_price_minor IS NULL OR x.unit_price_minor < 0
-       OR coalesce(x.discount_minor, 0) < 0
-       OR coalesce(x.tax_minor, 0) < 0
-       OR x.line_total_minor IS NULL OR x.line_total_minor < 0
-       OR x.currency_code IS DISTINCT FROM s.currency_code
-       OR coalesce(x.discount_minor, 0) > floor(x.quantity * x.unit_price_minor)
-       OR x.line_total_minor::numeric <>
-            round(x.quantity * x.unit_price_minor)
-            - coalesce(x.discount_minor, 0)
-            + coalesce(x.tax_minor, 0)
-  ) THEN RAISE EXCEPTION 'Invalid sale item'; END IF;
+  -- v103 quick-sale edits intentionally send []. Permit this only when the
+  -- original sale has no item rows; never turn an itemized sale into an
+  -- amount-only sale by sending an empty array.
+  IF jsonb_array_length(p_items) = 0 THEN
+    IF EXISTS (SELECT 1 FROM public.sale_items i WHERE i.sale_id = s.id) THEN
+      RAISE EXCEPTION 'Items required for itemized sale';
+    END IF;
+  ELSE
+    IF EXISTS (
+      SELECT 1
+      FROM jsonb_to_recordset(p_items) AS x(
+        item_name text, item_type text, quantity numeric, unit_price_minor bigint,
+        discount_minor bigint, tax_minor bigint, line_total_minor bigint, currency_code text
+      )
+      WHERE nullif(btrim(x.item_name), '') IS NULL
+         OR x.item_type IS NULL OR x.item_type NOT IN ('product', 'service')
+         OR x.quantity IS NULL OR x.quantity <= 0
+         OR x.unit_price_minor IS NULL OR x.unit_price_minor < 0
+         OR coalesce(x.discount_minor, 0) < 0
+         OR coalesce(x.tax_minor, 0) < 0
+         OR x.line_total_minor IS NULL OR x.line_total_minor < 0
+         OR x.currency_code IS DISTINCT FROM s.currency_code
+         OR coalesce(x.discount_minor, 0) > floor(x.quantity * x.unit_price_minor)
+         OR x.line_total_minor::numeric <>
+              round(x.quantity * x.unit_price_minor)
+              - coalesce(x.discount_minor, 0)
+              + coalesce(x.tax_minor, 0)
+    ) THEN RAISE EXCEPTION 'Invalid sale item'; END IF;
 
-  SELECT coalesce(sum(x.line_total_minor), 0) INTO v_sum
-  FROM jsonb_to_recordset(p_items) AS x(line_total_minor bigint);
-  IF v_sum <> p_amount_minor THEN RAISE EXCEPTION 'Items do not match amount'; END IF;
+    SELECT coalesce(sum(x.line_total_minor), 0) INTO v_sum
+    FROM jsonb_to_recordset(p_items) AS x(line_total_minor bigint);
+    IF v_sum <> p_amount_minor THEN RAISE EXCEPTION 'Items do not match amount'; END IF;
+  END IF;
 
   v_branch := s.branch_id;
   v_temp := s.is_temp_branch;
@@ -111,18 +120,20 @@ BEGIN
     edited_by = auth.uid()
   WHERE id = s.id;
 
-  DELETE FROM public.sale_items WHERE sale_id = s.id;
-  INSERT INTO public.sale_items (
-    sale_id, item_name, item_type, quantity, unit_price_minor,
-    discount_minor, tax_minor, line_total_minor, currency_code
-  )
-  SELECT s.id, x.item_name, x.item_type, x.quantity, x.unit_price_minor,
-         coalesce(x.discount_minor, 0), coalesce(x.tax_minor, 0),
-         x.line_total_minor, x.currency_code
-  FROM jsonb_to_recordset(p_items) AS x(
-    item_name text, item_type text, quantity numeric, unit_price_minor bigint,
-    discount_minor bigint, tax_minor bigint, line_total_minor bigint, currency_code text
-  );
+  IF jsonb_array_length(p_items) > 0 THEN
+    DELETE FROM public.sale_items WHERE sale_id = s.id;
+    INSERT INTO public.sale_items (
+      sale_id, item_name, item_type, quantity, unit_price_minor,
+      discount_minor, tax_minor, line_total_minor, currency_code
+    )
+    SELECT s.id, x.item_name, x.item_type, x.quantity, x.unit_price_minor,
+           coalesce(x.discount_minor, 0), coalesce(x.tax_minor, 0),
+           x.line_total_minor, x.currency_code
+    FROM jsonb_to_recordset(p_items) AS x(
+      item_name text, item_type text, quantity numeric, unit_price_minor bigint,
+      discount_minor bigint, tax_minor bigint, line_total_minor bigint, currency_code text
+    );
+  END IF;
   RETURN s.id;
 END
 $function$;
@@ -526,9 +537,10 @@ BEGIN
     FROM jsonb_to_recordset(p_items) AS x(line_total_minor bigint);
     IF v_sum <> p_amount_minor THEN RAISE EXCEPTION 'Items do not match amount'; END IF;
   ELSE
-    IF EXISTS (SELECT 1 FROM public.sale_items i WHERE i.sale_id = s.id)
-       OR p_amount_minor IS DISTINCT FROM s.amount_minor THEN
-      RAISE EXCEPTION 'Items required';
+    -- Preserve amount-only quick-sale editing: an empty array is valid only
+    -- when the original sale has no item rows. The amount may be changed.
+    IF EXISTS (SELECT 1 FROM public.sale_items i WHERE i.sale_id = s.id) THEN
+      RAISE EXCEPTION 'Items required for itemized sale';
     END IF;
   END IF;
 

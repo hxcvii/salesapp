@@ -8,6 +8,7 @@
 
 Prove that the replacement return allocator and its transaction protocol preserve money, quantity, authorization, history, and v103 client compatibility before any rollout.
 
+Candidate SQL (review draft only): [return-exchange-integrity-v2.sql](../candidates/return-exchange-integrity-v2.sql)  
 Related design: [return-exchange-replacement-architecture.md](../design/return-exchange-replacement-architecture.md)  
 Pure arithmetic tests: [return-allocation-math.test.js](./return-allocation-math.test.js)  
 Current known blockers: [return-exchange-integrity-test-plan.md](./return-exchange-integrity-test-plan.md)
@@ -126,7 +127,10 @@ Record the effective privileges, not only the SQL statements used to configure t
 Run the exact active frontend build/version 103 against staging. Do not substitute stale src/ assets.
 
 - Seller quick-sale edit sends p_items = [] and can update amount/description when no item rows exist.
+- Seller itemized edit with p_items = [] is rejected; it cannot silently erase item history.
+- The active v103 return flow calls request_return through RPC, then performs a SELECT-only read of sale_returns.status; it does not directly insert return headers/items.
 - Manager quick-sale edit sends p_items = [] and can update amount/description when no item rows exist, subject to all existing edit restrictions.
+- Manager itemized edit with p_items = [] is rejected; an amount-only edit cannot silently retain or erase stale item rows.
 - Itemized seller and manager edits continue to validate every item, currency, and total.
 - Existing return-context response keys and types remain compatible: sale_id, description, amount_minor, currency, items[], and remaining_amount.
 - unit_refund may remain as a display-compatibility field, but no server-side refund calculation may trust it as the source of truth.
@@ -160,7 +164,8 @@ Any skipped test, missing concurrency session, unresolved historical discrepancy
 ## Current status
 
 - Pure arithmetic Node suite: 8/8 passed locally; this does not validate PostgreSQL functions, triggers, locks, RLS, ACLs, or v103 integration.
-- Prepared SQL patch: incomplete; known blockers remain.
+- Prepared edit patch: seller/manager empty-array quick-sale compatibility branches have been corrected in the draft; PostgreSQL execution is not yet verified.
+- Return/exchange v2 SQL candidate: authored as a review draft; no SQL parser or PostgreSQL execution has been run. Treat as unverified until staging compilation and integration tests.
 - Isolated staging environment: not yet verified.
 - Candidate migration: not yet produced or applied.
 - Production: unchanged by this work.

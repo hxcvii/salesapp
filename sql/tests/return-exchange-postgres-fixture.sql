@@ -143,10 +143,10 @@ END
 $$;
 
 CREATE OR REPLACE FUNCTION app_private.can_access_org_branch(p_org uuid,p_branch uuid)
-RETURNS boolean LANGUAGE sql STABLE AS $
+RETURNS boolean LANGUAGE sql STABLE AS $$
   SELECT auth.uid() = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'::uuid
          AND p_org IS NOT NULL AND p_branch IS NOT NULL
-$;
+$$;
 
 CREATE OR REPLACE FUNCTION app_private._notify(p_users uuid[],p_message text,p_kind text,p_ref text)
 RETURNS void LANGUAGE plpgsql AS $$ BEGIN RETURN; END $$;

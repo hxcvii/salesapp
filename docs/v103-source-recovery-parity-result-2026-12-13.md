@@ -66,3 +66,18 @@ Therefore, do not merge the entire branch wholesale merely to recover source. If
 4. Keep current Production `public/index.html`, Cloudflare deployment, and Supabase unchanged until explicit release approval.
 
 No migration, SQL write, RPC call, frontend deployment, merge, or Production file replacement was performed.
+
+
+## 6. Focused product-code regression tests
+
+Added `tests/v103-product-code-inference.test.js` and wired it into the isolated candidate workflow. The first test run exposed an incorrect fixture expectation: the chosen sample codes shared a six-digit prefix, so the implementation correctly inferred six digits rather than the four digits the test expected. The fixture was corrected to use representative codes with a four-digit common prefix; application source was not changed.
+
+Latest run:
+- Workflow run `49108540613` — success.
+- Build candidate step — success.
+- Product-code inference/workspace isolation step — success.
+- Node test suite: **5 passed, 0 failed**.
+- Covered: no learned codes/no tenant seed, common-prefix inference, organization-to-organization isolation, personal-workspace isolation, and minimum sample count.
+- Candidate byte parity remains **DRIFT** for the already documented Arastin seed removal; the green run means the candidate build and focused tests executed successfully, not that Production parity was restored.
+
+The tests are isolated logic tests with mocked browser storage and globals. They do not replace real Android/browser regression or multi-account server authorization tests.

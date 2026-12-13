@@ -70,6 +70,22 @@ async function verifyQueueInBrowser(browser) {
     assert.equal(quarantined.length, 1);
     assert.equal(quarantined[0].state, 'needs_review');
     assert.equal(await recovered.evaluate(() => window.queue.claimNextOperation(window.db, 'user-1', { leaseId: 'must-not-retry' })), null);
+    assert.equal(await recovered.evaluate(() => window.queue.renewLease(window.db, 'browser-op-1', 'user-1', 'browser-tab-a')), false);
+
+    await recovered.evaluate(async () => {
+      await window.queue.persistOperation(window.db, {
+        operationId: 'browser-renew-1', saleId: 'sale-renew', operation: 'create',
+        ownerUserId: 'user-1', payloadVersion: 1, payloadHash: 'hash-renew-1',
+        payload: { amount: 300 }, createdAt: new Date().toISOString(),
+        attemptCount: 0, state: 'pending'
+      });
+    });
+    await recovered.evaluate(() => window.queue.claimNextOperation(window.db, 'user-1', { now: 1000, leaseMs: 100, leaseId: 'browser-renew-token' }));
+    assert.equal(await recovered.evaluate(() => window.queue.renewLease(window.db, 'browser-renew-1', 'user-2', 'browser-renew-token', { now: 1050, leaseMs: 500 })), false);
+    assert.equal(await recovered.evaluate(() => window.queue.renewLease(window.db, 'browser-renew-1', 'user-1', 'wrong-token', { now: 1050, leaseMs: 500 })), false);
+    assert.equal(await recovered.evaluate(() => window.queue.renewLease(window.db, 'browser-renew-1', 'user-1', 'browser-renew-token', { now: 1050, leaseMs: 500 })), true);
+    const renewed = await recovered.evaluate(() => window.readOperation('browser-renew-1'));
+    assert.equal(renewed.leaseUntil, 1550);
     await recovered.evaluate(() => window.db.close());
   } finally {
     await context.close();
@@ -77,7 +93,7 @@ async function verifyQueueInBrowser(browser) {
 }
 
 for (const name of ['chromium', 'firefox']) {
-  test(`real ${name}: concurrent tabs, owner isolation, persistence, and expired-claim quarantine`, async () => {
+  test(`real ${name}: concurrent tabs, owner isolation, persistence, quarantine, and lease renewal`, async () => {
     await verifyQueueInBrowser(browsers[name]);
   });
 }

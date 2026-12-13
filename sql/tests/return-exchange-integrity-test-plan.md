@@ -179,6 +179,10 @@ A read-only line-by-line review of `sql/patch-manager-edit-return-integrity.sql`
 The prepared SQL is **not stage-ready**. P01–P13 are release blockers. In particular, do not treat the newly added cumulative-allocation design contract as implemented by the current helper. The correct next implementation should be redesigned around one normalized allocation result shared by request, exchange, and review, while preserving both v103 quick-sale edit paths. Do not execute this patch or apply any part of it to Production.
 
 
+## Replacement architecture
+
+The unified implementation contract is documented in [`sql/design/return-exchange-replacement-architecture.md`](../design/return-exchange-replacement-architecture.md). It supersedes any assumption that the current prepared patch can be repaired by isolated function edits. This test plan remains the release-gate checklist; the architecture document defines the canonical lock order, allocator contract, trigger redesign, ACL strategy, notification handling, and rollout sequence.
+
 ## Additional live-catalog findings — trigger and review lock order
 
 A further read-only inspection of the live Production catalog found two additional implementation blockers. These are verified against the current database definitions; no database objects were changed.

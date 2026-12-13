@@ -107,7 +107,7 @@ BEGIN
   v_sale := '60000000-0000-0000-0000-000000000001';
   v_item := '60000000-0000-0000-0000-000000000002';
   INSERT INTO public.sales(id,workspace_type,seller_user_id,organization_id,membership_id,branch_id,description,amount_minor,currency_code)
-  VALUES(v_sale,'organization',v_uid,'60000000-0000-0000-0000-000000000004',
+  VALUES(v_sale,'organization',v_uid,'50000000-0000-0000-0000-000000000004',
          '50000000-0000-0000-0000-000000000003','50000000-0000-0000-0000-000000000005',
          'org exchange',100,'IRT');
   INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code)

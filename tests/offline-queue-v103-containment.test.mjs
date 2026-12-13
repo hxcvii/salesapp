@@ -26,7 +26,7 @@ test('unknown errors are never promoted to permanent after repeated attempts', (
 test('server sale-ID lookup is not used as queue acknowledgement', () => {
   assert.doesNotMatch(html, /async function onServer\s*\(/);
   const flush = section('async function flushQueue()', 'window.addEventListener("online"');
-  assert.match(flush, /FLUSHING\s*=\s*true;\s*await rjClean\(\)/);
+  assert.match(flush, /const flushOwnerId = USER\.id/);
   assert.doesNotMatch(flush, /onServer\s*\(/);
   assert.match(flush, /if\s*\(r\.error\)\s*\{/);
 });

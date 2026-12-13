@@ -264,3 +264,13 @@ Superseded: the authorization-fidelity fixture and assertions completed successf
 - The first attempt (workflow [49138103046](https://github.com/hxcvii/salesapp/actions/runs/49138103046)) failed because the newly appended shell race contained escaped variable expansions and an invalid wait PID. The harness was corrected in commit `cba9a5650ef0e0e400738352a3bb8323ed5144db`; the passing rerun above validates the corrected script.
 - Current automated independent-session races: request-vs-request and request-vs-manager-approval. Rejection-vs-request, request-vs-seller-edit, request-vs-manager-edit, exchange-vs-return/edit, and mixed repeated multi-operation deadlock coverage remain open.
 - This remains a minimal PostgreSQL fixture, not actual Supabase Auth/PostgREST/RLS/ACL or production trigger parity. Staging and active v103 browser E2E remain blocked/open release gates. **HOLD**; no Production mutation, merge, or deploy.
+
+
+## Rejection-vs-new-request concurrency CI — 2026-12-13
+
+- Workflow [49138617336](https://github.com/hxcvii/salesapp/actions/runs/49138617336) completed **success** on disposable PostgreSQL 17.
+- Added a third deterministic independent-session race: manager starts rejecting an existing requested return and holds the parent-sale lock while seller submits a new request for the full original quantity. A test-only UPDATE trigger pauses the rejection after lock acquisition so the seller request must wait.
+- The rejection completed first; the seller request then re-read the reservation state and succeeded against the released quantity. Final persisted assertion passed: old return `rejected`, exactly one active new return, quantity 3, refund 100. Log: `PASS: manager rejection released reservation before seller retry; final active reservation qty 3 / refund 100.`
+- The same workflow also passed the arithmetic suite, candidate SQL application, functional/negative-authorization assertions, request-vs-request race, and request-vs-manager-approval race.
+- Current automated independent-session race coverage: (1) competing request-vs-request; (2) request-vs-manager-approval; (3) manager-rejection-vs-new-request. Request-vs-seller/manager-edit, exchange-vs-return/edit, and repeated mixed-operation deadlock coverage remain open.
+- Minimal disposable PostgreSQL fixture only; actual Supabase Auth/PostgREST/RLS/ACL and deployed trigger parity, pg_net integration, staging, and active v103 browser E2E remain release gates. **HOLD**; no Production mutation, merge, or deploy.

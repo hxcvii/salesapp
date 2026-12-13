@@ -535,3 +535,53 @@ Do not create a runnable migration or claim database test coverage until the can
 ### Status
 
 Workflow configuration was read from the experimental queue branch; live Supabase catalog checks were read-only. No workflow, schema, migration, function, data, grant, RLS policy, frontend, merge, or deployment was changed by this audit.
+
+
+## 23. Applied migration ledger vs repository SQL inventory (2026-12-13)
+
+### Authoritative live ledger
+
+A fresh read of the active Supabase project's migration ledger returned 69 applied entries. The exact version/name pairs were retained from the live response during this audit. The ledger spans 2026-11-06 through 2026-12-07 and ends with:
+- 20261207180835 secure_nh_push_api_v2_ownership_rate_limit
+- 20261207180840 secure_nh_push_api_v2_atomic_subscription_owner
+
+This is evidence that 69 migrations are recorded as applied; it is not evidence that the repository contains their complete source or that every checked-in SQL file was applied.
+
+### Complete default-branch inventory checked
+
+A recursive Git tree request for `main` returned `truncated=false` and 141 paths. It contains:
+- exactly 9 files under `sql/`;
+- no `supabase/` directory and no migration-named paths;
+- no timestamp-versioned migration chain;
+- source fragments under `src/js/`, but these are frontend JavaScript modules, not database migration history.
+
+The nine SQL files and their interpretation are:
+
+| Checked-in file | Evidence from file header | Ledger relationship / handling |
+|---|---|---|
+| `sql/v57-temp-branch-sale.sql` | Executable SQL, labelled v57 | Likely corresponds to 20261120093518 v57_temp_branch_sale; version/name alignment is strong, but do not replay. |
+| `sql/v59-hardening.sql` | Executable trigger/function SQL, labelled v59 | No ledger row literally named v59; 20261110005817 security_hardening_2026_11_10 is a possible historical association only. Not proven equivalent by name. |
+| `sql/v63-guard-code-login.sql` | Executable SQL, labelled v63 | Strong label match to 20261122135541 v63_guard_code_login; do not replay. |
+| `sql/v65-edit-org-sale.sql` | Executable SQL, labelled v65 | Strong label match to 20261122161737 v65_edit_org_sale; do not replay. |
+| `sql/v66-manager-edit-sale.sql` | Executable SQL, labelled v66 | Strong label match to 20261122165401 v66_manager_edit_sale; do not replay. |
+| `sql/v67-accounting-edit-and-doors.sql` | Executable SQL, labelled v67 | Strong label match to 20261122172423 v67_accounting_edit_and_doors; do not replay. |
+| `sql/v68-gate-settings-REFERENCE.sql` | Explicitly says reference-only; objects already existed live | Related ledger entry 20261122173851 v68_exchange_fixes_gate_settings exists, but this file is documentation, not a migration to apply. |
+| `sql/v69-AFTER-DEPLOY-lock-old-edit-functions.sql` | Explicitly says AFTER DEPLOY and still not run | Not an applied migration. It is a deferred operational change; do not run without version/device rollout gate and explicit approval. |
+| `sql/v69-REFERENCE-fixes-exchange.sql` | Explicitly says reference-only and already applied live | Names live ledger entries 20261122173851 v68_exchange_fixes_gate_settings and 20261122190646 v69_exchange; this file records client contract, not executable migration source. |
+
+### What this reconciliation proves—and does not prove
+
+1. The repository's `sql/` directory is a partial operational/reference archive, not a complete migration source of truth for the 69-entry live ledger.
+2. Seven files carry v57/v59/v63/v65/v66/v67/v68/v69 labels, but only some are executable SQL; two v69/v68 files explicitly identify themselves as reference/deferred.
+3. No exact source file was found in the default-branch recursive tree for most of the 69 ledger entries, especially early foundational changes and later v50/v60/v61/v71-v102/push-hardening entries.
+4. Absence of a file in this repository does not prove that the migration never ran; the live ledger proves the opposite for all 69 recorded entries. Conversely, a file's presence does not prove it ran.
+5. The v59 name mismatch remains unresolved. The live ledger has `security_hardening_2026_11_10`, while the repository file is labelled v59; content/object comparison is required before associating them.
+6. The v69 AFTER-DEPLOY SQL must remain excluded from any baseline or replay list until its operational preconditions are met.
+
+### Required next reconciliation step
+
+Build a migration evidence matrix with one row per live ledger entry and columns for: exact version/name, matching source file or commit, source SHA, executable/reference/deferred classification, live object fingerprint, and confidence. Recover missing historical SQL from Git history or reconstruct a schema-only baseline from the live catalog; do not fabricate historical source by renaming current SQL files. For entries whose original source cannot be recovered, mark them as unavailable and treat a sanitized schema-only export plus explicit baseline marker as a separate strategy requiring review.
+
+### Status and safety
+
+This section was added from read-only Supabase ledger output and a complete, non-truncated recursive Git tree of `main`, plus header inspection of all nine SQL files. No SQL was executed. No database object, migration ledger, data, grant, RLS policy, workflow, frontend, merge, or deployment was changed.

@@ -123,3 +123,52 @@ $$;
 CREATE TRIGGER test_pause_reject_review
 BEFORE UPDATE ON public.sale_returns
 FOR EACH ROW EXECUTE FUNCTION public.test_pause_reject_review();
+
+
+-- Protocol-level edit fixtures; these model parent-sale-first locking and the
+-- no-return-history guard, but do not invoke the full production edit RPC.
+INSERT INTO public.sales(
+ id,workspace_type,seller_user_id,organization_id,membership_id,branch_id,
+ description,amount_minor,currency_code
+) VALUES
+ ('73000000-0000-0000-0000-000000000001','organization',
+  'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','71000000-0000-0000-0000-000000000004',
+  '71000000-0000-0000-0000-000000000003','71000000-0000-0000-0000-000000000005',
+  'request-first edit race',100,'IRT'),
+ ('74000000-0000-0000-0000-000000000001','organization',
+  'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','71000000-0000-0000-0000-000000000004',
+  '71000000-0000-0000-0000-000000000003','71000000-0000-0000-0000-000000000005',
+  'edit-first request race',100,'IRT');
+INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,currency_code,line_total_minor)
+VALUES
+ ('73000000-0000-0000-0000-000000000002','73000000-0000-0000-0000-000000000001','request-first item',3,34,'IRT',100),
+ ('74000000-0000-0000-0000-000000000002','74000000-0000-0000-0000-000000000001','edit-first item',3,34,'IRT',100);
+
+CREATE OR REPLACE FUNCTION public.test_edit_sale_with_return_guard(p_sale_id uuid)
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
+SET search_path TO 'pg_catalog','public'
+AS $$
+DECLARE s public.sales%rowtype;
+BEGIN
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
+  SELECT * INTO s FROM public.sales WHERE id=p_sale_id FOR UPDATE;
+  IF NOT FOUND OR s.seller_user_id IS DISTINCT FROM auth.uid() THEN
+    RAISE EXCEPTION 'Not authorized';
+  END IF;
+  IF EXISTS(SELECT 1 FROM public.sale_returns WHERE sale_id=s.id) THEN
+    RAISE EXCEPTION 'Sale has a return';
+  END IF;
+  UPDATE public.sales SET description='race-edit-first' WHERE id=s.id;
+  RETURN true;
+END
+$$;
+CREATE OR REPLACE FUNCTION public.test_pause_edit_first()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.description='race-edit-first' THEN PERFORM pg_sleep(4); END IF;
+  RETURN NEW;
+END
+$$;
+CREATE TRIGGER test_pause_edit_first
+BEFORE UPDATE ON public.sales
+FOR EACH ROW EXECUTE FUNCTION public.test_pause_edit_first();

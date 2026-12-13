@@ -73,6 +73,16 @@ test('duplicate manifest entries are rejected', () => {
   assert.match(result.stderr, /تکراری/);
 });
 
+test('manifest source symlink escape is rejected', () => {
+  const dir = fixture([{ file: 'alias.js' }], { 'a.js': 'inside' }, 'active');
+  const outside = path.join(dir, 'outside.js');
+  fs.writeFileSync(outside, 'outside');
+  fs.symlinkSync(outside, path.join(dir, 'src', 'alias.js'));
+  const result = run(dir);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /پیوند نمادین/);
+});
+
 test('--out refuses a symlink to the active file', () => {
   const dir = fixture([{ file: 'a.js' }], { 'a.js': 'new' }, 'active');
   const alias = path.join(dir, 'dist', 'alias.html');
@@ -100,4 +110,4 @@ test('--out refuses a hard link to the active file', () => {
   assert.equal(fs.readFileSync(path.join(dir, 'public/index.html'), 'utf8'), 'active');
 });
 
-console.log(`\n${passed}/9 tests passed`);
+console.log(`\n${passed}/10 tests passed`);

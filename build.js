@@ -73,8 +73,24 @@ function buildOutput() {
     if (item.close != null && typeof item.close !== 'string') fail('مقدار close نامعتبر است: ' + item.file);
     let body;
     try {
-      const stat = fs.statSync(filePath);
-      if (!stat.isFile()) fail('مسیر ورودی فایل نیست: ' + item.file);
+      // Reject symlinks in every source path component. A lexically safe
+      // manifest path must not be able to escape srcRoot through a symlink.
+      const sourceParts = normalized.split('/').filter(Boolean);
+      let currentSourcePath = srcRoot;
+      for (let partIndex = 0; partIndex < sourceParts.length; partIndex++) {
+        currentSourcePath = path.join(currentSourcePath, sourceParts[partIndex]);
+        const sourceStat = fs.lstatSync(currentSourcePath);
+        if (sourceStat.isSymbolicLink()) {
+          fail('مسیر ورودی شامل پیوند نمادین است: ' + item.file);
+        }
+        const isLast = partIndex === sourceParts.length - 1;
+        if (!isLast && !sourceStat.isDirectory()) {
+          fail('بخش میانی مسیر ورودی پوشه نیست: ' + item.file);
+        }
+        if (isLast && !sourceStat.isFile()) {
+          fail('مسیر ورودی فایل معمولی نیست: ' + item.file);
+        }
+      }
       body = fs.readFileSync(filePath);
     } catch (error) {
       fail('فایل ورودی قابل خواندن نیست (' + item.file + '): ' + error.message);

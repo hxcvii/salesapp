@@ -72,3 +72,54 @@ $$;
 CREATE TRIGGER test_pause_first_return
 BEFORE INSERT ON public.sale_returns
 FOR EACH ROW EXECUTE FUNCTION public.test_pause_first_return();
+
+
+-- Separate organization sale for rejection-vs-new-request reservation release.
+INSERT INTO public.sales(
+ id,workspace_type,seller_user_id,organization_id,membership_id,branch_id,
+ description,amount_minor,currency_code
+) VALUES(
+ '72000000-0000-0000-0000-000000000001',
+ 'organization','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+ '71000000-0000-0000-0000-000000000004',
+ '71000000-0000-0000-0000-000000000003',
+ '71000000-0000-0000-0000-000000000005',
+ 'reject-request race',100,'IRT'
+);
+INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,currency_code,line_total_minor)
+VALUES(
+ '72000000-0000-0000-0000-000000000002',
+ '72000000-0000-0000-0000-000000000001',
+ 'reject race item',3,34,'IRT',100
+);
+INSERT INTO public.sale_returns(id,sale_id,created_by,reason,status)
+VALUES(
+ '72000000-0000-0000-0000-000000000003',
+ '72000000-0000-0000-0000-000000000001',
+ 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+ 'pending-before-reject-race','requested'
+);
+INSERT INTO public.sale_return_items(
+ return_id,sale_id,sale_item_id,item_name,quantity,
+ unit_refund_minor,refund_total_minor,currency_code
+) VALUES(
+ '72000000-0000-0000-0000-000000000003',
+ '72000000-0000-0000-0000-000000000001',
+ '72000000-0000-0000-0000-000000000002',
+ 'reject race item',1,33,33,'IRT'
+);
+
+CREATE OR REPLACE FUNCTION public.test_pause_reject_review()
+RETURNS trigger LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF OLD.id = '72000000-0000-0000-0000-000000000003'::uuid
+     AND NEW.status = 'rejected' THEN
+    PERFORM pg_sleep(4);
+  END IF;
+  RETURN NEW;
+END
+$$;
+CREATE TRIGGER test_pause_reject_review
+BEFORE UPDATE ON public.sale_returns
+FOR EACH ROW EXECUTE FUNCTION public.test_pause_reject_review();

@@ -316,3 +316,53 @@ The future operation store must distinguish at least:
 - undo requested after dispatch (compensating server operation, not local queue deletion).
 
 The UI must not display an unconditional server-success message merely because qAdd succeeded. No code or production behavior was changed by this source trace.
+
+## 13. Receipt table and transactional create algorithm (design proposal only)
+
+This is a candidate design to validate against a disposable staging schema. It is not executable migration SQL and must not be applied to production as-is.
+
+### Receipt identity
+
+Use a private table such as app_private.sale_operation_receipts with:
+- operation_id uuid NOT NULL;
+- actor_user_id uuid NOT NULL;
+- operation_kind text NOT NULL;
+- scope_type text NOT NULL;
+- scope_id uuid NOT NULL;
+- sale_id uuid NOT NULL;
+- payload_hash bytea NOT NULL (SHA-256);
+- result jsonb NOT NULL;
+- created_at timestamptz NOT NULL DEFAULT now().
+
+Candidate uniqueness: UNIQUE (actor_user_id, operation_id). Do not use sale_id as the idempotency key: one sale can have multiple legitimate operations. Do not expose this table directly to anon/authenticated clients; use narrowly scoped RPCs with fixed search_path and explicit auth/scope checks. Enable RLS and revoke direct table privileges as part of the staging migration review.
+
+### Hash construction
+
+Compute the hash on the server from a JSONB envelope containing operation kind, authenticated actor, workspace/organization scope, sale payload, ordered item array, and customer payload. Hash the canonical JSONB representation using pgcrypto SHA-256. Computing it on the server avoids trusting a client-supplied hash or relying on different client JSON serializers.
+
+### Transaction algorithm for create
+
+1. Require auth.uid() and validate the caller's personal workspace or approved organization membership, branch scope, and customer scope before any customer or sale side effect.
+2. Compute the canonical payload hash from the validated request.
+3. Attempt to reserve (actor_user_id, operation_id) in the receipt table inside the same transaction as the sale write.
+4. If the unique key already exists, lock/read the existing receipt. If operation kind, scope, sale ID, and hash all match, return its stored result without repeating any writes. If any differ, return a stable conflict without exposing another scope's data.
+5. For a newly reserved operation, insert the sale with create-only semantics. Never update an existing sale from this RPC. A sale-ID primary-key collision under a different operation is a generic conflict.
+6. Insert validated sale_items and any permitted customer change.
+7. Update the receipt with the definitive result and commit. Because receipt and sale data share one transaction, a failed write cannot leave a success receipt and a committed sale cannot exist without its receipt.
+
+A concurrent retry with the same operation key waits on the unique constraint. After the first transaction commits, the retry reads the completed receipt and returns the same result. If the first transaction rolls back, the retry can reserve and execute the operation.
+
+### Edit operations
+
+Use a separate operation kind and RPC per permission boundary. Personal edit must lock the sale row, verify personal ownership, validate period/return constraints, compare an expected revision, and update the receipt in the same transaction. Organization seller and manager edits must continue through their own separately authorized contracts. A receipt replay must return the original result, not re-run the edit.
+
+### Open design checks before SQL implementation
+
+- Confirm exact actor/scope columns and how personal workspace IDs are represented in the live schema.
+- Confirm whether sale revision is an explicit column or whether a new revision counter is needed.
+- Define whether customer creation/update is part of the sale operation or a separate operation; if included, hash and validate it before writes.
+- Define receipt retention and export/recovery policy without exposing customer PII unnecessarily.
+- Confirm the chosen SECURITY INVOKER/DEFINER model and grants against RLS. If SECURITY DEFINER is necessary, use a locked-down owner, fixed search_path, explicit auth.uid() checks, and narrowly revoked execute privileges.
+- Validate all unique-conflict and rollback behavior using two concurrent sessions in disposable staging.
+
+No schema, RPC, RLS policy, or production data was changed by this proposal.

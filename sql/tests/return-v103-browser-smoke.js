@@ -39,7 +39,7 @@ function makeToken() {
     // a short-lived JWT signed with the ephemeral local Supabase secret.
     const token = makeToken();
     const browserRpc = await page.evaluate(async ({ apiUrl, anonKey, token }) => {
-      const response = await fetch(apiUrl.replace(/\\/$/, '') + '/rest/v1/rpc/request_return', {
+      const response = await fetch(apiUrl.replace(/\/$/, '') + '/rest/v1/rpc/request_return', {
         method: 'POST',
         headers: {
           apikey: anonKey,
@@ -57,7 +57,7 @@ function makeToken() {
     assert.equal(browserRpc.status, 200, 'browser-origin authenticated request_return RPC must succeed: ' + browserRpc.body);
 
     const browserRows = await page.evaluate(async ({ apiUrl, anonKey, token }) => {
-      const response = await fetch(apiUrl.replace(/\\/$/, '') + '/rest/v1/sale_return_items?select=quantity,refund_total_minor&sale_id=eq.80000000-0000-0000-0000-000000000001', {
+      const response = await fetch(apiUrl.replace(/\/$/, '') + '/rest/v1/sale_return_items?select=quantity,refund_total_minor&sale_id=eq.80000000-0000-0000-0000-000000000001', {
         headers: { apikey: anonKey, Authorization: 'Bearer ' + token },
       });
       return { status: response.status, rows: await response.json() };

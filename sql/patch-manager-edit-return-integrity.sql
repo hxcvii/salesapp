@@ -70,7 +70,7 @@ BEGIN
         discount_minor bigint, tax_minor bigint, line_total_minor bigint, currency_code text
       )
       WHERE nullif(btrim(x.item_name), '') IS NULL
-         OR x.item_type NOT IN ('product', 'service')
+         OR x.item_type IS NULL OR x.item_type NOT IN ('product', 'service')
          OR x.quantity IS NULL OR x.quantity <= 0
          OR x.unit_price_minor IS NULL OR x.unit_price_minor < 0
          OR coalesce(x.discount_minor, 0) < 0

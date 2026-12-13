@@ -358,3 +358,41 @@ The seven-day rule has a material accounting consequence: a genuine sale made mo
 ### Execution status
 
 No acceptance test above has been run against a staging database. The inactive us-app project is not a usable staging environment, and no paid branch/project was created. No SQL, trigger, grant, data, frontend, merge, or deployment was changed. This section is a test contract only.
+
+
+## 19. Live save_sale and related RLS audit (read-only; 2026-12-13)
+
+### Confirmed live function behavior
+
+The active database definition of public.save_sale(p_sale jsonb, p_items jsonb, p_customer jsonb) was read via pg_get_functiondef. It is SECURITY INVOKER, requires auth.uid(), and returns the sale UUID. Its current flow is:
+
+1. Derive sale/customer identifiers and optional temporary-branch context from caller JSON.
+2. If p_customer is supplied, INSERT customer or ON CONFLICT(id) UPDATE name/phone.
+3. If a sale with the requested ID exists, UPDATE selected sale fields (including sold_at) where id matches and status='completed'; otherwise INSERT a new sale using caller-supplied scope fields.
+4. DELETE all sale_items for that sale ID and INSERT the supplied item rows.
+5. Return the sale ID; there is no durable operation receipt or payload hash in this function.
+
+The authenticated role can EXECUTE save_sale; anon cannot. The function's SECURITY INVOKER posture means underlying table grants and RLS remain relevant.
+
+### Relevant live RLS findings
+
+- customers INSERT policy allows either a personal customer whose seller_user_id equals auth.uid(), or an organization customer whose membership is approved and matches organization_id.
+- customers UPDATE policy applies equivalent personal ownership / approved organization membership checks to both USING and WITH CHECK.
+- sale_items INSERT policy checks that the referenced sale belongs to the authenticated personal seller or an approved organization member.
+- sale_items DELETE policy is narrower: personal sale owner only.
+- sale_items SELECT policy checks that a referenced sales row exists; effective visibility also depends on sales RLS.
+
+### Design implications for create_sale_with_receipt
+
+- Preserve the existing SECURITY INVOKER vs narrow SECURITY DEFINER decision gate; do not solve RLS friction by broadening table grants or disabling RLS.
+- Validate actor, workspace, seller workspace, membership, organization, branch, temporary-branch/home-branch relationship, customer ownership/scope, sale fields, and item payload **before** any customer or sale side effects.
+- Keep receipt reservation, customer upsert/association, sale INSERT, sale_items INSERT, and receipt finalization in one transaction. Any failure must roll back all of them, including the receipt reservation.
+- A create-only function must reject an already-existing sale ID unless it is an exact replay of the same operation receipt; it must never fall through into the existing update branch.
+- Explicitly decide how a newly created customer is handled on duplicate operation replay and how a customer ID already owned by another workspace is rejected without leaking its existence.
+- Existing save_sale deletes and recreates all sale_items on each call. The new create-only path should only INSERT items once, and must not call the legacy upsert function internally.
+- Because sale_items DELETE policy is personal-only, do not assume organization sales can safely use the same item-replacement path.
+- Add negative tests for mismatched customer scope, cross-user customer-ID collision, wrong membership/branch, duplicate sale ID with a different operation ID, malformed item payload, and failure after customer insertion but before sale completion. Assert that no partial customer, sale, item, or receipt remains.
+
+### Test and execution status
+
+This was a catalog/function-definition and policy read only. No RPC was invoked, no table data was read or changed, and no SQL mutation, migration, grant, RLS change, merge, or deployment occurred. These observations describe the current database definition at audit time; re-check before implementation.

@@ -310,3 +310,51 @@ This inventory is based on current catalogued function source text and is not pr
 5. Do not execute the old v59 file as-is: its comments also contain staff-login guidance, and the timestamp policy needs an explicit product decision, test matrix, migration/rollback, and versioned source.
 
 No SQL, grants, RLS policies, data, frontend, migration ledger, merge, or deployment were changed. All database queries were catalog/read-only SELECTs.
+
+
+## 18. Timestamp clamp acceptance-test matrix (design only; 2026-12-13)
+
+The tracked v59 SQL specifies **clamping to server now()**, not rejecting the write, for INSERT when sold_at is NULL, more than five minutes in the future, or older than seven days. It preserves OLD.sold_at on UPDATE when a caller attempts to change it. Tests must assert the exact legacy semantics before any replacement is proposed; do not silently change clamp into rejection.
+
+### Proposed acceptance matrix
+
+| Case | Operation / input | Expected result if v59 policy is approved |
+|---|---|---|
+| T01 | INSERT, sold_at = server now | Preserve supplied timestamp (within transaction clock precision) |
+| T02 | INSERT, sold_at = now - 6 days 23:59 | Preserve supplied timestamp |
+| T03 | INSERT, sold_at = exactly now - 7 days | Preserve supplied timestamp; confirm inclusive boundary |
+| T04 | INSERT, sold_at older than 7 days | Set sold_at to server now |
+| T05 | INSERT, sold_at = now + 4 minutes | Preserve supplied timestamp |
+| T06 | INSERT, sold_at = exactly now + 5 minutes | Preserve supplied timestamp; confirm inclusive boundary |
+| T07 | INSERT, sold_at more than 5 minutes ahead | Set sold_at to server now |
+| T08 | INSERT, sold_at NULL | Set sold_at to server now |
+| T09 | UPDATE, attempt to change sold_at | Preserve OLD.sold_at |
+| T10 | UPDATE amount/description only | sold_at remains unchanged; timestamp trigger should not run for unrelated-column updates |
+| T11 | Personal INSERT through save_sale | Same clamp semantics as direct INSERT |
+| T12 | Organization INSERT through permitted route | Same clamp semantics; verify approved membership/branch RLS still applies |
+| T13 | Authenticated direct PostgREST INSERT | Same clamp semantics; RLS must still deny out-of-scope rows |
+| T14 | Exchange sale creation | Server-generated now() remains valid |
+| T15 | service_role INSERT with out-of-range sold_at | Trigger still applies unless privileged execution explicitly disables triggers; test actual service path |
+| T16 | UPDATE by SECURITY DEFINER organization edit RPC | Existing sold_at is preserved |
+| T17 | INSERT with timezone offsets around boundary | Compare absolute timestamptz instants, not local wall-clock strings |
+| T18 | Bulk import/backfill path, if deployed | Explicitly decide whether historical imports are exempt or clamped |
+
+### Test assertions and harness requirements
+
+- Use a disposable staging database matching production schema and RLS. No staging target currently exists, so these are specifications, not executed tests.
+- Capture server time once per test (or use a controlled clock) and assert within a small tolerance; avoid flaky wall-clock boundary tests.
+- For T03/T06, test just-inside, exact, and just-outside boundaries to establish PostgreSQL comparison semantics.
+- Assert both the stored timestamp and caller-visible RPC result. A clamped write must not be reported as if the original client timestamp was persisted.
+- Run direct table INSERT tests as authenticated users with personal and approved-organization scopes, plus deliberately invalid scope attempts to prove RLS remains effective.
+- Run service_role tests separately; it bypasses RLS but ordinary triggers still fire unless disabled or bypassed by execution context/configuration.
+- Verify trigger is enabled and not replica-only; verify function owner, SECURITY INVOKER/DEFINER posture, search_path, and grants. Trigger function should not be directly executable by untrusted roles unless required.
+- Test personal edit, organization seller edit, manager edit, void/delete metadata, invoice issue, and exchange; verify no timestamp drift.
+- Test offline sync: a sale queued for more than seven days is stored with server now() under v59 semantics. Decide whether this is acceptable for business records before rollout.
+
+### Product/security decision required before implementation
+
+The seven-day rule has a material accounting consequence: a genuine sale made more than seven days ago but synced late is silently assigned the sync time. Alternatives include reject-with-recovery, explicit client_sold_at plus immutable server_received_at, or a privileged audited import path. These alternatives are not equivalent to v59 and require product approval. The existing v59 behavior must not be reintroduced automatically just because its file exists.
+
+### Execution status
+
+No acceptance test above has been run against a staging database. The inactive us-app project is not a usable staging environment, and no paid branch/project was created. No SQL, trigger, grant, data, frontend, merge, or deployment was changed. This section is a test contract only.

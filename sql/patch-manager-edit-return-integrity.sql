@@ -266,12 +266,14 @@ DECLARE
   v_refund bigint := 0;
   v_sale uuid;
 BEGIN
-  -- Same parent-row lock used by both edit RPCs and request_return.
+  -- Authorize before exposing sale state, then lock and re-check after waiting.
+  v_role := app_private._return_auth(p_sale_id);
   SELECT * INTO s FROM public.sales WHERE id = p_sale_id FOR UPDATE;
-  IF NOT FOUND OR s.status <> 'completed' THEN RAISE EXCEPTION 'Sale not found'; END IF;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Sale not found'; END IF;
+  v_role := app_private._return_auth(p_sale_id);
+  IF s.status <> 'completed' THEN RAISE EXCEPTION 'Sale not found'; END IF;
 
   PERFORM app_private._validate_sale_return_items(p_sale_id, p_return_items);
-  v_role := app_private._return_auth(p_sale_id);
   IF s.workspace_type <> 'organization' THEN RAISE EXCEPTION 'Exchange is for organization sales'; END IF;
   IF v_role NOT IN ('seller', 'manager') THEN RAISE EXCEPTION 'Not authorized'; END IF;
   IF char_length(v_reason) < 3 OR char_length(v_reason) > 300 THEN RAISE EXCEPTION 'Reason required'; END IF;
@@ -371,13 +373,15 @@ DECLARE
   v_name text;
   n integer := 0;
 BEGIN
-  -- Lock the sale first. Both edit RPCs use the same lock, so the return/edit
-  -- decision is serialized instead of racing between the existence check and DELETE.
+  -- Authorize before exposing sale state, then lock and re-check after waiting.
+  -- All return/edit paths serialize on this parent row.
+  v_role := app_private._return_auth(p_sale_id);
   SELECT * INTO s FROM public.sales WHERE id = p_sale_id FOR UPDATE;
-  IF NOT FOUND OR s.status <> 'completed' THEN RAISE EXCEPTION 'Sale not found'; END IF;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Sale not found'; END IF;
+  v_role := app_private._return_auth(p_sale_id);
+  IF s.status <> 'completed' THEN RAISE EXCEPTION 'Sale not found'; END IF;
 
   PERFORM app_private._validate_sale_return_items(p_sale_id, p_items);
-  v_role := app_private._return_auth(p_sale_id);
   v_status := CASE
     WHEN v_role IN ('self', 'manager') THEN
       CASE WHEN v_role = 'self' THEN 'completed' ELSE 'approved' END

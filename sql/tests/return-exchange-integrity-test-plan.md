@@ -271,3 +271,13 @@ Workflow [49120915286](https://github.com/hxcvii/salesapp/actions/runs/491209152
 - A preceding failure [49122556824](https://github.com/hxcvii/salesapp/actions/runs/49122556824) was traced to inconsistent organization IDs in the exchange fixture; the fixture was corrected without weakening authorization logic, then the full workflow passed.
 - Update the status interpretation for P01–P13: the candidate has now passed PostgreSQL fixture compile/integration smoke coverage for the scenarios represented by the suite. This does **not** close actual Supabase staging, production catalog parity, live Auth/RLS/ACL, push side-effect, manager/seller real-role, v103 browser, or release review gates.
 - Supabase development branch could not be created on the current plan (Pro+ required); no charge or Production mutation occurred.
+
+
+## Authorization negative-test CI evidence — 2026-12-13
+
+- Workflow [49125682693](https://github.com/hxcvii/salesapp/actions/runs/49125682693) completed **success** on the disposable PostgreSQL 17 fixture.
+- Added and passed two explicit negative authorization assertions: an unrelated authenticated user cannot call `request_return` against another user's sale, and an authorized seller cannot call `review_return` to approve their own pending return.
+- The test restores the seller identity after the unrelated-user attempt, then switches to the dedicated manager identity for the legitimate approval path. The assertions require the expected `Not authorized` rejection; an unexpected exception or successful unauthorized call fails the suite.
+- All job steps passed: fixture initialization, candidate application, PostgreSQL assertions (including the new negative cases), and deterministic two-session parent-sale reservation race.
+- This adds role-separation evidence within the minimal fixture only. It does **not** prove actual Supabase Auth/PostgREST/RLS/ACL parity or replace isolated Supabase staging and v103 browser E2E.
+- Release status remains **HOLD**. Production remains unchanged; no migration, merge, or deployment was performed.

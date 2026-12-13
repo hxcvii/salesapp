@@ -60,6 +60,32 @@ BEGIN
   END IF;
 
   IF jsonb_array_length(p_items) > 0 THEN
+    -- Match the frontend calculation and the live sale_items constraints before changing any rows.
+    -- A valid grand total alone is insufficient: each row must be internally consistent and use
+    -- the sale's currency, otherwise a mixed-currency or forged line can pass the sum check.
+    IF EXISTS (
+      SELECT 1
+      FROM jsonb_to_recordset(p_items) AS x(
+        item_name text, item_type text, quantity numeric, unit_price_minor bigint,
+        discount_minor bigint, tax_minor bigint, line_total_minor bigint, currency_code text
+      )
+      WHERE nullif(btrim(x.item_name), '') IS NULL
+         OR x.item_type NOT IN ('product', 'service')
+         OR x.quantity IS NULL OR x.quantity <= 0
+         OR x.unit_price_minor IS NULL OR x.unit_price_minor < 0
+         OR coalesce(x.discount_minor, 0) < 0
+         OR coalesce(x.tax_minor, 0) < 0
+         OR x.line_total_minor IS NULL OR x.line_total_minor < 0
+         OR x.currency_code IS DISTINCT FROM s.currency_code
+         OR coalesce(x.discount_minor, 0) > floor(x.quantity * x.unit_price_minor)
+         OR x.line_total_minor::numeric <>
+              round(x.quantity * x.unit_price_minor)
+              - coalesce(x.discount_minor, 0)
+              + coalesce(x.tax_minor, 0)
+    ) THEN
+      RAISE EXCEPTION 'Invalid sale item';
+    END IF;
+
     SELECT coalesce(sum(x.line_total_minor), 0) INTO v_sum
     FROM jsonb_to_recordset(p_items) AS x(line_total_minor bigint);
     IF v_sum <> p_amount_minor THEN RAISE EXCEPTION 'Items do not match amount'; END IF;

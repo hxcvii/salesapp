@@ -29,7 +29,7 @@ Let:
 Rules:
 1. Lock the parent `sales` row first; then re-run authorization and read/aggregate the relevant sale items and active return rows inside the same transaction.
 2. Aggregate duplicate request rows for the same sale item before validation. Reject malformed rows rather than silently skipping them.
-3. Require `q_n > 0`; reject `q_c > Q), missing/foreign sale-item IDs, invalid precision, or negative computed allocations.
+3. Require `q_n > 0`; reject `q_c > Q`, missing/foreign sale-item IDs, invalid precision, or negative computed allocations.
 4. Define the cumulative target refund:
    - if `q_c = Q`, target = exactly `L`;
    - otherwise target = PostgreSQL `round(L * q_c / Q)` using numeric arithmetic.

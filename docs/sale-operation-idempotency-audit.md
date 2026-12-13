@@ -89,3 +89,20 @@ A unique constraint must serialize concurrent duplicate submissions. Do not ackn
 ## Safety boundary
 
 This review used read-only catalog/function-definition queries. No SQL migration, DDL, DML, RLS policy, RPC invocation, merge, or deployment was performed. Active frontend public/index.html v103 and the live Supabase project remain unchanged.
+## Frontend call-site trace in active main index
+
+A read-only fetch of public/index.html on main confirmed APP_VER = 103. The following call-site split is important for implementation planning:
+
+- Sale create/save path: the main form calls save_sale through the local queue flush. The queue's flush path sends the sale row, items, and customer snapshot. The success/queue state therefore needs exact server receipt reconciliation; current sale-ID existence checks are not payload proof.
+- Organization seller/manager edit: the edit form calls edit_org_sale_v2 or edit_org_sale_manager_v2 directly and explicitly refuses to proceed offline. It is not currently queued.
+- Return request: calls request_return directly; it is not currently queued.
+- Return review: calls review_return directly; it is not currently queued.
+- Exchange: calls exchange_sale directly; it is not currently queued.
+- Invoice issue: calls issue_invoice directly; it is not currently queued.
+- Void: personal sales call delete_sale; organization sales call sale_delete_own directly. These are not queued.
+
+### Consequence for rollout
+
+The first safe integration boundary is the existing sale-create queue path only, with an explicit create-only server contract and exact receipt. Do not silently add edits, returns, exchanges, invoice issuance, review, or voiding to the offline queue. Each requires its own operation semantics, UI recovery behavior, and staging tests before it can be queued.
+
+The frontend trace was read-only; no active index file was modified.

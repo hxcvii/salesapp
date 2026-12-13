@@ -502,3 +502,36 @@ Candidate primary key: (actor_id, operation_id). A global UNIQUE(sale_id) is the
 ### Status
 
 This blueprint is derived from live catalog metadata and function definitions but is design-only. It does not create the receipt schema or RPC. No production mutation, SQL execution beyond read-only catalog SELECTs, frontend change, merge, or deployment occurred.
+
+
+## 22. Database test infrastructure feasibility and implementation gate (2026-12-13)
+
+### Existing CI capability checked
+
+The existing `.github/workflows/offline-queue-tests.yml` on `test/real-browser-indexeddb` runs Node 22 tests with fake-indexeddb and Playwright/Chromium. It validates the experimental browser queue only. It does not start PostgreSQL or Supabase, apply the production schema, execute migrations, or test RLS/RPC behavior. The successful browser queue CI runs therefore must not be described as database validation.
+
+### Why a quick mocked SQL test is not sufficient
+
+The live schema depends on Supabase-specific `auth.uid()`, `auth.users`, organization membership/workspace tables, composite foreign keys, RLS policies, SECURITY DEFINER helpers, and a migration history of 69 applied entries. A hand-written miniature schema or mocked auth function could pass while production authorization fails. The repo's current main branch does not contain a reconciled `supabase/migrations` chain, and the inactive `us-app` project is not a test target.
+
+### Zero-cost path recommended
+
+1. Reconcile all 69 applied migration versions with checked-in SQL and identify missing/renamed historical migrations. No replay of historical SQL until this mapping is proven.
+2. Establish a reproducible schema baseline from authoritative migrations or a sanitized schema-only export. Do not copy production data or secrets.
+3. Run a disposable local Supabase/PostgreSQL stack in GitHub Actions only after the baseline is reproducible and the runner's Docker support is confirmed. Apply the candidate migration to that isolated stack.
+4. Execute receipt concurrency, RLS, rollback, and legacy save_sale regression tests against that stack. Keep browser IndexedDB tests as a separate job.
+5. Require both database tests and existing queue/browser tests green before considering any frontend adapter work.
+
+### CI workflow separation
+
+- `offline-queue-tests`: browser storage/lease contract only.
+- `receipt-db-tests` (proposed, not created): PostgreSQL/Supabase schema, migration, transaction, authorization, idempotency, and rollback tests.
+- `frontend-integration-tests` (proposed, not created): verifies only new personal sale creation uses create-sale operation IDs and receipt RPC; personal edit, organization routes, undo, legacy rows, and returns remain on explicitly approved paths.
+
+### Implementation gate
+
+Do not create a runnable migration or claim database test coverage until the canonical schema baseline and auth/RLS test strategy exist. Do not use the inactive project as staging, do not create a paid branch, and do not test against production. The next safe deliverable is migration-history reconciliation plus a sanitized reproducible test baseline—not an RPC deployed into the live project.
+
+### Status
+
+Workflow configuration was read from the experimental queue branch; live Supabase catalog checks were read-only. No workflow, schema, migration, function, data, grant, RLS policy, frontend, merge, or deployment was changed by this audit.

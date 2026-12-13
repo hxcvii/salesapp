@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
     assert.ok(await page.locator('.auth').count(), 'login/authentication surface should exist');
 
     const source = await (await page.request.get('http://127.0.0.1:4173/')).text();
-    assert.match(source, /const APP_VER = 103\\s*;/, 'served document must be the active v103 build');
+    assert.match(source, /const APP_VER = 103\s*;/, 'served document must be the active v103 build');
     assert.deepEqual(pageErrors, [], 'browser should not throw uncaught JavaScript exceptions');
 
     console.log('PASS: active v103 frontend loads in Chromium with Persian RTL document metadata');

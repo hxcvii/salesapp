@@ -201,3 +201,33 @@ Read-only trace of the active v103 implementation:
 - Inference only considers digit-only codes of at least six digits and requires at least three same-length samples to produce a prefix. A suggestion is shown to the user and is not automatically applied.
 - Risk is limited but real: a typo or rejected sale can influence local suggestions until aged out of the 40-sample window; the behavior is per-user/per-organization/per-device, not a canonical organization setting.
 - Recommended future improvement (not implemented): treat explicit organization configuration as authoritative; otherwise infer from confirmed/accepted records only, add a clear/reset control and explain local-device scope. Do not silently add remote sync or DB writes as part of this parity task.
+
+
+
+## 16. Live return-function review against PR2 patch (read-only; Production unchanged)
+
+Fetched the current live function definitions from Supabase's catalog and compared them with PR2's prepared SQL patch. No SQL was applied.
+
+### Confirmed blockers in the prepared PR2 patch
+
+1. **Rounding defect remains.** The proposed helper still validates the client-supplied rounded per-unit amount and calculates each row as `round(quantity * unit_refund_minor)`. For a line total of 100 minor units and quantity 3, the UI unit amount is 33; a full return is therefore recorded as 99. A database arithmetic check confirms:
+   - cumulative allocation target for quantities 1, 2, 3: 33, 67, 100;
+   - old rounded-unit calculation for those cumulative quantities: 33, 66, 99.
+   The patch's own validator caps against remaining value but cannot make the final 1 minor unit refundable. It must be redesigned around deterministic cumulative allocation and persisted prior allocations, not merely add more validation.
+
+2. **Approval/rejection is outside the proposed lock protocol.** The patch replaces five functions: seller edit, manager edit, return validator, request_return, and exchange_sale. It does not replace live `public.review_return(uuid,text)`. The live function locks the `sale_returns` row, then reads the parent sale without `FOR UPDATE`, and changes status. Because active reservation accounting includes requested/approved/completed but excludes rejected, status transitions can release/consume reservation capacity without serializing on the same parent `sales` row. Any complete protocol must make every transition affecting reservation state acquire the parent sale lock in a consistent lock order, reauthorize after waiting, then lock/update the return row.
+
+3. **The trigger is not a substitute for the missing protocol.** Live triggers include `trg_check_return_quantity` on INSERT into `sale_return_items`, which locks the individual `sale_items` row and checks total returned quantity. `trg_check_return_amount` checks only `refund_total_minor = round(quantity * unit_refund_minor)`. There is no trigger on `sale_returns.status` to serialize requested/approved/rejected transitions, and no trigger enforces cumulative refund-value allocation across partial returns.
+
+4. **Exchange apply path must be covered under the same lock contract.** Live `app_private._exchange_apply(uuid)` locks the return row, reads the parent sale without locking it, and creates a replacement sale. All call paths (direct approved exchange and later review approval) must be audited for parent-sale lock ownership and revalidation.
+
+### Required patch revision before staging
+
+- Replace the helper's scalar return value with normalized allocation rows (sale_item_id, requested quantity, prior reserved quantity, prior persisted refund, cumulative target, exact new refund).
+- For each item: cumulative target is `L` when cumulative quantity equals original quantity; otherwise `round(L * cumulative_quantity / Q)`. New refund is target minus already reserved persisted refund. Store that exact amount in `refund_total_minor`; keep `unit_refund_minor` only for compatibility/display and do not use it as calculation authority.
+- Aggregate duplicate request lines before allocation. Reject invalid/missing/foreign item IDs, nonpositive quantities, unsupported precision, over-return, negative allocation, and legacy-history inconsistencies atomically.
+- Apply the exact same normalized allocation rows to validation, inserts, exchange diff, and response. No second recalculation from raw client JSON.
+- Add parent-sale-first locking and post-wait authorization to `review_return`; audit all other return status mutation paths and direct `_exchange_apply` callers.
+- Test partial split order 1+2 and 2+1 for a 100/3 line, exact full return, fractional quantities, duplicate lines, concurrent request/request, request/review, edit/review, exchange/review, rejected release, and legacy amount-only behavior.
+
+**Disposition:** PR2's current SQL remains a useful first-pass edit-integrity proposal, but is not safe to stage or merge. PR2/PR11 stay unmerged; no Production SQL, data, or functions were changed.

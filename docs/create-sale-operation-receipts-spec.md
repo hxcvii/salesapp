@@ -830,3 +830,28 @@ All six have RLS enabled, but the catalog reports no policies on these tables. T
 ### Status
 
 Catalog privilege, RLS-enabled, and policy-presence checks only. No table rows were read. No grants, policies, functions, data, frontend, merge, or deployment were changed.
+
+
+## 30. Audit-log snapshot and access boundary (read-only, 2026-12-13)
+
+A targeted catalog review traced the AFTER audit triggers on the three receipt-RPC business tables: `sales`, `sale_items`, and `customers`.
+
+### Confirmed behavior
+
+- Each table has an AFTER INSERT/UPDATE/DELETE trigger named `audit_sales`, `audit_sale_items`, or `audit_customers`, all calling `public.audit_trg()`.
+- `audit_trg()` is SECURITY DEFINER with `search_path = pg_catalog, public`.
+- For each event, it inserts the table name, operation, row ID, and full `to_jsonb(OLD)` / `to_jsonb(NEW)` snapshots into `public.audit_log`. INSERT stores the new row; DELETE stores the old row; UPDATE stores both.
+- `audit_log.actor` defaults to `auth.uid()`; event time defaults to `now()`. The trigger itself does not explicitly set actor.
+- `audit_log` has RLS enabled, zero client-facing RLS policies, and no SELECT privilege for `anon` or `authenticated`; `service_role` has SELECT. With current ordinary API-role grants and RLS, direct client reads are default-denied. This catalog result is not a test of every privileged RPC or service-role path.
+
+### Implications for receipt-RPC design and baseline
+
+1. Preserve the audit trigger and function in the staging baseline. The receipt RPC's inserts will generate audit rows automatically; do not duplicate audit writes in the new RPC unless a separately reviewed requirement emerges.
+2. Include `audit_log` schema, grants, RLS state, and the trigger function in the sanitized schema manifest.
+3. Treat `old_row` and `new_row` as potentially sensitive full-record snapshots. Do not expose them through a new client-facing function, logs, or diagnostics. Any future audit viewer must apply explicit actor/organization authorization and field minimization.
+4. Verify in staging that rejected receipt operations produce no audit rows, successful create produces the expected sales/customer/item audit events, and a transaction rollback removes both business writes and their trigger-generated audit rows.
+5. Review retention and privileged operational access separately; no retention policy or row-level content was inspected in this pass.
+
+### Status
+
+Only trigger/function definitions, table metadata, defaults, RLS state, and effective table privileges were inspected. No audit-log rows or business rows were read. No SQL/DDL/DML/RPC write, grant or policy change, frontend edit, merge, or deployment was performed.

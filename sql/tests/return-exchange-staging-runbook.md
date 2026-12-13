@@ -347,3 +347,12 @@ The following was captured through read-only catalog queries against project `hd
 - Workflow log confirms **10 concurrency scenarios** passed, including both actual edit RPC races, plus candidate application, PostgreSQL functional/negative-authorization assertions, the seller/manager edit assertions, and the 5,000-case arithmetic suite.
 - The disposable fixture is still not a schema-faithful Supabase clone. This materially improves full edit-RPC coverage but does not close live Auth/PostgREST/RLS/ACL/trigger parity, pg_net, staging, or active v103 browser E2E.
 - **HOLD** remains. No Production migration, merge, or deployment.
+
+
+## Active v103 client-contract CI evidence — 2026-12-13
+
+- Workflow [49150024069](https://github.com/hxcvii/salesapp/actions/runs/49150024069) completed **success** on disposable PostgreSQL 17.12.
+- Added `sql/tests/return-v103-client-contract.test.js` to CI. It verifies the active `public/index.html` is APP_VER 103; return creation calls `request_return`; status is read with SELECT; no direct client INSERT exists for `sale_returns` or `sale_return_items`; exchange/review use their RPCs; and seller/manager edit RPC names plus `p_items` mapping remain present.
+- The same workflow passed candidate application, PostgreSQL functional assertions, the edit-patch regression guard, seller/manager quick-sale and itemized-edit assertions, all **10** two-session concurrency races (including actual seller and manager edit RPCs), and the cumulative allocation arithmetic suite.
+- **Qualification:** this is a source-contract test, not a browser E2E test. It validates the deployed-client contract statically; actual v103 browser interaction against isolated Supabase staging remains open.
+- **HOLD** remains. No Production migration, merge, or deployment.

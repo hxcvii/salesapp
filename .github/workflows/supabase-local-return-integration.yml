@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "sql/candidates/return-exchange-integrity-v2.sql"
+      - "sql/candidates/return-context-preview-v1.sql"
       - "sql/patch-manager-edit-return-integrity.sql"
       - "sql/tests/**"
       - "public/**"
@@ -58,6 +59,7 @@ jobs:
         run: |
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/return-exchange-postgres-fixture.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/candidates/return-exchange-integrity-v2.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/candidates/return-context-preview-v1.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/return-exchange-postgres-assertions.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/return-edit-schema-extension.sql
           if grep -Eq 'CREATE OR REPLACE FUNCTION (public[.](request_return|exchange_sale|review_return)|app_private[.]_allocate_sale_return_items)' sql/patch-manager-edit-return-integrity.sql; then

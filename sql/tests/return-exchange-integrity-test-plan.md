@@ -100,3 +100,59 @@ Live catalog review found authenticated INSERT grants and permissive INSERT poli
 Before revoking authenticated INSERT grants, inventory every deployed client/version and confirm no supported client writes these tables directly. In staging, verify SECURITY DEFINER RPC inserts still succeed with the narrowed grants and RLS policies. The target state is RPC-only writes, with SELECT permissions retained only as required.
 
 The existing trigger `check_return_amount` currently requires refund_total_minor = round(quantity * unit_refund_minor). That invariant must be revised for cumulative exact allocation: e.g. quantity 2 can legitimately receive 67 minor units, which cannot be represented by an integer per-unit refund. The server-computed refund_total_minor must be authoritative; do not let the client choose it.
+
+
+## Required transaction protocol (design contract; not executable SQL)
+
+The implementation must use one parent-sale serialization point for every operation that can change return reservations or sale-item identity. The following is the required lock and validation order, not a claim that the current live functions already implement it.
+
+1. Resolve the candidate `sale_id` from the requested sale or return identifier without treating that preliminary read as authorization.
+2. Lock the parent `sales` row with `FOR UPDATE`. If it does not exist, fail without disclosing unrelated data.
+3. Re-check actor identity, organization/workspace membership, branch access, role, period lock, edit window, and operation-specific authorization after acquiring the lock. A caller whose access was revoked while waiting must fail.
+4. For approval/rejection, re-read the return row by both return ID and locked sale ID, then lock that row `FOR UPDATE`. Never lock the return row first and then wait for the sale row; that reverses the lock order and can deadlock against request/edit flows.
+5. Re-read all reservation-affecting return rows after the parent lock. Active reservation statuses are exactly `requested`, `approved`, and `completed`; `rejected` is excluded. Do not rely on a pre-lock snapshot.
+6. Lock the referenced sale-item rows in deterministic ID order before calculating or persisting item allocations. All request, review, exchange, and edit paths must use the same parent-sale-first order.
+7. Validate the entire request in memory before inserting/updating anything. Any invalid line rejects the whole operation; do not silently skip malformed rows.
+8. Persist the normalized allocation records once. The response and exchange difference must use those same persisted amounts; never recalculate from client-provided `unit_refund_minor`.
+9. Commit atomically. No client-visible success before the transaction commits.
+
+### Normalized per-item allocation
+
+For each original sale item, let:
+
+- `Q` = original sold quantity (numeric scale 3);
+- `L` = original `line_total_minor` (integer minor units);
+- `q_prev` = sum of previously reserved active return quantities;
+- `a_prev` = sum of previously persisted `refund_total_minor` for those active rows;
+- `q_new` = aggregated quantity requested in this operation;
+- `q_next = q_prev + q_new`.
+
+Require `Q > 0`, `L >= 0`, `q_new > 0`, quantity scale no greater than 3, `q_next <= Q`, and a sale-item ID belonging to the locked sale. Aggregate duplicate client lines by sale-item ID before applying these checks. Reject missing, foreign, malformed, non-finite, negative, zero, over-precision, or over-return values atomically.
+
+Compute the cumulative target using PostgreSQL `numeric` arithmetic:
+
+- if `q_next = Q`, target is exactly `L`;
+- otherwise target is `round(L * q_next / Q)`.
+- new persisted refund is `target - a_prev`.
+
+Require new refund >= 0 and require the resulting active persisted refund total <= L. Persist this exact integer as `refund_total_minor`. `unit_refund_minor` is retained only for legacy display/API compatibility and must not determine the amount. The old trigger invariant `refund_total_minor = round(quantity * unit_refund_minor)` must be replaced with a trusted server-allocation invariant; it cannot represent every valid cumulative allocation (67 minor units over quantity 2).
+
+For fractional quantities, the database precision is `numeric(14,3)`; normalize/validate to that scale and compare quantities as exact numerics, not floating-point JS numbers. A full return must set the target to exactly `L`, avoiding residual minor units.
+
+### Legacy history and amount-only compatibility
+
+- If existing active return rows have cumulative quantity/refund combinations inconsistent with the new cumulative target, do not silently rewrite history or create a negative allocation. Block the affected item and require an explicit reconciliation path.
+- If an item is already fully returned but historical persisted refund is below `L` (e.g. legacy 99/100), do not invent a zero-quantity adjustment. Flag it for explicit reconciliation.
+- Keep amount-only legacy returns (`sale_item_id IS NULL`) on a separate compatibility path, capped against remaining sale amount and validated as one synthetic amount row. Do not mix them with item-level cumulative allocation.
+- Exchange must consume the exact same normalized return allocations; exchange difference is replacement total minus the persisted normalized refund total.
+
+### Transaction-level regression matrix additions
+
+- Verify lock ordering for request/request, request/review, request/reject, request/edit, exchange/review, and manager-edit/review races using separate sessions.
+- Verify authorization is re-evaluated after lock wait, including membership/branch revocation.
+- Verify duplicate lines aggregate before validation and no partial rows survive any invalid line.
+- Verify PostgreSQL rounding behavior at half-minor boundaries and exact full-return target for quantities 0.001 through representative fractional values.
+- Verify old 99/100 fully-returned history is quarantined for reconciliation, not silently altered.
+- Verify exact response values equal the persisted `refund_total_minor` values for both return and exchange.
+
+**Implementation gate:** This section is a contract for a future staged migration. It is not executable SQL and must not be applied to Production. Before writing the migration, obtain a disposable PostgreSQL/Supabase environment, load the exact schema/function definitions, run the role-claim/PostgREST and concurrency tests, and review the full replacement diff for every affected function and trigger.

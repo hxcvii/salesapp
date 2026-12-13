@@ -79,3 +79,24 @@ For a sale item with `line_total_minor = 100` and `quantity = 3`, the full refun
 These values are cumulative targets: `round(100 * cumulative_quantity / 3)`; the amount for the current request is the new cumulative target minus previously persisted active refund. A per-unit value of 33 multiplied by quantity is not an acceptable calculation authority because it returns only 99 for a full return.
 
 Also run a three-session race: (A) request a partial return, (B) approve or reject an existing pending return, (C) manager attempts edit or exchange. All reservation-affecting actions must serialize on the same parent sale row using a consistent lock order. Verify no over-return, no deleted item referenced by return history, and no lost/reacquired reservation during status transitions.
+
+
+
+## Direct table-write authorization and refund-integrity cases (mandatory)
+
+Live catalog review found authenticated INSERT grants and permissive INSERT policies on both `sale_returns` and `sale_return_items`. The current triggers enforce quantity and multiplication consistency, but do not cap refund value against the original item. The active v103 UI uses RPCs for return creation; do not assume direct writes are needed by clients.
+
+| Case | Actor / operation | Expected |
+|---|---|---|
+| D01 | Seller directly inserts a requested return for own visible sale | Rejected after RPC-only write hardening |
+| D02 | Seller directly inserts a return item with inflated unit_refund_minor | Rejected |
+| D03 | Manager directly inserts a requested return/item outside the approved RPC | Rejected |
+| D04 | Unrelated authenticated user directly inserts return rows | Rejected |
+| D05 | Anon directly inserts return rows | Rejected |
+| D06 | Authorized seller calls request_return RPC | Accepted under server-side authorization and normalized allocation |
+| D07 | Authorized seller/manager calls exchange_sale RPC | Accepted under server-side authorization and normalized allocation |
+| D08 | Manager approves a legacy/manually-created pending row with forged amount | Rejected; review must revalidate before status change |
+
+Before revoking authenticated INSERT grants, inventory every deployed client/version and confirm no supported client writes these tables directly. In staging, verify SECURITY DEFINER RPC inserts still succeed with the narrowed grants and RLS policies. The target state is RPC-only writes, with SELECT permissions retained only as required.
+
+The existing trigger `check_return_amount` currently requires refund_total_minor = round(quantity * unit_refund_minor). That invariant must be revised for cumulative exact allocation: e.g. quantity 2 can legitimately receive 67 minor units, which cannot be represented by an integer per-unit refund. The server-computed refund_total_minor must be authoritative; do not let the client choose it.

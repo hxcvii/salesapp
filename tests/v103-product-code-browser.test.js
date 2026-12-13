@@ -9,6 +9,7 @@ const sourcePath = path.resolve(sourceRoot, 'src/js/69-cf58.js');
 
 async function createPage(browser) {
   const html = `
+    <style>.hide { display: none !important; }</style>
     <div id="items">
       <div class="item"><input class="i-code"><button class="code-sug hide" type="button"></button></div>
       <div class="item"><input class="i-code"><button class="code-sug hide" type="button"></button></div>
@@ -33,14 +34,21 @@ async function createPage(browser) {
     window.pickTarget = () => window.__target;
   });
   await page.addScriptTag({ path: sourcePath });
-  return { page, closeServer: () => new Promise(resolve => server.close(resolve)) };
+  return {
+    page,
+    async close() {
+      await page.close();
+      await new Promise(resolve => server.close(resolve));
+    }
+  };
 }
 
 test('real Chromium: no hard-coded organization seed and no cross-workspace leakage', async () => {
   const browser = await chromium.launch({ headless: true });
+  let fixture;
   try {
-    const fixture = await createPage(browser);
-    const page = fixture.page;
+    fixture = await createPage(browser);
+    const { page } = fixture;
     assert.equal(await page.evaluate(() => window.CF58.fmt()), null);
 
     await page.locator('.i-code').nth(0).fill('100012345');
@@ -71,17 +79,18 @@ test('real Chromium: no hard-coded organization seed and no cross-workspace leak
 
     await page.evaluate(() => { window.__target = 'personal'; });
     assert.equal(await page.evaluate(() => window.CF58.fmt()), null);
-    await page.close();
-    await fixture.closeServer();
   } finally {
+    if (fixture) await fixture.close();
     await browser.close();
   }
 });
 
 test('real Chromium: Persian and Arabic digits normalize and suggestion click fills full code', async () => {
   const browser = await chromium.launch({ headless: true });
+  let fixture;
   try {
-    const page = await createPage(browser);
+    fixture = await createPage(browser);
+    const { page } = fixture;
     await page.locator('.i-code').nth(0).fill('100012345');
     await page.locator('.i-code').nth(1).fill('100067890');
     await page.locator('.i-code').nth(2).fill('100098765');
@@ -100,8 +109,8 @@ test('real Chromium: Persian and Arabic digits normalize and suggestion click fi
     await input.fill('١٢٣٤٥');
     assert.equal(await input.inputValue(), '12345');
     assert.equal(await suggestion.isVisible(), true);
-    await page.close();
   } finally {
+    if (fixture) await fixture.close();
     await browser.close();
   }
 });

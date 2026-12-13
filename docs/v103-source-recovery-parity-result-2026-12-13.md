@@ -135,3 +135,32 @@ Read-only review of the source commit history confirmed this is an intentional p
 - The Chromium regression deliberately uses an organization named `آراستین` with no learned codes and verifies that no fixed format is suggested; it also confirms the learned formats stay separate by organization and personal workspace.
 
 Product interpretation: this removes a tenant-specific assumption from shared product code and makes the experience data-driven. The trade-off is that an Arastin seller on the older deployed artifact sees the legacy preset immediately, while the corrected source waits until that workspace has learned at least three valid codes. The new behavior is validated in isolated Chromium, but promoting it still requires a product decision and an explicitly approved release.
+
+
+
+## 11. Source manifest and release packaging audit
+
+A read-only recursive tree inspection of `chore/sync-v103-source` was compared with `src/manifest.json`:
+- 127 manifest parts.
+- 0 missing manifest targets.
+- 0 duplicate manifest entries.
+- All 127 actual source files are referenced; the only non-manifest entries under `src/` are the three containing directories.
+- `APP_VER` in the candidate HTML, `public/version.json`, and the v103 release entry agree on version 103.
+
+Packaging caveat:
+- The recovered branch also contains a repository-root `index.html` at APP_VER 85.
+- `public/index.html` is the active v103 artifact, and `netlify.toml` explicitly publishes only `public`.
+- Therefore Netlify's checked-in configuration excludes the stale root file. The Cloudflare dashboard/Worker asset configuration is not represented by a Wrangler configuration in this branch and must be checked to confirm its asset directory is also `public`; do not assume the root file is harmless for every deployment target.
+- No build command was run against the active checkout and no deployment configuration was changed.
+
+## 12. PWA worker behavior note
+
+Read-only review of `public/sw.js`, `public/push-sw.js`, and the notification client code found:
+- The main worker cache namespace is `sales-v103`; its core offline list includes the app shell, manifest, Supabase library, icons, and local fonts.
+- The separate push worker is registered at `./push-scope/`, independently from the main offline worker.
+- `push-sw.js` stores an optional notification URL in notification data. On click, if any window client exists, it currently focuses the first matching client and returns without navigating that client to the stored URL. If no client exists, it opens the stored URL.
+- This is a conditional navigation/UX defect only when senders supply a meaningful deep-link URL; current client-side local notifications do not establish that the server sends one. Keep this as a separate, low-priority PWA follow-up, not part of the receipt RPC or source-parity release gate.
+
+Latest validation after the documentation update:
+- PR workflow run `49109737528` — success.
+- The run confirms the workflow completed successfully on the latest PR head; it does not change the known artifact parity status (**DRIFT**) or authorize deployment.

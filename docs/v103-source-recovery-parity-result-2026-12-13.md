@@ -231,3 +231,27 @@ Fetched the current live function definitions from Supabase's catalog and compar
 - Test partial split order 1+2 and 2+1 for a 100/3 line, exact full return, fractional quantities, duplicate lines, concurrent request/request, request/review, edit/review, exchange/review, rejected release, and legacy amount-only behavior.
 
 **Disposition:** PR2's current SQL remains a useful first-pass edit-integrity proposal, but is not safe to stage or merge. PR2/PR11 stay unmerged; no Production SQL, data, or functions were changed.
+
+
+
+## 17. Quick-sale edit compatibility regression found in PR2
+
+Compared the exact active v103 edit-form call path with both live Supabase edit RPCs and the proposed PR2 replacements.
+
+- Active v103 explicitly sets `items = []` when `smode === "quick"`, then calls `eo65Save(EO, amount, items, ...)`. The RPC payload therefore contains an empty `p_items` array for quick-sale edits.
+- Live `edit_org_sale_v2` accepts an empty item array and updates the sale amount/description while replacing its item set with zero rows.
+- PR2's replacement `edit_org_sale_v2` rejects null, non-array, or empty `p_items` as `Invalid items`. This is a confirmed backwards-compatibility regression for every quick-sale edit.
+- Live `edit_org_sale_manager_v2` accepts an empty array and updates the amount while leaving item rows unchanged (for a quick sale, there are none).
+- PR2's replacement manager RPC permits an empty array only when the existing sale has no item rows AND the amount remains unchanged. It rejects a legitimate quick-sale amount edit that the live RPC currently accepts.
+
+### Required correction
+
+Preserve two explicit modes:
+1. **Quick sale:** empty array is valid only when the sale currently has no item rows; allow amount/description edits under the existing role, period, invoice, edit-window and return constraints.
+2. **Itemized sale:** nonempty array required; validate every item, currency and arithmetic, and require item sum to equal sale amount.
+
+Never allow an empty item array to erase an existing itemized sale. Never silently retain stale item rows while accepting a changed amount for an itemized sale.
+
+Add regression tests for seller and manager quick-sale edits (amount changed and unchanged), itemized edits, attempts to empty an itemized sale, and attempts to submit nonempty items for a previously quick sale. Include return-history and invoice/period-lock gates in both modes.
+
+**Disposition remains HOLD:** PR2's current prepared SQL has at least three independent release blockers: per-unit refund rounding, missing parent lock on review status transitions, and quick-sale edit regressions. No Production changes were made.

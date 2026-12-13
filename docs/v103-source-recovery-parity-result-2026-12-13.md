@@ -123,3 +123,15 @@ After removing the duplicate push trigger, the PR-only workflow was rerun on the
 - Chromium + logic regressions — **7 passed, 0 failed**.
 - Artifact ID `16674047302`, expires 2026-12-20.
 - This is the latest full PR-triggered validation for the documented state. Byte-for-byte artifact parity is still **DRIFT** and no release promotion is authorized by this test result.
+
+
+## 10. Intent behind the remaining artifact drift
+
+Read-only review of the source commit history confirmed this is an intentional product correction, not an unexplained accidental edit:
+- `004c1ce5d9a7bd449fb3c5fd83b050e3b1ddc523` is titled `fix: remove tenant-specific product code defaults`.
+- `d8007cd80053f7e9c701b7195c2c04080a4a14d4` is titled `fix: make product code formatting organization-neutral`.
+- The patch removes the hard-coded Arastin name match, the fixed `1000` prefix / 5-digit tail seed, and the fallback that suggested this format before any learned codes existed.
+- The active preserved `public/index.html` still contains the older behavior. The candidate generated from the source branch omits it.
+- The Chromium regression deliberately uses an organization named `آراستین` with no learned codes and verifies that no fixed format is suggested; it also confirms the learned formats stay separate by organization and personal workspace.
+
+Product interpretation: this removes a tenant-specific assumption from shared product code and makes the experience data-driven. The trade-off is that an Arastin seller on the older deployed artifact sees the legacy preset immediately, while the corrected source waits until that workspace has learned at least three valid codes. The new behavior is validated in isolated Chromium, but promoting it still requires a product decision and an explicitly approved release.

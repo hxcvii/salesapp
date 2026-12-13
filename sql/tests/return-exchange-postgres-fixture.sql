@@ -84,8 +84,10 @@ CREATE TABLE public.sale_return_items (
 
 CREATE TABLE public.organization_memberships (
   id uuid PRIMARY KEY,
+  organization_id uuid NOT NULL,
   user_id uuid NOT NULL,
-  status text NOT NULL
+  role text NOT NULL DEFAULT 'seller',
+  status text NOT NULL DEFAULT 'pending'
 );
 
 ALTER TABLE public.sale_returns ENABLE ROW LEVEL SECURITY;
@@ -124,22 +126,21 @@ BEGIN
   IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
   SELECT * INTO s FROM public.sales WHERE id=p_sale_id AND status='completed';
   IF NOT FOUND THEN RAISE EXCEPTION 'Sale not found'; END IF;
-  IF s.workspace_type='personal' AND s.seller_user_id=auth.uid() THEN
-    RETURN 'self';
-  END IF;
-  IF s.workspace_type='organization' THEN
-    IF EXISTS (SELECT 1 FROM public.organization_memberships m
-               WHERE m.id=s.membership_id AND m.user_id=auth.uid() AND m.status='approved') THEN
-      RETURN 'seller';
+  IF s.workspace_type='personal' THEN
+    IF s.seller_user_id=auth.uid() THEN RETURN 'self'; END IF;
+  ELSE
+    IF app_private.can_access_org_branch(s.organization_id,s.branch_id) THEN
+      RETURN 'manager';
     END IF;
-    RETURN 'manager';
+    IF EXISTS (
+      SELECT 1 FROM public.organization_memberships m
+      WHERE m.id=s.membership_id AND m.organization_id=s.organization_id
+        AND m.user_id=auth.uid() AND m.status='approved'
+    ) THEN RETURN 'seller'; END IF;
   END IF;
   RAISE EXCEPTION 'Not authorized';
 END
 $$;
-
-CREATE OR REPLACE FUNCTION app_private.can_access_org_branch(p_org uuid,p_branch uuid)
-RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT true $$;
 
 CREATE OR REPLACE FUNCTION app_private._notify(p_users uuid[],p_message text,p_kind text,p_ref text)
 RETURNS void LANGUAGE plpgsql AS $$ BEGIN RETURN; END $$;

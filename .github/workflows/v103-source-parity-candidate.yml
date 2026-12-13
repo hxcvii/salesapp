@@ -40,6 +40,12 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install Chromium test runtime
+        working-directory: qa
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+
       - name: Build isolated candidate and compare with preserved artifact
         working-directory: source
         shell: bash
@@ -84,7 +90,7 @@ jobs:
       - name: Test product-code inference and workspace isolation
         env:
           V103_SOURCE_ROOT: source
-        run: node --test qa/tests/v103-product-code-inference.test.js
+        run: node --test qa/tests/v103-product-code-inference.test.js qa/tests/v103-product-code-browser.test.js
 
       - name: Upload candidate and comparison report
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

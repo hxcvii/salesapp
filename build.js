@@ -1,21 +1,132 @@
 #!/usr/bin/env node
-/* ساخت public/index.html از بخش‌های src/ — بدون وابستگی.
-     node build.js                → public/index.html
-     node build.js --check ref.html → فقط مقایسه‌ی بایت‌به‌بایت با فایل مرجع */
-const fs = require("fs"), path = require("path");
-const root = __dirname, src = path.join(root, "src");
-const parts = JSON.parse(fs.readFileSync(path.join(src, "manifest.json"), "utf8"));
-const out = parts.map(p => {
-  const f = path.join(src, p.file);
-  if (!fs.existsSync(f)) { console.error("فایل پیدا نشد: src/" + p.file); process.exit(1); }
-  return (p.open || "") + fs.readFileSync(f, "utf8") + (p.close || "");
-}).join("");
-const i = process.argv.indexOf("--check");
-if (i > -1) {
-  const ref = fs.readFileSync(process.argv[i + 1], "utf8");
-  if (ref === out) { console.log("OK: خروجی با مرجع یکسان است (" + out.length + " نویسه)"); process.exit(0); }
-  let k = 0; while (k < out.length && out[k] === ref[k]) k++;
-  console.error("تفاوت از نویسه‌ی " + k + " — فایل مرجع و خروجی یکسان نیستند"); process.exit(1);
+/*
+ * Safe builder for the modular source tree.
+ * Default: compare generated source with public/index.html; never write.
+ * --check <file>: compare against another reference; never write.
+ * --out <file>: write a preview/build artifact, but never overwrite the active app.
+ */
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = __dirname;
+const srcRoot = path.resolve(root, 'src');
+const activeFile = path.resolve(root, 'public', 'index.html');
+
+function fail(message) {
+  console.error('BUILD ERROR: ' + message);
+  process.exit(1);
 }
-fs.writeFileSync(path.join(root, "public", "index.html"), out);
-console.log("public/index.html ساخته شد: " + Buffer.byteLength(out) + " بایت از " + parts.length + " بخش");
+
+function parseArgs(argv) {
+  let mode = 'default-check';
+  let target = activeFile;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--help' || arg === '-h') return { mode: 'help' };
+    if (arg === '--check') {
+      if (mode !== 'default-check') fail('از --check و --out به‌صورت هم‌زمان استفاده نکنید.');
+      mode = 'check';
+      if (argv[i + 1] && !argv[i + 1].startsWith('--')) target = path.resolve(root, argv[++i]);
+      continue;
+    }
+    if (arg === '--out') {
+      if (mode !== 'default-check') fail('از --check و --out به‌صورت هم‌زمان استفاده نکنید.');
+      if (!argv[i + 1] || argv[i + 1].startsWith('--')) fail('مسیر خروجی پس از --out مشخص نشده است.');
+      mode = 'out';
+      target = path.resolve(root, argv[++i]);
+      continue;
+    }
+    fail('گزینه ناشناخته: ' + arg);
+  }
+  return { mode, target };
+}
+
+function buildOutput() {
+  const manifestPath = path.join(srcRoot, 'manifest.json');
+  let manifest;
+  try {
+    manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  } catch (error) {
+    fail('خواندن src/manifest.json ناموفق بود: ' + error.message);
+  }
+  if (!Array.isArray(manifest) || manifest.length === 0) fail('Manifest باید آرایه‌ای غیرخالی باشد.');
+
+  const seen = new Set();
+  const chunks = [];
+  for (const [index, item] of manifest.entries()) {
+    if (!item || typeof item !== 'object' || typeof item.file !== 'string' || !item.file.trim()) {
+      fail(`ورودی شماره ${index + 1} در Manifest فاقد مسیر معتبر است.`);
+    }
+    const normalized = item.file.replace(/\\\\/g, '/');
+    if (path.isAbsolute(normalized) || normalized.split('/').includes('..')) {
+      fail('مسیر ناامن در Manifest: ' + item.file);
+    }
+    const filePath = path.resolve(srcRoot, normalized);
+    if (filePath !== srcRoot && !filePath.startsWith(srcRoot + path.sep)) {
+      fail('مسیر خارج از src در Manifest: ' + item.file);
+    }
+    if (seen.has(filePath)) fail('فایل تکراری در Manifest: ' + item.file);
+    seen.add(filePath);
+    if (item.open != null && typeof item.open !== 'string') fail('مقدار open نامعتبر است: ' + item.file);
+    if (item.close != null && typeof item.close !== 'string') fail('مقدار close نامعتبر است: ' + item.file);
+    let body;
+    try {
+      const stat = fs.statSync(filePath);
+      if (!stat.isFile()) fail('مسیر ورودی فایل نیست: ' + item.file);
+      body = fs.readFileSync(filePath);
+    } catch (error) {
+      fail('فایل ورودی قابل خواندن نیست (' + item.file + '): ' + error.message);
+    }
+    if (item.open) chunks.push(Buffer.from(item.open, 'utf8'));
+    chunks.push(body);
+    if (item.close) chunks.push(Buffer.from(item.close, 'utf8'));
+  }
+  return Buffer.concat(chunks);
+}
+
+function compare(actual, reference, label) {
+  if (actual.equals(reference)) {
+    console.log(`OK: خروجی با ${label} یکسان است (${actual.length} بایت).`);
+    return true;
+  }
+  const limit = Math.min(actual.length, reference.length);
+  let offset = 0;
+  while (offset < limit && actual[offset] === reference[offset]) offset++;
+  console.error(`MISMATCH: خروجی با ${label} یکسان نیست؛ نخستین اختلاف در بایت ${offset}.`);
+  console.error(`طول خروجی: ${actual.length} بایت؛ طول مرجع: ${reference.length} بایت.`);
+  return false;
+}
+
+function main() {
+  const options = parseArgs(process.argv.slice(2));
+  if (options.mode === 'help') {
+    console.log('استفاده: node build.js [--check [reference.html] | --out preview.html]');
+    console.log('حالت پیش‌فرض فقط مقایسه می‌کند و هیچ فایلی را تغییر نمی‌دهد.');
+    console.log('--out فقط فایل خروجی آزمایشی می‌سازد و اجازه بازنویسی public/index.html را نمی‌دهد.');
+    process.exit(0);
+  }
+
+  const output = buildOutput();
+  if (options.mode === 'out') {
+    if (options.target === activeFile) fail('بازنویسی فایل فعال public/index.html ممنوع است.');
+    if (options.target === srcRoot || options.target.startsWith(srcRoot + path.sep)) {
+      fail('مسیر خروجی نباید داخل src باشد.');
+    }
+    fs.mkdirSync(path.dirname(options.target), { recursive: true });
+    fs.writeFileSync(options.target, output, { flag: 'w' });
+    console.log(`PREVIEW WRITTEN: ${path.relative(root, options.target)} (${output.length} بایت)`);
+    return;
+  }
+
+  let reference;
+  try {
+    reference = fs.readFileSync(options.target);
+  } catch (error) {
+    fail('فایل مرجع قابل خواندن نیست (' + path.relative(root, options.target) + '): ' + error.message);
+  }
+  if (!compare(output, reference, path.relative(root, options.target))) process.exit(1);
+}
+
+main();

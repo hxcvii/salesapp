@@ -54,3 +54,10 @@ test('inline JavaScript blocks parse without syntax errors', () => {
   }
   assert.ok(checked > 0, 'expected at least one inline JavaScript block');
 });
+
+
+test('only explicit SQLSTATE classes are classified as permanent', () => {
+  const fn = section('function isPermanent(', 'function rjPill()');
+  assert.match(fn, /22\|23\|42\|P0/);
+  assert.doesNotMatch(fn, /attempt|TRY59|id/);
+});

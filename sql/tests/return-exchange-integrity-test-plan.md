@@ -257,3 +257,8 @@ The following mapping records where the current review-draft attempts to address
 ## pg_net transaction semantics clarification
 
 Supabase's current pg_net documentation states that HTTP requests created by `net.http_post` are not started until the surrounding database transaction commits. The previous concern that a request could escape from a rolled-back transaction is therefore not supported by the documented queue semantics. The staging runbook now requires confirmation that the live `push_send()` path enqueues through `net.http_post` in the same transaction, plus a rollback/commit integration test. Source: https://supabase.com/docs/guides/database/extensions/pg_net.
+
+
+## PostgreSQL 17 CI evidence
+
+Workflow [49120915286](https://github.com/hxcvii/salesapp/actions/runs/49120915286) completed successfully on PostgreSQL 17.12. It compiled the candidate against the isolated fixture and passed the functional assertions and deterministic two-session parent-sale locking race. This evidence closes the candidate's basic SQL syntax/fixture integration gate only; it does not close actual Supabase staging, production catalog parity, live RLS/Auth, push delivery, or v103 browser end-to-end gates.

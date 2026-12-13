@@ -1,0 +1,147 @@
+# Offline Sale Queue: Idempotency and Recovery Plan
+
+Status: design specification only. No production code, database migration, or deployment is changed by this document.
+
+## 1. Why this is a release blocker
+
+The active client is `public/index.html` (APP_VER 103). The modular source tree is behind (APP_VER 70), so this plan must not be implemented by rebuilding or replacing the active client from the current `src/` tree.
+
+The active v103 queue uses localStorage key `sale_queue_v1`. Its current behavior was inspected directly:
+
+- `qAdd(row, items, cust)` finds an existing queue row by sale ID and merges the new row into it, replacing its items and customer payload.
+- `flushQueue()` sends each row through `save_sale` with a 20-second client timeout.
+- A timeout from `Promise.race` does not cancel the Postgres request already sent.
+- When an RPC returns an error, `onServer(id)` checks only whether a row with that ID exists in `sales`. It does not compare the stored sale, items, customer, operation, or request identity with the queued payload.
+- `rjClean()` also removes rejected-queue entries when it finds only the sale ID on the server.
+
+This creates a false-success path: a previous request may have committed while its response was lost; a later retry can fail for a reason unrelated to whether the current payload was persisted; checking only the ID can then acknowledge stale server data and remove a newer local payload. The current `save_sale` RPC is also an upsert-like operation: it updates an existing sale and replaces its sale_items. Its behavior under organization RLS differs from personal-owner permissions, so it must not be treated as a universal create/edit endpoint.
+
+## 2. Non-negotiable safety rules
+
+1. A sale ID existing on the server is not proof that a particular queued operation succeeded.
+2. A request that has been sent must be immutable. Do not mutate its payload while it is in flight or eligible for retry.
+3. Network errors, timeouts, 5xx responses, expired sessions, and unknown outcomes must preserve the local operation.
+4. Never infer that a legacy queue item is a create or an edit if its operation cannot be established safely.
+5. Do not silently delete a queue item or rejected item based only on sale ID.
+6. Do not broaden RLS or weaken ownership checks to make the current RPC pass.
+7. Do not execute migrations against production until disposable-staging tests pass and explicit production approval is obtained.
+8. Keep the active v103 client and production database unchanged during this work.
+
+## 3. Target client operation model
+
+Each queued operation should have its own immutable envelope:
+
+- `operation_id`: client-generated UUID, unique per logical operation.
+- `sale_id`: sale UUID.
+- `operation`: explicit `create`, `edit_personal`, or a separately authorized organization-edit operation.
+- `owner_user_id`: authenticated user at enqueue time; never use a queue row under a different logged-in user.
+- `payload_version`: version of the serialized request contract.
+- `payload_hash`: deterministic hash of the canonical payload.
+- `payload`: immutable snapshot of sale, items, and customer data.
+- `created_at`, `attempt_count`, and last-known delivery state.
+
+Suggested delivery states: `pending`, `sending`, `confirmed`, `needs_auth`, `retryable_error`, and `needs_review`.
+
+A pending create may be locally edited only before its first network dispatch. Once dispatch begins, freeze that envelope. Any later user edit becomes a distinct dependent operation, never a mutation of the in-flight request. Do not coalesce two different operation IDs merely because their sale IDs match.
+
+## 4. Server contract
+
+### A. Create operation
+
+Introduce a create-only RPC (name to be finalized after schema review) with a transactional idempotency receipt.
+
+Required behavior:
+
+- Authenticate the caller and validate personal/org scope before customer writes or other side effects.
+- Validate ownership, organization membership, item values, currency, totals, and related customer scope.
+- Insert the sale and its items exactly once.
+- Store an idempotency receipt in the same transaction, uniquely scoped to the caller/scope and operation ID.
+- Same operation ID + same canonical payload hash: return the original success receipt without repeating side effects.
+- Same operation ID + different payload hash: reject with a stable conflict response and leave data unchanged.
+- Concurrent duplicate requests: one transaction wins; the other returns the same receipt after the unique conflict is resolved.
+- A collision with another user's or scope's sale must not reveal that record's existence or details.
+
+### B. Personal edit operation
+
+Use a distinct owner-authorized edit RPC, with row locking and optimistic concurrency (for example, an expected revision or expected `updated_at` value).
+
+Required behavior:
+
+- Verify personal workspace ownership and sale status.
+- Lock the sale row and recheck all authorization and period rules inside the transaction.
+- Validate returns/exchanges and item totals under the same lock.
+- Reject stale revisions rather than overwriting a newer edit.
+- Record an idempotency receipt for the edit operation.
+
+### C. Organization edits
+
+Keep organization seller/manager edit paths separate and explicitly authorized. Do not route organization edits through the personal edit RPC or rely on broad UPDATE/DELETE RLS policies as a shortcut.
+
+### D. Receipt lookup
+
+Provide a scoped receipt lookup for the authenticated caller. It must return a definitive result only for the exact operation ID and payload hash. A sale row lookup by sale ID is not a substitute.
+
+## 5. Legacy queue migration and recovery
+
+For existing `sale_queue_v1` entries:
+
+- Preserve the original entry and user association.
+- Do not automatically label every row as `create`.
+- If a matching authoritative receipt exists for the exact payload, mark it confirmed.
+- If the server sale and all relevant persisted fields/items can be proven equal to the queued payload, present a safe reconciliation result; do not rely on ID alone.
+- If the sale exists but payload equality or operation intent cannot be proven, mark `needs_review` and retain the local payload for export/recovery.
+- If no sale exists, preserve the payload and route it through a reviewed legacy compatibility path; do not silently discard it.
+- Rejected entries must not be auto-cleared solely because a sale with the same ID exists.
+
+## 6. Required staging tests
+
+Run against a disposable Supabase project with at least two users, one personal workspace each, and one shared organization with distinct seller/manager roles.
+
+1. Personal create succeeds and produces one sale, its items, and one receipt.
+2. Organization create succeeds only for an approved member.
+3. Same operation ID + same payload retry returns the same receipt and causes no duplicate side effects.
+4. Two concurrent identical create requests produce one sale and one logical receipt.
+5. Same operation ID + changed payload is rejected; persisted data is unchanged.
+6. A foreign user's sale ID does not disclose ownership or details.
+7. New, existing, and foreign-scope customer references are validated before writes.
+8. Personal edit succeeds for the owner and rejects non-owners.
+9. Edit with requested, approved, completed, and rejected return states follows the documented policy.
+10. Concurrent edit and return request serialize safely.
+11. Closed-period edit is rejected without partial writes.
+12. Offline create synchronizes after reconnection.
+13. Edit while create is in flight becomes a dependent operation and is not lost.
+14. Server commits but response is dropped; retry returns the exact original receipt.
+15. User logs out and another user logs in; the first user's queue is neither sent nor exposed.
+16. Legacy queue rows with missing operation metadata are preserved and reconciled safely.
+17. Invalid/empty items, negative values, invalid quantities, and currency mismatches are rejected.
+18. Network, timeout, 5xx, auth, and unknown errors never silently remove queued data.
+19. A sale existing with a different payload never produces a false-success acknowledgement.
+20. A receipt lookup with a wrong payload hash never confirms the operation.
+21. Organization seller and manager edit paths obey their separate permissions.
+22. Replaying a confirmed operation after client restart remains idempotent.
+
+All tests must assert both returned results and final database state, including receipt count, sale count, item rows, and customer side effects.
+
+## 7. Rollout sequence
+
+1. Finish schema and policy review in a disposable staging project.
+2. Implement new RPCs and receipt table in staging only.
+3. Run the full test suite above, including concurrency and lost-response simulations.
+4. Implement a new client queue format behind a versioned compatibility layer. Do not rebuild from the stale `src/` tree.
+5. Verify the new client against staging and test recovery of copied legacy queue fixtures.
+6. Obtain explicit approval for production migration and a backup/rollback plan.
+7. Apply the additive database migration, then release the compatible client in a controlled rollout.
+8. Monitor pending queue age, retry counts, conflicts, and needs-review cases.
+9. Only after old clients are retired and compatibility is proven, consider restricting the legacy `save_sale` behavior.
+
+## 8. Explicitly out of scope
+
+- No production migration or SQL execution.
+- No changes to `public/index.html`, `src/`, Build configuration, or deployment.
+- No change to existing RLS policies.
+- No automatic cleanup of legacy queue data.
+- No PR merge.
+
+## 9. Acceptance criteria
+
+This work is not complete until the staging suite passes, no queue item can be acknowledged by sale ID alone, retries are idempotent for the exact operation payload, and a user can recover every ambiguous legacy item without losing its local snapshot.

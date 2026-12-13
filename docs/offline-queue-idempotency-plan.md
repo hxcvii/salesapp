@@ -462,7 +462,7 @@ A fresh inspection was performed against project `hdblioqfcudgkgdfwnlh` while it
 - Organization sales are represented by `workspace_type='organization'`, with non-null `organization_id` and `membership_id`, and null personal owner/workspace IDs.
 - The sales table has composite foreign keys tying personal workspace/user and organization membership/organization pairs together.
 - Customers have a matching personal-vs-organization scope check and corresponding composite foreign keys. A sale's `customer_id` FK alone does not prove that the customer belongs to the same sale scope; the RPC must explicitly compare customer scope to the validated sale scope before any customer write or association.
-- The sale table already has an integer `invoice_rev` column with default 0. Its name alone does not establish that it is a safe general-purpose optimistic concurrency revision. Do not reuse it for queue edit concurrency until all writers, triggers, and invoice semantics have been reviewed. Prefer a separately defined sale revision contract if that audit does not prove `invoice_rev` is suitable.
+- The sale table has an integer `invoice_rev` column with default 0, but its semantics are now confirmed to be invoice revision, not general sale revision: `edit_org_sale_manager_v2` increments it only when an invoice has already been issued, `issue_invoice` returns it as the invoice revision, and `org_sales_list` exposes it as invoice revision. It is therefore unsuitable as a universal optimistic concurrency token. Queue edit concurrency needs a separate sale revision contract.
 - A targeted catalog query found no table with a name matching receipt, operation, or idempotency in `public` or `app_private`.
 
 ### Confirmed legacy RPC behavior

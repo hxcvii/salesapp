@@ -168,3 +168,19 @@ The following details were confirmed in the active `public/index.html`, not infe
 6. Add regression tests for: eight repeated unknown errors; a committed old payload plus a different queued payload with the same sale ID; rejected entry plus same-ID/different-payload server row; concurrent `rjClean` and `flushQueue`; and repeated page-lifetime cleanup calls.
 
 These are containment requirements, not a patch authorization. Do not edit the active v103 file until the revised flow is implemented and tested in an isolated branch.
+
+
+## 11. Read-only database contract review (live project; no writes performed)
+
+A fresh read-only inspection of Supabase project `hdblioqfcudgkgdfwnlh` confirmed:
+
+- `public.save_sale(jsonb,jsonb,jsonb)` is SECURITY INVOKER (not SECURITY DEFINER), owned by `postgres`, with EXECUTE granted to `authenticated` and `service_role`.
+- The function performs a customer upsert before it attempts the sale insert/update. Any replacement RPC must validate caller identity, workspace scope, and customer scope before side effects.
+- If the sale ID already exists, `save_sale` attempts to update the existing completed sale, then deletes and reinserts its `sale_items`. It is therefore not a create-only idempotent endpoint.
+- The inspected public sale-edit functions are SECURITY DEFINER and have EXECUTE granted to `authenticated` and `service_role`; they use their own explicit authorization checks. New queue work must not bypass or merge those distinct organization authorization paths.
+- The inspected primary/unique constraints on `sales`, `sale_items`, and `customers` are their respective ID primary keys. No operation-receipt or idempotency table was found in the inspected `public` / `app_private` schemas; similarly named existing tables (`guard_requests`, `sale_fix_requests`) serve different workflows.
+- No DDL, DML, migration, policy change, or production RPC invocation was performed during this review.
+
+### Consequence for implementation
+
+The receipt design must be additive and transactional, with a unique key for the logical operation and a canonical payload hash. It cannot safely reuse `sales.id` as the idempotency key because one sale can have multiple legitimate operations (create followed by edit). It must also avoid customer upsert side effects until caller/scope validation has succeeded.

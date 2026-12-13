@@ -186,4 +186,8 @@ This check is drafted but not PostgreSQL-compiled or executed as part of the can
 
 ## External notification side-effect gate
 
-The existing return notification trigger calls the push pathway using `pg_net`. The candidate does not redesign that side effect into a transactional outbox. Before release, staging must determine whether an HTTP notification can escape when the originating transaction rolls back. Until this is resolved, do not claim notification atomicity and keep the candidate on HOLD.
+The existing return notification trigger calls the push pathway using `pg_net`. Supabase's current pg_net documentation states that HTTP requests are not started until the transaction commits. Therefore a queued request should roll back with the transaction and should not escape as an external notification after rollback. This is stronger evidence than the earlier unresolved assumption.
+
+Source: [Supabase pg_net — Async Networking](https://supabase.com/docs/guides/database/extensions/pg_net).
+
+Staging must still verify the deployed `push_send()` implementation uses the documented `net.http_post` queue path, that the enqueue occurs in the same transaction, and that post-commit delivery is idempotent enough for the app's notification semantics. Do not redesign to an outbox solely on the basis of the earlier concern; retain a rollback/commit integration test as a release gate.

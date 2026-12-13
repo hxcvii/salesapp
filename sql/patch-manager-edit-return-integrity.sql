@@ -127,6 +127,119 @@ BEGIN
 END
 $function$;
 
+-- Server-side return cap shared by normal returns and exchanges.
+-- Caller must hold SELECT ... FOR UPDATE on the parent sales row.
+CREATE OR REPLACE FUNCTION app_private._validate_sale_return_items(
+  p_sale_id uuid,
+  p_items jsonb
+)
+RETURNS bigint
+LANGUAGE plpgsql
+SET search_path TO 'pg_catalog', 'public'
+AS $function$
+DECLARE
+  s public.sales%rowtype;
+  v_existing_amount bigint;
+  v_incoming_amount bigint;
+  v_item_count integer;
+BEGIN
+  IF p_items IS NULL OR jsonb_typeof(p_items) <> 'array'
+     OR jsonb_array_length(p_items) = 0 THEN
+    RAISE EXCEPTION 'No items selected';
+  END IF;
+
+  SELECT * INTO s FROM public.sales WHERE id = p_sale_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Sale not found'; END IF;
+
+  SELECT count(*) INTO v_item_count FROM public.sale_items i WHERE i.sale_id = p_sale_id;
+
+  SELECT coalesce(sum(ri.refund_total_minor), 0)::bigint
+    INTO v_existing_amount
+  FROM public.sale_return_items ri
+  JOIN public.sale_returns r ON r.id = ri.return_id
+  WHERE ri.sale_id = p_sale_id
+    AND r.status IN ('requested', 'approved', 'completed');
+
+  IF v_item_count = 0 THEN
+    -- Legacy amount-only sale: the UI sends one synthetic line with no sale_item_id.
+    IF jsonb_array_length(p_items) <> 1 OR EXISTS (
+      SELECT 1
+      FROM jsonb_to_recordset(p_items) AS x(
+        sale_item_id uuid, quantity numeric, unit_refund_minor bigint
+      )
+      WHERE x.sale_item_id IS NOT NULL
+         OR x.quantity IS DISTINCT FROM 1::numeric
+         OR x.unit_refund_minor IS NULL
+         OR x.unit_refund_minor <= 0
+    ) THEN
+      RAISE EXCEPTION 'Invalid legacy return item';
+    END IF;
+
+    SELECT coalesce(sum(round(x.quantity * x.unit_refund_minor)::bigint), 0)::bigint
+      INTO v_incoming_amount
+    FROM jsonb_to_recordset(p_items) AS x(
+      sale_item_id uuid, quantity numeric, unit_refund_minor bigint
+    );
+  ELSE
+    IF EXISTS (
+      SELECT 1
+      FROM jsonb_to_recordset(p_items) AS x(
+        sale_item_id uuid, quantity numeric, unit_refund_minor bigint
+      )
+      LEFT JOIN public.sale_items si
+        ON si.id = x.sale_item_id AND si.sale_id = p_sale_id
+      WHERE x.sale_item_id IS NULL
+         OR si.id IS NULL
+         OR x.quantity IS NULL OR x.quantity <= 0
+         OR x.unit_refund_minor IS NULL OR x.unit_refund_minor < 0
+         OR x.unit_refund_minor IS DISTINCT FROM
+              round(si.line_total_minor::numeric / nullif(si.quantity, 0))::bigint
+    ) THEN
+      RAISE EXCEPTION 'Invalid return item';
+    END IF;
+
+    IF EXISTS (
+      SELECT 1
+      FROM (
+        SELECT x.sale_item_id, sum(x.quantity) AS requested_quantity
+        FROM jsonb_to_recordset(p_items) AS x(
+          sale_item_id uuid, quantity numeric, unit_refund_minor bigint
+        )
+        GROUP BY x.sale_item_id
+      ) requested
+      JOIN public.sale_items si
+        ON si.id = requested.sale_item_id AND si.sale_id = p_sale_id
+      WHERE requested.requested_quantity >
+        si.quantity - coalesce((
+          SELECT sum(ri.quantity)
+          FROM public.sale_return_items ri
+          JOIN public.sale_returns r ON r.id = ri.return_id
+          WHERE ri.sale_item_id = si.id
+            AND r.status IN ('requested', 'approved', 'completed')
+        ), 0)
+    ) THEN
+      RAISE EXCEPTION 'Return quantity exceeds remaining';
+    END IF;
+
+    SELECT coalesce(sum(round(x.quantity * x.unit_refund_minor)::bigint), 0)::bigint
+      INTO v_incoming_amount
+    FROM jsonb_to_recordset(p_items) AS x(
+      sale_item_id uuid, quantity numeric, unit_refund_minor bigint
+    );
+  END IF;
+
+  IF v_incoming_amount <= 0
+     OR v_incoming_amount > s.amount_minor - v_existing_amount THEN
+    RAISE EXCEPTION 'Return amount exceeds remaining';
+  END IF;
+
+  RETURN v_incoming_amount;
+END
+$function$;
+
+REVOKE ALL ON FUNCTION app_private._validate_sale_return_items(uuid, jsonb)
+  FROM PUBLIC, anon, authenticated;
+
 -- Serialize exchange creation with both seller and manager sale edits.
 CREATE OR REPLACE FUNCTION public.exchange_sale(
   p_sale_id uuid,
@@ -157,6 +270,7 @@ BEGIN
   SELECT * INTO s FROM public.sales WHERE id = p_sale_id FOR UPDATE;
   IF NOT FOUND OR s.status <> 'completed' THEN RAISE EXCEPTION 'Sale not found'; END IF;
 
+  PERFORM app_private._validate_sale_return_items(p_sale_id, p_return_items);
   v_role := app_private._return_auth(p_sale_id);
   IF s.workspace_type <> 'organization' THEN RAISE EXCEPTION 'Exchange is for organization sales'; END IF;
   IF v_role NOT IN ('seller', 'manager') THEN RAISE EXCEPTION 'Not authorized'; END IF;
@@ -262,6 +376,7 @@ BEGIN
   SELECT * INTO s FROM public.sales WHERE id = p_sale_id FOR UPDATE;
   IF NOT FOUND OR s.status <> 'completed' THEN RAISE EXCEPTION 'Sale not found'; END IF;
 
+  PERFORM app_private._validate_sale_return_items(p_sale_id, p_items);
   v_role := app_private._return_auth(p_sale_id);
   v_status := CASE
     WHEN v_role IN ('self', 'manager') THEN

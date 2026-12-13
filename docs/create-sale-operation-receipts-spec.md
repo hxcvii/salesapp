@@ -259,3 +259,21 @@ Read-only catalog queries on the active project found:
 5. Before any new migration, create a canonical versioned migration directory and add a manifest linking each file to the already-applied ledger entry. Do not backfill old files into a migration directory and run them.
 
 No SQL changes, grants, revokes, data changes, migrations, frontend changes, merges, or deployments were performed during this reconciliation. All catalog queries were read-only.
+
+## 16. v59 hardening re-check — distinguish missing trigger from superseding migration (2026-12-13)
+
+A follow-up read-only check narrows the earlier conclusion:
+
+- The tracked `sql/v59-hardening.sql` contains two separate proposals: (a) a `sales_clamp_sold_at()` trigger that clamps future/older-than-seven-days INSERT timestamps and prevents UPDATE from changing `sold_at`; and (b) comments/checklist guidance for the staff-login Edge Function. It is not a single indivisible migration.
+- The live ledger has no migration named `v59_hardening`, but it does include `security_hardening_2026_11_10`. Name mismatch alone cannot establish whether any part of v59 was superseded or incorporated.
+- A fresh live catalog query found no public function matching `sales_clamp_sold_at` (or related sold-at/hardening/clamp names), and the live `public.sales` triggers are only `audit_sales` and `trg_sales_period_lock`. The current sales constraints inspected also contain no sold_at time-window CHECK.
+- This is evidence that the exact v59 trigger mechanism is absent now. It does NOT prove that equivalent timestamp validation is absent from every write path: other RPC bodies, Edge Functions, and frontend validation have not all been exhaustively audited.
+- The staff-login bullets in v59 are comments/instructions, not SQL implementation. They must be audited separately against the deployed Edge Function and current login tables; no conclusion about their live enforcement is made here.
+
+### Revised conclusion and safe next audit
+
+Treat the v59 timestamp clamp as **not present in the current database catalog**, rather than simply “not evidenced because no v59 ledger name exists.” Before deciding whether to replace it, inspect every path that writes `sales.sold_at` (save_sale, create/edit RPCs, imports, and any privileged service path), compare intended business rules for legitimate offline sales, and test the seven-day/five-minute policy against current product behavior. Do not blindly replay the old file: it is an old combined proposal and may conflict with later business rules.
+
+Also note that the tracked v69 after-deploy lock file explicitly says it has not yet been run. The live ACL confirms both legacy edit functions remain executable by `authenticated`; this remains a deliberate rollout gate, not a missing migration to execute immediately.
+
+No database object, permission, data, frontend file, migration ledger, merge, or deployment was changed. This section records read-only evidence and supersedes any implication that the absence of a v59 ledger label alone establishes its deployment status.

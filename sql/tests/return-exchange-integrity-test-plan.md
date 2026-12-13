@@ -322,3 +322,14 @@ Workflow [49120915286](https://github.com/hxcvii/salesapp/actions/runs/491209152
 - **Important boundary:** these two new edit-vs-request cases test the lock/guard protocol through a test-only helper, not the complete `edit_org_sale_v2` / `edit_org_sale_manager_v2` RPC bodies. Full edit RPC integration remains open until the exact edit patch is compiled and exercised against a schema-faithful staging fixture.
 - Automated concurrency evidence now includes five race scenarios: competing requests; request-vs-manager-approval; rejection-vs-new-request; request-first-vs-edit; edit-first-vs-request. Exchange-vs-return/edit, actual edit-RPC E2E, and repeated mixed-operation deadlock coverage remain open.
 - Actual Supabase Auth/PostgREST/RLS/ACL and deployed trigger parity, pg_net integration, staging, and active v103 browser E2E remain release gates. **HOLD**; no Production mutation, merge, or deploy.
+
+
+## Exchange-vs-ordinary-return concurrency CI — 2026-12-13
+
+- Workflow [49139817140](https://github.com/hxcvii/salesapp/actions/runs/49139817140) completed **success** on disposable PostgreSQL 17.
+- Added a deterministic exchange-first race: seller begins `exchange_sale`, obtains the parent-sale lock, and pauses at the return insert; a second seller session attempts an overlapping ordinary return and waits. After exchange commits its reservation, the ordinary return is rejected for exceeding the remaining item quantity.
+- Final-state assertion passed: exactly one active exchange reservation remains, quantity `2.000`, refund `67`, and `exchange_items` is present. Log: `PASS: exchange reservation serialized first; overlapping ordinary return rejected; exchange reservation qty 2 / refund 67 retained.`
+- The same workflow passed all previous races: request-vs-request, request-vs-manager-approval, rejection-vs-new-request, request-first-vs-edit-protocol, and edit-first-vs-request-protocol; plus arithmetic, candidate application, functional assertions and negative authorization tests.
+- Edit-vs-request cases still use a fixture-only protocol helper, not the full seller/manager edit RPCs. Exchange-vs-return is the actual candidate `exchange_sale` RPC against the minimal fixture.
+- Automated concurrency coverage now has six scenarios. Still open: exchange-vs-manager-edit / seller-edit using the full edit RPCs, exchange approval/apply vs concurrent return, repeated mixed-operation deadlock/load coverage, and schema-faithful Supabase staging + active v103 browser E2E.
+- **HOLD** remains. The fixture is disposable PostgreSQL, not actual Supabase Auth/PostgREST/RLS/ACL and deployed-trigger parity. No Production mutation, merge, or deploy.

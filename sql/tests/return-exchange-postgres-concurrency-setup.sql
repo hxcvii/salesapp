@@ -206,7 +206,7 @@ VALUES('76000000-0000-0000-0000-000000000003','76000000-0000-0000-0000-000000000
  '[{"item_name":"replacement approval item","item_type":"product","quantity":1,"unit_price_minor":100,"line_total_minor":100}]'::jsonb);
 INSERT INTO public.sale_return_items(return_id,sale_id,sale_item_id,item_name,quantity,unit_refund_minor,refund_total_minor,currency_code)
 VALUES('76000000-0000-0000-0000-000000000003','76000000-0000-0000-0000-000000000001',
- '76000000-0000-0000-0000-000000000002','exchange approval item',2,34,67,'IRT');
+ '76000000-0000-0000-0000-000000000002','exchange approval item',2,33,67,'IRT');
 CREATE OR REPLACE FUNCTION public.test_pause_exchange_approval()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN

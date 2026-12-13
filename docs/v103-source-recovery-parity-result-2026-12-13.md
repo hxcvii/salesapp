@@ -95,3 +95,21 @@ Latest workflow:
 - Artifact `v103-source-parity-candidate`, ID `16673404296`; it contains the candidate build and diff/report, not a deployable approved release.
 
 The initial browser harness used an opaque about:blank origin, which blocks localStorage; the production source catches storage errors, so learning silently did not persist. The test fixture was corrected to serve localhost over an ephemeral HTTP port. No production application code was changed.
+
+
+## 8. Production-like global binding check
+
+The Chromium fixture was tightened once more to match the actual script architecture:
+- It declares global lexical `let USER` and `let MY_ORGS`, rather than setting `window.USER` / `window.MY_ORGS`.
+- It loads the real `src/js/29-organization.js` implementation, including `pickTarget()`, before loading `src/js/69-cf58.js`.
+- Workspace switching uses the same `sell_to_<user-id>` localStorage preference consumed by the real `pickTarget()`.
+
+This matters because the production core declares `USER` and `MY_ORGS` with top-level `let`; assigning window properties alone would not faithfully reproduce those lexical bindings.
+
+Validated on commit `9a402cb9efaf734473a7ecc2ae249322154ad32c`:
+- Pull-request run `49109469525` — success.
+- Push run `49109466367` — success (same commit; duplicate event before workflow trigger cleanup).
+- **7/7 tests passed**, including both real Chromium tests using the actual organization target-selection function.
+- Candidate artifact ID `16674665855`.
+
+The workflow trigger was then simplified to PR + manual dispatch only, avoiding duplicate push/PR executions for the same commit. The follow-up configuration commit is `2fddf0a1cc2a8cf447cd6d7538947d984a7436a1`; no Production code or data was changed.

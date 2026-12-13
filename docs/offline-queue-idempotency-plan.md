@@ -225,3 +225,16 @@ The workflow is intended to make the prototype's unit-test result reproducible i
 Added `selectDispatchableForOwner(operations, authenticatedUserId)` and a regression test. It selects only `pending` / `retryable_error` operations belonging to the currently authenticated user; missing identity selects nothing. The local suite now contains **15 tests**.
 
 This is a selection primitive only. The eventual browser adapter must still verify identity at enqueue, immediately before dispatch, after auth changes, and during logout/account switching. A client-side filter alone is not an authorization boundary; server-side ownership checks remain mandatory.
+
+
+## 16. First GitHub Actions validation
+
+The branch-specific push workflow completed successfully on commit `f4d3055af00a6022b02003910efe5caa90c9c53c`:
+
+- Run: https://github.com/hxcvii/salesapp/actions/runs/49070597730
+- Job: `Offline queue unit tests`
+- Result: **15 passed, 0 failed**.
+
+The runner emitted a maintenance warning that `actions/checkout@v4` and `actions/setup-node@v4` are running on a deprecated Node 20 action runtime (forced to Node 24 by the runner). This did not fail the job, but the workflow action versions should be refreshed before relying on this CI long-term.
+
+This green run validates only the isolated unit suite. It does not validate v103, browser persistence, cross-tab coordination, Supabase RPCs, or production data safety.

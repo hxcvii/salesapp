@@ -2246,14 +2246,18 @@ function qPill(){
 }
 async function flushQueue(){
   if (FLUSHING || !sb || !USER || !navigator.onLine) return;
-  FLUSHING = true; await rjClean();
+  const flushOwnerId = USER.id;
+  FLUSHING = true;
   let sent = 0, dropped = 0, netFail = false;
   try {
+    await rjClean();
     const done = new Map();
     for (const x of qGet()) {
-      if (x.u !== USER.id || HOLD[x.row.id] > Date.now()) continue;
+      if (USER.id !== flushOwnerId) { netFail = true; break; }
+      if (x.u !== flushOwnerId || HOLD[x.row.id] > Date.now()) continue;
       try {
         const r = await withTO(sb.rpc("save_sale", { p_sale: x.row, p_items: x.items, p_customer: x.cust || null }), 20000);
+        if (USER.id !== flushOwnerId) { netFail = true; break; }
         if (r.error && !isPermanent(r.error, x.row.id)) { netFail = true; if (isAuthErr(r.error)) say("نشست ورود منقضی شده؛ دوباره وارد شو. فروش‌هایت روی گوشی محفوظ است."); break; }
         if (r.error) {
           dropped++;
@@ -2266,13 +2270,13 @@ async function flushQueue(){
         }
       } catch (e) { netFail = true; break; }
     }
-    /* فقط همان نسخه‌ای که فرستاده شد حذف می‌شود؛ فروش‌های تازه‌ثبت‌شده در حین ارسال می‌مانند */
-    if (done.size) qSet(qGet().filter(x => !(done.has(x.row.id) && done.get(x.row.id) === x.t)));
+    /* فقط نسخه‌های متعلق به همان حساب و همان snapshot ارسال‌شده حذف می‌شوند. */
+    if (done.size) qSet(qGet().filter(x => !(x.u === flushOwnerId && done.has(x.row.id) && done.get(x.row.id) === x.t)));
     if (sent || dropped) { await loadList(); if (sent && !dropped) say("✅ " + sent + " فروش به سرور ارسال شد.", "ok"); }
   } finally { FLUSHING = false; }
   clearTimeout(FLUSH_T);
   const left = qGet().some(x => USER && x.u === USER.id);
-  if (left) FLUSH_T = setTimeout(flushQueue, netFail ? 30000 : (qGet().some(x => HOLD[x.row.id] > Date.now()) ? 1500 : 300));
+  if (left) FLUSH_T = setTimeout(flushQueue, netFail ? 30000 : (qGet().some(x => x.u === USER.id && HOLD[x.row.id] > Date.now()) ? 1500 : 300));
 }
 window.addEventListener("online", flushQueue);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) flushQueue(); });

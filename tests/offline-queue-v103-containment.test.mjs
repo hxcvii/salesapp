@@ -120,3 +120,12 @@ test('qAdd coalesces repeated unsent sales only for the same owner', () => {
   assert.deepEqual(Array.from(queue.find(x => x.u === 'user-A').items), ['new']);
   assert.equal(queue.find(x => x.u === 'user-B').row.description, 'B original');
 });
+
+
+test('flushQueue scopes completion and deletion to the account that started the flush', () => {
+  const flush = section('async function flushQueue()', 'window.addEventListener("online"');
+  assert.match(flush, /const flushOwnerId = USER\.id/);
+  assert.match(flush, /USER\.id !== flushOwnerId/);
+  assert.match(flush, /x\.u === flushOwnerId && done\.has\(x\.row\.id\)/);
+  assert.match(flush, /x\.u === USER\.id && HOLD/);
+});

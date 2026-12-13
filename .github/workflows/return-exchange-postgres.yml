@@ -10,7 +10,7 @@ on:
       - "sql/tests/return-exchange-postgres-assertions.sql"
       - "sql/tests/return-exchange-postgres-concurrency-setup.sql"
       - "sql/tests/run-return-exchange-concurrency.sh"
-      - "sql/tests/return-allocation-math.test.js"
+      - "sql/tests/return-allocation-math.test.js"\n      - "sql/tests/return-edit-schema-extension.sql"\n      - "sql/tests/return-edit-postgres-assertions.sql"\n      - "sql/patch-manager-edit-return-integrity.sql"
       - ".github/workflows/return-exchange-postgres.yml"
   workflow_dispatch:
 

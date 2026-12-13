@@ -1,11 +1,17 @@
 -- Disposable PostgreSQL fixture for return-exchange-integrity-v2.sql.
 -- Run only in an ephemeral CI database. Never run against Supabase Production.
 
-CREATE ROLE anon NOLOGIN;
-CREATE ROLE authenticated NOLOGIN;
+DO $ BEGIN
+  CREATE ROLE anon NOLOGIN;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $;
+DO $ BEGIN
+  CREATE ROLE authenticated NOLOGIN;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $;
 
-CREATE SCHEMA auth;
-CREATE SCHEMA app_private;
+CREATE SCHEMA IF NOT EXISTS auth;
+CREATE SCHEMA IF NOT EXISTS app_private;
 
 CREATE OR REPLACE FUNCTION auth.uid()
 RETURNS uuid

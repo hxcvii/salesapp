@@ -217,8 +217,7 @@ A read-only Supabase inspection on 2026-12-13 confirms:
 - The live project hdblioqfcudgkgdfwnlh is ACTIVE_HEALTHY.
 - Its Supabase migration ledger contains 69 applied migrations; the latest two are 20261207180835 secure_nh_push_api_v2_ownership_rate_limit and 20261207180840 secure_nh_push_api_v2_atomic_subscription_owner.
 - The GitHub main tree has historical SQL files under sql/ but no supabase/migrations directory. Some SQL files explicitly describe themselves as reference-only/already deployed.
-- The existing project us-app (norlyretcxrpygjixzsn) is INACTIVE. It is not a ready staging database.
-- Supabase development branch creation can incur hourly compute and other usage charges and requires cost confirmation. Because the project constraint is zero additional budget, no branch was created and no paused project was restored.
+- The existing project us-app (norlyretcxrpygjixzsn) is INACTIVE. It is not a ready staging database.- Supabase development branch creation can incur hourly compute and other usage charges and requires cost confirmation. Because the project constraint is zero additional budget, no branch was created and no paused project was restored.
 
 Implication: the live Supabase migration ledger is real and must be respected; however, repository migration source-of-truth is currently fragmented. Before authoring an executable migration, reconcile the 69 applied versions with the checked-in source files and define a canonical, ordered migration workflow. Do not replay historical SQL files or infer that their current GitHub presence means they are unapplied.
 
@@ -438,7 +437,6 @@ The implementation must define the unique key for receipt identity (at minimum a
 - Receipt access is through the RPC result only; do not expose raw receipt table rows.
 - Log operation UUID, actor, sale ID, outcome category, and correlation data without logging customer PII or full sale payloads.
 - Confirm duplicate retry returns the original committed_at and result_version, not newly generated values.
-
 ### Status
 
 These cases are acceptance criteria only. No create-sale RPC was invoked or created, no test database exists, and no SQL/DDL/DML, frontend code, grant, RLS policy, merge, or deployment was changed.
@@ -657,7 +655,6 @@ These are audit flags, not confirmed vulnerabilities. Do not revoke grants or ch
 The live catalog inventory is a schema manifest input, not a restorable baseline. It does not yet include a complete canonical DDL export for every table/constraint/index/function/trigger/policy/grant, Supabase Auth configuration, Edge Function source bundle and environment-secret names, Storage policies, cron jobs, or external integrations. The next step is to obtain a sanitized schema-only artifact through a supported export path and verify it by restoring into a disposable isolated Postgres/Supabase environment. Never export row data, auth tokens/password hashes, Vault secret values, service-role keys, or environment secret values into Git.
 
 ### Status
-
 All operations in this inventory were catalog/list/read-only SELECT calls. No row data was queried, no SQL/DDL/DML/RPC write was executed, no grants or RLS changed, no Edge Function was deployed, and no migration, merge, or production release occurred.
 
 
@@ -855,3 +852,46 @@ A targeted catalog review traced the AFTER audit triggers on the three receipt-R
 ### Status
 
 Only trigger/function definitions, table metadata, defaults, RLS state, and effective table privileges were inspected. No audit-log rows or business rows were read. No SQL/DDL/DML/RPC write, grant or policy change, frontend edit, merge, or deployment was performed.
+
+## 31. Staff/guard login and organization reporting authorization review (read-only, 2026-12-13)
+
+### Staff and guard code-login flow
+
+The active `staff-login` and `guard-login` Edge Functions were read from the live project. Both are intentionally configured with gateway `verify_jwt=false`, accept POST only, normalize Persian/Arabic numerals, call a server-side RPC using the service-role client, and return a one-time magic-link token hash only after the database RPC reports a valid identity. The handlers do not expose the service-role key. Their database RPCs are not executable by `anon` or `authenticated` according to effective function-privilege checks; the Edge Function's service-role client is the intended caller.
+
+The database functions `public.staff_login` and `public.guard_login` both:
+- require a 4–8 digit code and a valid organization invite code;
+- compare stored bcrypt/crypt hashes without returning the hash;
+- require an active staff code linked to an approved membership, or an active guard record with a user ID;
+- apply a per-IP failure threshold of 5 and an organization-level threshold (40 for staff, 20 for guards), setting a 10-minute lock;
+- return only the user ID and display name on successful validation, after which the Edge Function creates a magic link.
+
+The backing `staff_codes` and `staff_login_fails` tables have no SELECT privilege for `anon` or `authenticated`; their policies were not found in the selected policy inventory. No staff code, hash, PIN, email, user row, or login-failure row was read.
+
+### Login hardening and operational caveats
+
+1. Both Edge Functions derive the IP key from the first value of the request's `x-forwarded-for` header. The source inspection does not establish whether the deployed ingress reliably overwrites/sanitizes this header. If a client can choose it, per-IP throttling can be evaded by rotating spoofed values; the organization-level threshold remains a separate control. Verify ingress header behavior and prefer a platform-trusted client-IP signal before changing implementation.
+2. Successful staff/guard authentication clears the IP failure key but does not clear the corresponding organization-level failure key. This means separate failed attempts can accumulate across users until the organization-level lock threshold is reached. This may be intentional brute-force protection, but it can also create a temporary organization-wide login denial after repeated mistakes. Product owner should choose whether a successful organization login should reset or decay the org counter; do not change it without a tested policy.
+3. Four-digit codes remain within the accepted 4–8 digit range. Bcrypt protects stored values, but low-entropy codes require effective online throttling, lockout observability, and a trusted IP signal. Staging tests should cover concurrent failures, lock expiry, valid login during/after lock, org-code guessing, and whether lockout can be triggered by an unrelated client.
+4. The Edge Functions return the one-time `hashed_token` to the client as part of the magic-link flow. Confirm the client immediately exchanges it through the intended Supabase Auth verification route, does not log it, and does not persist it longer than needed. No token was generated or inspected during this audit.
+
+These are hardening and abuse-resistance concerns, not evidence that an attacker has bypassed authentication. No login RPC was invoked and no login attempt was made.
+
+### Organization reporting and sensitive organization fields
+
+Read-only function-definition and ACL review covered `org_live_dashboard`, `org_sales_report`, `org_sales_summary`, `acc_org_report`, `branch_sales_summary`, `org_leaderboard`, and `drv_report`, plus their authorization helpers.
+
+- `org_sales_report` and `acc_org_report` require an authenticated organization administrator or accountant; the former also checks the reports subscription gate.
+- `org_sales_summary` requires an authenticated organization administrator.
+- `branch_sales_summary` requires an approved branch/area manager and restricts output to branches assigned to that manager.
+- `org_live_dashboard` permits organization administrators and branch/area managers; its seller/branch aggregates are filtered through `app_private.can_access_org_branch`, which grants managers only assigned branches.
+- `org_leaderboard` requires approved organization membership and a separate visibility decision: organization-wide visibility, administrator status, or individual manager approval. The manager-list function is administrator-only.
+- `drv_report` delegates authorization to `app_private.drv_money_ok`, which permits only an authenticated organization administrator or accountant, and limits the date range to 92 days.
+
+No reporting RPC was invoked and no report/business rows were read. These checks support the intended role/branch boundaries at function-definition level; full cross-role and cross-branch negative tests remain required in staging.
+
+A material correction to the earlier organization-profile concern: although the `organizations_select_approved` RLS policy allows approved members to select their organization row, column-level privilege checks show that `authenticated` does **not** have SELECT privilege on `invite_code`, `leaderboard_visible`, `legal_name`, `economic_code`, `national_id`, `phone`, or `address`. Ordinary authenticated clients do have column SELECT privilege on `id`, `name`, `base_currency`, and `created_at`. Therefore the broad row policy alone does not establish exposure of those sensitive columns under current column ACLs. Preserve these column grants in the baseline and add a staging negative test to ensure sensitive columns remain unreadable to ordinary members. No organization row values were read.
+
+### Status and safety
+
+This section is based on live Edge Function source, PostgreSQL function definitions, effective function/table/column privileges, and RLS policy metadata. No login was attempted, no RPC was invoked, no staff/guard code or hash was read, and no business or organization row content was selected. No SQL/DDL/DML, grant, policy, Edge Function, frontend, migration, merge, or deployment was changed.

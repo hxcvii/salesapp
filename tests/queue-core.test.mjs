@@ -95,3 +95,22 @@ test('same-sale later operation is blocked while an earlier operation is pending
   ];
   assert.deepEqual(selectDispatchableForOwner(rows, 'user-1').map(x => x.operationId), ['edit-a']);
 });
+
+
+test('later same-sale operations remain blocked behind every unresolved earlier state', () => {
+  for (const blockingState of ['needs_review', 'needs_auth', 'confirmed_rejection', 'sending', 'pending', 'retryable_error']) {
+    const rows = [
+      { operationId: 'earlier', saleId: 'sale-3', ownerUserId: 'user-1', state: blockingState, createdAt: '2026-01-01T00:00:00Z' },
+      { operationId: 'later', saleId: 'sale-3', ownerUserId: 'user-1', state: 'pending', createdAt: '2026-01-01T00:01:00Z' },
+    ];
+    assert.deepEqual(selectDispatchableForOwner(rows, 'user-1').map(x => x.operationId), [], blockingState);
+  }
+});
+
+test('same timestamp operations have deterministic operation-ID ordering', () => {
+  const rows = [
+    { operationId: 'op-b', saleId: 'sale-4', ownerUserId: 'user-1', state: 'pending', createdAt: '2026-01-01T00:00:00Z' },
+    { operationId: 'op-a', saleId: 'sale-4', ownerUserId: 'user-1', state: 'pending', createdAt: '2026-01-01T00:00:00Z' },
+  ];
+  assert.deepEqual(selectDispatchableForOwner(rows, 'user-1').map(x => x.operationId), ['op-a']);
+});

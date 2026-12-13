@@ -701,3 +701,50 @@ The `supabase_migrations.schema_migrations` table reports 69 rows, consistent wi
 ### Status
 
 Read-only catalog and privilege checks only. No schema/table content rows were read, no cron job command bodies were fetched, no grants or RLS changed, and no data, SQL, migration, Edge Function, merge, or deployment action was performed.
+
+
+## 27. Legacy warehouse push endpoint ownership gap (high-priority security review, 2026-12-13)
+
+### Live endpoint comparison
+
+Two warehouse push API Edge Functions are active:
+- Legacy `nh-push-api`: gateway `verify_jwt=false`, version 2.
+- Newer `nh-push-api-v2`: gateway `verify_jwt=true`, version 1.
+
+Read-only source inspection found a material authorization difference:
+
+**Legacy `nh-push-api`:**
+- Does not read or validate a bearer token, user identity, or per-user ownership.
+- Uses the service-role key.
+- `subscribe` upserts `nh_subs` by endpoint and overwrites subscription key/config/snapshot fields without setting or validating `owner_user_id`.
+- `unsubscribe` deletes from `nh_subs` by endpoint alone.
+- `test` looks up a subscription by endpoint alone and sends a test notification.
+- Its throttle is an in-memory per-endpoint 20-second map, not a durable per-user rate limit.
+- Because gateway JWT verification is disabled, these actions are reachable without a Supabase user JWT unless another external gateway control exists (none was evidenced in this inspection).
+
+**Newer `nh-push-api-v2`:**
+- Gateway JWT verification is enabled.
+- It extracts and validates the bearer token through Supabase Auth and derives the actor from the verified user.
+- It applies a database-backed per-user/action rate limit.
+- It scopes unsubscribe and test lookup by both endpoint and authenticated owner.
+- It calls `nh_push_subscribe`, which refuses to overwrite a subscription owned by another user and claims only ownerless rows.
+
+### Live data and caller trace
+
+- `public.nh_subs` has 3 rows; a count-only query found all 3 currently have `owner_user_id IS NULL`. No endpoint, key, or row content was read.
+- The active `main` frontend `public/index.html` blob SHA `77a82f5ad5c296603d4452eafa43dd9465909a4b` contains no reference to either `nh-push-api` slug or `nh_subs`. Its separate browser push flow calls authenticated `save_push_subscription` / `delete_push_subscription` RPCs on `push_subscriptions`.
+- GitHub default-branch code search found no `nh-push-api`, `nh-push-api-v2`, `nh_push_subscribe`, or `nh_subs` references. This only rules out references in the searched repository's default-branch code; it does not rule out an external/older client or scheduled/third-party caller.
+
+### Risk assessment and safe next action
+
+This is a confirmed authorization gap in the legacy Edge Function source, not a confirmed exploit or evidence that a specific user's subscription was abused. A caller who knows an endpoint can potentially overwrite its push keys/config, trigger a test notification, or unsubscribe it without proving ownership. The three ownerless rows are consistent with legacy registration but are not attributed to any actor.
+
+Recommended sequence:
+1. Check Edge Function invocation logs/metrics and known warehouse clients for legacy endpoint usage; do not infer zero usage from the current frontend alone.
+2. Identify whether the three ownerless rows are still needed and map a safe owner-claim process through the authenticated v2 path. Do not read or copy subscription secrets into Git.
+3. After explicit operational approval and a verified no-caller/compatibility plan, disable or retire `nh-push-api`; retain the v2 endpoint and regression-test owner isolation, cross-user unsubscribe/test, duplicate endpoint claims, and rate limiting.
+4. Do not deploy, disable, delete, or mutate any push subscription in this audit.
+
+### Status
+
+Edge Function source, live function metadata, catalog function definitions/grants, and a count-only subscription ownership query were read. No subscription row contents, endpoint, p256dh/auth key, secret, or service-role key was read. No Edge Function, subscription, database object, grant, workflow, frontend, merge, or deployment was changed.

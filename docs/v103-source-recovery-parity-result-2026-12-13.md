@@ -189,3 +189,15 @@ A targeted scan of the active v103 HTML found three textual matches for the Aras
 - The third match is display guidance in the subscription owner UI, not an authorization check, organization filter, or tenant-routing condition. It nevertheless exposes a first-customer assumption in a product positioned as multi-organization.
 - Track as a separate copy/configurability cleanup. Do not silently edit the preserved v103 artifact or fold it into the parity correction; doing so would create a second independent source/artifact delta and require its own product review/test.
 - This targeted scan does not claim a complete audit of every possible tenant-specific assumption in every source module.
+
+
+
+## 15. Product-code learning scope and data-quality caveat
+
+Read-only trace of the active v103 implementation:
+- Learning key is `code_fmt_<USER.id>_<organization_id>`; personal scope uses `personal`.
+- Samples are stored in browser `localStorage`, capped at the latest 40 entries. They are not server-synced and do not automatically transfer to another device/browser.
+- The save flow calls `CF58.learn()` for a new sale after the local queue/save path, not after confirmed server receipt. Thus a locally accepted but later server-rejected sale can still contribute samples on that device.
+- Inference only considers digit-only codes of at least six digits and requires at least three same-length samples to produce a prefix. A suggestion is shown to the user and is not automatically applied.
+- Risk is limited but real: a typo or rejected sale can influence local suggestions until aged out of the 40-sample window; the behavior is per-user/per-organization/per-device, not a canonical organization setting.
+- Recommended future improvement (not implemented): treat explicit organization configuration as authoritative; otherwise infer from confirmed/accepted records only, add a clear/reset control and explain local-device scope. Do not silently add remote sync or DB writes as part of this parity task.

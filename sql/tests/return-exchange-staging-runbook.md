@@ -225,3 +225,13 @@ The disposable PostgreSQL fixture now mirrors the live `_return_auth(uuid)` deci
 The fixture's manager helper is intentionally isolated to a dedicated manager test UUID. The organization membership table now also enforces the live `organization_id NOT NULL` contract and the seller/manager test identities are distinct. This avoids the earlier overly-permissive fixture behavior where one user could be treated as both seller and manager.
 
 The updated fixture and assertions are being re-run in PostgreSQL CI; do not treat this fidelity refinement as passed until the latest workflow run completes successfully.
+
+## Latest PostgreSQL CI rerun — authorization fixture correction (2026-12-13)
+
+- Workflow [49123374719](https://github.com/hxcvii/salesapp/actions/runs/49123374719) completed **success** on PostgreSQL 17.
+- This is the latest run after correcting the exchange fixture so its organization_id matches the approved seller membership.
+- All workflow steps passed: isolated schema fixture, candidate SQL application, functional PostgreSQL assertions, and the two-session reservation race.
+- The previous run [49122556824](https://github.com/hxcvii/salesapp/actions/runs/49122556824) exposed the fixture mismatch as a `Not authorized` failure in the organization exchange case. The fixture data was corrected; no candidate authorization rule was weakened.
+- Scope remains a minimal PostgreSQL fixture. This does not establish parity with the live Supabase catalog, RLS/Auth runtime, push pathway, or browser v103 E2E.
+- Supabase development branch creation is currently blocked by the project's plan requirement (Pro or higher). No branch or charge was created. Production remains unchanged.
+- Release status: **HOLD** pending actual isolated Supabase staging, v103 browser checks, ACL/RLS/trigger parity, and independent migration review.

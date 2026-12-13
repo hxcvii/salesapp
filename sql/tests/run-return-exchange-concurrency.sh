@@ -164,3 +164,29 @@ if [ "$RACE5" != "race-edit-first:1:1.000" ]; then
   exit 1
 fi
 echo "PASS: edit acquired parent lock first; subsequent request serialized and persisted."
+
+
+# Race 6: seller starts an exchange first; ordinary return waits, then must
+# reject an overlapping quantity reservation after the exchange commits.
+EXCHANGE_SALE="75000000-0000-0000-0000-000000000001"
+EXCHANGE_ITEM="75000000-0000-0000-0000-000000000002"
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.exchange_sale('${EXCHANGE_SALE}',jsonb_build_array(jsonb_build_object('sale_item_id','${EXCHANGE_ITEM}','quantity',2,'unit_refund_minor',34)),jsonb_build_array(jsonb_build_object('item_name','replacement item','item_type','product','quantity',1,'unit_price_minor',100)),'race-exchange-first');" >"$REVIEW_LOG" 2>&1 &
+EXCHANGE_PID=$!
+sleep 0.5
+set +e
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${EXCHANGE_SALE}','race-return-after-exchange',jsonb_build_array(jsonb_build_object('sale_item_id','${EXCHANGE_ITEM}','quantity',2,'unit_refund_minor',34)));" >"$FIRST_LOG" 2>&1
+REQUEST_STATUS=$?
+wait "$EXCHANGE_PID"
+EXCHANGE_STATUS=$?
+set -e
+if [ "$EXCHANGE_STATUS" -ne 0 ] || [ "$REQUEST_STATUS" -eq 0 ] || ! grep -qi "exceeds remaining quantity" "$FIRST_LOG"; then
+  cat "$REVIEW_LOG" "$FIRST_LOG"
+  echo "FAIL: exchange-vs-return race did not reject overlapping reservation"
+  exit 1
+fi
+RACE6="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT count(*) || ':' || sum(ri.quantity) || ':' || sum(ri.refund_total_minor) || ':' || bool_or(r.exchange_items IS NOT NULL) FROM public.sale_returns r JOIN public.sale_return_items ri ON ri.return_id=r.id WHERE r.sale_id='${EXCHANGE_SALE}' AND r.status IN ('requested','approved','completed');")"
+if [ "$RACE6" != "1:2.000:67:true" ]; then
+  echo "FAIL: exchange-vs-return final state mismatch: $RACE6"
+  exit 1
+fi
+echo "PASS: exchange reservation serialized first; overlapping ordinary return rejected; exchange reservation qty 2 / refund 67 retained."

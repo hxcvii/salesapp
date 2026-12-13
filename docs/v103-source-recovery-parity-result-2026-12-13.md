@@ -43,7 +43,7 @@ Run:
 - Preserved artifact SHA-256: `15e6962205f9eeeacffff8e57517ba837a7ea939dd9ec13f5bf1db9910a09dcd`.
 - Preserved artifact size: 1,039,540 bytes.
 - Candidate size: 1,038,888 bytes.
-- Unified diff: 35 lines; inspection shows the only content change is removal of the Arastin-specific seed comments, constant, override, and fallback from the generated code-code-format module.
+- Unified diff: 35 lines; inspection shows the only content change is removal of the Arastin-specific seed comments, constant, override, and fallback from the generated product-code-format module.
 
 The workflow job succeeded because it correctly produced and reported a candidate; the parity result itself is **DRIFT**, not PASS. Do not misrepresent the green workflow status as byte-for-byte equivalence.
 

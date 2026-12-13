@@ -81,3 +81,17 @@ Latest run:
 - Candidate byte parity remains **DRIFT** for the already documented Arastin seed removal; the green run means the candidate build and focused tests executed successfully, not that Production parity was restored.
 
 The tests are isolated logic tests with mocked browser storage and globals. They do not replace real Android/browser regression or multi-account server authorization tests.
+
+
+## 7. Real Chromium browser regression
+
+Added `tests/v103-product-code-browser.test.js`. It loads the actual `src/js/69-cf58.js` in Chromium against a localhost origin (so browser `localStorage` is genuinely available), not a VM mock.
+
+Latest workflow:
+- Run `49109269363` — success.
+- Candidate build — success; parity remains **DRIFT**.
+- Regression tests — **7 passed, 0 failed** (2 real Chromium browser tests + 5 isolated logic tests).
+- Browser scenarios: empty organization has no inferred format; learning one organization's codes does not leak into another organization or personal workspace; Persian and Arabic numerals normalize to Latin; suggestion click fills the full product code and hides the suggestion.
+- Artifact `v103-source-parity-candidate`, ID `16673404296`; it contains the candidate build and diff/report, not a deployable approved release.
+
+The initial browser harness used an opaque about:blank origin, which blocks localStorage; the production source catches storage errors, so learning silently did not persist. The test fixture was corrected to serve localhost over an ephemeral HTTP port. No production application code was changed.

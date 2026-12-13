@@ -106,3 +106,27 @@ A read-only fetch of public/index.html on main confirmed APP_VER = 103. The foll
 The first safe integration boundary is the existing sale-create queue path only, with an explicit create-only server contract and exact receipt. Do not silently add edits, returns, exchanges, invoice issuance, review, or voiding to the offline queue. Each requires its own operation semantics, UI recovery behavior, and staging tests before it can be queued.
 
 The frontend trace was read-only; no active index file was modified.
+
+## Section 30 — function execution ACL and private-schema exposure (read-only, 2026-12-13)
+
+### Catalog facts
+
+- `public` and `app_private` both grant schema USAGE to `authenticated`. `anon` has no USAGE on `app_private`.
+- Eight `app_private` functions are executable by `authenticated`: `acc_norm(text)`, `can_access_org_branch(uuid,uuid)`, `can_view_gate(uuid,uuid)`, `gate_device(uuid)`, `is_approved_org_member(uuid)`, `is_org_accountant(uuid)`, `is_org_admin(uuid)`, and `notif_scan_extra(boolean)`.
+- The first seven are normalization or actor-scoped authorization/data helpers. Their direct-call exposure should be considered when deciding whether `app_private` belongs in PostgREST's exposed schema list; schema USAGE alone does not prove that PostgREST exposes it.
+- `app_private.notif_scan_extra(boolean)` is SECURITY DEFINER, has a fixed `search_path`, and its function ACL includes PUBLIC EXECUTE (therefore also authenticated). Its implementation scans seller sales aggregates and may call `app_private.push_soft` to send notifications when `p_dry=false`; the argument defaults to false.
+- This function was not invoked during the audit because a non-dry invocation can send real notifications. No test was run that could create user-visible side effects.
+- Four public functions have anon EXECUTE: `acc_ingest`, `guard_request_submit`, `invite_peek`, and `log_client_error`. Their input validation and response minimization remain separate negative-test items; their presence alone is not proof of exploitability.
+- The catalog confirms `audit_log` has RLS enabled, zero policies, and no SELECT privilege for anon or authenticated. This is default-deny for ordinary client roles. The table stores audit snapshots via triggers; retention and privileged-reader access still need review.
+
+### Risk interpretation and next controls
+
+1. Treat `notif_scan_extra` as a priority ACL review. Verify Supabase/PostgREST exposed schemas and the exact pg_cron job execution identity. If it is API-reachable, ordinary authenticated clients should not be able to trigger a global notification scan. Keep the scheduled execution path working while restricting interactive execution to the minimum role.
+2. Keep `app_private` out of exposed API schemas unless there is a documented requirement. If currently exposed, assess the seven helper functions for information leakage and remove unnecessary direct grants only after confirming policy dependencies.
+3. In disposable staging, test each intended helper under two unrelated authenticated users and verify it returns only actor-scoped results. Test the notification scanner only with a mocked/no-op push function or isolated test data.
+4. For the four anon-callable public functions, add invalid, expired, revoked, cross-organization and rate-limit tests as applicable. Do not blanket-revoke until legitimate unauthenticated invite/bridge flows are traced.
+5. Preserve `audit_log` default-deny. Review any privileged audit-feed RPC separately for organization membership, field minimization, and retention.
+
+### Scope boundary
+
+This section is based on catalog ACLs, schema privileges, and function definitions only. PostgREST exposed-schema configuration and cron command bodies were not established in this query. No function was invoked, no grant or schema setting was changed, and no production DDL/DML, merge, or deployment occurred.

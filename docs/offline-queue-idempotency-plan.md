@@ -184,3 +184,21 @@ A fresh read-only inspection of Supabase project `hdblioqfcudgkgdfwnlh` confirme
 ### Consequence for implementation
 
 The receipt design must be additive and transactional, with a unique key for the logical operation and a canonical payload hash. It cannot safely reuse `sales.id` as the idempotency key because one sale can have multiple legitimate operations (create followed by edit). It must also avoid customer upsert side effects until caller/scope validation has succeeded.
+
+
+## 12. Isolated queue-core prototype (not integrated)
+
+An isolated, platform-neutral prototype and Node built-in test suite were added:
+
+- `experimental/offline-queue/queue-core.mjs`
+- `tests/queue-core.test.mjs`
+
+The prototype covers canonical payload serialization, immutable payload snapshots, SHA-256 payload hashing, operation-scoped receipts, exact receipt acknowledgement, recoverable classification for timeout/5xx/auth/unknown outcomes, conservative legacy reconciliation, and restricted coalescing of the same unsent create operation.
+
+Local validation with Node's built-in test runner reported **9 passing tests, 0 failures**.
+
+Important limitations:
+- This prototype is not imported by or connected to `public/index.html` v103.
+- These unit tests validate the isolated policy primitives only; they do not prove browser queue integration, Supabase transactionality, RLS behavior, multi-tab locking, or end-to-end offline recovery.
+- No workflow was added to CI yet. A CI job should be introduced only after confirming the repository's existing workflow conventions and test environment.
+- Do not treat this prototype as a release fix. Integration remains blocked on a separate review, browser-level tests, and disposable Supabase staging tests.

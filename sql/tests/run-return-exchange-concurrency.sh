@@ -218,3 +218,29 @@ if [ "$RACE7" != "approved:1:2.000:67:true" ]; then
   exit 1
 fi
 echo "PASS: exchange approval/apply serialized before overlapping return; approved exchange qty 2 / refund 67 applied."
+
+
+# Race 8: two exchange RPCs compete for the same original sale item.
+EXEX_SALE="77000000-0000-0000-0000-000000000001"
+EXEX_ITEM="77000000-0000-0000-0000-000000000002"
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.exchange_sale('${EXEX_SALE}',jsonb_build_array(jsonb_build_object('sale_item_id','${EXEX_ITEM}','quantity',2,'unit_refund_minor',34)),jsonb_build_array(jsonb_build_object('item_name','replacement one','item_type','product','quantity',1,'unit_price_minor',50)),'race-exchange-vs-exchange-first');" >"${REVIEW_LOG}" 2>&1 &
+EXEX_FIRST_PID=$!
+sleep 0.5
+set +e
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.exchange_sale('${EXEX_SALE}',jsonb_build_array(jsonb_build_object('sale_item_id','${EXEX_ITEM}','quantity',2,'unit_refund_minor',34)),jsonb_build_array(jsonb_build_object('item_name','replacement two','item_type','product','quantity',1,'unit_price_minor',50)),'race-exchange-vs-exchange-second');" >"${FIRST_LOG}" 2>&1
+EXEX_SECOND_STATUS=$?
+wait "${EXEX_FIRST_PID}"
+EXEX_FIRST_STATUS=$?
+set -e
+if [ "${EXEX_FIRST_STATUS}" -ne 0 ] || [ "${EXEX_SECOND_STATUS}" -eq 0 ] || ! grep -qi "exceeds remaining quantity" "${FIRST_LOG}"; then
+  cat "${REVIEW_LOG}" "${FIRST_LOG}"
+  echo "FAIL: exchange-vs-exchange race did not reject overlapping exchange"
+  exit 1
+fi
+RACE8="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT count(*) || ':' || sum(ri.quantity) || ':' || sum(ri.refund_total_minor) || ':' || bool_and(r.exchange_items IS NOT NULL) FROM public.sale_returns r JOIN public.sale_return_items ri ON ri.return_id=r.id WHERE r.sale_id='${EXEX_SALE}' AND r.status IN ('requested','approved','completed');")"
+if [ "${RACE8}" != "1:2.000:67:true" ]; then
+  echo "FAIL: exchange-vs-exchange final state mismatch: ${RACE8}"
+  exit 1
+fi
+echo "PASS: exchange-vs-exchange serialized on parent sale; second overlapping exchange rejected; one exchange reservation qty 2 / refund 67 retained."
+

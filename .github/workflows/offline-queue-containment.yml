@@ -1,0 +1,28 @@
+name: v103 Offline Queue Containment Tests
+
+on:
+  push:
+    branches: [fix/offline-queue-v103-containment]
+    paths:
+      - "public/index.html"
+      - "tests/offline-queue-v103-containment.test.mjs"
+      - ".github/workflows/offline-queue-containment.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "public/index.html"
+      - "tests/offline-queue-v103-containment.test.mjs"
+      - ".github/workflows/offline-queue-containment.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  v103-queue-containment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node --test tests/offline-queue-v103-containment.test.mjs

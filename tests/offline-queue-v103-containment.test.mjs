@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+function section(start, end) {
+  const a = html.indexOf(start);
+  assert.notEqual(a, -1, `missing source marker: ${start}`);
+  const b = html.indexOf(end, a + start.length);
+  assert.notEqual(b, -1, `missing end marker: ${end}`);
+  return html.slice(a, b);
+}
+
+test('containment patch preserves the active v103 client', () => {
+  assert.match(html, /APP_VER\s*=\s*103/);
+});
+
+test('unknown errors are never promoted to permanent after repeated attempts', () => {
+  const fn = section('function isPermanent(', 'function rjPill()');
+  assert.doesNotMatch(fn, /TRY59|>=\s*8/);
+  assert.match(fn, /return \/\^\(22\|23\|42\|P0\)\//);
+});
+
+test('server sale-ID lookup is not used as queue acknowledgement', () => {
+  assert.doesNotMatch(html, /async function onServer\s*\(/);
+  const flush = section('async function flushQueue()', 'window.addEventListener("online"');
+  assert.match(flush, /FLUSHING\s*=\s*true;\s*await rjClean\(\)/);
+  assert.doesNotMatch(flush, /onServer\s*\(/);
+  assert.match(flush, /if\s*\(r\.error\)\s*\{/);
+});
+
+test('rejected items are not auto-cleared using sale-ID existence', () => {
+  const clean = section('async function rjClean()', 'async function saveSaleRemote');
+  assert.doesNotMatch(clean, /onServer|rjSet|localStorage/);
+  assert.match(clean, /return;/);
+});
+
+test('rejected-list wording does not assert every item failed to reach the server', () => {
+  assert.doesNotMatch(html, /این فروش‌ها به سرور نرسیدند/);
+  assert.match(html, /نتیجه درخواست‌های قدیمی ممکن است نامشخص باشد/);
+});
+
+test('inline JavaScript blocks parse without syntax errors', () => {
+  const re = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+  let match, checked = 0;
+  while ((match = re.exec(html))) {
+    const attrs = match[1] || '';
+    if (/\bsrc\s*=/.test(attrs) || /\btype\s*=\s*["'](?:application\/(?:json|ld\+json)|importmap)["']/i.test(attrs)) continue;
+    const source = match[2].trim();
+    if (!source) continue;
+    new vm.Script(source, { filename: `inline-script-${checked + 1}.js` });
+    checked++;
+  }
+  assert.ok(checked > 0, 'expected at least one inline JavaScript block');
+});

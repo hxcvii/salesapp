@@ -63,3 +63,19 @@ test('only explicit SQLSTATE classes are classified as permanent', () => {
   assert.match(fn, /P0001/);
   assert.doesNotMatch(fn, /attempt|TRY59|id/);
 });
+
+
+test('permanent-error classification behaves correctly at runtime', () => {
+  const fn = section('function isPermanent(', 'function rjPill()');
+  const isPermanent = vm.runInNewContext(\`\${fn}; isPermanent\`, {
+    isNet: () => false,
+    isAuthErr: () => false,
+  });
+  for (let attempt = 0; attempt < 20; attempt++) {
+    assert.equal(isPermanent({ code: 'XX999', message: 'unknown server outcome' }), false);
+  }
+  assert.equal(isPermanent({ code: '23505', message: 'unique violation' }), true);
+  assert.equal(isPermanent({ code: 'P0001', message: 'business rule rejection' }), true);
+  assert.equal(isPermanent({ code: '57014', message: 'query cancelled' }), false);
+  assert.equal(isPermanent({ code: '401', message: 'unauthorized' }), false);
+});

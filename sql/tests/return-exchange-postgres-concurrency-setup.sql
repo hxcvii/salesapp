@@ -62,7 +62,7 @@ CREATE OR REPLACE FUNCTION public.test_pause_first_return()
 RETURNS trigger LANGUAGE plpgsql
 AS $$
 BEGIN
-  IF NEW.reason = 'race-first' OR NEW.reason = 'race-request-review' THEN
+  IF NEW.reason IN ('race-first', 'race-request-review', 'race-request-first-edit') THEN
     PERFORM pg_sleep(4);
   END IF;
   RETURN NEW;

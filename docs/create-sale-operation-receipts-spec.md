@@ -978,3 +978,45 @@ Before a disposable restore can be considered reproducible, obtain the exact sou
 ### Status
 
 Repository tree, nine SQL file contents, migration ledger, and previously inspected live catalog definitions were compared read-only. No SQL file was executed, no migration was applied, and no database or repository application code was changed.
+
+## 34. Complete ledger coverage, safe schema-export method, and restore gate (read-only research, 2026-12-13)
+
+### Ledger coverage status
+
+The live ledger has 69 versions. The default-branch Git tree contains only nine SQL files and no `supabase/migrations/` directory. Of those nine:
+- Five are plausible source matches by version/name (v57, v63, v65, v66, v67).
+- One is an unresolved v59 hardening mismatch.
+- Two are explicitly reference-only (v68 and v69 exchange reference).
+- One is an explicitly deferred post-deploy action (v69 old-edit-function revokes).
+
+The other 60 ledger entries have no matching migration source file in the default-branch tree. A targeted GitHub code search for two early ledger identifiers/names and one later v50 feature label returned no indexed matches. This is not exhaustive proof that the files never existed on any historical branch or in an external archive; historical branch/source recovery remains open. Do not generate fake migrations from ledger names.
+
+### Supported export route
+
+Current Supabase CLI documentation confirms:
+- `supabase db dump --remote` runs `pg_dump` against the explicitly selected remote target.
+- The default dump is schema-only: it does not include table data or custom roles unless `--data-only` or `--role-only` is explicitly requested.
+- The dump excludes Supabase-managed schemas (including `auth`, `storage`, and extension-created schemas) by default.
+- `--schema` can narrow the schemas included; it does not automatically add excluded managed schemas back.
+- `db pull` is a different workflow: it creates a migration and may add a migration-history row to record the remote baseline. Avoid using it as a casual export step against production because it changes local files and may update remote migration history.
+- The documented existing-project workflow requires Supabase CLI, a Docker-compatible runtime for local diff/restore workflows, remote project linking, and the database password.
+
+For this project, the safe first export should be a reviewed schema-only dump of application-owned schemas such as `public`, `app_private`, and (if needed for archival documentation) `bak_20261120`. Managed-schema customizations and extension-owned objects need a separate explicit inventory; do not assume the default dump includes them. Do not request data-only or role-only output. Do not commit credentials, connection strings, `.env`, JWT secrets, Auth users, Storage objects, or business rows.
+
+A future local restore must also account for target default privileges: Supabase documents that restored objects inherit the target project's default grants. A schema dump alone therefore does not guarantee ACL parity. Reconcile grants and default privileges before running any restore, and verify effective privileges after restore. Never paste the production database password into chat or a GitHub file.
+
+### Cost and device constraints
+
+A Supabase development branch can incur hourly compute charges; it is not the default path under the project's zero-budget constraint. The existing `us-app` Supabase project is inactive and is not an available staging target. A disposable local stack on the Windows laptop is the preferred zero-incremental-platform-cost option only if Docker-compatible runtime and sufficient disk/RAM are available. Android alone is not a suitable host for the full Supabase local stack. GitHub Actions can run automated tests, but it does not create a faithful Supabase restore unless a complete schema baseline and managed-service configuration are supplied.
+
+### Next gate and stop conditions
+
+1. Recover missing historical SQL from accessible Git branches/commit history or mark each unavailable; preserve the distinction between source, reference, and deferred scripts.
+2. Use the supported schema-only dump route only after the project owner performs the authenticated CLI step locally. Review the generated file before adding it to Git.
+3. Build a disposable local restore and compare the schema, constraints, indexes, policies, grants/default privileges, functions, triggers, extensions, and required managed-schema customizations against the live inventory.
+4. If local Docker is unavailable, stop before creating any paid Supabase branch; report the exact blocker rather than spending budget or changing production.
+5. Only after a clean restore and actor/scope tests should receipt RPC implementation begin.
+
+### Status
+
+This section is a research/runbook record based on the live 69-entry ledger, repository tree/code-search results, and current official Supabase CLI documentation. No CLI command was run against the user's project, no export file or credentials were obtained, no migration history was changed, and no database branch/project was created. No production SQL/DDL/DML, grant, policy, frontend, Edge Function, merge, or deployment was changed.

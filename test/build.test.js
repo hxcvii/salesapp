@@ -72,4 +72,32 @@ test('duplicate manifest entries are rejected', () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /تکراری/);
 });
-console.log(`\\n${passed}/6 tests passed`);
+
+test('--out refuses a symlink to the active file', () => {
+  const dir = fixture([{ file: 'a.js' }], { 'a.js': 'new' }, 'active');
+  const alias = path.join(dir, 'dist', 'alias.html');
+  fs.mkdirSync(path.dirname(alias), { recursive: true });
+  fs.symlinkSync(path.join(dir, 'public/index.html'), alias);
+  const result = run(dir, ['--out', 'dist/alias.html']);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /پیوند نمادین/);
+  assert.equal(fs.readFileSync(path.join(dir, 'public/index.html'), 'utf8'), 'active');
+});
+test('--out refuses a symlinked parent directory', () => {
+  const dir = fixture([{ file: 'a.js' }], { 'a.js': 'new' }, 'active');
+  fs.symlinkSync(path.join(dir, 'public'), path.join(dir, 'dist-link'));
+  const result = run(dir, ['--out', 'dist-link/index.html']);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /پیوند نمادین/);
+  assert.equal(fs.readFileSync(path.join(dir, 'public/index.html'), 'utf8'), 'active');
+});
+test('--out refuses a hard link to the active file', () => {
+  const dir = fixture([{ file: 'a.js' }], { 'a.js': 'new' }, 'active');
+  fs.linkSync(path.join(dir, 'public/index.html'), path.join(dir, 'hardlink.html'));
+  const result = run(dir, ['--out', 'hardlink.html']);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /همان فایل فعال/);
+  assert.equal(fs.readFileSync(path.join(dir, 'public/index.html'), 'utf8'), 'active');
+});
+
+console.log(`\n${passed}/9 tests passed`);

@@ -86,6 +86,41 @@ function buildOutput() {
   return Buffer.concat(chunks);
 }
 
+function assertSafeOutput(target) {
+  if (target === activeFile) fail('بازنویسی فایل فعال public/index.html ممنوع است.');
+  if (target === srcRoot || target.startsWith(srcRoot + path.sep)) {
+    fail('مسیر خروجی نباید داخل src باشد.');
+  }
+
+  // Reject symlinked path components so an apparently safe output path cannot
+  // resolve back to the active app or into the source tree.
+  const parsed = path.parse(target);
+  let current = parsed.root;
+  for (const part of target.slice(parsed.root.length).split(path.sep).filter(Boolean)) {
+    current = path.join(current, part);
+    try {
+      if (fs.lstatSync(current).isSymbolicLink()) {
+        fail('مسیر خروجی شامل پیوند نمادین است و برای ایمنی پذیرفته نمی‌شود.');
+      }
+    } catch (error) {
+      if (error && error.code === 'ENOENT') break;
+      throw error;
+    }
+  }
+
+  // Also reject hard links: their path differs but their inode is the active file.
+  try {
+    const targetStat = fs.statSync(target);
+    const activeStat = fs.statSync(activeFile);
+    if (targetStat.dev === activeStat.dev && targetStat.ino === activeStat.ino) {
+      fail('مسیر خروجی به همان فایل فعال اشاره می‌کند و پذیرفته نمی‌شود.');
+    }
+  } catch (error) {
+    if (error && error.code === 'ENOENT') return;
+    throw error;
+  }
+}
+
 function compare(actual, reference, label) {
   if (actual.equals(reference)) {
     console.log(`OK: خروجی با ${label} یکسان است (${actual.length} بایت).`);
@@ -110,11 +145,9 @@ function main() {
 
   const output = buildOutput();
   if (options.mode === 'out') {
-    if (options.target === activeFile) fail('بازنویسی فایل فعال public/index.html ممنوع است.');
-    if (options.target === srcRoot || options.target.startsWith(srcRoot + path.sep)) {
-      fail('مسیر خروجی نباید داخل src باشد.');
-    }
+    assertSafeOutput(options.target);
     fs.mkdirSync(path.dirname(options.target), { recursive: true });
+    assertSafeOutput(options.target);
     fs.writeFileSync(options.target, output, { flag: 'w' });
     console.log(`PREVIEW WRITTEN: ${path.relative(root, options.target)} (${output.length} بایت)`);
     return;

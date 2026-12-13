@@ -216,3 +216,32 @@ A further read-only inspection of the live Production catalog found two addition
 ## Pure arithmetic test artifact
 
 Added `sql/tests/return-allocation-math.test.js` as a dependency-free Node test for cumulative allocation. It covers the 100/3 split in both orders, scale-3 fractional quantities, duplicate aggregation, invalid over-return, and deterministic partition conservation. The core arithmetic was independently exercised with 5,000 deterministic partition cases and passed. This does not replace PostgreSQL, trigger, concurrency, RLS/ACL, or PostgREST staging tests.
+
+
+## v2 candidate implementation map — 2026-12-13
+
+The following mapping records where the current review-draft attempts to address the P01–P13 findings. **Draft coverage is not resolution**: every item remains a release blocker until PostgreSQL compilation, staging integration, v103 browser checks, and concurrency evidence pass.
+
+| Finding | Candidate location / intended change | Current state |
+|---|---|---|
+| P01 — per-unit rounding defect | `app_private._allocate_sale_return_items`: cumulative target from original line total and cumulative quantity | Drafted; uncompiled |
+| P02 — request path recalculates client values | `public.request_return`: inserts normalized allocator output only | Drafted; uncompiled |
+| P03 — exchange path recalculates client values | `public.exchange_sale`: same normalized output drives persisted refund and difference | Drafted; uncompiled |
+| P04 — seller quick-sale empty array rejected | Prepared edit patch allows empty array only when original sale has no item rows | Drafted; uncompiled |
+| P05 — manager quick-sale amount change rejected | Prepared edit patch allows amount change for a sale with no item rows; itemized empty-array replacement remains rejected | Drafted; uncompiled |
+| P06 — authenticated direct INSERT bypass | Candidate drops insert policies and revokes client INSERT on both return tables; v103 audit found RPC writes only | Drafted; compatibility audit read-only |
+| P07 — review transition not serialized | `public.review_return`: parent sale lock, then return lock, revalidation before approval | Drafted; uncompiled |
+| P08 — callers normalize independently | One JSON allocation record is consumed by request and exchange RPCs | Drafted; uncompiled |
+| P09 — amount-only legacy route | One synthetic line, quantity 1, sale-level cap retained | Drafted; uncompiled |
+| P10 — multiplication trigger enforces wrong model | Existing amount trigger body replaced with cumulative allocator verification | Drafted; uncompiled |
+| P11 — review lock order reversed | Review uses parent-sale-first order; exchange apply follows same order | Drafted; uncompiled |
+| P12 — grants/policies permit direct writes | Exact observed insert policies dropped; authenticated INSERT revoked; SELECT policies preserved | Drafted; ACL recheck required |
+| P13 — quantity trigger locks item row separately | Legacy quantity trigger removed; unified validator relies on parent-sale serialization | Drafted; lock tests required |
+
+### Evidence recorded
+
+- Active v103 source inspected at `public/index.html` on `main`; it calls `request_return`, `exchange_sale`, and `review_return` RPCs. The only `sale_returns` table access found in the return-submit flow is a SELECT of the new status after `request_return`; no direct INSERT calls for either return table were found.
+- Read-only live catalog query confirmed current authenticated INSERT grants and INSERT policies on both return tables, plus `postgres` ownership of the affected public RPCs and private helpers.
+- Read-only PostgreSQL expression test produced 33 + 67 and 67 + 33 for the two 100-minor / quantity-3 return orders; fractional quantity 10.500 / line total 101 returned cumulative target 51 for quantity 5.250.
+- No DDL/DML, RPC write, migration, or deployment was performed against Production.
+- No CI check-run or PostgreSQL compile result exists for the candidate commit. The candidate must remain HOLD.

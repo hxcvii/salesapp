@@ -210,3 +210,16 @@ The first integration must classify operations before they enter the queue:
 - A same-sale create and edit cannot overtake or be merged into one operation.
 
 This correction supersedes any implication in sections 1 and 8 that the existing queue contains only create operations. The active v103 code and live database remain unchanged.
+## 14. Live migration ledger and zero-budget staging constraint
+
+A read-only Supabase inspection on 2026-12-13 confirms:
+
+- The live project hdblioqfcudgkgdfwnlh is ACTIVE_HEALTHY.
+- Its Supabase migration ledger contains 69 applied migrations; the latest two are 20261207180835 secure_nh_push_api_v2_ownership_rate_limit and 20261207180840 secure_nh_push_api_v2_atomic_subscription_owner.
+- The GitHub main tree has historical SQL files under sql/ but no supabase/migrations directory. Some SQL files explicitly describe themselves as reference-only/already deployed.
+- The existing project us-app (norlyretcxrpygjixzsn) is INACTIVE. It is not a ready staging database.
+- Supabase development branch creation can incur hourly compute and other usage charges and requires cost confirmation. Because the project constraint is zero additional budget, no branch was created and no paused project was restored.
+
+Implication: the live Supabase migration ledger is real and must be respected; however, repository migration source-of-truth is currently fragmented. Before authoring an executable migration, reconcile the 69 applied versions with the checked-in source files and define a canonical, ordered migration workflow. Do not replay historical SQL files or infer that their current GitHub presence means they are unapplied.
+
+No SQL was executed in this inspection. No migration, DDL, DML, RPC, RLS change, branch creation, project restore, merge, or deployment was performed.

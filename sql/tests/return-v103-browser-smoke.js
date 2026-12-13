@@ -18,10 +18,13 @@ const { chromium } = require('playwright');
     await page.route(productionApi + '/**', async route => {
       const request = route.request();
       const headers = { ...request.headers(), apikey: process.env.ANON_KEY };
-      await route.continue({
+      // route.continue cannot change an HTTPS request to an HTTP URL.
+      // Fetch the rewritten local request, then fulfill the original route.
+      const response = await route.fetch({
         url: request.url().replace(productionApi, process.env.API_URL),
         headers,
       });
+      await route.fulfill({ response });
     });
 
     const response = await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });

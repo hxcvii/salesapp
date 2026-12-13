@@ -8,6 +8,8 @@ on:
       - "sql/candidates/return-exchange-integrity-v2.sql"
       - "sql/tests/return-exchange-postgres-fixture.sql"
       - "sql/tests/return-exchange-postgres-assertions.sql"
+      - "sql/tests/return-exchange-postgres-concurrency-setup.sql"
+      - "sql/tests/run-return-exchange-concurrency.sh"
       - ".github/workflows/return-exchange-postgres.yml"
   workflow_dispatch:
 
@@ -46,3 +48,5 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f sql/candidates/return-exchange-integrity-v2.sql
       - name: Run PostgreSQL assertions
         run: psql -v ON_ERROR_STOP=1 -f sql/tests/return-exchange-postgres-assertions.sql
+      - name: Run two-session reservation race
+        run: bash sql/tests/run-return-exchange-concurrency.sh

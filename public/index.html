@@ -2198,7 +2198,8 @@ function isAuthErr(e){ const m = (e && (e.message || "")) + " " + ((e && e.code)
 function isPermanent(e){
   if (!e || isNet(e) || isAuthErr(e)) return false;
   /* فقط SQLSTATEهای قطعی؛ خطای ناشناخته هرگز به رد قطعی تبدیل نمی‌شود. */
-  return /^(22|23|42|P0)/.test(String(e.code || ""));
+  const code = String(e.code || "");
+  return /^(22|23|42)/.test(code) || code === "P0001";
 }
 function rjPill(){
   const n = rjGet().filter(x => !USER || x.u === USER.id).length; let e = $("rj-pill");

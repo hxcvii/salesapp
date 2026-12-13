@@ -190,3 +190,32 @@ VALUES(
  '75000000-0000-0000-0000-000000000002',
  '75000000-0000-0000-0000-000000000001','exchange race item',3,34,'IRT',100
 );
+
+
+-- Pending exchange approval-vs-return race.
+INSERT INTO public.sales(id,workspace_type,seller_user_id,organization_id,membership_id,branch_id,description,amount_minor,currency_code)
+VALUES('76000000-0000-0000-0000-000000000001','organization',
+ 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','71000000-0000-0000-0000-000000000004',
+ '71000000-0000-0000-0000-000000000003','71000000-0000-0000-0000-000000000005',
+ 'exchange-approval-return race',100,'IRT');
+INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,currency_code,line_total_minor)
+VALUES('76000000-0000-0000-0000-000000000002','76000000-0000-0000-0000-000000000001','exchange approval item',3,34,'IRT',100);
+INSERT INTO public.sale_returns(id,sale_id,created_by,reason,status,exchange_items)
+VALUES('76000000-0000-0000-0000-000000000003','76000000-0000-0000-0000-000000000001',
+ 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','pending-exchange-approval','requested',
+ '[{"item_name":"replacement approval item","item_type":"product","quantity":1,"unit_price_minor":100,"line_total_minor":100}]'::jsonb);
+INSERT INTO public.sale_return_items(return_id,sale_id,sale_item_id,item_name,quantity,unit_refund_minor,refund_total_minor,currency_code)
+VALUES('76000000-0000-0000-0000-000000000003','76000000-0000-0000-0000-000000000001',
+ '76000000-0000-0000-0000-000000000002','exchange approval item',2,34,67,'IRT');
+CREATE OR REPLACE FUNCTION public.test_pause_exchange_approval()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF OLD.status='requested' AND NEW.status='approved' AND OLD.exchange_items IS NOT NULL THEN
+    PERFORM pg_sleep(4);
+  END IF;
+  RETURN NEW;
+END
+$$;
+CREATE TRIGGER test_pause_exchange_approval
+BEFORE UPDATE ON public.sale_returns
+FOR EACH ROW EXECUTE FUNCTION public.test_pause_exchange_approval();

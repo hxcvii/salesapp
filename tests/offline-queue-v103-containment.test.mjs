@@ -67,7 +67,7 @@ test('only explicit SQLSTATE classes are classified as permanent', () => {
 
 test('permanent-error classification behaves correctly at runtime', () => {
   const fn = section('function isPermanent(', 'function rjPill()');
-  const isPermanent = vm.runInNewContext(\`\${fn}; isPermanent\`, {
+  const isPermanent = vm.runInNewContext(fn + '; isPermanent', {
     isNet: () => false,
     isAuthErr: () => false,
   });

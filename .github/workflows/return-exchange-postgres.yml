@@ -56,6 +56,13 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f sql/tests/return-exchange-postgres-assertions.sql
       - name: Extend disposable schema for seller/manager edit RPCs
         run: psql -v ON_ERROR_STOP=1 -f sql/tests/return-edit-schema-extension.sql
+      - name: Guard edit patch against return/exchange RPC regression
+        run: |
+          if grep -Eq 'CREATE OR REPLACE FUNCTION (public\\.(request_return|exchange_sale|review_return)|app_private\\._allocate_sale_return_items)' sql/patch-manager-edit-return-integrity.sql; then
+            echo "FAIL: edit patch must not redefine return/exchange RPCs or allocator"
+            exit 1
+          fi
+          echo "PASS: edit patch is isolated from return/exchange RPCs"
       - name: Apply prepared seller/manager edit patch to disposable PostgreSQL only
         run: psql -v ON_ERROR_STOP=1 -f sql/patch-manager-edit-return-integrity.sql
       - name: Run seller/manager edit compatibility assertions

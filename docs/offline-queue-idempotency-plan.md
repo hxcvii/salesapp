@@ -284,3 +284,35 @@ The current queue uses synchronous localStorage read/modify/write (qGet/qSet) wi
 6. Run the full staging matrix before any production migration request.
 
 No production SQL, RLS policy, RPC, live data, merge, or deployment was changed as part of this follow-up.
+
+## 12. Active v103 save-path clarification (direct source trace)
+
+A full trace of the active save-form handler confirms the primary path:
+
+1. The form builds a sale row and item snapshot.
+2. It calls qAdd(row, items, cust) directly, even while online.
+3. It updates the local in-memory list and reports a local success message.
+4. It calls flushQueue() after the local save.
+5. For a new sale only, HOLD[id] delays queue delivery for approximately 10.5 seconds to support the undo action; edits do not receive that hold and can flush immediately.
+6. flushQueue() sends the queued snapshot through save_sale.
+
+The helper saveSaleRemote() is present but the inspected main save-form path does not call it. The queue is therefore not merely an offline fallback: it is the write-ahead local path for normal online saves too.
+
+This has two important implications:
+
+- A successful UI message immediately after qAdd means locally queued, not yet durably confirmed by the server. UI wording and delivery status should distinguish local acceptance from server confirmation.
+- The same-owner coalescing issue is relevant to ordinary online edits as well as offline retries. Because the form enqueues first and then triggers flush, a later edit can merge into the same sale-ID row while a prior request is being delivered or waiting behind HOLD.
+
+Undo interaction also needs explicit operation semantics. If the create has already been dispatched, removing the local queue row is not equivalent to cancelling the server request; undo must become a separately authorized compensating action with its own operation ID and receipt. The current time-based HOLD reduces the chance of dispatch during the undo window but cannot provide a transactional cancellation guarantee across tabs or delayed scheduling.
+
+### Required client contract update
+
+The future operation store must distinguish at least:
+- local draft accepted but never dispatched;
+- immutable create operation dispatched / delivery unknown;
+- create confirmed by exact receipt;
+- dependent edit operation waiting on create;
+- undo requested before dispatch (safe local cancellation);
+- undo requested after dispatch (compensating server operation, not local queue deletion).
+
+The UI must not display an unconditional server-success message merely because qAdd succeeded. No code or production behavior was changed by this source trace.

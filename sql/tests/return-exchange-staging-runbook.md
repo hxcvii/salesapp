@@ -1,0 +1,166 @@
+# Return / exchange integrity — staging validation runbook
+
+> **HARD STOP — STAGING ONLY.** This runbook is a test plan, not an instruction to run against Production.
+> Do not execute the candidate migration, test fixtures, cleanup SQL, or any write query against the live project.
+> The current Production database has not been changed by this work.
+
+## Purpose
+
+Prove that the replacement return allocator and its transaction protocol preserve money, quantity, authorization, history, and v103 client compatibility before any rollout.
+
+Related design: [return-exchange-replacement-architecture.md](../design/return-exchange-replacement-architecture.md)  
+Pure arithmetic tests: [return-allocation-math.test.js](./return-allocation-math.test.js)  
+Current known blockers: [return-exchange-integrity-test-plan.md](./return-exchange-integrity-test-plan.md)
+
+## Preconditions — all required
+
+1. Provision an isolated Supabase staging project or a disposable local Supabase stack from a verified schema snapshot. It must not share the Production database, credentials, Auth users, Storage, Edge Functions, or notification endpoints.
+2. Record the staging project ref, Postgres version, migration ledger head, schema dump checksum, and timestamp in the test report.
+3. Restore only synthetic fixtures. Use synthetic users, organization, branches, memberships, sales, sale items, and returns. Never copy real customer or employee data.
+4. Disable or redirect external side effects in staging. In particular, prove that return triggers cannot send real push notifications, emails, webhooks, or HTTP requests.
+5. Apply the complete candidate migration to staging in one reviewed transaction. The current prepared SQL patch is known to be incomplete and must not be used as the candidate migration.
+6. Verify function definitions, trigger definitions, RLS policies, table grants, function EXECUTE grants, and constraints after migration. Capture before/after catalog snapshots.
+7. Run all tests using separate database sessions where concurrency is specified. A single session cannot prove lock ordering or race safety.
+
+If any precondition is missing, mark the run **BLOCKED**, not passed.
+
+## Required synthetic fixtures
+
+Create the following isolated fixtures:
+
+- One organization with one manager and two approved sellers.
+- One completed organization sale with a single item: quantity 3, line total 100 minor units, sale amount 100.
+- One completed sale with two items and distinct currencies only if the schema permits currency per sale item; otherwise use two same-currency lines and test foreign-currency rejection.
+- One amount-only legacy sale with no sale_items.
+- One sale with fractional quantity 10.500 and a line total chosen to exercise half-up rounding.
+- One sale with historical return rows representing the legacy per-unit rounding model.
+- One sale with an approved exchange and its replacement sale.
+- One void sale, one invoiced sale, and one period-locked sale for edit guard tests.
+
+All fixture identifiers and monetary amounts must be recorded in the test output.
+
+## Functional and accounting tests
+
+| ID | Scenario | Required result |
+|---|---|---|
+| A01 | Return quantity 1 of 3, then remaining 2 | Persisted refunds sum exactly to 100 |
+| A02 | Return quantity 2 of 3, then remaining 1 | Persisted refunds sum exactly to 100 |
+| A03 | Full return in one request | Persisted refund equals original line total exactly |
+| A04 | Duplicate item IDs in one payload | Aggregate before allocation; one normalized allocation per item |
+| A05 | Fractional quantity at scale 3 | Quantity and refund conserve exactly under cumulative allocation |
+| A06 | Quantity above remaining | Entire transaction fails; no return header or item rows remain |
+| A07 | Zero, negative, null, malformed, or foreign item | Entire transaction fails; no silently skipped rows |
+| A08 | Amount-only legacy return | Existing v103 synthetic-line contract remains supported and capped |
+| A09 | Legacy history with old rounding discrepancy | No negative allocation, silent rewrite, or over-refund; explicit compatibility/reconciliation behavior |
+| A10 | Exchange | Refund and difference use the same normalized persisted allocation |
+| A11 | Rejected return | Reservation is released according to the agreed status rules |
+| A12 | Requested / approved / completed return | Quantity and amount reservation remains active |
+| A13 | Returned item name and sale-item association | Persisted history remains linked to the original sale item |
+| A14 | Multi-line partial returns | Per-line and sale-level totals both remain within original quantity and amount |
+
+For A01/A02, inspect both the return header and every sale_return_items.refund_total_minor row. Do not infer correctness from the RPC response alone.
+
+## Concurrency tests — separate sessions required
+
+Use two independent authenticated database sessions (A and B), with explicit barriers so the second operation begins while the first holds its lock. Record each statement's start/end time and transaction outcome.
+
+### C01 — competing returns for the same remaining quantity
+
+1. Session A begins a return transaction and acquires the parent sales row lock.
+2. Pause A before inserting the normalized return allocation.
+3. Session B submits a return for the same remaining quantity and must wait on the parent sale lock.
+4. Commit A.
+5. B resumes, re-reads current reservations after the lock, and must reject the now-excess request.
+6. Assert exactly one valid return exists and aggregate reserved quantity/refund never exceeds the original.
+
+Repeat with A rolled back. In that case B must proceed and succeed if the quantity remains available.
+
+### C02 — return versus seller edit
+
+1. A begins return creation and locks the parent sale.
+2. B invokes seller edit for the same sale.
+3. Commit A.
+4. B must re-evaluate after waiting and reject because return history now exists.
+5. Assert original sale items and return references remain intact.
+
+Repeat with edit acquiring the parent lock first. Return creation must then re-read the sale after waiting and follow the final sale state.
+
+### C03 — return versus manager edit
+
+Repeat C02 with the manager RPC. Confirm that manager edits cannot delete or replace sale items referenced by any return history.
+
+### C04 — approval/rejection versus new return
+
+1. A begins review of a requested return.
+2. B begins a second return against the same sale.
+3. Verify both operations serialize on the parent sale first, then lock the return row.
+4. Approval keeps the reservation; rejection releases it.
+5. Assert there is no interval in which the same quantity is accepted twice.
+
+### C05 — exchange versus return/edit
+
+Race exchange creation against another return and against both edit RPCs. Assert one canonical parent-sale lock order, no deadlock, no duplicate replacement sale, and no inconsistent exchange difference.
+
+### C06 — lock-order/deadlock regression
+
+Run repeated mixed operations (return, exchange, review, seller edit, manager edit) with randomized start order. Capture pg_locks / deadlock errors. The test passes only if all operations terminate within the timeout and no code path locks a return row before the parent sale row.
+
+## Authorization and direct-write tests
+
+Run as anon, authenticated seller A, seller B, manager, and a non-member.
+
+- Unauthenticated callers cannot invoke protected return/review/edit operations.
+- Seller A cannot read, create, review, or edit another seller's sale unless the existing business rules explicitly permit that operation.
+- Seller B cannot act on Seller A's personal or organization sale without membership/role authorization.
+- Manager access is limited to the manager's organization and the exact permitted operations.
+- Direct INSERT into sale_returns and sale_return_items is denied to client roles if the final design is RPC-only.
+- No permissive policy or inherited table/function grant restores a denied path.
+- Internal helper functions are not callable by anon or authenticated unless explicitly required.
+- SECURITY DEFINER functions have a pinned safe search_path, fully qualified object references, explicit authorization checks, and narrow EXECUTE grants.
+- Recheck function owners and ACLs after migration; do not assume revoking one role removes inherited PUBLIC privileges.
+
+Record the effective privileges, not only the SQL statements used to configure them.
+
+## v103 client compatibility tests
+
+Run the exact active frontend build/version 103 against staging. Do not substitute stale src/ assets.
+
+- Seller quick-sale edit sends p_items = [] and can update amount/description when no item rows exist.
+- Manager quick-sale edit sends p_items = [] and can update amount/description when no item rows exist, subject to all existing edit restrictions.
+- Itemized seller and manager edits continue to validate every item, currency, and total.
+- Existing return-context response keys and types remain compatible: sale_id, description, amount_minor, currency, items[], and remaining_amount.
+- unit_refund may remain as a display-compatibility field, but no server-side refund calculation may trust it as the source of truth.
+- Legacy amount-only sales continue to use the documented synthetic item path.
+- Rejected/approved/completed status labels and UI actions match the server's actual state machine.
+- Reload and inspect persisted rows after each operation; do not treat optimistic UI state as evidence.
+
+## Trigger and side-effect tests
+
+- Confirm the return validation triggers do not reintroduce round(quantity * unit_refund_minor) as the authoritative amount rule.
+- Confirm quantity and amount reservations use the same status set.
+- Confirm the trigger lock order cannot invert the parent-sale-first RPC lock order.
+- Force an exception after return insert but before transaction completion. Verify no partial return rows remain.
+- Verify notification delivery is transactional or safely deferred. A rolled-back transaction must not produce a user-visible notification for a return that does not exist.
+- If an outbox is introduced, place it in a non-exposed schema where appropriate, define RLS/privileges explicitly, and test worker-only access. Do not assume a new public table is automatically exposed or automatically protected.
+
+## Pass / fail evidence
+
+A release candidate is PASS only when all of the following are attached to the run:
+
+1. Candidate migration checksum and exact commit SHA.
+2. Staging project/version/schema baseline.
+3. Test output for arithmetic, functional, authorization, v103 compatibility, and concurrency suites.
+4. Before/after snapshots of function signatures/definitions, triggers, constraints, RLS policies, table grants, and function ACLs.
+5. Evidence that no external notification escaped a rolled-back transaction.
+6. Zero unexplained data discrepancies and zero deadlocks in the repeated concurrency suite.
+7. Independent review of the final migration and rollback/recovery procedure.
+
+Any skipped test, missing concurrency session, unresolved historical discrepancy, or unverified side effect is BLOCKED, not PASS.
+
+## Current status
+
+- Pure arithmetic Node suite: 8/8 passed locally; this does not validate PostgreSQL functions, triggers, locks, RLS, ACLs, or v103 integration.
+- Prepared SQL patch: incomplete; known blockers remain.
+- Isolated staging environment: not yet verified.
+- Candidate migration: not yet produced or applied.
+- Production: unchanged by this work.

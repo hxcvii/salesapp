@@ -1,0 +1,158 @@
+-- Assertions for the ephemeral PostgreSQL candidate workflow.
+-- Run after fixture and return-exchange-integrity-v2.sql. Never Production.
+
+DO $$
+DECLARE
+  v_uid uuid := 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+  v_sale uuid;
+  v_item uuid;
+  v_return uuid;
+  v_return2 uuid;
+  v_exchange jsonb;
+  v_new_sale uuid;
+  v_total bigint;
+  v_status text;
+  v_caught boolean;
+  v_message text;
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub', v_uid::text, false);
+
+  -- 1) 100 / 3: return 1 then 2 => 33 + 67 = 100.
+  v_sale := '10000000-0000-0000-0000-000000000001';
+  v_item := '10000000-0000-0000-0000-000000000002';
+  INSERT INTO public.sales(id,workspace_type,seller_user_id,description,amount_minor,currency_code)
+  VALUES(v_sale,'personal',v_uid,'split 1 then 2',100,'IRT');
+  INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code)
+  VALUES(v_item,v_sale,'shirt',3,34,100,'IRT');
+
+  v_return := public.request_return(v_sale,'first split',
+    jsonb_build_array(jsonb_build_object('sale_item_id',v_item,'quantity',1,'unit_refund_minor',33)));
+  SELECT refund_total_minor INTO v_total FROM public.sale_return_items WHERE return_id=v_return;
+  IF v_total <> 33 THEN RAISE EXCEPTION 'P01 first split expected 33, got %',v_total; END IF;
+
+  v_return2 := public.request_return(v_sale,'second split',
+    jsonb_build_array(jsonb_build_object('sale_item_id',v_item,'quantity',2,'unit_refund_minor',33)));
+  SELECT sum(refund_total_minor) INTO v_total FROM public.sale_return_items WHERE sale_id=v_sale;
+  IF v_total <> 100 THEN RAISE EXCEPTION 'P01 split total expected 100, got %',v_total; END IF;
+
+  -- 2) Reverse order: return 2 then 1 => 67 + 33 = 100.
+  v_sale := '20000000-0000-0000-0000-000000000001';
+  v_item := '20000000-0000-0000-0000-000000000002';
+  INSERT INTO public.sales(id,workspace_type,seller_user_id,description,amount_minor,currency_code)
+  VALUES(v_sale,'personal',v_uid,'split 2 then 1',100,'IRT');
+  INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code)
+  VALUES(v_item,v_sale,'shirt',3,34,100,'IRT');
+  v_return := public.request_return(v_sale,'first two',
+    jsonb_build_array(jsonb_build_object('sale_item_id',v_item,'quantity',2,'unit_refund_minor',33)));
+  SELECT refund_total_minor INTO v_total FROM public.sale_return_items WHERE return_id=v_return;
+  IF v_total <> 67 THEN RAISE EXCEPTION 'reverse split first expected 67, got %',v_total; END IF;
+  v_return2 := public.request_return(v_sale,'last one',
+    jsonb_build_array(jsonb_build_object('sale_item_id',v_item,'quantity',1,'unit_refund_minor',33)));
+  SELECT sum(refund_total_minor) INTO v_total FROM public.sale_return_items WHERE sale_id=v_sale;
+  IF v_total <> 100 THEN RAISE EXCEPTION 'reverse split total expected 100, got %',v_total; END IF;
+
+  -- 3) Over-return and malformed input must fail atomically, not be skipped.
+  v_caught := false;
+  BEGIN
+    PERFORM public.request_return(v_sale,'over return',
+      jsonb_build_array(jsonb_build_object('sale_item_id',v_item,'quantity',1,'unit_refund_minor',33)));
+  EXCEPTION WHEN OTHERS THEN v_caught := true; END;
+  IF NOT v_caught THEN RAISE EXCEPTION 'Over-return was not rejected'; END IF;
+
+  v_sale := '30000000-0000-0000-0000-000000000001';
+  v_item := '30000000-0000-0000-0000-000000000002';
+  INSERT INTO public.sales(id,workspace_type,seller_user_id,description,amount_minor,currency_code)
+  VALUES(v_sale,'personal',v_uid,'invalid row',100,'IRT');
+  INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code)
+  VALUES(v_item,v_sale,'shirt',3,34,100,'IRT');
+  v_caught := false;
+  BEGIN
+    PERFORM public.request_return(v_sale,'negative quantity',
+      jsonb_build_array(jsonb_build_object('sale_item_id',v_item,'quantity',-1,'unit_refund_minor',33)));
+  EXCEPTION WHEN OTHERS THEN v_caught := true; END;
+  IF NOT v_caught THEN RAISE EXCEPTION 'Negative quantity was not rejected'; END IF;
+
+  -- 4) Legacy amount-only sale remains supported.
+  v_sale := '40000000-0000-0000-0000-000000000001';
+  INSERT INTO public.sales(id,workspace_type,seller_user_id,description,amount_minor,currency_code)
+  VALUES(v_sale,'personal',v_uid,'legacy amount-only',80,'IRT');
+  v_return := public.request_return(v_sale,'legacy amount',
+    jsonb_build_array(jsonb_build_object('sale_item_id',NULL,'quantity',1,'unit_refund_minor',80)));
+  SELECT refund_total_minor INTO v_total FROM public.sale_return_items WHERE return_id=v_return;
+  IF v_total <> 80 THEN RAISE EXCEPTION 'Legacy amount-only expected 80, got %',v_total; END IF;
+
+  -- 5) Organization seller request remains pending; manager review approves.
+  v_sale := '50000000-0000-0000-0000-000000000001';
+  v_item := '50000000-0000-0000-0000-000000000002';
+  INSERT INTO public.organization_memberships(id,user_id,status)
+  VALUES('50000000-0000-0000-0000-000000000003',v_uid,'approved');
+  INSERT INTO public.sales(id,workspace_type,seller_user_id,organization_id,membership_id,branch_id,description,amount_minor,currency_code)
+  VALUES(v_sale,'organization',v_uid,'50000000-0000-0000-0000-000000000004',
+         '50000000-0000-0000-0000-000000000003','50000000-0000-0000-0000-000000000005',
+         'org return',100,'IRT');
+  INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code)
+  VALUES(v_item,v_sale,'shirt',3,34,100,'IRT');
+  v_return := public.request_return(v_sale,'seller request',
+    jsonb_build_array(jsonb_build_object('sale_item_id',v_item,'quantity',1,'unit_refund_minor',33)));
+  SELECT status INTO v_status FROM public.sale_returns WHERE id=v_return;
+  IF v_status <> 'requested' THEN RAISE EXCEPTION 'Seller return expected requested, got %',v_status; END IF;
+  PERFORM public.review_return(v_return,'approve');
+  SELECT status INTO v_status FROM public.sale_returns WHERE id=v_return;
+  IF v_status <> 'approved' THEN RAISE EXCEPTION 'Review did not approve return'; END IF;
+
+  -- 6) Exchange path uses the same normalized refund and creates replacement sale.
+  v_sale := '60000000-0000-0000-0000-000000000001';
+  v_item := '60000000-0000-0000-0000-000000000002';
+  INSERT INTO public.sales(id,workspace_type,seller_user_id,organization_id,membership_id,branch_id,description,amount_minor,currency_code)
+  VALUES(v_sale,'organization',v_uid,'60000000-0000-0000-0000-000000000004',
+         '50000000-0000-0000-0000-000000000003','50000000-0000-0000-0000-000000000005',
+         'org exchange',100,'IRT');
+  INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code)
+  VALUES(v_item,v_sale,'shirt',3,34,100,'IRT');
+
+  v_exchange := public.exchange_sale(
+    v_sale,
+    jsonb_build_array(jsonb_build_object('sale_item_id',v_item,'quantity',1,'unit_refund_minor',33)),
+    jsonb_build_array(jsonb_build_object('item_name','new shirt','item_type','product','quantity',1,'unit_price_minor',120)),
+    'size exchange'
+  );
+  IF v_exchange->>'status' <> 'requested' THEN RAISE EXCEPTION 'Seller exchange expected requested'; END IF;
+  v_return := (v_exchange->>'return_id')::uuid;
+  PERFORM public.review_return(v_return,'approve');
+  SELECT exchange_sale_id INTO v_new_sale FROM public.sale_returns WHERE id=v_return;
+  IF v_new_sale IS NULL THEN RAISE EXCEPTION 'Approved exchange did not create replacement sale'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.sale_items WHERE sale_id=v_new_sale AND line_total_minor=120) THEN
+    RAISE EXCEPTION 'Replacement sale item missing';
+  END IF;
+
+  -- 7) Historical 100/3 per-unit drift is detected, never auto-repaired.
+  v_caught := false;
+  BEGIN
+    PERFORM app_private._assert_sale_return_integrity('90000000-0000-0000-0000-000000000001');
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+    IF v_message NOT LIKE 'Historical return allocation mismatch%' THEN RAISE; END IF;
+    v_caught := true;
+  END;
+  IF NOT v_caught THEN RAISE EXCEPTION 'Legacy 33+33 history was not flagged'; END IF;
+
+  -- 8) RPC-only insert ACL and trigger shape.
+  IF has_table_privilege('authenticated','public.sale_returns','INSERT') THEN
+    RAISE EXCEPTION 'authenticated still has direct INSERT on sale_returns';
+  END IF;
+  IF has_table_privilege('authenticated','public.sale_return_items','INSERT') THEN
+    RAISE EXCEPTION 'authenticated still has direct INSERT on sale_return_items';
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public'
+             AND tablename IN ('sale_returns','sale_return_items') AND cmd='INSERT') THEN
+    RAISE EXCEPTION 'INSERT policy remains on return tables';
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
+             WHERE c.oid='public.sale_return_items'::regclass
+               AND t.tgname='trg_check_return_quantity' AND NOT t.tgisinternal) THEN
+    RAISE EXCEPTION 'legacy quantity trigger remains';
+  END IF;
+END
+$$;
+
+SELECT 'PASS: PostgreSQL candidate smoke assertions completed' AS result;

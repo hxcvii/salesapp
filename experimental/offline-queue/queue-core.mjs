@@ -34,6 +34,8 @@ export function isExactReceipt(envelope, receipt) {
   return Boolean(envelope && receipt &&
     receipt.operationId === envelope.operationId &&
     receipt.ownerUserId === envelope.ownerUserId &&
+    receipt.saleId === envelope.saleId &&
+    receipt.operation === envelope.operation &&
     receipt.payloadHash === envelope.payloadHash &&
     receipt.status === 'committed');
 }
@@ -41,7 +43,7 @@ export function mayRemoveFromQueue(envelope, receipt) { return isExactReceipt(en
 export function classifyDeliveryOutcome(error) {
   if (!error) return 'needs_review';
   const status = Number(error.status ?? error.statusCode), code = String(error.code ?? '');
-  if (status === 401 || status === 403 || code === 'AUTH_REQUIRED') return 'needs_auth';
+  if (status === 401 || code === 'AUTH_REQUIRED') return 'needs_auth';
   if (status >= 500 || status === 408 || status === 429 || ['AbortError','TimeoutError'].includes(error.name)) return 'retryable_error';
   if (error.confirmed === true && error.permanent === true && code.startsWith('VALIDATION_')) return 'confirmed_rejection';
   return 'needs_review';

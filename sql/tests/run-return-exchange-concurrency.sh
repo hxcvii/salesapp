@@ -202,7 +202,7 @@ psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${MANAGER
 APPROVE_PID=$!
 sleep 0.5
 set +e
-psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${EXAPP_SALE}','race-return-during-exchange-approval',jsonb_build_array(jsonb_build_object('sale_item_id','${EXAPP_ITEM}','quantity',2,'unit_refund_minor',34));" >"$FIRST_LOG" 2>&1
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${EXAPP_SALE}','race-return-during-exchange-approval',jsonb_build_array(jsonb_build_object('sale_item_id','${EXAPP_ITEM}','quantity',2,'unit_refund_minor',34)));" >"$FIRST_LOG" 2>&1
 REQUEST_STATUS=$?
 wait "$APPROVE_PID"
 APPROVE_STATUS=$?

@@ -1,0 +1,180 @@
+# Create-sale operation receipt RPC — implementation specification
+
+**Status:** design only; not executable SQL. This specification is a gate before any migration or frontend integration.
+**Parent audit:** `docs/sale-operation-idempotency-audit.md` in PR #10.
+**Target:** first migrate only the current queued *sale-create* path. Do not include edits, returns, exchanges, invoice issue, review, or void.
+
+## 1. Why this is the first slice
+
+The active v103 main form routes sale creation through `qAdd` and `flushQueue`, which currently calls `save_sale`. `save_sale` is a combined insert/update function, mutates customer data before all scope validation, and returns only a sale UUID. The queue currently cannot distinguish a committed exact payload from an old row that merely shares the same sale ID.
+
+The first server contract must therefore be create-only and receipt-backed. Existing edit flows and other mutations remain online-only and on their current RPCs.
+
+## 2. Proposed RPC contract (signature is provisional)
+
+`public.create_sale_with_receipt(p_operation_id uuid, p_sale jsonb, p_items jsonb, p_customer jsonb default null) returns jsonb`
+
+Server-derived values:
+- `actor_user_id` must always come from `auth.uid()`; never trust a client-supplied actor.
+- `payload_hash` must be computed server-side from a canonical envelope.
+- Scope is derived and validated from the sale payload and live workspace/membership/branch records.
+
+Proposed success result (shape illustrative, not final API):
+
+```json
+{
+  "status": "committed",
+  "operation_id": "<uuid>",
+  "operation_kind": "sale_create",
+  "actor_user_id": "<auth uid>",
+  "sale_id": "<sale uuid>",
+  "payload_hash": "<sha256 hex>",
+  "committed_at": "<timestamptz>",
+  "result_version": 1
+}
+```
+
+The frontend must validate operation ID, sale ID, operation kind, actor, payload hash, and committed status before acknowledging the queue item. Sale-ID existence alone is never a receipt.
+
+## 3. Receipt storage — logical schema
+
+Proposed private table: `app_private.sale_operation_receipts`.
+
+| Column | Type | Rule |
+|---|---|---|
+| actor_user_id | uuid | NOT NULL; server-derived from auth.uid() |
+| operation_id | uuid | NOT NULL; stable across retries |
+| operation_kind | text | NOT NULL; initially only `sale_create` |
+| scope_type | text | NOT NULL; allow-listed personal/organization |
+| scope_id | uuid | NOT NULL; validated workspace or organization |
+| sale_id | uuid | NOT NULL; client-created sale UUID, create-only |
+| payload_hash | bytea | NOT NULL; server SHA-256 |
+| result | jsonb | NOT NULL; exact stable response |
+| created_at | timestamptz | NOT NULL default now() |
+
+Constraints and access:
+- Primary/unique key on `(actor_user_id, operation_id)`.
+- Optional unique guard on `(actor_user_id, operation_id, operation_kind)` is redundant if the primary key exists; do not use it as a substitute for payload mismatch detection.
+- No direct SELECT/INSERT/UPDATE/DELETE grants to `anon` or `authenticated`; no client-facing RLS policy.
+- Receipt lookup is only through the narrowly scoped RPC/reconciliation path.
+- Retention/archival is a separate policy decision; never purge receipts while a client may still retry an operation.
+
+## 4. Canonical hash contract
+
+Hash the canonical JSONB envelope containing, at minimum:
+- protocol/result version;
+- operation kind;
+- authenticated actor ID;
+- validated scope type and scope ID;
+- sale ID;
+- normalized sale business fields used by the insert;
+- normalized customer intent (including explicit null/no-customer semantics);
+- ordered item array with all persisted monetary, quantity, type, and currency fields.
+
+JSON object key order must not affect the hash. Array order must remain significant. Normalize omitted optional fields and explicit defaults consistently before hashing. Never hash volatile client metadata such as UI labels or retry counters.
+
+Use PostgreSQL `pgcrypto` SHA-256 only after confirming the installed extension schema and qualified function name in the target database. Store raw 32-byte digest (`bytea`); return lowercase hex to the client.
+
+## 5. Transaction algorithm
+
+All steps execute inside one database transaction in one RPC invocation:
+
+1. Reject unauthenticated calls.
+2. Validate required UUIDs, JSON object/array shapes, item count/field types, numeric bounds, currency codes, and all existing sale constraints before writes.
+3. Derive and validate exactly one supported scope:
+   - personal: actor owns the referenced personal workspace; personal owner/workspace columns match; organization/membership/branch scope fields are null as required;
+   - organization: actor has the required approved membership and permitted branch; organization/membership/branch references agree.
+4. Validate the customer relationship before any customer write. A supplied customer must belong to the same personal or organization scope. A null customer must have explicit documented meaning. Never let a foreign-scope customer ID be attached.
+5. Normalize payload and compute server hash.
+6. Attempt to reserve `(actor_user_id, operation_id)` in the receipt table. A concurrent duplicate waits on the unique key.
+7. If a receipt already exists: compare operation kind, sale ID, scope and hash. Exact match returns the stored result without any business writes. Any mismatch returns a stable conflict and requires user review.
+8. For a newly reserved operation, ensure the sale ID does not already exist. This endpoint is INSERT-only; it must never fall through to UPDATE.
+9. Create or resolve the customer only after all authorization/scope checks. Insert the sale and its ordered items.
+10. Build the exact committed result, write it into the reserved receipt, then return it.
+11. Any exception rolls back receipt reservation, customer changes, sale, and sale items together.
+
+Do not catch and swallow exceptions in a way that commits a receipt without its business mutation. Do not return `committed` until the transaction has successfully completed.
+
+## 6. Concurrency and replay behavior
+
+| Situation | Required behavior |
+|---|---|
+| Same actor, same operation ID, same exact payload, sequential retry | Return stored result; no duplicate writes |
+| Same actor, same operation ID, same exact payload, concurrent retry | Unique-key serialization; one mutation; both calls resolve to same result |
+| Same actor, same operation ID, changed payload | Conflict; preserve original receipt and sale |
+| Same actor, same operation ID, changed sale ID or scope | Conflict |
+| Different actor reuses same operation ID | Separate actor namespace; still must pass own authorization and sale-ID uniqueness |
+| Existing sale ID but no matching receipt | Reject as conflict/review; never infer exact success |
+| Commit succeeds but network response is lost | Retry returns exact stored receipt |
+| Failure at any point before commit | Entire transaction rolls back; retry may execute |
+
+## 7. Security mode decision — must be resolved before SQL
+
+Current `save_sale` is SECURITY INVOKER and existing RLS is intentionally narrow. The receipt table is private and has no direct client grants. This creates a deliberate design decision:
+
+- Prefer keeping business-table authorization aligned with existing policies; do not broaden RLS.
+- If a SECURITY DEFINER wrapper is required to write the private receipt, it must have a fixed minimal `search_path`, fully qualify every object, derive actor from `auth.uid()`, perform explicit personal/org/branch/customer checks, revoke PUBLIC/anon execute, and grant only authenticated.
+- A definer wrapper must not become a generic edit or cross-tenant write path. Have an independent reviewer audit every branch and negative authorization test.
+- Alternatively, split a narrow receipt helper from the business writer only if transaction atomicity and grants remain provable. Do not split receipt reservation and sale write across separate RPC calls.
+
+No choice is made by this specification. Confirm the exact live grants, RLS policies, helper behavior, and function ownership in a disposable staging project before choosing INVOKER/DEFINER.
+
+## 8. Frontend queue integration contract
+
+Do not modify v103 until the server RPC is deployed and tested in disposable staging.
+
+For each logical new sale:
+- Generate one immutable operation UUID at the moment the user confirms the sale; persist it with the immutable sale/items/customer snapshot.
+- Reuse the same operation UUID and exact snapshot on every retry. A changed sale is a new operation, not a mutation of a dispatched operation.
+- Keep the current undo window only for operations proven not yet dispatched. Once dispatched/unknown, undo must be a separate compensating action after reconciliation; it cannot erase the operation.
+- Capture authenticated user before dispatch; stop if account changes.
+- Validate exact receipt fields before removing the operation from IndexedDB.
+- If the server reports conflict, missing receipt, mismatched hash, or uncertain status, quarantine as `needs_review`; do not auto-delete or mark success.
+- Legacy localStorage rows without owner or operation ID remain isolated for manual review; never infer owner or silently migrate them.
+
+## 9. Required staging validation
+
+Run against a disposable Supabase project with schema/data fixtures, not the live project:
+
+1. Personal sale create with no customer and with same-scope customer.
+2. Organization sale create for approved member and allowed branch.
+3. Reject unapproved membership, foreign branch, foreign workspace, and foreign-scope customer.
+4. Verify no customer row is created/changed on every rejected authorization case.
+5. Exact sequential replay.
+6. Two concurrent requests with same actor/op ID/payload.
+7. Same op ID with altered item, amount, customer, scope, or sale ID.
+8. Existing sale ID without matching receipt.
+9. Inject failures after receipt reservation, after customer write, after sale insert, and during item insert; verify full rollback.
+10. Commit then simulate dropped response; replay and verify exact result.
+11. Account switch and stale-owner dispatch test at frontend boundary.
+12. Verify no cross-user receipt reads and no direct table access.
+
+Capture SQL test output, function definition, grants, RLS policy snapshots, and row-count assertions as evidence. Browser tests alone do not prove database authorization or atomicity.
+
+## 10. Rollout and rollback gates
+
+Phase A — spec review: approve signature, scope rules, canonical fields, receipt retention, security mode, and result schema.
+
+Phase B — disposable staging: implement a migration only in an isolated project; execute the full test matrix; independently inspect the resulting function, grants, RLS, and constraints.
+
+Phase C — production proposal: prepare a separate migration and rollback plan for explicit user approval. Do not execute automatically.
+
+Phase D — frontend branch: integrate behind a feature flag or disabled-by-default switch. Do not alter the active v103 file directly.
+
+Phase E — limited rollout: only after explicit approval, deploy the RPC first, verify it, then release frontend integration. Keep legacy `save_sale` for existing edit call sites until those paths are migrated separately.
+
+Rollback must disable the new client path first. Do not drop receipt history while clients may have pending operations. Keep the existing RPC and v103 behavior available until reconciliation is complete.
+
+## 11. Explicit non-goals
+
+- No offline organization edit, return, exchange, invoice issue, review, or void in this first slice.
+- No general sale revision implementation in this slice.
+- Do not repurpose `invoice_rev` as a sale revision.
+- No changes to RLS policies to make existing organization edit paths work.
+- No production SQL, DDL, DML, RPC call, frontend edit, merge, or deployment in this work item.
+
+## 12. Current repository workflow caveat
+
+The main branch currently stores historical/manual SQL references under `sql/`; it has no `supabase/migrations` directory. Some SQL files are explicitly marked reference-only or already deployed. Before a future migration is authored, define one canonical migration ledger and a human-reviewed apply/rollback procedure. Do not assume a checked-in SQL file has been applied or is safe to rerun.
+
+**Safety boundary:** this document is a proposal only. The active `public/index.html` v103 and live Supabase project remain unchanged.

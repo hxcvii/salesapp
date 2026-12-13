@@ -29,9 +29,26 @@ export function openQueueDatabase(indexedDBProvider = globalThis.indexedDB) {
         store.createIndex('by_sale', ['ownerUserId', 'saleId'], { unique: false });
       }
     };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error('Could not open queue database'));
-    request.onblocked = () => reject(new Error('Queue database upgrade blocked by another tab'));
+    let settled = false;
+    request.onsuccess = () => {
+      const db = request.result;
+      // A blocked request may still succeed after the caller has been notified.
+      // Close that late connection instead of leaking it and blocking future upgrades.
+      if (settled) { db.close(); return; }
+      db.onversionchange = () => db.close();
+      settled = true;
+      resolve(db);
+    };
+    request.onerror = () => {
+      if (settled) return;
+      settled = true;
+      reject(request.error ?? new Error('Could not open queue database'));
+    };
+    request.onblocked = () => {
+      if (settled) return;
+      settled = true;
+      reject(new Error('Queue database upgrade blocked by another tab'));
+    };
   });
 }
 

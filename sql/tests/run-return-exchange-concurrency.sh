@@ -190,3 +190,31 @@ if [ "$RACE6" != "1:2.000:67:true" ]; then
   exit 1
 fi
 echo "PASS: exchange reservation serialized first; overlapping ordinary return rejected; exchange reservation qty 2 / refund 67 retained."
+
+
+# Race 7: manager approves an existing exchange while seller submits an
+# overlapping ordinary return. Approval holds the parent lock through apply.
+EXAPP_SALE="76000000-0000-0000-0000-000000000001"
+EXAPP_ITEM="76000000-0000-0000-0000-000000000002"
+EXAPP_RETURN="76000000-0000-0000-0000-000000000003"
+MANAGER_ID="bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${MANAGER_ID}',false); SELECT public.review_return('${EXAPP_RETURN}','approve');" >"$REVIEW_LOG" 2>&1 &
+APPROVE_PID=$!
+sleep 0.5
+set +e
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${EXAPP_SALE}','race-return-during-exchange-approval',jsonb_build_array(jsonb_build_object('sale_item_id','${EXAPP_ITEM}','quantity',2,'unit_refund_minor',34));" >"$FIRST_LOG" 2>&1
+REQUEST_STATUS=$?
+wait "$APPROVE_PID"
+APPROVE_STATUS=$?
+set -e
+if [ "$APPROVE_STATUS" -ne 0 ] || [ "$REQUEST_STATUS" -eq 0 ] || ! grep -qi "exceeds remaining quantity" "$FIRST_LOG"; then
+  cat "$REVIEW_LOG" "$FIRST_LOG"
+  echo "FAIL: exchange-approval-vs-return race did not reject overlap"
+  exit 1
+fi
+RACE7="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT r.status || ':' || count(*) || ':' || sum(ri.quantity) || ':' || sum(ri.refund_total_minor) || ':' || (r.exchange_sale_id IS NOT NULL) FROM public.sale_returns r JOIN public.sale_return_items ri ON ri.return_id=r.id WHERE r.id='${EXAPP_RETURN}' GROUP BY r.status,r.exchange_sale_id;")"
+if [ "$RACE7" != "approved:1:2.000:67:true" ]; then
+  echo "FAIL: exchange-approval-vs-return final state mismatch: $RACE7"
+  exit 1
+fi
+echo "PASS: exchange approval/apply serialized before overlapping return; approved exchange qty 2 / refund 67 applied."

@@ -1,0 +1,87 @@
+name: Supabase local Auth and v103 integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "sql/candidates/return-exchange-integrity-v2.sql"
+      - "sql/patch-manager-edit-return-integrity.sql"
+      - "sql/tests/**"
+      - "public/**"
+      - ".github/workflows/supabase-local-return-integration.yml"
+  push:
+    branches:
+      - fix/manager-edit-return-integrity
+    paths:
+      - "sql/candidates/return-exchange-integrity-v2.sql"
+      - "sql/patch-manager-edit-return-integrity.sql"
+      - "sql/tests/**"
+      - "public/**"
+      - ".github/workflows/supabase-local-return-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  supabase-local-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.119.0
+      - name: Initialize isolated local Supabase project
+        run: supabase init
+      - name: Start local Supabase Auth and PostgREST stack
+        run: supabase start --exclude studio,storage,analytics,vector,functions,realtime,mail,pooler
+      - name: Export local-only Supabase endpoints and keys
+        shell: bash
+        run: |
+          supabase status -o env > /tmp/supabase-local.env
+          sed -E 's/^([A-Z_]+)="(.*)"$/\\1=\\2/' /tmp/supabase-local.env >> "$GITHUB_ENV"
+          cat /tmp/supabase-local.env | sed -E 's/(KEY|SECRET)=.*/\\1=[redacted]/'
+      - name: Apply synthetic fixture and candidate to local Supabase only
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/return-exchange-postgres-fixture.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/candidates/return-exchange-integrity-v2.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/return-exchange-postgres-assertions.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/return-edit-schema-extension.sql
+          if grep -Eq 'CREATE OR REPLACE FUNCTION (public[.](request_return|exchange_sale|review_return)|app_private[.]_allocate_sale_return_items)' sql/patch-manager-edit-return-integrity.sql; then
+            echo "FAIL: edit patch must not redefine return/exchange RPCs or allocator"
+            exit 1
+          fi
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/patch-manager-edit-return-integrity.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/return-edit-postgres-assertions.sql
+      - name: Verify real PostgREST JWT, RPC, RLS and direct-write denial
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/supabase-postgrest-return-smoke-fixture.sql
+          node sql/tests/supabase-postgrest-return-smoke.js
+      - name: Run independent-session concurrency scenarios on local Supabase Postgres
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 54322
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: postgres
+        run: bash sql/tests/run-return-exchange-concurrency.sh
+      - name: Install Chromium test runtime
+        run: |
+          npm install --no-save playwright@latest
+          npx playwright install --with-deps chromium
+      - name: Smoke-test active v103 in Chromium without touching Production
+        run: |
+          python3 -m http.server 4173 --directory public >/tmp/salesapp-static.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node sql/tests/return-v103-browser-smoke.js
+      - name: Stop local Supabase stack
+        if: always()
+        run: supabase stop --no-backup

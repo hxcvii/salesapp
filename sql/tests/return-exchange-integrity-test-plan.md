@@ -211,3 +211,8 @@ A further read-only inspection of the live Production catalog found two addition
 - Confirm all existing deployed app versions use the RPC paths before removing direct INSERT compatibility.
 
 **Disposition remains HOLD.** These findings expand the review blockers; they do not authorize a Production change. The prepared SQL remains unexecuted and is not stage-ready.
+
+
+## Pure arithmetic test artifact
+
+Added `sql/tests/return-allocation-math.test.js` as a dependency-free Node test for cumulative allocation. It covers the 100/3 split in both orders, scale-3 fractional quantities, duplicate aggregation, invalid over-return, and deterministic partition conservation. The core arithmetic was independently exercised with 5,000 deterministic partition cases and passed. This does not replace PostgreSQL, trigger, concurrency, RLS/ACL, or PostgREST staging tests.

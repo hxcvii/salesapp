@@ -17,6 +17,7 @@ function roundRatioMinor(lineTotalMinor, cumulativeMilli, soldMilli) {
 }
 
 function allocateSequence(lineTotalMinor, soldMilli, partsMilli) {
+  if (!Number.isSafeInteger(soldMilli) || soldMilli <= 0) throw new Error('invalid sold quantity');
   let priorQty = 0;
   let priorAmount = 0;
   const allocations = [];

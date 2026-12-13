@@ -1,8 +1,9 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const path = require('node:path');
 
-const html = readFileSync(new URL('../../public/index.html', import.meta.url), 'utf8');
+const html = readFileSync(path.join(__dirname, '../../public/index.html'), 'utf8');
 
 test('active public frontend is v103', () => {
   assert.match(html, /const APP_VER = 103\s*;/);

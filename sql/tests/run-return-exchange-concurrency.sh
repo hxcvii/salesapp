@@ -44,3 +44,42 @@ if [ "$ACTUAL" != "1:2.000:67" ]; then
 fi
 
 echo "PASS: parent-sale lock serialized competing returns; one reservation committed, the competing over-return was rejected."
+
+
+# Race 2: seller creates the final quantity reservation while a manager reviews
+# an already-pending return on the same organization sale. The manager must wait
+# for the parent-sale lock, then approve against the complete committed history.
+REVIEW_LOG="$(mktemp)"
+ORG_SALE_ID="71000000-0000-0000-0000-000000000001"
+ORG_ITEM_ID="71000000-0000-0000-0000-000000000002"
+PENDING_RETURN_ID="71000000-0000-0000-0000-000000000006"
+MANAGER_ID="bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+
+set +e
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','\${USER_ID}',false); SELECT public.request_return('\${ORG_SALE_ID}','race-request-review',jsonb_build_array(jsonb_build_object('sale_item_id','\${ORG_ITEM_ID}','quantity',2,'unit_refund_minor',33)));" >"\$FIRST_LOG" 2>&1 &
+REQUEST_PID=\$!
+sleep 0.5
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','\${MANAGER_ID}',false); SELECT public.review_return('\${PENDING_RETURN_ID}','approve');" >"\$REVIEW_LOG" 2>&1
+REVIEW_STATUS=\$?
+wait "\$REQUEST_PID"
+REQUEST_STATUS=\$?
+set -e
+
+if [ "\$REQUEST_STATUS" -ne 0 ]; then
+  cat "\$FIRST_LOG"
+  echo "FAIL: request-vs-review race request failed"
+  exit 1
+fi
+if [ "\$REVIEW_STATUS" -ne 0 ]; then
+  cat "\$REVIEW_LOG"
+  echo "FAIL: manager review failed after waiting for parent-sale lock"
+  exit 1
+fi
+
+RACE2="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT (SELECT status FROM public.sale_returns WHERE id='\${PENDING_RETURN_ID}') || ':' || count(*) || ':' || sum(ri.quantity) || ':' || sum(ri.refund_total_minor) FROM public.sale_returns r JOIN public.sale_return_items ri ON ri.return_id=r.id WHERE r.sale_id='\${ORG_SALE_ID}' AND r.status IN ('requested','approved','completed');")"
+if [ "\$RACE2" != "approved:2:3.000:100" ]; then
+  echo "FAIL: request-vs-review final state mismatch: \$RACE2"
+  exit 1
+fi
+
+echo "PASS: request-vs-manager-review serialized on parent sale; final reservations total qty 3 / refund 100."

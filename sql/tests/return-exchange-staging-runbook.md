@@ -213,3 +213,15 @@ This is a schema-contract smoke harness, not a full Supabase clone: it does not 
 - Functional assertions passed: both 100/3 split orders, exact aggregate refunds, over-return rejection, malformed negative-quantity rejection, amount-only legacy return, seller request/review, exchange approval and replacement sale creation, historical 33+33 drift detection, and authenticated direct-INSERT revocation.
 - Two-session race passed: first request reserved quantity 2 (refund 67); competing request for quantity 2 was blocked by the parent-sale lock, then rejected after the first transaction committed. Exactly one active reservation remained.
 - This is real PostgreSQL execution but against a deliberately minimal fixture. It does not replace staging against the actual Supabase schema, RLS/Auth, pg_net, full production trigger set, or v103 browser end-to-end.
+
+
+## Authorization-fixture fidelity update
+
+The disposable PostgreSQL fixture now mirrors the live `_return_auth(uuid)` decision order:
+1. Personal owner -> `self`.
+2. Organization branch manager -> `manager`.
+3. Approved organization membership matching both membership ID and organization ID -> `seller`.
+
+The fixture's manager helper is intentionally isolated to a dedicated manager test UUID. The organization membership table now also enforces the live `organization_id NOT NULL` contract and the seller/manager test identities are distinct. This avoids the earlier overly-permissive fixture behavior where one user could be treated as both seller and manager.
+
+The updated fixture and assertions are being re-run in PostgreSQL CI; do not treat this fidelity refinement as passed until the latest workflow run completes successfully.

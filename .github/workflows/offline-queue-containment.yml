@@ -2,7 +2,6 @@ name: v103 Offline Queue Containment Tests
 
 on:
   push:
-    branches: [fix/offline-queue-v103-containment]
     paths:
       - "public/index.html"
       - "tests/offline-queue-v103-containment.test.mjs"

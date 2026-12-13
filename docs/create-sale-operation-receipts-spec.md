@@ -223,3 +223,39 @@ A read-only Supabase inspection on 2026-12-13 confirms:
 Implication: the live Supabase migration ledger is real and must be respected; however, repository migration source-of-truth is currently fragmented. Before authoring an executable migration, reconcile the 69 applied versions with the checked-in source files and define a canonical, ordered migration workflow. Do not replay historical SQL files or infer that their current GitHub presence means they are unapplied.
 
 No SQL was executed in this inspection. No migration, DDL, DML, RPC, RLS change, branch creation, project restore, merge, or deployment was performed.
+## 15. Migration ledger reconciliation — read-only evidence (2026-12-13)
+
+Live Supabase `list_migrations` returned 69 applied versions. The current GitHub `main` tree contains only nine tracked `.sql` files, all under `sql/`; it has no canonical `supabase/migrations` directory. This is a material source-of-truth gap: the live ledger is not reproducible from the current tracked SQL set alone.
+
+### Tracked SQL file classification
+
+| Tracked file | Ledger evidence | Live catalog evidence | Classification |
+|---|---|---|---|
+| `sql/v57-temp-branch-sale.sql` | `v57_temp_branch_sale` is applied | `temp_branch_sales_supported()` exists | likely deployed; exact SQL equivalence not proven |
+| `sql/v59-hardening.sql` | no v59 hardening migration in the 69-entry ledger | `sales_clamp_sold_at()` and its sales trigger were not found | not evidenced as deployed; do not assume date-clamp protection exists |
+| `sql/v63-guard-code-login.sql` | `v63_guard_code_login` is applied | not exhaustively diffed in this pass | ledger says applied; source equivalence not proven |
+| `sql/v65-edit-org-sale.sql` | `v65_edit_org_sale` is applied | old `edit_org_sale(uuid,uuid,text,bigint,jsonb)` exists and authenticated can execute | deployed lineage present; later compatibility lock remains separate |
+| `sql/v66-manager-edit-sale.sql` | `v66_manager_edit_sale` is applied | old `edit_org_sale_manager(uuid,uuid,text,bigint,jsonb)` exists and authenticated can execute | deployed lineage present; later compatibility lock remains separate |
+| `sql/v67-accounting-edit-and-doors.sql` | `v67_accounting_edit_and_doors` is applied | not exhaustively diffed in this pass | ledger says applied; source equivalence not proven |
+| `sql/v68-gate-settings-REFERENCE.sql` | file labels itself reference-only; v68-related ledger entries exist | no SQL was executed from this file | documentation only; never replay |
+| `sql/v69-AFTER-DEPLOY-lock-old-edit-functions.sql` | no distinct after-deploy lock migration is present in ledger | old edit functions remain executable by authenticated | pending/deferred action is still outstanding according to live ACL |
+| `sql/v69-REFERENCE-fixes-exchange.sql` | file labels itself reference-only and names applied v68/v69 migrations | no SQL was executed from this file | documentation only; never replay |
+
+### Exact live catalog checks
+
+Read-only catalog queries on the active project found:
+- `public.sales` currently has non-internal triggers `audit_sales` and `trg_sales_period_lock`; no `sales_clamp_sold_at` trigger was present.
+- `public.sales_clamp_sold_at()` was not found.
+- The old signatures `edit_org_sale(uuid,uuid,text,bigint,jsonb)` and `edit_org_sale_manager(uuid,uuid,text,bigint,jsonb)` still exist and `has_function_privilege('authenticated', ..., 'EXECUTE')` is true for both.
+- The v2 signatures `edit_org_sale_v2(uuid,uuid,text,bigint,jsonb,jsonb)` and `edit_org_sale_manager_v2(uuid,uuid,text,bigint,jsonb,text,jsonb)` also exist and are executable by authenticated.
+- `save_sale(jsonb,jsonb,jsonb)` remains executable by authenticated.
+
+### Risk interpretation and next controls
+
+1. Do not execute `sql/v59-hardening.sql` just because its trigger was absent. First establish whether its behavior was superseded, intentionally deferred, or omitted; inspect current date-validation behavior and all client versions. If still required, prepare a new forward-only migration with tests and rollback plan.
+2. The after-deploy lock file explicitly says to revoke old edit RPCs only after all app devices are updated. Live catalog confirms those old RPCs are still executable. Do not revoke them until client-version coverage and backward compatibility are established; create a separately reviewed migration and rollout gate.
+3. Do not replay v68/v69 reference files; they are descriptive notes, not executable migration sources.
+4. Reconstruct the migration history from the authoritative live schema/function definitions and available Git history. For each of the 69 ledger entries, record source commit/file, applied timestamp/version, whether source is recoverable, and whether a later migration superseded it. Missing SQL source is a documentation/reproducibility gap, not permission to reapply guessed SQL.
+5. Before any new migration, create a canonical versioned migration directory and add a manifest linking each file to the already-applied ledger entry. Do not backfill old files into a migration directory and run them.
+
+No SQL changes, grants, revokes, data changes, migrations, frontend changes, merges, or deployments were performed during this reconciliation. All catalog queries were read-only.

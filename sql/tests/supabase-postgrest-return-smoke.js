@@ -54,7 +54,7 @@ async function call(path, { token, method = 'GET', body } = {}) {
   const returnRows = await returns.json();
   assert.equal(returns.status, 200, 'authenticated SELECT on sale_returns must work');
   assert.equal(returnRows.length, 1, 'exactly one return header should be visible');
-  assert.equal(returnRows[0].status, 'requested');
+  assert.equal(returnRows[0].status, 'completed', 'personal self-returns should be auto-completed');
 
   const items = await fetch(api('/rest/v1/sale_return_items?select=quantity,refund_total_minor&sale_id=eq.' + saleId), { headers });
   const itemRows = await items.json();
@@ -81,10 +81,10 @@ async function call(path, { token, method = 'GET', body } = {}) {
     method: 'POST',
     body: { p_return_id: returnRows[0].id, p_decision: 'approve' },
   });
-  assert.ok(!sellerReview.response.ok, 'seller must not approve a return through review_return');
+  assert.ok(!sellerReview.response.ok, 'review_return must reject a completed personal self-return');
 
   console.log('PASS: isolated local GoTrue password authentication issued an authenticated session');
   console.log('PASS: authenticated request_return RPC persisted a 33-minor first allocation');
   console.log('PASS: authenticated SELECT policies expose only the expected synthetic return rows');
-  console.log('PASS: direct authenticated INSERT, anon RPC, and seller approval were denied');
+  console.log('PASS: direct authenticated INSERT, anon RPC, and invalid self-review were denied');
 })().catch(error => { console.error(error); process.exitCode = 1; });

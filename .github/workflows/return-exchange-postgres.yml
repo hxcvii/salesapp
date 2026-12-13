@@ -10,6 +10,7 @@ on:
       - "sql/tests/return-exchange-postgres-assertions.sql"
       - "sql/tests/return-exchange-postgres-concurrency-setup.sql"
       - "sql/tests/run-return-exchange-concurrency.sh"
+      - "sql/tests/return-allocation-math.test.js"
       - ".github/workflows/return-exchange-postgres.yml"
   workflow_dispatch:
 
@@ -42,6 +43,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
+      - name: Run cumulative allocation arithmetic tests
+        run: node --test sql/tests/return-allocation-math.test.js
       - name: Create isolated schema fixture
         run: psql -v ON_ERROR_STOP=1 -f sql/tests/return-exchange-postgres-fixture.sql
       - name: Apply candidate to disposable PostgreSQL only

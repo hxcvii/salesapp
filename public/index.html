@@ -2184,9 +2184,13 @@ function qSet(a){ store(() => localStorage.setItem(SQ, JSON.stringify(a))); try 
 function isNet(e){ return !!e && /fetch|network|load failed|timeout/i.test(e.message || String(e)); }
 /* v59: ویرایشِ فروشی که هنوز ارسال نشده، ردیف اصلی را کامل نگه می‌دارد (قبلاً فیلدهای سازمان/فروشنده گم می‌شد و فروش رد می‌شد) */
 function qAdd(row, items, cust){
-  const all = qGet(), old = all.find(x => x.row.id === row.id);
-  const q = all.filter(x => x.row.id !== row.id);
-  q.push({ t: Date.now(), u: (old && old.u) || (USER && USER.id), row: old ? { ...old.row, ...row } : row, items, cust: cust || (old && old.cust) || null, tries: 0 });
+  const all = qGet(), owner = (USER && USER.id) || null;
+  /* Never coalesce queue entries across authenticated owners. */
+  const old = owner ? all.find(x => x.u === owner && x.row && x.row.id === row.id) : null;
+  const q = owner
+    ? all.filter(x => !(x.u === owner && x.row && x.row.id === row.id))
+    : all.slice();
+  q.push({ t: Date.now(), u: owner, row: old ? { ...old.row, ...row } : row, items, cust: cust || (old && old.cust) || null, tries: 0 });
   qSet(q); return { queued: true };
 }
 /* v59: فروش ردشده‌ی واقعی (خطای دیتابیس) هرگز بی‌صدا پاک نمی‌شود؛ در «ردشده‌ها» می‌ماند تا کاربر ببیند */

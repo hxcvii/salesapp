@@ -79,3 +79,44 @@ test('permanent-error classification behaves correctly at runtime', () => {
   assert.equal(isPermanent({ code: '57014', message: 'query cancelled' }), false);
   assert.equal(isPermanent({ code: '401', message: 'unauthorized' }), false);
 });
+
+
+test('qAdd never merges identical sale IDs across different owners', () => {
+  const fn = section('function qAdd(', '/* v59: فروش ردشده');
+  let queue = [
+    { t: 1, u: 'user-A', row: { id: 'same-sale', description: 'A original' }, items: ['A'], cust: null },
+  ];
+  let now = 10;
+  const qAdd = vm.runInNewContext(fn + '; qAdd', {
+    qGet: () => queue,
+    qSet: next => { queue = next; },
+    USER: { id: 'user-B' },
+    Date: { now: () => ++now },
+  });
+  qAdd({ id: 'same-sale', description: 'B sale' }, ['B'], null);
+  assert.equal(queue.length, 2);
+  assert.equal(queue[0].u, 'user-A');
+  assert.equal(queue[0].row.description, 'A original');
+  assert.equal(queue[1].u, 'user-B');
+  assert.equal(queue[1].row.description, 'B sale');
+});
+
+test('qAdd coalesces repeated unsent sales only for the same owner', () => {
+  const fn = section('function qAdd(', '/* v59: فروش ردشده');
+  let queue = [
+    { t: 1, u: 'user-A', row: { id: 'same-sale', description: 'A original' }, items: ['old'], cust: null },
+    { t: 2, u: 'user-B', row: { id: 'same-sale', description: 'B original' }, items: ['B'], cust: null },
+  ];
+  let now = 20;
+  const qAdd = vm.runInNewContext(fn + '; qAdd', {
+    qGet: () => queue,
+    qSet: next => { queue = next; },
+    USER: { id: 'user-A' },
+    Date: { now: () => ++now },
+  });
+  qAdd({ id: 'same-sale', description: 'A updated' }, ['new'], null);
+  assert.equal(queue.length, 2);
+  assert.equal(queue.find(x => x.u === 'user-A').row.description, 'A updated');
+  assert.deepEqual(Array.from(queue.find(x => x.u === 'user-A').items), ['new']);
+  assert.equal(queue.find(x => x.u === 'user-B').row.description, 'B original');
+});

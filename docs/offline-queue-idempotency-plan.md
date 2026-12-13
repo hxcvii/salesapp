@@ -451,3 +451,38 @@ Renewal is rejected for missing rows, wrong owners, stale tokens, expired leases
 - All Supabase receipt behavior remains blocked on a disposable staging project and explicit review.
 
 The two successful PR #9 CI runs do not authorize production rollout. The active client remains `public/index.html` APP_VER 103 and must not be rebuilt from the stale `src/` tree.
+
+## 18. Fresh read-only Supabase schema verification
+
+A fresh inspection was performed against project `hdblioqfcudgkgdfwnlh` while it reported `ACTIVE_HEALTHY`. The following queries were read-only. No migration, DDL, DML, RPC invocation, or policy change was performed.
+
+### Confirmed scope model
+
+- Personal sales are represented by `workspace_type='personal'`, with non-null `seller_user_id` and `seller_workspace_id`, and null organization/membership/branch IDs.
+- Organization sales are represented by `workspace_type='organization'`, with non-null `organization_id` and `membership_id`, and null personal owner/workspace IDs.
+- The sales table has composite foreign keys tying personal workspace/user and organization membership/organization pairs together.
+- Customers have a matching personal-vs-organization scope check and corresponding composite foreign keys. A sale's `customer_id` FK alone does not prove that the customer belongs to the same sale scope; the RPC must explicitly compare customer scope to the validated sale scope before any customer write or association.
+- The sale table already has an integer `invoice_rev` column with default 0. Its name alone does not establish that it is a safe general-purpose optimistic concurrency revision. Do not reuse it for queue edit concurrency until all writers, triggers, and invoice semantics have been reviewed. Prefer a separately defined sale revision contract if that audit does not prove `invoice_rev` is suitable.
+- A targeted catalog query found no table with a name matching receipt, operation, or idempotency in `public` or `app_private`.
+
+### Confirmed legacy RPC behavior
+
+The current `public.save_sale(p_sale jsonb, p_items jsonb, p_customer jsonb)` definition was read directly. It:
+1. Requires an authenticated user.
+2. Upserts `p_customer` before the sale write and before validating that customer scope matches the intended sale scope.
+3. Updates an existing completed sale by ID, or inserts when that ID is absent.
+4. Deletes every existing `sale_items` row for the sale ID and reinserts the supplied items.
+5. Returns only the sale UUID, not an operation-scoped receipt.
+
+Consequently, this RPC is not safe as the target idempotent create contract and its UUID return cannot prove that the exact queued operation committed. The new create RPC must be create-only and receipt-backed; edits must use their separate permission-aware paths and revision checks.
+
+### Implementation gates refined by this inspection
+
+1. Validate actor, explicit workspace type, seller workspace or approved membership, branch, and customer scope before any side effect.
+2. Keep personal and organization authorization paths distinct; do not infer scope from nullable fields or client claims alone.
+3. Treat the current `invoice_rev` as semantically unresolved for optimistic locking until its writers and triggers are audited.
+4. Define receipt uniqueness by authenticated actor plus operation ID, and compare operation kind, scope, sale ID, and server-computed payload hash on replay.
+5. Keep receipt storage private and expose only narrowly scoped authenticated RPC behavior; no direct client table access.
+6. Prove concurrent duplicate behavior, rollback behavior, customer-side-effect behavior, and lost-response replay in a disposable staging database before any production proposal.
+
+This section is schema reconnaissance, not an executable migration or authorization to change production.

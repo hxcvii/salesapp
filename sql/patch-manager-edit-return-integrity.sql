@@ -3,6 +3,203 @@
 -- Apply only after reviewing this exact function against the live definition and taking a backup.
 BEGIN;
 
+-- Seller edit: apply the same item-integrity rules as manager edit.
+-- This RPC is SECURITY DEFINER, so database constraints alone are not enough:
+-- they do not enforce currency consistency or the line-total calculation.
+CREATE OR REPLACE FUNCTION public.edit_org_sale_v2(
+  p_sale_id uuid,
+  p_branch_id uuid,
+  p_description text,
+  p_amount_minor bigint,
+  p_items jsonb,
+  p_customer jsonb DEFAULT NULL::jsonb
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public'
+AS $function$
+DECLARE
+  s public.sales%rowtype;
+  m public.organization_memberships%rowtype;
+  v_branch uuid;
+  v_temp boolean;
+  v_home uuid;
+  v_own boolean;
+  v_sum bigint;
+BEGIN
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
+  SELECT * INTO s FROM public.sales WHERE id = p_sale_id FOR UPDATE;
+  IF NOT FOUND OR s.workspace_type <> 'organization' THEN RAISE EXCEPTION 'Sale not found'; END IF;
+  SELECT * INTO m FROM public.organization_memberships WHERE id = s.membership_id;
+  IF m.user_id IS DISTINCT FROM auth.uid() OR m.status <> 'approved' THEN
+    RAISE EXCEPTION 'Only the seller can edit this sale';
+  END IF;
+  IF s.status <> 'completed' THEN RAISE EXCEPTION 'Sale is void'; END IF;
+  IF s.invoice_no IS NOT NULL THEN RAISE EXCEPTION 'Invoice already issued'; END IF;
+  IF s.created_at < now() - interval '24 hours' THEN RAISE EXCEPTION 'Edit window has passed'; END IF;
+  IF EXISTS (SELECT 1 FROM public.sale_returns r WHERE r.sale_id = s.id) THEN RAISE EXCEPTION 'Sale has a return'; END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.period_locks l
+    WHERE l.organization_id = s.organization_id
+      AND (s.sold_at AT TIME ZONE 'Asia/Tehran')::date BETWEEN l.period_start AND l.period_end
+  ) THEN RAISE EXCEPTION 'Period is closed'; END IF;
+  IF p_amount_minor IS NULL OR p_amount_minor <= 0 THEN RAISE EXCEPTION 'Invalid amount'; END IF;
+  IF p_items IS NULL OR jsonb_typeof(p_items) <> 'array' OR jsonb_array_length(p_items) = 0 THEN
+    RAISE EXCEPTION 'Invalid items';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM jsonb_to_recordset(p_items) AS x(
+      item_name text, item_type text, quantity numeric, unit_price_minor bigint,
+      discount_minor bigint, tax_minor bigint, line_total_minor bigint, currency_code text
+    )
+    WHERE nullif(btrim(x.item_name), '') IS NULL
+       OR x.item_type IS NULL OR x.item_type NOT IN ('product', 'service')
+       OR x.quantity IS NULL OR x.quantity <= 0
+       OR x.unit_price_minor IS NULL OR x.unit_price_minor < 0
+       OR coalesce(x.discount_minor, 0) < 0
+       OR coalesce(x.tax_minor, 0) < 0
+       OR x.line_total_minor IS NULL OR x.line_total_minor < 0
+       OR x.currency_code IS DISTINCT FROM s.currency_code
+       OR coalesce(x.discount_minor, 0) > floor(x.quantity * x.unit_price_minor)
+       OR x.line_total_minor::numeric <>
+            round(x.quantity * x.unit_price_minor)
+            - coalesce(x.discount_minor, 0)
+            + coalesce(x.tax_minor, 0)
+  ) THEN RAISE EXCEPTION 'Invalid sale item'; END IF;
+
+  SELECT coalesce(sum(x.line_total_minor), 0) INTO v_sum
+  FROM jsonb_to_recordset(p_items) AS x(line_total_minor bigint);
+  IF v_sum <> p_amount_minor THEN RAISE EXCEPTION 'Items do not match amount'; END IF;
+
+  v_branch := s.branch_id;
+  v_temp := s.is_temp_branch;
+  v_home := s.home_branch_id;
+  IF p_branch_id IS NOT NULL AND p_branch_id IS DISTINCT FROM s.branch_id THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM public.branches b
+      WHERE b.id = p_branch_id AND b.organization_id = s.organization_id
+    ) THEN RAISE EXCEPTION 'Invalid section'; END IF;
+    v_branch := p_branch_id;
+    v_own := EXISTS (
+      SELECT 1 FROM public.membership_branches mb
+      WHERE mb.membership_id = m.id AND mb.branch_id = p_branch_id
+    );
+    IF v_own THEN
+      v_temp := false;
+      v_home := NULL;
+    ELSE
+      v_temp := true;
+      v_home := coalesce(
+        s.home_branch_id,
+        (SELECT mb.branch_id FROM public.membership_branches mb
+         WHERE mb.membership_id = m.id ORDER BY mb.branch_id LIMIT 1)
+      );
+    END IF;
+  END IF;
+
+  UPDATE public.sales SET
+    description = coalesce(nullif(btrim(p_description), ''), description),
+    amount_minor = p_amount_minor,
+    branch_id = v_branch,
+    is_temp_branch = v_temp,
+    home_branch_id = v_home,
+    customer_id = app_private._sale_customer(s.organization_id, m.id, p_customer, s.id, s.customer_id),
+    edited_at = now(),
+    edited_by = auth.uid()
+  WHERE id = s.id;
+
+  DELETE FROM public.sale_items WHERE sale_id = s.id;
+  INSERT INTO public.sale_items (
+    sale_id, item_name, item_type, quantity, unit_price_minor,
+    discount_minor, tax_minor, line_total_minor, currency_code
+  )
+  SELECT s.id, x.item_name, x.item_type, x.quantity, x.unit_price_minor,
+         coalesce(x.discount_minor, 0), coalesce(x.tax_minor, 0),
+         x.line_total_minor, x.currency_code
+  FROM jsonb_to_recordset(p_items) AS x(
+    item_name text, item_type text, quantity numeric, unit_price_minor bigint,
+    discount_minor bigint, tax_minor bigint, line_total_minor bigint, currency_code text
+  );
+  RETURN s.id;
+END
+$function$;
+
+-- Serialize return creation with both seller and manager sale edits.
+CREATE OR REPLACE FUNCTION public.request_return(
+  p_sale_id uuid,
+  p_reason text,
+  p_items jsonb
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public'
+AS $function$
+DECLARE
+  v_role text;
+  s public.sales%rowtype;
+  v_status text;
+  v_id uuid := gen_random_uuid();
+  x record;
+  v_name text;
+  n integer := 0;
+BEGIN
+  -- Lock the sale first. Both edit RPCs use the same lock, so the return/edit
+  -- decision is serialized instead of racing between the existence check and DELETE.
+  SELECT * INTO s FROM public.sales WHERE id = p_sale_id FOR UPDATE;
+  IF NOT FOUND OR s.status <> 'completed' THEN RAISE EXCEPTION 'Sale not found'; END IF;
+
+  v_role := app_private._return_auth(p_sale_id);
+  v_status := CASE
+    WHEN v_role IN ('self', 'manager') THEN
+      CASE WHEN v_role = 'self' THEN 'completed' ELSE 'approved' END
+    ELSE 'requested'
+  END;
+
+  INSERT INTO public.sale_returns (
+    id, sale_id, created_by, reason, status, reviewed_by, reviewed_at
+  )
+  VALUES (
+    v_id, p_sale_id, auth.uid(), nullif(btrim(p_reason), ''), v_status,
+    CASE WHEN v_status <> 'requested' THEN auth.uid() END,
+    CASE WHEN v_status <> 'requested' THEN now() END
+  );
+
+  FOR x IN
+    SELECT * FROM jsonb_to_recordset(coalesce(p_items, '[]'::jsonb))
+      AS t(sale_item_id uuid, quantity numeric, unit_refund_minor bigint)
+  LOOP
+    IF x.quantity IS NULL OR x.quantity <= 0
+       OR x.unit_refund_minor IS NULL OR x.unit_refund_minor < 0 THEN
+      CONTINUE;
+    END IF;
+    IF x.sale_item_id IS NULL THEN
+      v_name := s.description;
+    ELSE
+      SELECT item_name INTO v_name
+      FROM public.sale_items
+      WHERE id = x.sale_item_id AND sale_id = p_sale_id;
+    END IF;
+    INSERT INTO public.sale_return_items (
+      return_id, sale_id, sale_item_id, item_name, quantity,
+      unit_refund_minor, refund_total_minor, currency_code
+    )
+    VALUES (
+      v_id, p_sale_id, x.sale_item_id, coalesce(v_name, s.description),
+      x.quantity, x.unit_refund_minor,
+      round(x.quantity * x.unit_refund_minor)::bigint, s.currency_code
+    );
+    n := n + 1;
+  END LOOP;
+
+  IF n = 0 THEN RAISE EXCEPTION 'No items selected'; END IF;
+  RETURN v_id;
+END
+$function$;
+
 CREATE OR REPLACE FUNCTION public.edit_org_sale_manager_v2(
   p_sale_id uuid,
   p_branch_id uuid,

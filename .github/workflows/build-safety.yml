@@ -1,6 +1,9 @@
 name: Build safety tests
 
 on:
+  push:
+    branches:
+      - "fix/build-fail-closed-v1"
   pull_request:
     paths:
       - "build.js"

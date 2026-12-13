@@ -238,3 +238,12 @@ The branch-specific push workflow completed successfully on commit `f4d3055af00a
 The runner emitted a maintenance warning that `actions/checkout@v4` and `actions/setup-node@v4` are running on a deprecated Node 20 action runtime (forced to Node 24 by the runner). This did not fail the job, but the workflow action versions should be refreshed before relying on this CI long-term.
 
 This green run validates only the isolated unit suite. It does not validate v103, browser persistence, cross-tab coordination, Supabase RPCs, or production data safety.
+
+
+## 17. CI runtime maintenance verification
+
+Updated the workflow actions to `actions/checkout@v5` and `actions/setup-node@v5`. The follow-up GitHub Actions run completed successfully:
+
+- Run: https://github.com/hxcvii/salesapp/actions/runs/49070697492
+- Result: **15 passed, 0 failed**.
+- The previous deprecated Node 20 action-runtime warning was absent from the job log.

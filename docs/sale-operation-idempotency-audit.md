@@ -239,3 +239,40 @@ Definitions, ACLs, constraints, indexes and helper functions were inspected only
 - The important integrity controls for returns are database triggers plus the absence of direct client UPDATE/DELETE rights, not validation visible in the request RPC alone.
 - Staging acceptance tests: personal owner vs another seller; org seller vs unrelated membership; branch manager outside assigned branch; concurrent duplicate/over-return; exact quantity and amount boundaries; exchange approval idempotency; accountant creates payment only in own org; seller confirms only own pending payment; replay and cross-user confirmation rejected.
 - Inspected function definitions, grants, RLS policies, constraints, and triggers only. No test RPC, data mutation, notification, migration, grant change, deployment, or merge was performed.
+
+
+## Section 35 — organization, membership, branch and staff administration review (read-only, 2026-12-13)
+
+### Positive authorization controls observed
+
+- `create_organization` requires `auth.uid()`, validates organization name and three-letter base currency, then creates the organization and its creator's approved `organization_admin` membership in one function transaction.
+- `request_organization_membership` requires an authenticated actor and only creates/reopens a pending `seller` membership. It does not let the requester select a privileged role.
+- `review_organization_membership` accepts only approved/rejected decisions, locates a pending membership, and requires the caller to be an approved admin of that same organization before changing status.
+- `assign_member_to_branch` verifies that the approved membership and branch belong to the same organization, then requires an admin of that organization before inserting the assignment.
+- `create_branch`, `delete_branch`, `update_org_profile`, staff list/activation/code operations all require an authenticated organization admin. `delete_branch` refuses deletion when sales, commission payments, or sales targets reference the branch; it removes branch assignments and downgrades managers who have no remaining branch.
+- `set_member_suspended` and `set_organization_member_role` require an organization admin, lock the target membership, and prevent changing/suspending the `organization_admin` role through those paths. Role promotion to branch/area manager requires at least one branch assignment.
+- `set_member_leaderboard_access` checks that the caller is an admin and target is a branch/area manager; a null actor is denied because the admin helper resolves false.
+
+### Scope and exposure notes
+
+- The reviewed `organizations` SELECT policy allows any approved organization member to select the organization row. `organization_memberships` SELECT is limited to the actor's own membership; `membership_branches` SELECT is limited to assignments belonging to the actor's approved membership; `branches` SELECT requires approved organization membership.
+- `update_org_profile` writes legal_name, economic_code, national_id, phone and address, but the reviewed broad organization SELECT policy does not column-restrict reads. This is not automatically a vulnerability: confirm whether all approved sellers are intended to see legal/economic identifiers. If not, move sensitive fields behind a narrow admin/accountant RPC or a separate protected table/view after reviewing existing clients.
+- `staff_set_code` accepts 4–8 digit codes and stores bcrypt hashes; the format is intentionally human-enterable but has low entropy. Verify rate limits and lockout in the staff login path; do not rely on bcrypt alone to prevent online guessing.
+- `assign_member_to_branch` checks organization consistency and admin role but does not explicitly lock the membership and branch rows. Review concurrent membership suspension/branch deletion behavior in staging; FK and transactional constraints may already serialize relevant cases.
+- `request_organization_membership` depends on the organization FK to reject unknown organization IDs. It returns a generic membership UUID only after creating/reopening a pending seller request.
+- No direct authenticated INSERT/UPDATE/DELETE policies were found for organizations, memberships, branches, membership_branches or staff_codes in the inspected policy listing; intended writes are through controlled SECURITY DEFINER RPCs. Confirm effective table ACLs and every client callsite before any privilege change.
+
+### Staging acceptance tests
+
+- User A cannot approve/reject or assign branches for organization B.
+- Admin A cannot assign a membership from organization A to a branch in organization B.
+- Seller cannot request or self-promote to manager/accountant/admin.
+- Non-admin cannot change role, suspend a member, manage staff codes, or edit organization profile.
+- Organization admin cannot demote/suspend the sole admin through ordinary member-management RPCs.
+- Manager branch scope and leaderboard access cannot be expanded by a seller or another organization's admin.
+- Staff code brute-force attempts are rate-limited per identity/org and do not disclose whether a membership exists.
+- Validate whether legal/economic identifiers are visible to ordinary approved sellers; enforce least-privilege if not intended.
+
+### Scope boundary
+
+This review covered function definitions, execution ACLs, RLS policy expressions and selected table privileges. It did not enumerate any organization/member rows or staff hashes/codes, did not invoke RPCs, and did not change database objects, data, settings, migrations, frontend, deployments or PR merge state.

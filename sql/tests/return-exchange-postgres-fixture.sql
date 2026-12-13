@@ -160,3 +160,30 @@ FOR EACH ROW EXECUTE FUNCTION app_private.check_return_quantity();
 
 GRANT USAGE ON SCHEMA public, auth, app_private TO authenticated;
 GRANT SELECT, INSERT ON public.sale_returns, public.sale_return_items TO authenticated;
+
+
+-- Seed intentionally inconsistent legacy 100-minor / quantity-3 history
+-- while the pre-migration trigger is still a permissive fixture stub.
+INSERT INTO public.sales (
+  id, workspace_type, seller_user_id, description, amount_minor, currency_code
+) VALUES (
+  '90000000-0000-0000-0000-000000000001',
+  'personal', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+  'legacy drift fixture', 100, 'IRT'
+);
+INSERT INTO public.sale_items (
+  id, sale_id, item_name, quantity, unit_price_minor, line_total_minor, currency_code
+) VALUES (
+  '90000000-0000-0000-0000-000000000002',
+  '90000000-0000-0000-0000-000000000001',
+  'legacy 100/3', 3, 34, 100, 'IRT'
+);
+INSERT INTO public.sale_returns (id,sale_id,created_by,status,created_at)
+VALUES
+ ('90000000-0000-0000-0000-000000000003','90000000-0000-0000-0000-000000000001','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','completed','2026-01-01T00:00:00Z'),
+ ('90000000-0000-0000-0000-000000000004','90000000-0000-0000-0000-000000000001','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','completed','2026-01-02T00:00:00Z');
+INSERT INTO public.sale_return_items (
+  id,return_id,sale_id,sale_item_id,item_name,quantity,unit_refund_minor,refund_total_minor,currency_code,created_at
+) VALUES
+ ('90000000-0000-0000-0000-000000000005','90000000-0000-0000-0000-000000000003','90000000-0000-0000-0000-000000000001','90000000-0000-0000-0000-000000000002','legacy 100/3',1,33,33,'IRT','2026-01-01T00:00:01Z'),
+ ('90000000-0000-0000-0000-000000000006','90000000-0000-0000-0000-000000000004','90000000-0000-0000-0000-000000000001','90000000-0000-0000-0000-000000000002','legacy 100/3',1,33,33,'IRT','2026-01-02T00:00:01Z');

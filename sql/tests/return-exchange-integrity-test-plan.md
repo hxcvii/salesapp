@@ -245,3 +245,10 @@ The following mapping records where the current review-draft attempts to address
 - Read-only PostgreSQL expression test produced 33 + 67 and 67 + 33 for the two 100-minor / quantity-3 return orders; fractional quantity 10.500 / line total 101 returned cumulative target 51 for quantity 5.250.
 - No DDL/DML, RPC write, migration, or deployment was performed against Production.
 - No CI check-run or PostgreSQL compile result exists for the candidate commit. The candidate must remain HOLD.
+
+
+## Additional candidate review findings
+
+- Candidate v2 now blocks approval when the cumulative persisted refund history for any item differs from the original line-total cumulative target. This is specifically intended to stop legacy 100/3 histories such as 33+33 or 33+33+33 from being silently accepted. It is not a data repair.
+- A read-only PostgreSQL expression check reproduced the 100/3 historical mismatch: step 1 (33) matched target 33; step 2 (66) mismatched target 67; step 3 (99) mismatched exact target 100.
+- The active push-return trigger still uses the pg_net notification pathway. Candidate v2 does not yet introduce a transactional outbox; rollback/notification ordering remains an explicit release blocker.

@@ -486,3 +486,22 @@ Consequently, this RPC is not safe as the target idempotent create contract and 
 6. Prove concurrent duplicate behavior, rollback behavior, customer-side-effect behavior, and lost-response replay in a disposable staging database before any production proposal.
 
 This section is schema reconnaissance, not an executable migration or authorization to change production.
+
+## 19. Fresh RLS policy review for sale queue RPC design
+
+A read-only query of `pg_policies` on `sales`, `sale_items`, and `customers` confirms the current permission split:
+
+- `sales` INSERT has separate personal-owner and approved-organization-membership policies.
+- `sales` UPDATE has a personal-owner policy and a narrow organization policy for voiding a recent completed sale. There is no general organization UPDATE policy for editing sale fields.
+- `sale_items` DELETE is limited to the personal owner.
+- `sale_items` INSERT allows the personal owner or the approved organization member associated with the parent sale.
+- Customer INSERT/UPDATE policies separately validate personal ownership or an approved organization membership.
+- Organization visibility policies for sales distinguish approved membership branch access from manager/accountant scope.
+
+### Consequence
+
+The current `save_sale` is SECURITY INVOKER. It can follow the existing INSERT policies for authorized personal or organization creates, but it is not a universal edit RPC: organization sale UPDATE and sale_items DELETE are not granted by the inspected RLS policies. Its customer upsert also occurs before the complete sale/customer scope relationship is validated by the function.
+
+Do not solve these mismatches by broadening RLS. Keep create-only queue RPC behavior separate from personal edit and organization seller/manager edit RPCs. Each path must validate the exact caller, scope, branch, customer, and business rules before side effects, and must write its operation receipt in the same transaction.
+
+This policy review was read-only. No policy, function, table, or production data was modified.

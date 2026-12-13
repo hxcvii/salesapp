@@ -85,3 +85,13 @@ export function transitionOperation(envelope, event) {
 export function shouldRetainOperation(envelope) {
   return Boolean(envelope && envelope.state !== 'confirmed');
 }
+
+
+/** Select only this authenticated user's dispatchable operations. */
+export function selectDispatchableForOwner(operations, authenticatedUserId) {
+  if (typeof authenticatedUserId !== 'string' || !authenticatedUserId.trim()) return [];
+  return (Array.isArray(operations) ? operations : []).filter(operation =>
+    operation && operation.ownerUserId === authenticatedUserId &&
+    ['pending', 'retryable_error'].includes(operation.state ?? 'pending')
+  );
+}

@@ -218,3 +218,10 @@ This remains a pure state-machine prototype. It does not yet provide durable loc
 Added `.github/workflows/offline-queue-tests.yml` to run the isolated Node test suite on pull requests and pushes to `main` when the queue prototype, tests, or workflow change. It uses Node.js 22 and `node --test tests/*.test.mjs`.
 
 The workflow is intended to make the prototype's unit-test result reproducible in GitHub Actions. A green run still proves only the isolated unit suite; it is not evidence of v103 integration or Supabase staging correctness.
+
+
+## 15. Authenticated-owner queue isolation
+
+Added `selectDispatchableForOwner(operations, authenticatedUserId)` and a regression test. It selects only `pending` / `retryable_error` operations belonging to the currently authenticated user; missing identity selects nothing. The local suite now contains **15 tests**.
+
+This is a selection primitive only. The eventual browser adapter must still verify identity at enqueue, immediately before dispatch, after auth changes, and during logout/account switching. A client-side filter alone is not an authorization boundary; server-side ownership checks remain mandatory.

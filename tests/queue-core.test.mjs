@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {canonicalize,createOperationEnvelope,isExactReceipt,mayRemoveFromQueue,classifyDeliveryOutcome,reconcileLegacyEntry,canCoalescePendingCreate,transitionOperation,shouldRetainOperation} from '../experimental/offline-queue/queue-core.mjs';
+import {canonicalize,createOperationEnvelope,isExactReceipt,mayRemoveFromQueue,classifyDeliveryOutcome,reconcileLegacyEntry,canCoalescePendingCreate,transitionOperation,shouldRetainOperation,selectDispatchableForOwner} from '../experimental/offline-queue/queue-core.mjs';
 const hash = async p => 'sha:' + canonicalize(p);
 const base = {operationId:'op-1',saleId:'sale-1',operation:'create',ownerUserId:'user-1',payload:{amount:100,items:[{sku:'A',qty:1}]}};
 test('canonicalization ignores object key order',()=>assert.equal(canonicalize({b:2,a:1}),canonicalize({a:1,b:2})));
@@ -58,4 +58,18 @@ test('only an exact committed receipt releases a queue operation', async () => {
   const confirmed = transitionOperation(sending, { type: 'receipt', receipt: { operationId: 'op-1', ownerUserId: 'user-1', payloadHash: e.payloadHash, status: 'committed' } });
   assert.equal(confirmed.state, 'confirmed');
   assert.equal(shouldRetainOperation(confirmed), false);
+});
+
+
+test('queue dispatch selection never mixes users or sends non-pending states', () => {
+  const rows = [
+    { operationId: 'a', ownerUserId: 'user-1', state: 'pending' },
+    { operationId: 'b', ownerUserId: 'user-2', state: 'pending' },
+    { operationId: 'c', ownerUserId: 'user-1', state: 'needs_review' },
+    { operationId: 'd', ownerUserId: 'user-1', state: 'retryable_error' },
+    { operationId: 'e', ownerUserId: 'user-1', state: 'sending' },
+  ];
+  assert.deepEqual(selectDispatchableForOwner(rows, 'user-1').map(x => x.operationId), ['a', 'd']);
+  assert.deepEqual(selectDispatchableForOwner(rows, 'user-2').map(x => x.operationId), ['b']);
+  assert.deepEqual(selectDispatchableForOwner(rows, null), []);
 });

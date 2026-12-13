@@ -176,7 +176,7 @@ A read-only line-by-line review of `sql/patch-manager-edit-return-integrity.sql`
 
 ### Updated disposition
 
-The prepared SQL is **not stage-ready**. P01–P08 are release blockers. In particular, do not treat the newly added cumulative-allocation design contract as implemented by the current helper. The correct next implementation should be redesigned around one normalized allocation result shared by request, exchange, and review, while preserving both v103 quick-sale edit paths. Do not execute this patch or apply any part of it to Production.
+The prepared SQL is **not stage-ready**. P01–P13 are release blockers. In particular, do not treat the newly added cumulative-allocation design contract as implemented by the current helper. The correct next implementation should be redesigned around one normalized allocation result shared by request, exchange, and review, while preserving both v103 quick-sale edit paths. Do not execute this patch or apply any part of it to Production.
 
 
 ## Additional live-catalog findings — trigger and review lock order

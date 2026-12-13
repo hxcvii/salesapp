@@ -177,3 +177,33 @@ A read-only line-by-line review of `sql/patch-manager-edit-return-integrity.sql`
 ### Updated disposition
 
 The prepared SQL is **not stage-ready**. P01–P08 are release blockers. In particular, do not treat the newly added cumulative-allocation design contract as implemented by the current helper. The correct next implementation should be redesigned around one normalized allocation result shared by request, exchange, and review, while preserving both v103 quick-sale edit paths. Do not execute this patch or apply any part of it to Production.
+
+
+## Additional live-catalog findings — trigger and review lock order
+
+A further read-only inspection of the live Production catalog found two additional implementation blockers. These are verified against the current database definitions; no database objects were changed.
+
+### Existing trigger contracts that the replacement must account for
+
+- `sale_return_items.trg_check_return_amount` calls `app_private.check_return_amount()`, which enforces `refund_total_minor = round(quantity * unit_refund_minor)`. This independently re-enforces the same per-unit rounding model after the RPC has run. Replacing only the RPC/helper is insufficient: the trigger function/invariant must be redesigned in the same staged migration so it accepts trusted cumulative allocations such as 67 minor units for quantity 2, while still preventing client-forged refund totals.
+- `sale_return_items.trg_check_return_quantity` calls `app_private.check_return_quantity()`. For item-linked rows it locks the `sale_items` row, then checks active returned quantity; for amount-only rows it locks the parent `sales` row and checks aggregate refund against sale amount. This trigger is a second enforcement layer, but its lock path is not a substitute for a single parent-sale-first protocol. Review its interaction with the new allocator carefully to avoid lock-order inversion and stale pre-lock aggregates.
+- The trigger `push_return` fires after `sale_returns` insertion. The replacement transaction must account for this side effect: a later validation failure rolls back the transaction and trigger effects, but tests must verify no external/queued notification escapes before commit.
+
+### New source-review blockers
+
+| ID | Live object / area | Verified finding | Required correction |
+|---|---|---|---|
+| P10 | `app_private.check_return_amount()` / `trg_check_return_amount` | Live trigger independently rejects any refund total that differs from `round(quantity * unit_refund_minor)`. A cumulative allocator alone cannot work while this trigger remains unchanged. | Replace the trigger invariant in the same staged migration. The authoritative amount must be computed server-side and protected from direct client writes; do not merely remove the trigger or trust client-supplied `refund_total_minor`. |
+| P11 | `public.review_return(uuid,text)` | Live function locks the `sale_returns` row first, then reads the parent sale without locking it. This reverses the required parent-sale-first order and does not serialize approval/rejection against a concurrent request, exchange, or edit. It also does not revalidate persisted item allocations before changing status. | Resolve sale ID, lock parent sale first, re-authorize after the lock, then lock/re-read the return row and re-read active reservations; validate the full allocation before changing status or applying an exchange. |
+| P12 | INSERT policies on `sale_returns` / `sale_return_items` | Live catalog grants authenticated INSERT on both tables. The return policy allows a caller to create a requested row for a sale visible through the sales policy; the item policy checks that the return was created by the caller, remains requested, and references a sale item belonging to that sale. These controls do not make the RPC the exclusive write path. | Preserve SELECT access only as required; after deployed-client compatibility review, revoke direct authenticated INSERT and remove/replace INSERT policies. Prove the intended RPCs still insert under narrowed grants/RLS in staging. |
+| P13 | `app_private.check_return_quantity()` | Trigger locks an item row for item-linked returns, but locks the parent sale only for amount-only returns. The new design requires one consistent parent-sale-first lock order across item and amount-only flows; relying on this trigger's narrower lock can leave inconsistent ordering. | Make the parent-sale lock the first serialization point in every RPC path; document and test the trigger's secondary locks in the same order. |
+
+### Required extra staging tests
+
+- With the new allocator enabled, prove the amount trigger accepts 1/33 then 2/67 and 2/67 then 1/33 for a 100/3 line, while rejecting a forged direct INSERT or forged RPC payload.
+- Run request/request, request/review, request/exchange, and amount-only/item-linked mixed races in independent sessions; record lock order and assert no deadlock, duplicate reservation, or capacity overrun.
+- Test notification side effects from `push_return` when a later row validation fails; assert no notification is delivered for a rolled-back transaction.
+- Test direct INSERT attempts using real authenticated PostgREST sessions, not only SQL role simulation, before and after the intended RPC-only permission model.
+- Confirm all existing deployed app versions use the RPC paths before removing direct INSERT compatibility.
+
+**Disposition remains HOLD.** These findings expand the review blockers; they do not authorize a Production change. The prepared SQL remains unexecuted and is not stage-ready.

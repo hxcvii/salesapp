@@ -156,3 +156,24 @@ For fractional quantities, the database precision is `numeric(14,3)`; normalize/
 - Verify exact response values equal the persisted `refund_total_minor` values for both return and exchange.
 
 **Implementation gate:** This section is a contract for a future staged migration. It is not executable SQL and must not be applied to Production. Before writing the migration, obtain a disposable PostgreSQL/Supabase environment, load the exact schema/function definitions, run the role-claim/PostgREST and concurrency tests, and review the full replacement diff for every affected function and trigger.
+
+
+## Patch source review — concrete blockers in current prepared SQL
+
+A read-only line-by-line review of `sql/patch-manager-edit-return-integrity.sql` against the stated contract found that the current patch is not yet a correct implementation. These are source-level findings; the SQL has not been executed.
+
+| ID | Function / area | Finding | Required correction |
+|---|---|---|---|
+| P01 | `app_private._validate_sale_return_items` | Still requires client `unit_refund_minor = round(line_total_minor / quantity)`; it calculates incoming amount as `round(quantity * unit_refund_minor)`. This preserves the 100/3 => 99 residual bug and contradicts the cumulative-allocation contract. | Replace with one server-side allocator using cumulative quantity and previously persisted active refund totals; persist exact normalized `refund_total_minor`. |
+| P02 | `request_return` | After validation, inserts `round(quantity * unit_refund_minor)` again and silently CONTINUEs malformed/nonpositive rows. | Use the exact normalized records returned by a shared allocator; reject the whole request on any invalid line. |
+| P03 | `exchange_sale` | Repeats client-unit multiplication and silently skips invalid rows; `v_refund` and exchange difference use this recomputed value. | Use identical normalized allocation records for persisted return rows, `v_refund`, and exchange difference. |
+| P04 | `edit_org_sale_v2` (seller) | Rejects every empty `p_items` array. The active v103 quick-sale editor sends `[]`; this breaks seller quick-sale edits. | Permit `[]` only when the existing sale has no item rows; preserve quick-sale amount/description edit semantics. Reject empty items for an itemized sale. |
+| P05 | `edit_org_sale_manager_v2` (manager) | Its empty-array branch rejects if `p_amount_minor` differs from the old amount. That contradicts the active quick-sale edit contract where an amount change with `p_items=[]` is valid for a sale with no item rows. | For a quick sale with no existing items, permit a valid changed amount with `[]`; for an itemized sale, reject `[]` without deleting or retaining stale items under a changed total. |
+| P06 | Direct table writes | The patch does not revoke authenticated INSERT on `sale_returns` or `sale_return_items`, and does not replace the permissive INSERT policies. The direct-write bypass remains. | After client compatibility inventory and staging proof, implement RPC-only write permissions and test internal SECURITY DEFINER inserts under narrowed ACLs/RLS. |
+| P07 | `review_return` | The patch does not replace the live review function. Therefore it does not add parent-sale-first serialization, reauthorization after lock wait, or persisted-allocation revalidation during approval/rejection. | Replace review flow with the same parent-sale-first lock order; re-read and lock the return row; revalidate legacy/current persisted rows before state transition. |
+| P08 | Shared allocator contract | The helper returns only a bigint aggregate, not normalized per-item allocation records. Callers then reparse raw client JSON and recalculate values independently. | Return a typed/structured normalized allocation set (or use a private staging representation) so validation and writes consume the exact same values. |
+| P09 | Amount-only legacy path | The helper checks one synthetic row and remaining sale amount, but caller still silently skips invalid data and inserts from client values. | Preserve one-row compatibility while validating atomically and persisting exactly the helper-approved amount. |
+
+### Updated disposition
+
+The prepared SQL is **not stage-ready**. P01–P08 are release blockers. In particular, do not treat the newly added cumulative-allocation design contract as implemented by the current helper. The correct next implementation should be redesigned around one normalized allocation result shared by request, exchange, and review, while preserving both v103 quick-sale edit paths. Do not execute this patch or apply any part of it to Production.

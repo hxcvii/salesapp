@@ -130,3 +130,11 @@ The frontend trace was read-only; no active index file was modified.
 ### Scope boundary
 
 This section is based on catalog ACLs, schema privileges, and function definitions only. PostgREST exposed-schema configuration and cron command bodies were not established in this query. No function was invoked, no grant or schema setting was changed, and no production DDL/DML, merge, or deployment occurred.
+
+
+## Section 31 — notification scanner scheduling reconciliation
+
+- The active pg_cron job `notif-scan-extra` runs `select app_private.notif_scan_extra()` on schedule `10,40 * * * *`. The function's default argument is `false`, so this is the intended scheduled non-dry execution path.
+- This confirms there is a legitimate scheduler caller; it does not justify broad interactive EXECUTE permission. The function ACL/schema grants should be narrowed only after confirming the scheduler owner and Supabase API exposed-schema configuration.
+- Attempts to read `pgrst.db_schemas` and `pgrst.db_extra_search_path` through current database settings returned NULL. Therefore whether `app_private` is exposed through PostgREST remains unknown; schema USAGE plus EXECUTE is a database privilege fact, not proof of API reachability.
+- No cron job was changed, no scanner was invoked, and no notification was sent. Follow-up should verify the effective PostgREST exposed-schema setting from the Supabase project configuration, then test direct RPC reachability in isolated staging before any ACL change.

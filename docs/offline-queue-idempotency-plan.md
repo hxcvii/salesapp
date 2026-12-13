@@ -366,3 +366,21 @@ Use a separate operation kind and RPC per permission boundary. Personal edit mus
 - Validate all unique-conflict and rollback behavior using two concurrent sessions in disposable staging.
 
 No schema, RPC, RLS policy, or production data was changed by this proposal.
+
+## 14. Experimental queue-core review
+
+The PR already contains an isolated JavaScript queue-contract prototype under experimental/offline-queue/queue-core.mjs with Node tests. It is not imported by the active v103 app and does not provide durable storage, IndexedDB transactions, cross-tab leases, or server RPC integration.
+
+Two contract defects were found and patched in that prototype:
+- Exact receipt validation now also requires matching sale ID and operation kind, in addition to operation ID, owner, payload hash, and committed status.
+- HTTP 403 is no longer classified as an authentication-refresh condition. A forbidden/permission response is ambiguous or authorization-related and must not trigger blind retry as though a 401 expired session had occurred.
+
+The corresponding regression assertions were added to tests/queue-core.test.mjs. The latest commit is ec51d3b5bfbe3bc99edfc43fdef96acdf3fe84b5. No workflow run was returned for this latest commit at the time of review, so these new assertions are not yet reported as CI-passed. Do not count them as tested until a matching workflow run completes successfully.
+
+Further integration requirements:
+- The JavaScript payload hash is a local snapshot/integrity aid only. The server must independently compute and persist the authoritative hash from the validated request. Do not assume JavaScript canonical JSON and PostgreSQL JSONB text are byte-identical.
+- The receipt response contract must include operation ID, owner, sale ID, operation kind, authoritative payload hash, and committed status.
+- confirmed_rejection must retain the operation and require an explicit user-facing recovery decision; it must never be treated as a successful receipt.
+- Persistence must enforce atomic state transitions and cross-tab claiming; these pure functions alone cannot prevent races.
+
+No production client, SQL, database, or deployment was changed.

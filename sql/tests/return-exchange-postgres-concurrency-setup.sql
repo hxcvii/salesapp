@@ -12,11 +12,57 @@ VALUES(
  'race item',3,34,100,'IRT'
 );
 
+
+-- Separate organization sale for request-vs-manager-review lock-order test.
+-- Seller aaaa has an approved membership; manager bbbb is recognized by the
+-- fixture's can_access_org_branch() helper.
+INSERT INTO public.organization_memberships(id,organization_id,user_id,role,status)
+VALUES(
+ '71000000-0000-0000-0000-000000000003',
+ '71000000-0000-0000-0000-000000000004',
+ 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+ 'seller','approved'
+);
+INSERT INTO public.sales(
+ id,workspace_type,seller_user_id,organization_id,membership_id,branch_id,
+ description,amount_minor,currency_code
+) VALUES(
+ '71000000-0000-0000-0000-000000000001',
+ 'organization','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+ '71000000-0000-0000-0000-000000000004',
+ '71000000-0000-0000-0000-000000000003',
+ '71000000-0000-0000-0000-000000000005',
+ 'request-review race',100,'IRT'
+);
+INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code)
+VALUES(
+ '71000000-0000-0000-0000-000000000002',
+ '71000000-0000-0000-0000-000000000001',
+ 'race review item',3,34,100,'IRT'
+);
+-- Existing requested reservation: quantity 1 / cumulative refund 33.
+INSERT INTO public.sale_returns(id,sale_id,created_by,reason,status)
+VALUES(
+ '71000000-0000-0000-0000-000000000006',
+ '71000000-0000-0000-0000-000000000001',
+ 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+ 'pending-before-race','requested'
+);
+INSERT INTO public.sale_return_items(
+ return_id,sale_id,sale_item_id,item_name,quantity,
+ unit_refund_minor,refund_total_minor,currency_code
+) VALUES(
+ '71000000-0000-0000-0000-000000000006',
+ '71000000-0000-0000-0000-000000000001',
+ '71000000-0000-0000-0000-000000000002',
+ 'race review item',1,33,33,'IRT'
+);
+
 CREATE OR REPLACE FUNCTION public.test_pause_first_return()
 RETURNS trigger LANGUAGE plpgsql
 AS $$
 BEGIN
-  IF NEW.reason = 'race-first' THEN
+  IF NEW.reason = 'race-first' OR NEW.reason = 'race-request-review' THEN
     PERFORM pg_sleep(4);
   END IF;
   RETURN NEW;

@@ -45,6 +45,14 @@ const { chromium } = require('playwright');
     const browserResult = await page.evaluate(async () => {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) throw new Error('Tony8 login did not persist an Auth session');
+      if (typeof window.allocatedItemRefund !== 'function') {
+        throw new Error('shared cumulative refund allocator is not globally available to return/exchange flows');
+      }
+      const sample = { qty: 3, sold_quantity: 3, line_total_minor: 100, prior_quantity: 0, prior_refund_minor: 0, unit_refund: 33 };
+      const first = window.allocatedItemRefund(sample, 1);
+      const second = window.allocatedItemRefund({ ...sample, prior_quantity: 1, prior_refund_minor: first }, 1);
+      const reverseFirst = window.allocatedItemRefund({ ...sample, prior_quantity: 0, prior_refund_minor: 0 }, 2);
+      const reverseSecond = window.allocatedItemRefund({ ...sample, prior_quantity: 2, prior_refund_minor: reverseFirst }, 1);
       const rpc = await sb.rpc('request_return', {
         p_sale_id: '80000000-0000-0000-0000-000000000001',
         p_reason: 'Tony8 v103 Chromium authenticated return smoke',
@@ -63,17 +71,20 @@ const { chromium } = require('playwright');
         userId: session.user.id,
         rows: query.data,
         totalRefund: query.data.reduce((sum, row) => sum + Number(row.refund_total_minor), 0),
+        allocation: [first, second, reverseFirst, reverseSecond],
       };
     });
 
     assert.equal(browserResult.userId, process.env.AUTH_TEST_USER_ID);
     assert.equal(browserResult.rows.length, 2, 'Node and v103 browser requests should both persist');
     assert.equal(browserResult.totalRefund, 67, 'cumulative 100/3 refund should be 33 + 34');
+    assert.deepEqual(browserResult.allocation, [33, 34, 67, 33], 'shared allocator should work in both split orders from the browser runtime');
     assert.deepEqual(pageErrors, [], 'browser should not throw uncaught JavaScript exceptions');
 
     console.log('PASS: active v103 page loads in Chromium with Persian RTL metadata');
     console.log('PASS: actual Tony8 login form signs in through local GoTrue; app home becomes visible');
     console.log('PASS: v103 Supabase client RPC and RLS SELECT are routed to local PostgREST');
+    console.log('PASS: shared allocator is browser-global and both split orders are 33+67 / 67+33');
     console.log('PASS: cumulative refund allocation is 33 + 34 = 67 across Node and browser requests');
     console.log('PASS: no uncaught browser JavaScript exceptions');
   } finally {

@@ -113,3 +113,13 @@ Validated on commit `9a402cb9efaf734473a7ecc2ae249322154ad32c`:
 - Candidate artifact ID `16674665855`.
 
 The workflow trigger was then simplified to PR + manual dispatch only, avoiding duplicate push/PR executions for the same commit. The follow-up configuration commit is `2fddf0a1cc2a8cf447cd6d7538947d984a7436a1`; no Production code or data was changed.
+
+
+## 9. Final PR validation after workflow cleanup
+
+After removing the duplicate push trigger, the PR-only workflow was rerun on the latest documented head:
+- Run `49109580648` — success.
+- Build candidate — success.
+- Chromium + logic regressions — **7 passed, 0 failed**.
+- Artifact ID `16674047302`, expires 2026-12-20.
+- This is the latest full PR-triggered validation for the documented state. Byte-for-byte artifact parity is still **DRIFT** and no release promotion is authorized by this test result.

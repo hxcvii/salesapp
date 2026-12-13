@@ -11,6 +11,8 @@ on:
       - "sql/tests/return-exchange-postgres-concurrency-setup.sql"
       - "sql/tests/run-return-exchange-concurrency.sh"
       - "sql/tests/return-allocation-math.test.js"
+      - "sql/tests/return-v103-client-contract.test.js"
+      - "public/index.html"
       - "sql/tests/return-edit-schema-extension.sql"
       - "sql/tests/return-edit-postgres-assertions.sql"
       - "sql/patch-manager-edit-return-integrity.sql"
@@ -46,6 +48,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
+      - name: Verify active v103 return/edit RPC contract
+        run: node --test sql/tests/return-v103-client-contract.test.js
       - name: Run cumulative allocation arithmetic tests
         run: node --test sql/tests/return-allocation-math.test.js
       - name: Create isolated schema fixture

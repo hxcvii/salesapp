@@ -1,14 +1,14 @@
 -- Disposable PostgreSQL fixture for return-exchange-integrity-v2.sql.
 -- Run only in an ephemeral CI database. Never run against Supabase Production.
 
-DO $ BEGIN
+DO $do$ BEGIN
   CREATE ROLE anon NOLOGIN;
 EXCEPTION WHEN duplicate_object THEN NULL;
-END $;
-DO $ BEGIN
+END $do$;
+DO $do$ BEGIN
   CREATE ROLE authenticated NOLOGIN;
 EXCEPTION WHEN duplicate_object THEN NULL;
-END $;
+END $do$;
 
 CREATE SCHEMA IF NOT EXISTS auth;
 CREATE SCHEMA IF NOT EXISTS app_private;

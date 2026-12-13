@@ -428,6 +428,8 @@ $function$;
 
 REVOKE ALL ON FUNCTION app_private._assert_sale_return_integrity(uuid)
   FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION app_private.check_return_amount()
+  FROM PUBLIC, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 4. Parent-sale-first exchange application
@@ -493,7 +495,7 @@ BEGIN
       unit_price_minor bigint, line_total_minor bigint
     )
     WHERE nullif(btrim(x.item_name), '') IS NULL
-       OR x.item_type NOT IN ('product', 'service')
+       OR (x.item_type IS NOT NULL AND x.item_type NOT IN ('product', 'service'))
        OR x.quantity IS NULL OR x.quantity <= 0
        OR x.quantity <> round(x.quantity, 3)
        OR x.unit_price_minor IS NULL OR x.unit_price_minor < 0
@@ -538,7 +540,7 @@ BEGIN
     sale_id, item_name, item_type, quantity, unit_price_minor,
     discount_minor, tax_minor, line_total_minor, currency_code
   )
-  SELECT v_new, x.item_name, x.item_type, x.quantity, x.unit_price_minor,
+  SELECT v_new, x.item_name, coalesce(nullif(x.item_type, ''), 'product'), x.quantity, x.unit_price_minor,
          0, 0, x.line_total_minor, s.currency_code
   FROM jsonb_to_recordset(r.exchange_items) AS x(
     item_name text, item_type text, quantity numeric,
@@ -686,7 +688,7 @@ BEGIN
     )
     WHERE nullif(btrim(x.item_name), '') IS NULL
        OR char_length(x.item_name) > 120
-       OR x.item_type NOT IN ('product', 'service')
+       OR (x.item_type IS NOT NULL AND x.item_type NOT IN ('product', 'service'))
        OR x.quantity IS NULL OR x.quantity <= 0
        OR x.quantity <> round(x.quantity, 3)
        OR x.unit_price_minor IS NULL OR x.unit_price_minor < 0
@@ -697,7 +699,7 @@ BEGIN
 
   SELECT jsonb_agg(jsonb_build_object(
            'item_name', btrim(x.item_name),
-           'item_type', x.item_type,
+           'item_type', coalesce(nullif(x.item_type, ''), 'product'),
            'quantity', x.quantity,
            'unit_price_minor', x.unit_price_minor,
            'line_total_minor', round(x.quantity * x.unit_price_minor)::bigint

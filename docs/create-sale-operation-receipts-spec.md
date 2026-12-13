@@ -944,3 +944,37 @@ The 69-entry ledger also needs a source reconciliation against repository SQL hi
 ### Status and safety
 
 All checks in this section were read-only PostgreSQL catalog queries, the migration ledger, and table/schema privilege checks. No table contents were selected, no archived data was read, and no SQL/DDL/DML, grant, policy, migration, project branch, Edge Function, frontend, merge, or deployment was changed.
+
+## 33. Repository SQL source-to-ledger reconciliation (read-only, 2026-12-13)
+
+The default-branch recursive Git tree contains nine SQL files under `sql/` and no `supabase/migrations/` directory. Each SQL file was read from the repository; the live ledger contains 69 entries. The nine files are not a complete migration history and must not be replayed as a batch.
+
+### File classification
+
+| Repository SQL file | Classification from its own header and live-ledger comparison |
+|---|---|
+| `v57-temp-branch-sale.sql` | Candidate source for live ledger entry `20261120093518 v57_temp_branch_sale`; verify full object parity before treating as replayable. |
+| `v59-hardening.sql` | Ambiguous historical hardening source. The live ledger has `20261110005817 security_hardening_2026_11_10`, but the live catalog does not contain the `sales_clamp_sold_at` function/trigger described by this file. Do not equate the ledger row with successful application of every statement in this file. |
+| `v63-guard-code-login.sql` | Candidate source for `20261122135541 v63_guard_code_login`; verify function/table parity before replay. |
+| `v65-edit-org-sale.sql` | Candidate source for `20261122161737 v65_edit_org_sale`; verify function/column parity before replay. |
+| `v66-manager-edit-sale.sql` | Candidate source for `20261122165401 v66_manager_edit_sale`; verify function/column parity before replay. |
+| `v67-accounting-edit-and-doors.sql` | Candidate source for `20261122172423 v67_accounting_edit_and_doors`; verify function/table parity before replay. |
+| `v68-gate-settings-REFERENCE.sql` | Explicit reference-only file; its header says the described objects already existed on the live database and the file does not need execution. Ledger includes `20261122173851` for v68 exchange/gate-settings fixes. |
+| `v69-AFTER-DEPLOY-lock-old-edit-functions.sql` | Explicit deferred post-deploy action; its header says it has not yet been run and must wait until all devices are updated. No matching revoke/lock migration is in the 69-entry ledger; old edit functions remain executable by authenticated. Do not run until client compatibility and rollout are verified. |
+| `v69-REFERENCE-fixes-exchange.sql` | Explicit reference-only contract, not executable migration source. It documents live v68/v69 exchange changes; corresponding ledger entries `20261122173851` and `20261122190646` exist. |
+
+### Reconciliation outcome
+
+- Five files have plausible direct source-to-ledger matches by version/name: v57, v63, v65, v66, v67. These are historical sources, not permission to reapply.
+- The v59 hardening file is not reconciled: a similarly timed security-hardening ledger row exists, but the expected timestamp-clamp object is absent from the current catalog. Possible explanations include a partial/different migration source, later removal, or drift; the available evidence does not distinguish them.
+- Two files are reference-only (v68 and v69 exchange reference).
+- One file is explicitly deferred (v69 post-deploy revokes) and remains outstanding until a safe client rollout.
+- The repository does not contain source files for the other live ledger entries. Some may have been created in the Supabase SQL editor or are otherwise absent from Git; do not infer missing objects or fabricate migration source from names alone.
+
+### Next reconciliation gate
+
+Before a disposable restore can be considered reproducible, obtain the exact source for every ledger entry or explicitly document its absence and reconstruct only from a reviewed schema-only export. The v59 mismatch and the v69 deferred revokes are separate issues: neither should be silently folded into the receipt-RPC migration.
+
+### Status
+
+Repository tree, nine SQL file contents, migration ledger, and previously inspected live catalog definitions were compared read-only. No SQL file was executed, no migration was applied, and no database or repository application code was changed.

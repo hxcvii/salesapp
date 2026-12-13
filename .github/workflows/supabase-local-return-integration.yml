@@ -45,11 +45,12 @@ jobs:
         run: |
           TEST_EMAIL="tony8-ci@example.test"
           TEST_PASSWORD="CI-only-Strong-Password-123!"
+          USER_PAYLOAD="$(jq -n --arg email "$TEST_EMAIL" --arg password "$TEST_PASSWORD" '{email:$email,password:$password,email_confirm:true}')"
           USER_JSON="$(curl -fsS -X POST "$API_URL/auth/v1/admin/users" \
             -H "apikey: $SERVICE_ROLE_KEY" \
             -H "Authorization: Bearer $SERVICE_ROLE_KEY" \
             -H "Content-Type: application/json" \
-            -d "$(jq -n --arg email "$TEST_EMAIL" --arg password "$TEST_PASSWORD" '{email:$email,password:$password,email_confirm:true}')")"
+            -d "$USER_PAYLOAD")"
           USER_ID="$(printf '%s' "$USER_JSON" | jq -r '.id')"
           test -n "$USER_ID" && test "$USER_ID" != "null"
           printf 'AUTH_TEST_USER_ID=%s\nAUTH_TEST_EMAIL=%s\nAUTH_TEST_PASSWORD=%s\n' "$USER_ID" "$TEST_EMAIL" "$TEST_PASSWORD" >> "$GITHUB_ENV"

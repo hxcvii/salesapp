@@ -1020,3 +1020,17 @@ A Supabase development branch can incur hourly compute charges; it is not the de
 ### Status
 
 This section is a research/runbook record based on the live 69-entry ledger, repository tree/code-search results, and current official Supabase CLI documentation. No CLI command was run against the user's project, no export file or credentials were obtained, no migration history was changed, and no database branch/project was created. No production SQL/DDL/DML, grant, policy, frontend, Edge Function, merge, or deployment was changed.
+
+## 35. Repository chronology and historical-source recovery boundary (2026-12-13)
+
+A direct GitHub API check establishes that the repository was created at `2026-11-21T22:49:26Z`; the oldest commit currently reachable through the repository's commit listing is `ac773f1ccec97c725f6e7227357cff81f12e5ca5`, dated `2026-11-21T22:54:28Z`. The live Supabase migration ledger begins on `2026-11-06`.
+
+This explains an important part of the source gap:
+- 36 of the 69 live ledger entries predate repository creation. Their absence from this repository is expected and cannot be treated as evidence of accidental deletion from Git.
+- The remaining 33 ledger entries are dated on/after repository creation. The current default branch still contains no `supabase/migrations/` directory and only the nine SQL files classified in sections 33–34.
+- The repository currently exposes 13 branches. A direct recursive tree check of the receipt-spec, sale-idempotency-audit, and lease-renewal branches found the same nine SQL files and no additional migration archive. The other currently listed branches do not provide a named migration/archive branch.
+- The reachable default-branch commit listing returned 37 commits, with the oldest dated just after repository creation. No older repository commit page was available through that endpoint.
+
+Conclusion: the 36 pre-repository migration sources must be recovered from the original operator's SQL editor exports, backups, local files, or another independent archive—not reconstructed from Git. For the 33 later ledger entries, the current Git evidence is still incomplete; investigate commit-level file history and deployment/operator archives before declaring the scripts permanently unavailable. Never replay any recovered file until its exact contents and relationship to the live ledger/catalog are verified.
+
+This is a chronology/evidence clarification only. No database or production resources were changed.

@@ -255,3 +255,39 @@ Never allow an empty item array to erase an existing itemized sale. Never silent
 Add regression tests for seller and manager quick-sale edits (amount changed and unchanged), itemized edits, attempts to empty an itemized sale, and attempts to submit nonempty items for a previously quick sale. Include return-history and invoice/period-lock gates in both modes.
 
 **Disposition remains HOLD:** PR2's current prepared SQL has at least three independent release blockers: per-unit refund rounding, missing parent lock on review status transitions, and quick-sale edit regressions. No Production changes were made.
+
+
+
+## 18. Critical direct-table INSERT path bypasses return RPC validation
+
+A read-only review of live table ACLs, RLS policies, triggers, and v103 client calls found a separate return-integrity/security gap. No exploit was attempted and no rows were written.
+
+### Evidence from live catalog
+
+- Authenticated has table-level INSERT privilege on both `public.sale_returns` and `public.sale_return_items`; UPDATE/DELETE are not granted.
+- `sale_returns_insert_authorized` permits an authenticated caller to insert a row when `created_by = auth.uid()`, status is `requested`, review fields are null, and a visible sale with that ID exists. It does not itself enforce the seller/manager authorization contract used by `app_private._return_auth`.
+- `sale_return_items_insert_authorized` permits an item row when it belongs to that caller-created requested return, matches the same sale, and the `sale_item_id` belongs to that sale. It does not constrain `unit_refund_minor` or `refund_total_minor` against the original item value.
+- Live trigger `check_return_amount` only checks `refund_total_minor = round(quantity * unit_refund_minor)`.
+- Live trigger `check_return_quantity` locks the sale-item row and enforces cumulative returned quantity not greater than sold quantity, but it does not cap cumulative refund value against `line_total_minor`.
+- Live `review_return` checks pending status and manager branch authorization, then changes status to approved/rejected; it does not recompute the return allocation or compare refund value with the original line total.
+- Active v103 uses `request_return` and `exchange_sale` RPCs for creation; it only directly reads `sale_returns.status` after the request. No direct insert into either return table was found in the active HTML.
+
+### Impact assessment
+
+An authenticated user with visibility to a sale can, subject to the live RLS checks, create a pending return row and a matching item row directly rather than using the validated RPC. The current item triggers constrain quantity and multiplication consistency, but do not constrain the per-unit refund to the sale item. The pending row can then reach the existing manager review flow, which does not revalidate the amount. This creates a plausible path to an inflated pending refund amount; this is a confirmed policy/validation gap, **not evidence that anyone has used or exploited it**.
+
+### Required containment / correction
+
+- Prefer RPC-only writes for return creation: after compatibility review, revoke direct authenticated INSERT on `sale_returns` and `sale_return_items`; retain read access as required by the UI. Keep the SECURITY DEFINER RPCs as the only supported write path.
+- Ensure both RPCs use one server-side normalized allocation implementation and persist the exact amount, not client-supplied unit arithmetic.
+- Make `review_return` lock the parent sale first, reauthorize after waiting, then lock the return row and validate persisted rows before changing status.
+- Replace or redesign `check_return_amount`: the current equality trigger is incompatible with exact cumulative allocation where a row refund is not divisible by quantity (for example 67 minor units over quantity 2). The exact server-calculated `refund_total_minor` must be authoritative; `unit_refund_minor` is legacy/display only.
+- In staging, test direct PostgREST INSERT attempts as seller, manager, unrelated authenticated user, and anon; confirm only intended RPC writes succeed and the RPC's internal inserts still work. Also verify all deployed clients use RPCs before revoking direct INSERT.
+
+### Schema precision confirmed
+
+- `sale_items.quantity` and `sale_return_items.quantity` are both `numeric(14,3)`; quantity precision is three decimal places.
+- `sale_return_items.unit_refund_minor` and `refund_total_minor` are `bigint NOT NULL`.
+- Authenticated can SELECT and INSERT `sale_return_items`, and INSERT `sale_returns`; authenticated cannot UPDATE or DELETE either table.
+
+**Priority:** This finding supersedes the earlier "rounding only" characterization. The direct-write path and approval revalidation gap should be treated as a security/integrity blocker before release, alongside cumulative allocation and parent-row serialization.

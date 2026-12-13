@@ -33,8 +33,10 @@ jobs:
         shell: bash
         run: |
           supabase status -o env > /tmp/supabase-local.env
-          sed -E 's/^([A-Z_]+)="(.*)"$/\\1=\\2/' /tmp/supabase-local.env >> "$GITHUB_ENV"
-          cat /tmp/supabase-local.env | sed -E 's/(KEY|SECRET)=.*/\\1=[redacted]/'
+          set -a
+          source /tmp/supabase-local.env
+          set +a
+          printf 'API_URL=%s\nDB_URL=%s\nANON_KEY=%s\nJWT_SECRET=%s\n' "$API_URL" "$DB_URL" "$ANON_KEY" "$JWT_SECRET" >> "$GITHUB_ENV"
       - name: Apply synthetic fixture and candidate to local Supabase only
         run: |
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/return-exchange-postgres-fixture.sql

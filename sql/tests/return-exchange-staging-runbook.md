@@ -274,3 +274,15 @@ Superseded: the authorization-fidelity fixture and assertions completed successf
 - The same workflow also passed the arithmetic suite, candidate SQL application, functional/negative-authorization assertions, request-vs-request race, and request-vs-manager-approval race.
 - Current automated independent-session race coverage: (1) competing request-vs-request; (2) request-vs-manager-approval; (3) manager-rejection-vs-new-request. Request-vs-seller/manager-edit, exchange-vs-return/edit, and repeated mixed-operation deadlock coverage remain open.
 - Minimal disposable PostgreSQL fixture only; actual Supabase Auth/PostgREST/RLS/ACL and deployed trigger parity, pg_net integration, staging, and active v103 browser E2E remain release gates. **HOLD**; no Production mutation, merge, or deploy.
+
+
+## Edit-vs-request parent-lock protocol CI — 2026-12-13
+
+- Workflow [49139619935](https://github.com/hxcvii/salesapp/actions/runs/49139619935) completed **success** on disposable PostgreSQL 17.
+- Added two deterministic orderings using a fixture-only edit helper that models the proposed edit RPC's parent-sale-first lock and reject-if-any-return-history guard:
+  1. Request acquires the sale lock first and pauses before insert; the waiting edit resumes after commit, observes return history, and is rejected. Log: `PASS: request acquired parent lock first; waiting edit rejected after observing return history.`
+  2. Edit acquires the sale lock first and pauses during update; the waiting return request resumes after edit commit and succeeds. Final assertion confirms the edited description and one persisted active reservation. Log: `PASS: edit acquired parent lock first; subsequent request serialized and persisted.`
+- Same run passed the arithmetic suite, candidate SQL compile/application, functional and negative-authorization assertions, request-vs-request, request-vs-manager-approval, and rejection-vs-new-request races.
+- **Important boundary:** these two new edit-vs-request cases test the lock/guard protocol through a test-only helper, not the complete `edit_org_sale_v2` / `edit_org_sale_manager_v2` RPC bodies. Full edit RPC integration remains open until the exact edit patch is compiled and exercised against a schema-faithful staging fixture.
+- Automated concurrency evidence now includes five race scenarios: competing requests; request-vs-manager-approval; rejection-vs-new-request; request-first-vs-edit; edit-first-vs-request. Exchange-vs-return/edit, actual edit-RPC E2E, and repeated mixed-operation deadlock coverage remain open.
+- Actual Supabase Auth/PostgREST/RLS/ACL and deployed trigger parity, pg_net integration, staging, and active v103 browser E2E remain release gates. **HOLD**; no Production mutation, merge, or deploy.

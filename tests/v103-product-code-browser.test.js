@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
 
 const sourceRoot = process.env.V103_SOURCE_ROOT || 'source';
 const sourcePath = path.resolve(sourceRoot, 'src/js/69-cf58.js');
+const orgRuntimePath = path.resolve(sourceRoot, 'src/js/29-organization.js');
 
 async function createPage(browser) {
   const html = `
@@ -24,15 +25,15 @@ async function createPage(browser) {
   const address = server.address();
   const page = await browser.newPage();
   await page.goto(`http://127.0.0.1:${address.port}/`);
-  await page.evaluate(() => {
-    window.USER = { id: 'browser-test-user' };
-    window.MY_ORGS = [
-      { membership_id: 'membership-a', organization_id: 'org-a', organization_name: 'آراستین' },
-      { membership_id: 'membership-b', organization_id: 'org-b', organization_name: 'فروشگاه دوم' }
+  await page.addScriptTag({ content: `
+    let USER = { id: 'browser-test-user' };
+    let MY_ORGS = [
+      { membership_id: 'membership-a', organization_id: 'org-a', organization_name: 'آراستین', role: 'seller', status: 'approved' },
+      { membership_id: 'membership-b', organization_id: 'org-b', organization_name: 'فروشگاه دوم', role: 'seller', status: 'approved' }
     ];
-    window.__target = 'membership-a';
-    window.pickTarget = () => window.__target;
-  });
+    function store(fn) { try { return fn(); } catch (e) { return null; } }
+  ` });
+  await page.addScriptTag({ path: orgRuntimePath });
   await page.addScriptTag({ path: sourcePath });
   return {
     page,
@@ -61,7 +62,7 @@ test('real Chromium: no hard-coded organization seed and no cross-workspace leak
       last: '100098765'
     });
 
-    await page.evaluate(() => { window.__target = 'membership-b'; });
+    await page.evaluate(() => localStorage.setItem('sell_to_browser-test-user', 'membership-b'));
     assert.equal(await page.evaluate(() => window.CF58.fmt()), null);
 
     await page.locator('.i-code').nth(0).fill('200012345');
@@ -74,10 +75,10 @@ test('real Chromium: no hard-coded organization seed and no cross-workspace leak
       last: '200098765'
     });
 
-    await page.evaluate(() => { window.__target = 'membership-a'; });
+    await page.evaluate(() => localStorage.setItem('sell_to_browser-test-user', 'membership-a'));
     assert.equal((await page.evaluate(() => window.CF58.fmt())).prefix, '1000');
 
-    await page.evaluate(() => { window.__target = 'personal'; });
+    await page.evaluate(() => localStorage.setItem('sell_to_browser-test-user', 'personal'));
     assert.equal(await page.evaluate(() => window.CF58.fmt()), null);
   } finally {
     if (fixture) await fixture.close();

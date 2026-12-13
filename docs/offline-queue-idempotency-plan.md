@@ -145,3 +145,26 @@ All tests must assert both returned results and final database state, including 
 ## 9. Acceptance criteria
 
 This work is not complete until the staging suite passes, no queue item can be acknowledged by sale ID alone, retries are idempotent for the exact operation payload, and a user can recover every ambiguous legacy item without losing its local snapshot.
+
+
+## 10. Additional v103 code-level findings (confirmed by direct inspection)
+
+The following details were confirmed in the active `public/index.html`, not inferred from the stale `src/` tree:
+
+- `isPermanent(e, id)` treats SQLSTATE classes `22`, `23`, `42`, and `P0` as permanent, but also increments the in-memory `TRY59[id]` counter and returns permanent after eight otherwise-unclassified errors. The queue then moves the item to `sale_rejected_v1` and removes the sent queue snapshot. This conflicts with the safety rule that unknown outcomes must remain recoverable. An unknown error is not proof that the server rejected the write.
+- `flushQueue()` calls `rjClean()` without awaiting it, then starts processing `sale_queue_v1`. Reconciliation of rejected entries can therefore run concurrently with queue delivery.
+- `rjClean()` sets the page-global `RJCLEAN = true` before it checks whether there are any rejected rows. The flag is never reset. The function therefore runs at most once per page lifetime; this may be intentional throttling, but it is not a retryable cleanup state machine.
+- `rjClean()` removes a rejected entry when `onServer(sale_id)` returns true. Since `onServer` checks only `sales.id`, a matching ID can clear a rejected snapshot even when its payload or operation differs.
+- In `flushQueue()`, a permanent RPC error is followed by `onServer(sale_id)`; if the ID exists, the code increments the sent count and later removes the queue item using its timestamp. This can acknowledge an unrelated or stale server version.
+- `rjShow()` describes rejected rows as not having reached the server, but the eight-attempt unknown-error fallback means some entries may have an unknown server outcome rather than a confirmed rejection. The UI wording is therefore too certain.
+
+### Immediate containment requirements (before full idempotency implementation)
+
+1. Remove the eight-attempt promotion of unknown errors to permanent. Unknown outcomes must remain queued or move to a non-destructive `needs_review` state with the full immutable payload retained.
+2. Do not call `onServer(sale_id)` as an acknowledgement or cleanup criterion. Keep the queue/rejected snapshot until an exact operation receipt or exact payload reconciliation proves success.
+3. Serialize rejected-item reconciliation with queue flushing; do not run both concurrently.
+4. Ensure rejected-item cleanup is repeatable and per-user, and never removes data based on ID existence alone.
+5. Change rejected-item wording to distinguish confirmed rejection from unknown delivery outcome.
+6. Add regression tests for: eight repeated unknown errors; a committed old payload plus a different queued payload with the same sale ID; rejected entry plus same-ID/different-payload server row; concurrent `rjClean` and `flushQueue`; and repeated page-lifetime cleanup calls.
+
+These are containment requirements, not a patch authorization. Do not edit the active v103 file until the revised flow is implemented and tested in an isolated branch.

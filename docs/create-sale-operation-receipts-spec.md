@@ -442,3 +442,63 @@ The implementation must define the unique key for receipt identity (at minimum a
 ### Status
 
 These cases are acceptance criteria only. No create-sale RPC was invoked or created, no test database exists, and no SQL/DDL/DML, frontend code, grant, RLS policy, merge, or deployment was changed.
+
+
+## 21. Receipt storage and transaction blueprint (design only; 2026-12-13)
+
+### Confirmed schema facts used by this design
+
+- sales.id is UUID primary key. sales has a scope CHECK: personal rows require seller_user_id + seller_workspace_id and null organization/membership/branch; organization rows require organization_id + membership_id and null personal owner fields.
+- customers.id is UUID primary key with an analogous personal-vs-organization scope CHECK and composite foreign keys to seller_workspaces / organization_memberships.
+- sale_items.id is UUID primary key; sale_items.sale_id references sales(id) ON DELETE CASCADE. Item checks enforce positive quantity, nonnegative prices/discount/tax/line total, valid item_type and three-letter currency.
+- RLS is enabled on sales, customers, and sale_items (FORCE ROW LEVEL SECURITY is currently false).
+- Existing save_sale is SECURITY INVOKER. Authenticated can execute it; anon cannot.
+
+### Proposed logical receipt record
+
+Keep the receipt table in a non-exposed schema (candidate: app_private), not public. Minimum logical columns:
+
+| Column | Type / invariant | Purpose |
+|---|---|---|
+| actor_id | uuid NOT NULL, derived from auth.uid() | Operation owner; never accepted from request JSON |
+| operation_id | uuid NOT NULL | Stable client-generated idempotency key |
+| operation_kind | text NOT NULL, CHECK = 'sale_create' | Prevent cross-operation reuse |
+| protocol_version | smallint/integer NOT NULL | Version canonicalization and request contract |
+| payload_hash | bytea or fixed-format hex text NOT NULL | Server-computed canonical payload digest |
+| sale_id | uuid NOT NULL, UNIQUE | One create receipt per sale identity |
+| result | jsonb NOT NULL | Minimal stable committed result returned on retries |
+| committed_at | timestamptz NOT NULL DEFAULT transaction_timestamp() | Original commit-time result marker |
+
+Candidate primary key: (actor_id, operation_id). A global UNIQUE(sale_id) is the conservative default because sales.id is globally unique; validate whether historical/legacy receipt reconciliation requires a different mapping before adoption. No durable 'pending' status should be visible: receipt creation, sale, items, and final receipt result must commit or roll back in one transaction.
+
+### Transaction sequence (conceptual, not executable SQL)
+
+1. Require auth.uid(); reject null actor. Parse and validate UUIDs and JSON shapes before writes.
+2. Normalize the request using a versioned server-side canonicalization routine; hash actor, operation kind, scope, sale fields, customer reference/creation payload, and ordered item array. Define explicit null/default handling and numeric normalization.
+3. Attempt to reserve (actor_id, operation_id) using the unique constraint. A concurrent duplicate must wait on the unique conflict outcome; a pre-check SELECT alone is not safe.
+4. If the receipt already exists, compare protocol version and hash. Exact match returns the stored result. Different hash or kind returns a stable conflict without modifying business rows.
+5. For a new operation, validate scope and membership, customer ownership, branch relationships, sale constraints, and item constraints before business writes.
+6. If creating a customer, insert it only after ownership/scope validation; never update an existing customer's name/phone merely because an ID collides. For a referenced customer, prove it belongs to the same personal workspace or organization membership.
+7. INSERT one sales row only. Do not UPDATE sales and do not call save_sale.
+8. INSERT the complete sale_items set once. Do not DELETE existing items.
+9. Store the stable result in the receipt and return it. Any exception rolls back receipt, customer, sale, and items together.
+
+### Important unresolved design choices
+
+- SECURITY INVOKER versus narrowly scoped SECURITY DEFINER: the receipt schema is not exposed and authenticated has no receipt-table grant. A SECURITY DEFINER boundary may be necessary, but it requires a fixed search_path, explicit actor checks, strict input validation, restricted EXECUTE grants, and a complete RLS/security review. Do not grant broad access or set row_security=off as a shortcut.
+- Customer behavior: choose whether the RPC accepts only an existing customer ID or may create a new customer atomically. The latter expands the idempotent payload and must validate the exact workspace scope.
+- Sale scope: current frontend audit indicates a shared personal create/edit queue, but organization creation call sites must be re-traced before deciding whether v1 supports personal only or both personal and organization. Do not infer this from database capability alone.
+- Retention: receipts must be retained at least as long as any client can retry an operation. Deletion/retention must not permit an old retry to create a duplicate sale.
+- Hash format: use a versioned canonical JSON representation and a cryptographic digest supported by the deployed PostgreSQL extensions. Confirm available extension/function and deterministic numeric/time serialization before selecting a concrete algorithm.
+
+### Required schema-specific tests
+
+- Verify receipt primary/unique constraints under concurrent duplicate operation IDs and duplicate sale IDs.
+- Verify sales scope CHECK and composite foreign keys reject invalid scope combinations even if RPC validation has a bug.
+- Verify customer collision cannot update another workspace's name/phone.
+- Verify sale_items insertion preserves unit_name default and all required columns; include catalog_item_id null/non-null behavior.
+- Verify rollback removes the receipt reservation and all side effects after failures at every transaction boundary.
+
+### Status
+
+This blueprint is derived from live catalog metadata and function definitions but is design-only. It does not create the receipt schema or RPC. No production mutation, SQL execution beyond read-only catalog SELECTs, frontend change, merge, or deployment occurred.

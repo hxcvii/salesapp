@@ -384,3 +384,17 @@ Further integration requirements:
 - Persistence must enforce atomic state transitions and cross-tab claiming; these pure functions alone cannot prevent races.
 
 No production client, SQL, database, or deployment was changed.
+
+## 15. Per-sale scheduling contract prototype
+
+The experimental queue core now supports dependency-aware dispatch selection:
+- An edit carrying dependsOnOperationId is not dispatchable until that exact operation ID is present in the confirmed-receipt set.
+- A later operation for the same sale cannot pass an earlier pending operation.
+- Operations for different sales can continue independently.
+- Operations owned by another authenticated user remain excluded.
+
+Two new test cases were added for create-before-edit dependencies and per-sale ordering. The isolated test file now contains 17 test cases.
+
+Important validation limitation: no workflow run was returned for the latest experimental branch commits. The workflow file exists only on the draft feature branch; GitHub pull_request workflows are evaluated from the base branch, and main does not yet contain this workflow. Therefore these 17 cases are authored but not CI-verified. Do not treat them as passing. Before relying on them, run the command in a disposable checkout with Node.js 22: node --test tests/queue-core.test.mjs, or merge the workflow file only after review and approval.
+
+This is still a pure scheduling contract. It does not yet implement IndexedDB atomic claims, crash recovery, leases, or durable multi-tab coordination. No active app integration or production change was made.

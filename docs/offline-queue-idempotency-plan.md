@@ -211,3 +211,10 @@ The isolated core now also includes deterministic transitions for `pending`, `se
 The expanded local Node test suite reports **14 passing tests, 0 failures**.
 
 This remains a pure state-machine prototype. It does not yet provide durable localStorage/IndexedDB persistence, cross-tab or cross-device locking, queue scheduling, browser integration, or a server transaction. Those are explicit next engineering tasks, not assumed capabilities.
+
+
+## 14. CI wiring
+
+Added `.github/workflows/offline-queue-tests.yml` to run the isolated Node test suite on pull requests and pushes to `main` when the queue prototype, tests, or workflow change. It uses Node.js 22 and `node --test tests/*.test.mjs`.
+
+The workflow is intended to make the prototype's unit-test result reproducible in GitHub Actions. A green run still proves only the isolated unit suite; it is not evidence of v103 integration or Supabase staging correctness.

@@ -103,7 +103,8 @@ test('later same-sale operations remain blocked behind every unresolved earlier 
       { operationId: 'earlier', saleId: 'sale-3', ownerUserId: 'user-1', state: blockingState, createdAt: '2026-01-01T00:00:00Z' },
       { operationId: 'later', saleId: 'sale-3', ownerUserId: 'user-1', state: 'pending', createdAt: '2026-01-01T00:01:00Z' },
     ];
-    assert.deepEqual(selectDispatchableForOwner(rows, 'user-1').map(x => x.operationId), [], blockingState);
+    const expected = ['pending', 'retryable_error'].includes(blockingState) ? ['earlier'] : [];
+    assert.deepEqual(selectDispatchableForOwner(rows, 'user-1').map(x => x.operationId), expected, blockingState);
   }
 });
 

@@ -332,4 +332,13 @@ Workflow [49120915286](https://github.com/hxcvii/salesapp/actions/runs/491209152
 - The same workflow passed all previous races: request-vs-request, request-vs-manager-approval, rejection-vs-new-request, request-first-vs-edit-protocol, and edit-first-vs-request-protocol; plus arithmetic, candidate application, functional assertions and negative authorization tests.
 - Edit-vs-request cases still use a fixture-only protocol helper, not the full seller/manager edit RPCs. Exchange-vs-return is the actual candidate `exchange_sale` RPC against the minimal fixture.
 - Automated concurrency coverage now has six scenarios. Still open: exchange-vs-manager-edit / seller-edit using the full edit RPCs, exchange approval/apply vs concurrent return, repeated mixed-operation deadlock/load coverage, and schema-faithful Supabase staging + active v103 browser E2E.
-- **HOLD** remains. The fixture is disposable PostgreSQL, not actual Supabase Auth/PostgREST/RLS/ACL and deployed-trigger parity. No Production mutation, merge, or deploy.
+
+
+## Exchange approval/apply-vs-ordinary-return concurrency CI — 2026-12-13
+
+- Workflow [49141850323](https://github.com/hxcvii/salesapp/actions/runs/49141850323) completed **success** on disposable PostgreSQL 17.
+- Added a deterministic approval-first race using the candidate `review_return(...,'approve')` and `_exchange_apply`: manager approval acquires the parent-sale lock and pauses; an overlapping seller ordinary-return request waits, then is rejected after the exchange reservation is applied.
+- Final-state assertion passed: return is approved, exactly one return item remains, quantity `2.000`, refund `67`, and `exchange_sale_id` is non-null. Log: `PASS: exchange approval/apply serialized before overlapping return; approved exchange qty 2 / refund 67 applied.`
+- All seven concurrency scenarios now pass in the same CI workflow, alongside the 5,000-case cumulative-allocation arithmetic test, PostgreSQL functional assertions, and negative authorization assertions.
+- **Scope caveat:** the edit-vs-request scenarios still use a fixture-only lock-protocol helper rather than the full seller/manager edit RPCs. The database is a minimal disposable PostgreSQL fixture, not schema-faithful Supabase Auth/PostgREST/RLS/ACL or deployed-trigger parity.
+- **HOLD** remains pending Supabase-compatible staging, full RPC/edit integration coverage, and active v103 browser E2E. No Production mutation, merge, or deploy.

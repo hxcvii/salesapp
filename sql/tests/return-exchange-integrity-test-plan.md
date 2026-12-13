@@ -342,3 +342,13 @@ Workflow [49120915286](https://github.com/hxcvii/salesapp/actions/runs/491209152
 - All seven concurrency scenarios now pass in the same CI workflow, alongside the 5,000-case cumulative-allocation arithmetic test, PostgreSQL functional assertions, and negative authorization assertions.
 - **Scope caveat:** the edit-vs-request scenarios still use a fixture-only lock-protocol helper rather than the full seller/manager edit RPCs. The database is a minimal disposable PostgreSQL fixture, not schema-faithful Supabase Auth/PostgREST/RLS/ACL or deployed-trigger parity.
 - **HOLD** remains pending Supabase-compatible staging, full RPC/edit integration coverage, and active v103 browser E2E. No Production mutation, merge, or deploy.
+
+
+## Superseding concurrency CI evidence — exchange vs exchange (2026-12-13)
+
+- Workflow [49144444041](https://github.com/hxcvii/salesapp/actions/runs/49144444041) completed **success** on disposable PostgreSQL 17.12.
+- Added a deterministic independent-session race using the candidate `exchange_sale` RPC twice against the same parent sale and sale item. The first exchange acquired the parent-sale lock and reserved quantity 2/refund 67; the second overlapping exchange waited, then was rejected after the first committed.
+- Final-state assertion passed: exactly one active exchange reservation, quantity `2.000`, refund `67`, and exchange payload persisted. CI log: `PASS: exchange-vs-exchange serialized on parent sale; second overlapping exchange rejected; one exchange reservation qty 2 / refund 67 retained.`
+- This run passed all **eight** independent-session concurrency scenarios in the workflow, as well as cumulative-allocation arithmetic (including 5,000 deterministic partition-conservation cases), PostgreSQL candidate application, functional assertions, negative authorization assertions, and cleanup.
+- Scope remains explicitly limited: request/edit orderings use a fixture-only lock-protocol helper rather than full seller/manager edit RPC bodies; the database is a minimal disposable PostgreSQL fixture, not schema-faithful Supabase Auth/PostgREST/RLS/ACL or deployed-trigger parity.
+- Remaining release gates: isolated Supabase-compatible staging, full edit-RPC integration, deployed trigger/pg_net verification, and active v103 browser E2E. **HOLD**; no Production migration, merge, or deployment.

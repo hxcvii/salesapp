@@ -164,3 +164,17 @@ Read-only review of `public/sw.js`, `public/push-sw.js`, and the notification cl
 Latest validation after the documentation update:
 - PR workflow run `49109737528` — success.
 - The run confirms the workflow completed successfully on the latest PR head; it does not change the known artifact parity status (**DRIFT**) or authorize deployment.
+
+
+
+## 13. Downloaded candidate artifact: exact parity-diff verification
+
+The latest successful run artifact `16675191879` was downloaded and inspected locally (read-only).
+- ZIP SHA-256 verified against GitHub artifact metadata: `c56e8dd4757c9b8d2d15657f985351641ced9ef730dafa4caaf4d419fefb602c`.
+- Preserved v103 HTML: 1,039,540 bytes; SHA-256 `15e6962205f9eeeacffff8e57517ba837a7ea939dd9ec13f5bf1db9910a09dcd`.
+- Rebuilt candidate HTML: 1,038,888 bytes; SHA-256 `efd1756c758b33ba28cf930205879fbdf6cb28af8131aaf99f2158e124f163e9`.
+- Unified diff contains 35 lines and is confined to the v58 product-code inference block.
+- The only behavioral delta is removal of the Arastin-specific seed `prefix=1000, tail=5` and the branch that forces the learned prefix to that seed. No unrelated HTML/module changes appear in the generated diff.
+- This independently confirms the earlier code-history finding: the byte drift is a single intentional tenant-neutralization change, not a missing module or packaging/build omission.
+- Release decision remains explicit: either accept the tenant-neutral behavior (and communicate that existing Arastin users no longer get the preset until enough samples are learned), or define a tenant-configurable format before release. Do not restore a hard-coded tenant name in shared source.
+- Artifact ZIP digest and both HTML digests were verified after download. No artifact file was committed, no production artifact replaced, and no deployment occurred.

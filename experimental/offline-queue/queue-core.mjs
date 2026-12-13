@@ -98,13 +98,13 @@ export function selectDispatchableForOwner(operations, authenticatedUserId, conf
     operation && operation.ownerUserId === authenticatedUserId &&
     ['pending', 'retryable_error'].includes(operation.state ?? 'pending') &&
     (!operation.dependsOnOperationId || confirmed.has(operation.dependsOnOperationId)) &&
-    !rows.some(other => other && other.ownerUserId === authenticatedUserId &&
-      other.saleId === operation.saleId && other.operationId !== operation.operationId &&
+    !rows.some(other => other && operation.saleId && other.saleId === operation.saleId &&
+      other.ownerUserId === authenticatedUserId && other.operationId !== operation.operationId &&
       other.state === 'sending')
   );
   return candidates.filter(operation => !rows.some(other =>
-    other && other.ownerUserId === authenticatedUserId && other.saleId === operation.saleId &&
-    other.operationId !== operation.operationId &&
+    other && operation.saleId && other.saleId === operation.saleId &&
+    other.ownerUserId === authenticatedUserId && other.operationId !== operation.operationId &&
     ['pending', 'retryable_error'].includes(other.state ?? 'pending') &&
     String(other.createdAt ?? '').localeCompare(String(operation.createdAt ?? '')) < 0
   ));

@@ -1,0 +1,91 @@
+# Sale operation idempotency and authorization audit
+
+**Status:** design/audit only. Read-only review of current production function definitions. Not an executable migration and not authorization to change production.
+
+Project: hdblioqfcudgkgdfwnlh. Review date: 2026-12-13.
+
+## Executive finding
+
+The offline queue must not treat every sale-related action as one generic save operation. The live database exposes different authorization and business-rule paths, with different side effects and return values. None of the reviewed sale RPCs writes a durable operation receipt keyed by a client-generated operation ID and payload hash.
+
+A queue integration must preserve each existing business path, add replay protection transactionally, and never broaden RLS to compensate for an RPC permission mismatch.
+
+## Current RPC inventory (read-only)
+
+| Operation | Current path | Security | Observed behavior and queue implication |
+|---|---|---|---|
+| Create or edit sale | save_sale(jsonb,jsonb,jsonb) | INVOKER | One RPC performs both insert and update based on sale ID existence. It upserts customer before full sale/customer scope validation, deletes and recreates sale items, and returns only sale UUID. Not a safe generic idempotent queue contract. |
+| Seller edit of organization sale | edit_org_sale, edit_org_sale_v2 | DEFINER | Separate seller authorization, 24-hour window, invoice/return/period restrictions; replaces items. No operation receipt or expected sale revision. |
+| Manager/accountant edit | edit_org_sale_manager_v2 | DEFINER | Requires admin/accountant access and reason; may update customer, invoice revision, sale-fix requests, and send notification. These side effects must be replay-safe as one transaction. |
+| Request return | request_return | DEFINER | Creates a new return UUID and return-item rows; seller/manager status differs. No client operation ID or duplicate-request receipt. |
+| Exchange | exchange_sale + app_private._exchange_apply | DEFINER | Creates return/exchange record; manager path may create a new sale immediately, seller path waits for review. _exchange_apply locks the return row and returns existing exchange sale if already applied, but outer request has no operation receipt. |
+| Review return | review_return | DEFINER | Locks pending return and changes status; may apply exchange and notify seller. Repeated review is rejected after status changes, but response-loss reconciliation is not represented by an operation receipt. |
+| Issue invoice | issue_invoice | DEFINER | Allocates invoice number when absent and returns invoice snapshot. Function reads sale without an explicit row lock before allocating/updating; concurrent first issuance deserves a dedicated serialization test. |
+| Delete/void | delete_sale, sale_delete_own | INVOKER / DEFINER | Different authorization models and return shapes. Void is a state transition, not physical delete; queue must not retry blindly after an unknown result. |
+
+## Important authorization and data-integrity observations
+
+1. Keep create and edit separate. save_sale is SECURITY INVOKER and its current RLS contract supports authorized creates but does not provide general organization edit rights. Organization sale UPDATE and sale_items DELETE policies are narrower. Do not broaden RLS to make this a universal edit endpoint.
+2. Validate scope before side effects. save_sale performs customer upsert before all sale/customer scope relationships have been validated by the function. A replacement create RPC must validate actor, personal workspace or organization membership, branch, and customer scope before writing any customer or sale row.
+3. Do not use invoice_rev as a general sale revision. It is an invoice revision counter, incremented by the manager edit path only when an invoice exists. A future compare-and-swap edit contract needs its own sale revision.
+4. Preserve business-specific paths. Seller edit, manager edit, return, exchange, invoice issuance, and voiding have distinct authorization and business rules. They should not be collapsed into a single SECURITY DEFINER queue RPC.
+5. Treat notification as a transactional side effect. Manager edit and return/exchange flows may notify users. Replayed requests must not duplicate business state or notifications. If notifications are emitted transactionally through database functions, the operation receipt and outbox/deduplication key must be committed with the business change.
+
+## Required operation envelope
+
+Every queued mutation should carry immutable fields:
+- operation_id: client-generated UUID, unique per logical user action.
+- operation_kind: explicit allow-listed value such as sale_create, sale_edit_personal, sale_edit_org_seller, sale_edit_org_manager, return_request, exchange_request, return_review, invoice_issue, sale_void.
+- actor_user_id: derived from auth.uid() on the server; never trusted from client payload.
+- scope_type and scope_id: validated against authenticated actor and target record.
+- target_id: sale/return ID as appropriate.
+- payload_hash: server-computed SHA-256 over a canonical envelope including operation kind, actor, scope, target, and ordered business payload.
+- expected_revision: required for edits once a dedicated sale revision exists.
+
+The server must reject a replay where the same actor and operation ID arrive with a different operation kind, target, scope, or payload hash. A matching replay returns the exact previously committed result.
+
+## Transaction contract
+
+1. Authenticate and derive actor from auth.uid().
+2. Validate operation kind, target, actor authorization, scope, branch, customer relationship, and business rules before side effects.
+3. Reserve a unique receipt keyed by (actor, operation_id) in the same transaction as the business mutation.
+4. If a matching receipt already exists, return its stored result without repeating writes or notifications.
+5. If the receipt exists but its immutable envelope/hash differs, return a conflict requiring review.
+6. Apply business mutation and any dependent rows/notification outbox records.
+7. Store exact result (including created IDs/status/revision) and commit atomically.
+8. Any exception must roll back both receipt reservation and all business side effects.
+
+A unique constraint must serialize concurrent duplicate submissions. Do not acknowledge success based only on sale ID existence.
+
+## Minimum disposable-staging test matrix
+
+| Scenario | Expected result |
+|---|---|
+| Same operation ID + same payload, sequential replay | Same stored result; one business mutation |
+| Same operation ID + same payload, concurrent requests | One mutation; both callers receive same committed result |
+| Same operation ID + altered payload | Conflict; no second mutation |
+| Same operation ID reused for another operation kind or target | Conflict; no second mutation |
+| Lost response after database commit, then replay | Exact receipt returned; no duplicate rows/notifications |
+| Failure after receipt reservation but before business write | Entire transaction rolls back; retry can safely proceed |
+| Failure after business write but before receipt finalization | Entire transaction rolls back |
+| Unauthorized actor or wrong personal/org scope | Rejected before customer, sale, return, or notification side effects |
+| Customer from another workspace/membership | Rejected; no customer mutation |
+| Edit with stale expected revision | Conflict; original sale/items unchanged |
+| Two concurrent invoice issue calls | One stable invoice number for the sale; no overwritten/orphaned assignment |
+| Duplicate return/exchange request | One logical request; no duplicate refund quantities or exchange sale |
+| Replayed manager edit | No duplicate notification or duplicate customer mutation |
+| Account switch while queued | Old owner's operation is never dispatched under new actor |
+
+## Explicit implementation gates
+
+- First inspect frontend call sites and payload contracts for every RPC listed above.
+- Design separate receipt-aware wrappers per operation family; do not silently change existing RPC semantics.
+- Add a dedicated monotonic sale revision before compare-and-swap edit support; leave invoice_rev as invoice-only.
+- Add an outbox/deduplication design for notifications if the current notification mechanism cannot guarantee exactly-once logical delivery.
+- Prove the contract in a disposable staging project with concurrency and failure injection.
+- Review grants, SECURITY DEFINER search paths, and authorization helpers for every new RPC.
+- Only after staging evidence, prepare a separate migration proposal for explicit user review.
+
+## Safety boundary
+
+This review used read-only catalog/function-definition queries. No SQL migration, DDL, DML, RLS policy, RPC invocation, merge, or deployment was performed. Active frontend public/index.html v103 and the live Supabase project remain unchanged.

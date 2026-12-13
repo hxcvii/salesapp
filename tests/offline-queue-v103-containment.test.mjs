@@ -58,6 +58,7 @@ test('inline JavaScript blocks parse without syntax errors', () => {
 
 test('only explicit SQLSTATE classes are classified as permanent', () => {
   const fn = section('function isPermanent(', 'function rjPill()');
-  assert.match(fn, /22\\|23\\|42/);\n  assert.match(fn, /P0001/);
+  assert.match(fn, /22\|23\|42/);
+  assert.match(fn, /P0001/);
   assert.doesNotMatch(fn, /attempt|TRY59|id/);
 });

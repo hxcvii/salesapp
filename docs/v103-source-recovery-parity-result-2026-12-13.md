@@ -291,3 +291,18 @@ An authenticated user with visibility to a sale can, subject to the live RLS che
 - Authenticated can SELECT and INSERT `sale_return_items`, and INSERT `sale_returns`; authenticated cannot UPDATE or DELETE either table.
 
 **Priority:** This finding supersedes the earlier "rounding only" characterization. The direct-write path and approval revalidation gap should be treated as a security/integrity blocker before release, alongside cumulative allocation and parent-row serialization.
+
+
+## 19. Latest candidate validation — run 49113409819
+
+The latest run for PR11 head `555422d42aec04083a43bdd58cc001aeffde612b` completed successfully on 2026-12-13.
+
+- Workflow: `v103 source parity candidate (no deploy)`.
+- Job: `build-candidate` — success.
+- Candidate build and comparison step — success.
+- Real Chromium tests — 2 passed: no hard-coded organization seed/cross-workspace leakage; Persian and Arabic digit normalization plus suggestion-fill behavior.
+- Logic tests — 5 passed: no inferred format without learned codes; common-prefix inference after three learned codes; organization isolation; personal workspace isolation; no speculative prefix with fewer than three learned codes.
+- Total: 7 passed, 0 failed, 0 skipped.
+- Artifact: `v103-source-parity-candidate`, ID `16675494295`, 583,713 bytes, SHA-256 `da6979877129c7e72c3ee7c3966f786ad1462baa5b0255e71cc069d78f0e1955`, expires 2026-12-20 13:08:34 UTC.
+
+This validates the candidate build and focused product-code regressions only. It does not establish byte parity, database correctness, return integrity, or production readiness. No deployment or production mutation occurred.

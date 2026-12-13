@@ -672,7 +672,7 @@ All operations in this inventory were catalog/list/read-only SELECT calls. No ro
 
 ### Scheduled jobs
 
-Nine active pg_cron jobs were listed by name and schedule:
+Nine active pg_cron jobs were listed by name and schedule. The server reports `cron.timezone = GMT` (UTC-equivalent):
 - `acc-notif-scan` — every 15 minutes
 - `daily-digest-v79` — daily at 17:30 UTC
 - `nh-push-end` — daily at 17:00 UTC

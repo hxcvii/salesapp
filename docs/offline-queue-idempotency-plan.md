@@ -247,3 +247,40 @@ Updated the workflow actions to `actions/checkout@v5` and `actions/setup-node@v5
 - Run: https://github.com/hxcvii/salesapp/actions/runs/49070697492
 - Result: **15 passed, 0 failed**.
 - The previous deprecated Node 20 action-runtime warning was absent from the job log.
+
+## 11. Follow-up containment work and additional recovery risks
+
+A separate draft-only PR #5 (branch fix/offline-queue-v103-containment) applies a narrow containment patch to a branch copy of the active v103 HTML. It does not modify production or the database.
+
+Verified branch changes:
+- Unknown RPC outcomes are no longer promoted to permanent rejection based on retry count.
+- Permanent classification is limited to SQLSTATE classes 22/23/42 and P0001.
+- Sale-ID-only acknowledgement is removed.
+- Rejected-queue automatic cleanup is disabled until exact operation receipts exist.
+- Queue flush captures the starting authenticated user and stops after an account switch.
+- Queue coalescing and flush deletion are scoped to the queue owner's user ID.
+
+Latest verified CI run for PR #5: 13 tests passed, 0 failed (Node.js 22). This is unit/static validation of extracted client functions, not a browser or Supabase integration test.
+
+### Legacy rows without an owner
+
+The v103 localStorage queue may contain legacy rows without a u owner field. The containment code does not infer an owner for these rows, and the flush path skips them. They remain in localStorage, but the current normal queue badge is scoped to the signed-in user's ID and may not surface these ownerless rows. A future queue recovery UI must count and expose these rows as needs_review without assigning, transmitting, or deleting them automatically.
+
+### Same-owner in-flight mutation remains unresolved
+
+The containment patch prevents cross-account coalescing, but qAdd still merges same-owner rows by sale ID. It does not track a durable sending state or freeze an immutable request snapshot. A same-user edit while an earlier request is in flight can therefore still replace the queued payload. This remains a release blocker and must be solved by the versioned operation-envelope queue, not by adding more heuristics to sale_id.
+
+### Multi-tab storage race
+
+The current queue uses synchronous localStorage read/modify/write (qGet/qSet) with no cross-tab transaction or durable lease. Two tabs can race and overwrite each other's queue updates. A replacement queue should use IndexedDB transactions and a per-operation lease/claim protocol; localStorage should not be treated as a transactional queue.
+
+### Next implementation gates
+
+1. Build a disposable staging schema and two-user test fixture; do not connect it to production.
+2. Implement an additive receipt table with a unique scoped operation key and canonical payload hash.
+3. Implement separate create and edit RPC contracts; keep organization edit RPCs separately authorized.
+4. Implement an IndexedDB operation store with immutable dispatched envelopes, per-user partitioning, explicit needs_review, and cross-tab claims.
+5. Add browser tests for auth switching, multiple tabs, offline/reconnect, lost responses, and edits during in-flight creates.
+6. Run the full staging matrix before any production migration request.
+
+No production SQL, RLS policy, RPC, live data, merge, or deployment was changed as part of this follow-up.

@@ -201,7 +201,9 @@ BEGIN
     IF EXISTS (
       SELECT 1
       FROM (
-        SELECT x.sale_item_id, sum(x.quantity) AS requested_quantity
+        SELECT x.sale_item_id,
+               sum(x.quantity) AS requested_quantity,
+               sum(round(x.quantity * x.unit_refund_minor)::bigint) AS requested_amount
         FROM jsonb_to_recordset(p_items) AS x(
           sale_item_id uuid, quantity numeric, unit_refund_minor bigint
         )
@@ -212,6 +214,14 @@ BEGIN
       WHERE requested.requested_quantity >
         si.quantity - coalesce((
           SELECT sum(ri.quantity)
+          FROM public.sale_return_items ri
+          JOIN public.sale_returns r ON r.id = ri.return_id
+          WHERE ri.sale_item_id = si.id
+            AND r.status IN ('requested', 'approved', 'completed')
+        ), 0)
+         OR requested.requested_amount >
+        si.line_total_minor - coalesce((
+          SELECT sum(ri.refund_total_minor)
           FROM public.sale_return_items ri
           JOIN public.sale_returns r ON r.id = ri.return_id
           WHERE ri.sale_item_id = si.id

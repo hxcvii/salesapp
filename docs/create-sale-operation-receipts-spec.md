@@ -895,3 +895,52 @@ A material correction to the earlier organization-profile concern: although the 
 ### Status and safety
 
 This section is based on live Edge Function source, PostgreSQL function definitions, effective function/table/column privileges, and RLS policy metadata. No login was attempted, no RPC was invoked, no staff/guard code or hash was read, and no business or organization row content was selected. No SQL/DDL/DML, grant, policy, Edge Function, frontend, migration, merge, or deployment was changed.
+
+## 32. Reconciled schema inventory and archived-schema advisory verification (read-only, 2026-12-13)
+
+### Live schema inventory snapshot
+
+A catalog-only inventory was taken across all non-system schemas. It records object shape and security metadata, not business-row contents.
+
+- 142 base tables, 3 views, 0 materialized views.
+- 457 constraints, 297 indexes, 32 non-internal triggers.
+- 54 RLS policies, 13 enum types, 9 sequences, and 359 functions across non-system schemas.
+- Schema distribution:
+  - `public`: 60 tables; all 60 have RLS enabled.
+  - `app_private`: 2 tables; both have RLS enabled.
+  - `auth`: 27 tables; 16 RLS-enabled (managed Supabase Auth schema; do not treat as application-owned migration scope).
+  - `storage`: 10 tables; all 10 RLS-enabled.
+  - `bak_20261120`: 34 archived tables; none has RLS enabled.
+  - Remaining managed schemas include `cron`, `net`, `realtime`, `extensions`, `vault`, and `supabase_migrations`.
+- Seven installed extensions and versions: pg_cron 1.6.4, pg_net 0.20.4, pg_stat_statements 1.11, pgcrypto 1.3, plpgsql 1.0, supabase_vault 0.3.1, uuid-ossp 1.1.
+
+The live Supabase migration ledger contains exactly 69 entries, from `20261106170031` through `20261207180840`. This is a confirmed database ledger count; it is not proof that all corresponding migration source files exist in the Git repository or that replaying them against an empty database is safe.
+
+### Reconciliation of the 34-table archived-schema RLS advisory
+
+The Supabase table-list advisory described the 34 tables in `bak_20261120` as fully exposed to `anon` and `authenticated`. That wording is not supported by the effective privilege catalog.
+
+A fresh per-table check was run for all 34 archived tables and the roles `anon`, `authenticated`, and `service_role`. For every table and all three roles:
+- schema `USAGE` on `bak_20261120` is false;
+- table `SELECT`, `INSERT`, `UPDATE`, and `DELETE` privileges are all false;
+- RLS is disabled, but the roles cannot reach the tables through ordinary schema/table privileges.
+
+Therefore the advisory correctly identifies disabled RLS as a schema-hardening condition, but its claim that these tables are fully exposed to ordinary Supabase client roles is a false positive under the currently inspected ACLs. This is not evidence of public data exposure. The archived tables should remain inaccessible; do not add grants or policies and do not blindly enable RLS. Re-check effective ACLs if schema ownership, grants, or API exposure changes.
+
+### Baseline completeness and remaining blockers
+
+This inventory is a structural snapshot, not a restorable schema dump. It does not yet contain complete executable DDL for every object, ownership and ACL statements in replay order, all policy expressions and trigger/function dependencies in a self-contained bundle, managed Auth configuration, Edge Function source/deployment configuration, cron command bodies with secrets safely redacted, or secret-name/integration dependency inventory.
+
+The 69-entry ledger also needs a source reconciliation against repository SQL history before replay can be considered. Historical SQL files may already be represented by the live ledger or may be reference/deferred scripts; filenames and version labels alone are not sufficient to classify them.
+
+### Safe next implementation boundary
+
+1. Preserve this inventory as the baseline index, not as a claim of restorable backup.
+2. Reconcile each of the 69 ledger entries to an exact repository source file or explicitly mark it unavailable/reference-only/deferred.
+3. Obtain a genuine schema-only export using a supported Supabase/PostgreSQL dump path, with no business rows, Auth credentials, secrets, or Storage objects. If the current connector cannot provide such an export, use an approved local Supabase CLI workflow; do not attempt filesystem or shell access through SQL.
+4. Restore the sanitized schema into a disposable isolated Postgres/Supabase environment and compare object counts, constraints, indexes, policies, grants, triggers, and function definitions against this live catalog snapshot.
+5. Only after parity is demonstrated, implement and test the receipt RPC in that isolated environment.
+
+### Status and safety
+
+All checks in this section were read-only PostgreSQL catalog queries, the migration ledger, and table/schema privilege checks. No table contents were selected, no archived data was read, and no SQL/DDL/DML, grant, policy, migration, project branch, Edge Function, frontend, merge, or deployment was changed.

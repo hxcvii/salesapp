@@ -277,3 +277,36 @@ Treat the v59 timestamp clamp as **not present in the current database catalog**
 Also note that the tracked v69 after-deploy lock file explicitly says it has not yet been run. The live ACL confirms both legacy edit functions remain executable by `authenticated`; this remains a deliberate rollout gate, not a missing migration to execute immediately.
 
 No database object, permission, data, frontend file, migration ledger, merge, or deployment was changed. This section records read-only evidence and supersedes any implication that the absence of a v59 ledger label alone establishes its deployment status.
+
+
+## 17. Read-only audit of all catalogued sales writers and direct table access (2026-12-13)
+
+### Function-level write inventory
+
+A catalog query limited to ordinary functions in `public` and `app_private` whose definitions contain `INSERT INTO public.sales` or `UPDATE public.sales` returned:
+
+- `public.save_sale(jsonb,jsonb,jsonb)` — SECURITY INVOKER; accepts client-provided `sold_at` on INSERT and UPDATE. UPDATE writes the supplied timestamp; the proposed clamp trigger would preserve OLD.sold_at on UPDATE.
+- `app_private._exchange_apply(uuid)` — SECURITY DEFINER; inserts exchange sales with `sold_at = now()` copied from the server clock, not a client timestamp.
+- `public.edit_org_sale`, `edit_org_sale_manager`, `edit_org_sale_v2`, `edit_org_sale_manager_v2` — SECURITY DEFINER; update descriptive/amount/branch/customer/edit metadata but do not assign `sold_at`.
+- `public.issue_invoice(uuid)` — SECURITY DEFINER; updates invoice number/issue timestamp only. It references sold_at in invoice output, not as a write target.
+- `public.delete_sale(uuid,text)` and `public.sale_delete_own(uuid,text)` — update void/delete metadata only; do not assign sold_at.
+
+This inventory is based on current catalogued function source text and is not proof against dynamically generated SQL, external service-role clients, Edge Functions, or future functions. It does establish that among the identified database function writers, `save_sale` is the only one accepting an arbitrary client-provided sold_at; exchange creation uses server now().
+
+### Direct table privileges and RLS
+
+- `authenticated` currently has table-level SELECT, INSERT, UPDATE, and DELETE privileges on `public.sales`; `service_role` also has broad table privileges.
+- RLS is enabled. Current authenticated INSERT policies constrain personal inserts to the caller's own seller workspace, and organization inserts to the caller's approved membership/branch. They also require completed status and prevent invoice/deletion metadata on insert.
+- The authenticated UPDATE policy for personal sales is scoped to the caller's own personal workspace. The organization update policy is a narrow recent-sale void path, not general organization editing.
+- The active `public/index.html` inspected on `main` (blob SHA `77a82f5ad5c296603d4452eafa43dd9465909a4b`) queues the shared personal create/edit form through `qAdd`; the payload uses current client time for a new sale and preserves original `sold_at` for personal edit. Queue flush calls `save_sale`. The file also performs direct SELECTs from `sales`; no direct INSERT/UPDATE call was found in the inspected source snippets.
+- Because authenticated has direct INSERT privilege, a user can potentially use PostgREST INSERT subject to RLS, not only the RPC. Therefore a BEFORE INSERT trigger is the correct database-level enforcement point if the seven-day/five-minute rule remains the intended universal rule. A frontend-only or save_sale-only check would be bypassable by direct permitted INSERT paths.
+
+### Design implications and remaining checks
+
+1. If adopted, the clamp trigger should be a narrowly scoped BEFORE INSERT OR UPDATE OF sold_at trigger on `public.sales`; it should not rewrite timestamps on unrelated updates.
+2. INSERT policy permits authenticated personal and organization rows; the trigger applies uniformly to both. Confirm that organization workflows do not intentionally backdate sales beyond seven days before adopting the rule.
+3. UPDATE behavior should preserve the original timestamp, but verify whether any legitimate correction workflow currently expects sold_at edits. The v103 personal form preserves the old value during edit; organization edit RPCs do not modify it.
+4. Review all deployed Edge Functions/service-role code and external integrations before calling this a complete write-path inventory; current catalog SQL cannot enumerate remote clients.
+5. Do not execute the old v59 file as-is: its comments also contain staff-login guidance, and the timestamp policy needs an explicit product decision, test matrix, migration/rollback, and versioned source.
+
+No SQL, grants, RLS policies, data, frontend, migration ledger, merge, or deployment were changed. All database queries were catalog/read-only SELECTs.

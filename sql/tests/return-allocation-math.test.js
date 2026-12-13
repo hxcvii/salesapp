@@ -89,3 +89,28 @@ test('many deterministic partition orders conserve the exact total', () => {
     assert.equal(result.total, total, `case ${i}`);
   }
 });
+
+function previewAllocatedItemRefund(lineTotal, soldQty, priorQty, priorRefund, requestedQty) {
+  const cumulative = priorQty + requestedQty;
+  const target = Math.abs(cumulative - soldQty) < 1e-9
+    ? lineTotal
+    : Math.round(lineTotal * cumulative / soldQty);
+  return target - priorRefund;
+}
+
+test('v103 preview matches server allocations for both 100/3 split orders', () => {
+  let priorQty = 0, priorRefund = 0;
+  const oneThenTwo = [1, 2].map(q => {
+    const amount = previewAllocatedItemRefund(100, 3, priorQty, priorRefund, q);
+    priorQty += q; priorRefund += amount; return amount;
+  });
+  assert.deepEqual(oneThenTwo, [33, 67]);
+
+  priorQty = 0; priorRefund = 0;
+  const twoThenOne = [2, 1].map(q => {
+    const amount = previewAllocatedItemRefund(100, 3, priorQty, priorRefund, q);
+    priorQty += q; priorRefund += amount; return amount;
+  });
+  assert.deepEqual(twoThenOne, [67, 33]);
+  assert.equal(priorRefund, 100);
+});

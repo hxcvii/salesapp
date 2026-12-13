@@ -398,3 +398,23 @@ Two new test cases were added for create-before-edit dependencies and per-sale o
 Important validation limitation: no workflow run was returned for the latest experimental branch commits. The workflow file exists only on the draft feature branch; GitHub pull_request workflows are evaluated from the base branch, and main does not yet contain this workflow. Therefore these 17 cases are authored but not CI-verified. Do not treat them as passing. Before relying on them, run the command in a disposable checkout with Node.js 22: node --test tests/queue-core.test.mjs, or merge the workflow file only after review and approval.
 
 This is still a pure scheduling contract. It does not yet implement IndexedDB atomic claims, crash recovery, leases, or durable multi-tab coordination. No active app integration or production change was made.
+
+
+## 16. Experimental IndexedDB persistence adapter (not integrated)
+
+Added experimental/ offline-queue/queue-store.mjs with:
+- Versioned IndexedDB database and operation store.
+- Insert-only persistence keyed by operation ID; duplicate IDs cannot silently overwrite a different payload.
+- Atomic read/claim/write in a single readwrite transaction, intended to serialize competing tabs for this object store.
+- Lease expiry quarantine to needs_review, never blind retry after a crash because server delivery may already have committed.
+- Exact receipt-only confirmation; mismatched receipts are retained for review.
+
+Safety boundaries and open work:
+- This adapter is experimental and has not been browser-tested or integrated into v103.
+- IndexedDB transaction lifetime and browser-specific behavior still require real Chromium/Firefox tests; do not await unrelated asynchronous work while a transaction is open.
+- No lease heartbeat/renewal, tab lifecycle handling, database migration strategy, quota handling, or multi-device coordination exists yet.
+- Atomic claim prevents two tabs from claiming the same row through this database transaction, but does not itself provide server-side idempotency.
+- Expired sending operations are quarantined, not retried. A server receipt lookup/reconciliation endpoint is needed before safe recovery.
+- Add browser tests for two simultaneous tabs, process termination after dispatch, transaction abort, blocked upgrade, quota errors, and account switching before integration.
+
+No production data or app files were changed.

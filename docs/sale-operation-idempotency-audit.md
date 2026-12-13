@@ -205,3 +205,37 @@ This was a read-only Supabase advisor and catalog review. No password setting, e
 ### Scope boundary
 
 Definitions, ACLs, constraints, indexes and helper functions were inspected only. No test RPC was invoked, no production rows were read, no credentials were retrieved, and no function, grant, setting, data, migration, deployment or merge was changed.
+
+
+## Section 34 — returns and commission payment authorization review (read-only, 2026-12-13)
+
+### Return authorization chain
+
+- `app_private._return_auth(uuid)` is SECURITY DEFINER with fixed search_path and EXECUTE restricted to postgres. It requires `auth.uid()`, finds only completed sales, and distinguishes personal owner, approved organization seller, or user with branch access.
+- `public.request_return(uuid,text,jsonb)` is SECURITY DEFINER and authenticated-executable. It delegates actor/sale authorization to `_return_auth`; personal owner requests are immediately marked `completed`, authorized org branch managers are marked `approved`, and the seller's org request is `requested`.
+- `public.return_context(uuid)` also delegates to `_return_auth` before returning sale and item return context.
+- `public.review_return(uuid,text)` requires an authenticated actor, locks the return row, accepts only approve/reject, and requires organization branch access before changing a pending request. It cannot review personal returns through this path.
+- `app_private._exchange_apply(uuid)` has EXECUTE only for postgres, not authenticated. It is called from the SECURITY DEFINER review path after approval; it locks the return row and avoids duplicate exchange-sale creation when `exchange_sale_id` already exists.
+
+### Quantity and amount integrity — important trigger coverage
+
+- The apparent absence of quantity/amount checks in the PL/pgSQL body of `request_return` is mitigated by database triggers on `sale_return_items`.
+- BEFORE INSERT trigger `trg_check_return_quantity` locks the relevant sale item (or sale row for non-item returns), totals existing requested/approved/completed returns, and rejects quantity/amount exceeding the original sale. This serializes concurrent inserts on the same item/sale.
+- BEFORE INSERT OR UPDATE trigger `trg_check_return_amount` enforces `refund_total_minor = round(quantity * unit_refund_minor)`.
+- Composite foreign keys bind return items to the same sale and sale item; unique (return_id, sale_item_id) prevents duplicate non-null sale item within one return.
+- Crucial scope check: authenticated has SELECT and INSERT on `sale_returns` and `sale_return_items`, but no UPDATE or DELETE. RLS policies permit only authorized request inserts and scoped reads; no client update route bypasses the INSERT-only quantity trigger.
+- Therefore, do not report the missing inline quantity check as a confirmed defect. The trigger-backed design is a positive control; include tests for concurrent over-return, null sale_item_id amount cap, exact boundary, and trigger behavior in staging.
+
+### Commission payment authorization
+
+- `public.create_commission_payment` requires authenticated actor to be an approved accountant in the specified organization; recipient must be an approved seller in the same organization; optional branch assignment is verified. Amount must be positive, currency syntax valid, and date range ordered. Composite FKs bind organization/membership/branch.
+- `public.confirm_commission_receipt(uuid)` requires authenticated actor and updates only a pending organization payment belonging to that actor's approved seller membership. It records actor and confirmation time; repeat confirmation or cross-user payment ID fails with the same generic error.
+- Table RLS exposes organization payment reads only to accountant, authorized branch manager, or the specific recipient seller. Authenticated has no direct UPDATE/DELETE privilege; payment state changes are routed through controlled functions.
+- Insert trigger `push_payment` sends a best-effort notification to the recipient and swallows notification errors; it does not alter payment authorization.
+
+### Findings and scope
+
+- No confirmed cross-user return or commission-payment authorization bypass was identified in the reviewed paths.
+- The important integrity controls for returns are database triggers plus the absence of direct client UPDATE/DELETE rights, not validation visible in the request RPC alone.
+- Staging acceptance tests: personal owner vs another seller; org seller vs unrelated membership; branch manager outside assigned branch; concurrent duplicate/over-return; exact quantity and amount boundaries; exchange approval idempotency; accountant creates payment only in own org; seller confirms only own pending payment; replay and cross-user confirmation rejected.
+- Inspected function definitions, grants, RLS policies, constraints, and triggers only. No test RPC, data mutation, notification, migration, grant change, deployment, or merge was performed.

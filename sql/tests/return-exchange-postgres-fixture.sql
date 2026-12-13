@@ -15,17 +15,17 @@ CREATE SCHEMA IF NOT EXISTS app_private;
 
 -- Supabase local already provides auth.uid() with JWT-aware semantics.
 -- Only create the lightweight stub in the plain disposable PostgreSQL fixture.
-SELECT to_regprocedure('auth.uid()') IS NOT NULL AS auth_uid_exists \\gset
-\\if :auth_uid_exists
-  \\echo 'Using existing Supabase auth.uid()'
-\\else
+SELECT to_regprocedure('auth.uid()') IS NOT NULL AS auth_uid_exists \gset
+\if :auth_uid_exists
+  \echo 'Using existing Supabase auth.uid()'
+\else
   CREATE OR REPLACE FUNCTION auth.uid()
   RETURNS uuid
   LANGUAGE sql STABLE
   AS $fixture_uid$
     SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
   $fixture_uid$;
-\\endif
+\endif
 
 CREATE TABLE public.sales (
   id uuid PRIMARY KEY,

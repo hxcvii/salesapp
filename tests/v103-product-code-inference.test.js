@@ -46,7 +46,7 @@ test('three learned codes infer the common prefix and remaining length', () => {
   const { api } = loadCodeFormat({
     target: 'membership-a',
     learned: {
-      code_fmt_test-user_org-a: ['100012345', '100012890', '100012399']
+      'code_fmt_test-user_org-a': ['100012345', '100012890', '100012399']
     }
   });
   assert.deepEqual(JSON.parse(JSON.stringify(api.fmt())), {
@@ -60,8 +60,8 @@ test('organization formats are isolated from one another', () => {
   const { api } = loadCodeFormat({
     target: 'membership-b',
     learned: {
-      code_fmt_test-user_org-a: ['100012345', '100012890', '100012399'],
-      code_fmt_test-user_org-b: ['200012345', '200012890', '200012399']
+      'code_fmt_test-user_org-a': ['100012345', '100012890', '100012399'],
+      'code_fmt_test-user_org-b': ['200012345', '200012890', '200012399']
     }
   });
   assert.equal(api.fmt().prefix, '2000');
@@ -72,8 +72,8 @@ test('personal workspace has its own independent learned format', () => {
   const { api } = loadCodeFormat({
     target: 'personal',
     learned: {
-      code_fmt_test-user_org-a: ['100012345', '100012890', '100012399'],
-      code_fmt_test-user_personal: ['300012345', '300012890', '300012399']
+      'code_fmt_test-user_org-a': ['100012345', '100012890', '100012399'],
+      'code_fmt_test-user_personal': ['300012345', '300012890', '300012399']
     }
   });
   assert.equal(api.fmt().prefix, '3000');
@@ -84,7 +84,7 @@ test('fewer than three learned codes do not produce a speculative prefix', () =>
   const { api } = loadCodeFormat({
     target: 'membership-a',
     learned: {
-      code_fmt_test-user_org-a: ['100012345', '100012890']
+      'code_fmt_test-user_org-a': ['100012345', '100012890']
     }
   });
   assert.equal(api.fmt(), null);

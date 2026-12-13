@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import 'fake-indexeddb/auto';
 import {
-  openQueueDatabase, persistOperation, claimNextOperation,
+  openQueueDatabase, persistOperation, claimNextOperation, renewLease,
   quarantineExpiredClaims, applyServerReceipt
 } from '../experimental/offline-queue/queue-store.mjs';
 
@@ -27,6 +27,14 @@ async function clearDatabase() {
   });
 }
 
+async function readOperation(id) {
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('operations').objectStore('operations').get(id);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
 test.beforeEach(async () => {
   if (db) db.close();
   db = null;
@@ -43,11 +51,7 @@ test('persists immutable operation IDs without overwriting duplicates', async ()
   const first = envelope();
   await persistOperation(db, first);
   await assert.rejects(() => persistOperation(db, { ...first, payloadHash: 'changed' }));
-  const row = await new Promise((resolve, reject) => {
-    const request = db.transaction('operations').objectStore('operations').get(first.operationId);
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
+  const row = await readOperation(first.operationId);
   assert.equal(row.payloadHash, first.payloadHash);
 });
 
@@ -66,6 +70,36 @@ test('claims are isolated to the authenticated owner', async () => {
   assert.equal(await claimNextOperation(db, 'user-2', { leaseId: 'wrong-user' }), null);
   const own = await claimNextOperation(db, 'user-1', { leaseId: 'right-user' });
   assert.equal(own.operationId, 'owned');
+});
+
+test('the exact owner and lease token may renew a live lease', async () => {
+  await persistOperation(db, envelope({ id: 'renew-live' }));
+  await claimNextOperation(db, 'user-1', { now: 1000, leaseMs: 100, leaseId: 'lease-a' });
+  assert.equal(await renewLease(db, 'renew-live', 'user-1', 'lease-a', { now: 1050, leaseMs: 500 }), true);
+  const row = await readOperation('renew-live');
+  assert.equal(row.leaseUntil, 1550);
+  assert.equal(row.leaseRenewedAt, 1050);
+});
+
+test('wrong owner or stale lease token cannot renew a live lease', async () => {
+  await persistOperation(db, envelope({ id: 'renew-denied' }));
+  await claimNextOperation(db, 'user-1', { now: 1000, leaseMs: 100, leaseId: 'lease-a' });
+  assert.equal(await renewLease(db, 'renew-denied', 'user-2', 'lease-a', { now: 1050 }), false);
+  assert.equal(await renewLease(db, 'renew-denied', 'user-1', 'lease-b', { now: 1050 }), false);
+  const row = await readOperation('renew-denied');
+  assert.equal(row.leaseUntil, 1100);
+});
+
+test('an expired or quarantined lease cannot be revived', async () => {
+  await persistOperation(db, envelope({ id: 'renew-expired' }));
+  await claimNextOperation(db, 'user-1', { now: 1000, leaseMs: 10, leaseId: 'lease-a' });
+  assert.equal(await renewLease(db, 'renew-expired', 'user-1', 'lease-a', { now: 1010, leaseMs: 500 }), false);
+  const quarantined = await quarantineExpiredClaims(db, 1010);
+  assert.equal(quarantined.length, 1);
+  assert.equal(await renewLease(db, 'renew-expired', 'user-1', 'lease-a', { now: 1020, leaseMs: 500 }), false);
+  const row = await readOperation('renew-expired');
+  assert.equal(row.state, 'needs_review');
+  assert.equal(row.leaseUntil, null);
 });
 
 test('expired in-flight claims are quarantined, never silently retried', async () => {

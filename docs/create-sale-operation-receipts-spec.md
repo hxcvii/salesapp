@@ -748,3 +748,50 @@ Recommended sequence:
 ### Status
 
 Edge Function source, live function metadata, catalog function definitions/grants, and a count-only subscription ownership query were read. No subscription row contents, endpoint, p256dh/auth key, secret, or service-role key was read. No Edge Function, subscription, database object, grant, workflow, frontend, merge, or deployment was changed.
+
+
+## 28. Core sales-schema and customer-scope reconciliation (read-only, 2026-12-13)
+
+A targeted catalog inspection was performed for the receipt-RPC dependency tables and their authorization boundary: `sales`, `sale_items`, `customers`, `seller_workspaces`, `profiles`, `organizations`, `organization_memberships`, `branches`, and `membership_branches`. No business rows were read.
+
+### Confirmed schema dependencies
+
+- `sales` has 28 columns, UUID primary key, four CHECK constraints, and six foreign keys. Its scope CHECK distinguishes personal rows (seller user + seller workspace; no organization/membership/branch) from organization rows (organization + membership; seller fields null).
+- `sale_items` has 13 columns, UUID primary key, eight CHECK constraints, and two foreign keys: sale ID with ON DELETE CASCADE and optional catalog item with ON DELETE SET NULL.
+- `customers` has 9 columns, UUID primary key, four CHECK constraints, and four foreign keys. Its scope CHECK distinguishes personal customer ownership from organization membership ownership.
+- `seller_workspaces.user_id` is unique. Organization membership is unique by (organization_id,user_id), and branch membership is keyed by (membership_id,branch_id).
+- The relevant tables have RLS enabled. The active policies restrict personal sales to the authenticated seller/workspace and organization sales to approved memberships and permitted branch scope. Sale-item INSERT authorization is derived from the parent sale; personal sale-item DELETE is owner-scoped. Customer INSERT/UPDATE policies separately enforce personal ownership or approved organization membership.
+
+### Customer-reference integrity finding — must be addressed in receipt RPC
+
+The live `sales.customer_id` relationship is currently a single-column foreign key to `customers(id)`; it does not encode the sale's workspace or organization scope in the FK. The current `save_sale` function also accepts `customer_id` from `p_sale` when `p_customer` is null and does not itself compare the referenced customer's scope with the sale scope.
+
+The existing RLS policies protect direct customer-row visibility and writes, but they do not make a cross-scope foreign-key reference impossible: PostgreSQL FK existence checks are not a substitute for application-level tenant/scope validation. A caller who can supply a known customer UUID could therefore create a cross-scope association if the sale INSERT otherwise passes its RLS checks. This is a data-integrity risk, not evidence that customer contents are exposed to that caller.
+
+Required receipt-RPC behavior:
+1. Resolve the customer by ID only after deriving the sale's authenticated scope.
+2. Require an exact same-scope match: personal customer owner and workspace must match the sale; organization customer organization and membership must match the sale under the chosen organization-sharing rules.
+3. Reject unknown, foreign-scope, mismatched, or ambiguous customer references before any customer or sale write.
+4. Add negative staging cases for a valid sale paired with another seller's customer UUID and for a same-organization but wrong-membership customer, where membership-level isolation is intended.
+5. Consider a future composite FK only after reviewing all existing writers, imports, and intentional customer-sharing semantics; do not add one directly to production from this finding alone.
+
+### Existing save_sale behavior reconfirmed
+
+The live `public.save_sale(jsonb,jsonb,jsonb)` is SECURITY INVOKER with `search_path=pg_catalog, public`. It:
+- requires `auth.uid()`;
+- upserts a supplied customer before the sale write;
+- updates an existing completed sale if its ID exists, otherwise inserts a sale;
+- deletes and reinserts sale items;
+- returns only the sale UUID and stores no operation receipt or payload hash.
+
+This reinforces the create-only boundary: the receipt RPC must not call or emulate the update branch, and customer scope must be validated before the first write. The existing function's customer upsert order must not be copied into the new RPC.
+
+### Additional schema notes
+
+- The sales table has a BEFORE INSERT/UPDATE/DELETE period-lock trigger and an AFTER audit trigger. No sold_at clamp trigger was found on sales in this targeted trigger inventory.
+- Two pairs of duplicate unique indexes appear to cover the same column sets: `branches_id_org_uq` and `idx_branches_id_org` on (id, organization_id); `idx_memberships_id_org` and `memberships_id_org_uq` on (id, organization_id). Record these as future index-maintenance candidates only; do not drop indexes without dependency and query-plan review.
+- The active receipt-RPC baseline must include all referenced FK targets, composite unique indexes, RLS policy definitions, and the period-lock/audit trigger functions—not just the three business tables.
+
+### Status and safety
+
+All evidence in this section came from PostgreSQL catalogs and function definitions through read-only SELECTs. No business rows were read. No SQL/DDL/DML/RPC write, grant or policy change, index change, frontend edit, merge, or deployment was performed. The customer-scope issue is recorded as a validation requirement for staging, not authorization to alter production.

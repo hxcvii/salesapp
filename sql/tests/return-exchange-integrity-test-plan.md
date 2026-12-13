@@ -64,3 +64,18 @@ Add these regression cases before considering the SQL patch stageable:
 | Q06 | Quick-sale edit with invoice/period lock/edit-window restriction | Rejected under existing policy |
 
 The patch must preserve the two client modes explicitly: empty items are valid for a quick sale only when the sale currently has no item rows; itemized sales require validated nonempty rows. Do not retain stale item rows while accepting a changed total, and do not delete item rows when the client sends an empty array for an itemized sale.
+
+
+
+## Exact cumulative refund allocation cases (mandatory)
+
+For a sale item with `line_total_minor = 100` and `quantity = 3`, the full refund must total exactly 100 regardless of split order:
+
+| Sequence | First returned quantity / refund | Second returned quantity / refund | Total |
+|---|---:|---:|---:|
+| 1 then 2 | 1 / 33 | 2 / 67 | 100 |
+| 2 then 1 | 2 / 67 | 1 / 33 | 100 |
+
+These values are cumulative targets: `round(100 * cumulative_quantity / 3)`; the amount for the current request is the new cumulative target minus previously persisted active refund. A per-unit value of 33 multiplied by quantity is not an acceptable calculation authority because it returns only 99 for a full return.
+
+Also run a three-session race: (A) request a partial return, (B) approve or reject an existing pending return, (C) manager attempts edit or exchange. All reservation-affecting actions must serialize on the same parent sale row using a consistent lock order. Verify no over-return, no deleted item referenced by return history, and no lost/reacquired reservation during status transitions.

@@ -366,3 +366,20 @@ The following was captured through read-only catalog queries against project `hd
 - The current disposable CI workflow has now been extended to apply the prepared seller/manager edit patch and exercise quick-sale/itemized edit behavior. Its new assertions are still synthetic-fixture evidence, not proof of Supabase RLS/Auth or exact catalog parity.
 
 **Release disposition remains HOLD.** Staging and active v103 browser E2E are still required; Production remains unchanged.
+
+
+## Superseding CI evidence — edit RPC compatibility and real edit races (2026-12-13)
+
+- Workflow [49149805306](https://github.com/hxcvii/salesapp/actions/runs/49149805306) completed **success** on disposable PostgreSQL 17.12.
+- The workflow now extends the fixture, applies the prepared seller/manager edit patch after the return/exchange v2 candidate, and runs real SQL assertions for both quick-sale paths and itemized-sale protection:
+  - Seller quick-sale edit with `p_items=[]` succeeds for an amount-only sale.
+  - Manager quick-sale edit with `p_items=[]` succeeds, including an amount change.
+  - Seller and manager itemized edits with `p_items=[]` reject and preserve the original item row.
+  - Seller and manager edits reject a sale with any return history.
+- This sequencing exposed a genuine patch-composition regression: the older companion patch also redefined `request_return` and `exchange_sale` with legacy per-unit arithmetic, overriding candidate v2. The companion patch has now been narrowed to only `edit_org_sale_v2` and `edit_org_sale_manager_v2`; return/exchange RPCs and allocation triggers remain exclusively in the v2 candidate.
+- Added two new independent-session races using the actual edit RPCs (not the protocol helper):
+  - Race 9: `request_return` reserves first; actual `edit_org_sale_v2` waits, then rejects on return history. Original item and reservation (quantity 2/refund 67) remain intact.
+  - Race 10: actual `edit_org_sale_manager_v2` acquires the parent lock first; a waiting legacy amount-only return then persists against the updated amount (120).
+- Workflow log confirms **10 concurrency scenarios** passed, including both actual edit RPC races, plus candidate application, PostgreSQL functional/negative-authorization assertions, the seller/manager edit assertions, and the 5,000-case arithmetic suite.
+- The disposable fixture is still not a schema-faithful Supabase clone. This materially improves full edit-RPC coverage but does not close live Auth/PostgREST/RLS/ACL/trigger parity, pg_net, staging, or active v103 browser E2E.
+- **HOLD** remains. No Production migration, merge, or deployment.

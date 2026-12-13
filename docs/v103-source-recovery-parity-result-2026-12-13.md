@@ -1,0 +1,68 @@
+# v103 source recovery and parity result (2026-12-13)
+
+Status: source recovered; candidate rebuild completed in an isolated GitHub Actions runner; byte-for-byte parity is intentionally NOT claimed. No Production artifact was changed.
+
+## 1. Source recovery
+
+The v103 source was found on branch `chore/sync-v103-source`, head:
+`50c990e140b51f7ab7dabfc9f301f5264b667290`.
+
+Verified on that branch:
+- `Tony8-v103-FINAL.zip` exists (1,284,461 bytes).
+- `src/manifest.json` contains 127 ordered build parts.
+- `src/js/105-v103-owner-glass.js` and `src/css/104-v103-owner-glass.css` are present.
+- `public/index.html` is the preserved v103 artifact (Git blob SHA `77a82f5ad5c296603d4452eafa43dd9465909a4b`).
+- `public/version.json` identifies version 103.
+- The branch's `build.js` is the source builder.
+
+Correction to earlier assessment: the default `main` branch still has the stale v70-era source manifest, but the exact v103 source snapshot is recoverable from the separate `chore/sync-v103-source` branch. It was inaccurate to imply that v103 source was unavailable or had to be reconstructed from scratch.
+
+## 2. Current source/artifact mismatch
+
+The final source-only cleanup in `src/js/69-cf58.js` removed the Arastin-specific `SEED` prefix/fallback. The preserved `public/index.html` still contains the previous seed implementation.
+
+This was independently confirmed by:
+- source file SHA: `64c3e74e79787444cce3b4b465fc62d4ad5f736f`;
+- public artifact Git blob SHA: `77a82f5ad5c296603d4452eafa43dd9465909a4b`;
+- direct content checks: the organization-specific Arastin seed is absent from the source file but still present in the preserved public artifact.
+
+The mismatch is limited to this known source-only cleanup in the generated candidate diff. It is not a reason to overwrite Production automatically.
+
+## 3. Isolated candidate build
+
+A new workflow was added to PR11:
+`.github/workflows/v103-source-parity-candidate.yml`.
+
+It checks out the v103 source branch, runs `node build.js` only in the ephemeral GitHub Actions workspace, compares the generated candidate against the preserved artifact, and uploads both files plus a diff/report. It has read-only repository permissions and does not commit, deploy, or modify Production.
+
+Run:
+- Push run: `49108256550` — success.
+- Job: `build-candidate` — success.
+- Artifact: `v103-source-parity-candidate` (ID `16673477604`, 583,713 bytes; expires 2026-12-20).
+- Candidate SHA-256: `efd1756c758b33ba28cf930205879fbdf6cb28af8131aaf99f2158e124f163e9`.
+- Preserved artifact SHA-256: `15e6962205f9eeeacffff8e57517ba837a7ea939dd9ec13f5bf1db9910a09dcd`.
+- Preserved artifact size: 1,039,540 bytes.
+- Candidate size: 1,038,888 bytes.
+- Unified diff: 35 lines; inspection shows the only content change is removal of the Arastin-specific seed comments, constant, override, and fallback from the generated code-code-format module.
+
+The workflow job succeeded because it correctly produced and reported a candidate; the parity result itself is **DRIFT**, not PASS. Do not misrepresent the green workflow status as byte-for-byte equivalence.
+
+## 4. Branch integration warning
+
+At review time, `chore/sync-v103-source` is 28 commits ahead of `main`, 0 behind. Its diff includes not only the v103 source synchronization but also:
+- source-sync workflow and archive;
+- multiple customer-outreach/lead-generation documents;
+- backend review documents;
+- proposed SQL patch/test files;
+- v103 source parts.
+
+Therefore, do not merge the entire branch wholesale merely to recover source. If source promotion is later approved, isolate the reviewed source snapshot and its required builder metadata into a dedicated branch/PR, after confirming all relevant files and dependencies.
+
+## 5. Safe next step
+
+1. Review the exact 35-line candidate diff and confirm the Arastin seed removal is the intended product behavior.
+2. Run focused browser/functional checks for product-code inference with (a) no learned codes, (b) learned codes for two different organizations, and (c) personal workspace.
+3. Only after approval, decide whether to promote the source change and generated artifact together in a dedicated source-sync PR.
+4. Keep current Production `public/index.html`, Cloudflare deployment, and Supabase unchanged until explicit release approval.
+
+No migration, SQL write, RPC call, frontend deployment, merge, or Production file replacement was performed.

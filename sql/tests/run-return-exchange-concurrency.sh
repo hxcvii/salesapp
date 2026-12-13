@@ -83,3 +83,41 @@ if [ "$RACE2" != "approved:2:3.000:100" ]; then
 fi
 
 echo "PASS: request-vs-manager-review serialized on parent sale; final reservations total qty 3 / refund 100."
+
+
+# Race 3: manager rejects an existing reservation while seller requests the
+# released full quantity. Seller must wait on the parent sale, then see rejection.
+REJECT_LOG="$(mktemp)"
+REJECT_SALE_ID="72000000-0000-0000-0000-000000000001"
+REJECT_ITEM_ID="72000000-0000-0000-0000-000000000002"
+REJECT_RETURN_ID="72000000-0000-0000-0000-000000000003"
+MANAGER_ID="bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+
+set +e
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${MANAGER_ID}',false); SELECT public.review_return('${REJECT_RETURN_ID}','reject');" >"$REJECT_LOG" 2>&1 &
+REVIEW_PID=$!
+sleep 0.5
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${REJECT_SALE_ID}','race-after-rejection',jsonb_build_array(jsonb_build_object('sale_item_id','${REJECT_ITEM_ID}','quantity',3,'unit_refund_minor',34)));" >"$FIRST_LOG" 2>&1
+REQUEST_STATUS=$?
+wait "$REVIEW_PID"
+REVIEW_STATUS=$?
+set -e
+
+if [ "$REQUEST_STATUS" -ne 0 ]; then
+  cat "$FIRST_LOG"
+  echo "FAIL: request after rejection failed"
+  exit 1
+fi
+if [ "$REVIEW_STATUS" -ne 0 ]; then
+  cat "$REJECT_LOG"
+  echo "FAIL: manager rejection failed"
+  exit 1
+fi
+
+RACE3="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT (SELECT status FROM public.sale_returns WHERE id='${REJECT_RETURN_ID}') || ':' || count(*) || ':' || sum(ri.quantity) || ':' || sum(ri.refund_total_minor) FROM public.sale_returns r JOIN public.sale_return_items ri ON ri.return_id=r.id WHERE r.sale_id='${REJECT_SALE_ID}' AND r.status IN ('requested','approved','completed');")"
+if [ "$RACE3" != "rejected:1:3.000:100" ]; then
+  echo "FAIL: reject-vs-request final state mismatch: $RACE3"
+  exit 1
+fi
+
+echo "PASS: manager rejection released reservation before seller retry; final active reservation qty 3 / refund 100."

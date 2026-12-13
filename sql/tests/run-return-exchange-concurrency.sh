@@ -244,3 +244,51 @@ if [ "${RACE8}" != "1:2.000:67:true" ]; then
 fi
 echo "PASS: exchange-vs-exchange serialized on parent sale; second overlapping exchange rejected; one exchange reservation qty 2 / refund 67 retained."
 
+# Race 9: actual seller edit RPC races with return creation.
+# Request gets the parent lock first; the real seller edit must wait, then reject
+# after it sees committed return history without deleting the original sale item.
+REAL_SELLER_SALE="78000000-0000-0000-0000-000000000001"
+REAL_SELLER_ITEM="78000000-0000-0000-0000-000000000002"
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${REAL_SELLER_SALE}','race-request-first-real-seller-edit',jsonb_build_array(jsonb_build_object('sale_item_id','${REAL_SELLER_ITEM}','quantity',2,'unit_refund_minor',33)));" >"${FIRST_LOG}" 2>&1 &
+REAL_SELLER_REQUEST_PID=$!
+sleep 0.5
+set +e
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.edit_org_sale_v2('${REAL_SELLER_SALE}',NULL,'seller edit after return',100,jsonb_build_array(jsonb_build_object('item_name','real seller edit item','item_type','product','quantity',3,'unit_price_minor',34,'discount_minor',0,'tax_minor',0,'line_total_minor',100,'currency_code','IRT')),NULL);" >"${REVIEW_LOG}" 2>&1
+REAL_SELLER_EDIT_STATUS=$?
+wait "${REAL_SELLER_REQUEST_PID}"
+REAL_SELLER_REQUEST_STATUS=$?
+set -e
+if [ "${REAL_SELLER_REQUEST_STATUS}" -ne 0 ] || [ "${REAL_SELLER_EDIT_STATUS}" -eq 0 ] || ! grep -qi "Sale has a return" "${REVIEW_LOG}"; then
+  cat "${FIRST_LOG}" "${REVIEW_LOG}"
+  echo "FAIL: actual seller edit RPC did not serialize/reject after return"
+  exit 1
+fi
+REAL_SELLER_FINAL="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT s.description || ':' || (SELECT count(*) FROM public.sale_items i WHERE i.sale_id=s.id) || ':' || sum(ri.quantity) || ':' || sum(ri.refund_total_minor) FROM public.sales s JOIN public.sale_returns r ON r.sale_id=s.id AND r.status IN ('requested','approved','completed') JOIN public.sale_return_items ri ON ri.return_id=r.id WHERE s.id='${REAL_SELLER_SALE}' GROUP BY s.id,s.description;")"
+if [ "${REAL_SELLER_FINAL}" != "real seller edit race:1:2.000:67" ]; then
+  echo "FAIL: actual seller edit race final state mismatch: ${REAL_SELLER_FINAL}"
+  exit 1
+fi
+echo "PASS: actual seller edit RPC waited for return and rejected; original item and qty 2/refund 67 reservation preserved."
+
+
+# Race 10: actual manager quick-sale edit RPC gets the parent lock first.
+# A waiting seller return uses the legacy amount-only path after manager commit.
+REAL_MANAGER_SALE="79000000-0000-0000-0000-000000000001"
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${MANAGER_ID}',false); SELECT public.edit_org_sale_manager_v2('${REAL_MANAGER_SALE}',NULL,'race-real-manager-edit-first',120,'[]'::jsonb,'manager race reason',NULL);" >"${REVIEW_LOG}" 2>&1 &
+REAL_MANAGER_EDIT_PID=$!
+sleep 0.5
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${REAL_MANAGER_SALE}','race-return-after-real-manager-edit',jsonb_build_array(jsonb_build_object('sale_item_id',NULL,'quantity',1,'unit_refund_minor',100)));" >"${FIRST_LOG}" 2>&1
+REAL_MANAGER_REQUEST_STATUS=$?
+wait "${REAL_MANAGER_EDIT_PID}"
+REAL_MANAGER_EDIT_STATUS=$?
+if [ "${REAL_MANAGER_REQUEST_STATUS}" -ne 0 ] || [ "${REAL_MANAGER_EDIT_STATUS}" -ne 0 ]; then
+  cat "${REVIEW_LOG}" "${FIRST_LOG}"
+  echo "FAIL: actual manager edit-first race lost an operation"
+  exit 1
+fi
+REAL_MANAGER_FINAL="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT s.description || ':' || s.amount_minor || ':' || count(*) || ':' || sum(ri.refund_total_minor) FROM public.sales s JOIN public.sale_returns r ON r.sale_id=s.id AND r.status IN ('requested','approved','completed') JOIN public.sale_return_items ri ON ri.return_id=r.id WHERE s.id='${REAL_MANAGER_SALE}' GROUP BY s.id,s.description,s.amount_minor;")"
+if [ "${REAL_MANAGER_FINAL}" != "race-real-manager-edit-first:120:1:100" ]; then
+  echo "FAIL: actual manager edit-first final state mismatch: ${REAL_MANAGER_FINAL}"
+  exit 1
+fi
+echo "PASS: actual manager edit RPC acquired parent lock first; waiting legacy return persisted against updated amount."

@@ -73,6 +73,33 @@ export async function claimNextOperation(db, authenticatedUserId, {
 }
 
 /**
+ * Extend a live lease only for its authenticated owner and exact lease token.
+ * An expired lease cannot be revived because delivery may already have occurred.
+ */
+export async function renewLease(db, operationId, authenticatedUserId, leaseId, {
+  now = Date.now(), leaseMs = 30_000
+} = {}) {
+  if (!db || typeof operationId !== 'string' || !operationId ||
+      typeof authenticatedUserId !== 'string' || !authenticatedUserId.trim() ||
+      typeof leaseId !== 'string' || !leaseId) return false;
+  if (!Number.isFinite(now) || !Number.isFinite(leaseMs) || leaseMs < 1) {
+    throw new TypeError('valid renewal time and duration required');
+  }
+  const tx = db.transaction(STORE, 'readwrite');
+  const done = transactionResult(tx);
+  const store = tx.objectStore(STORE);
+  const row = await requestResult(store.get(operationId));
+  if (!row || row.state !== 'sending' || row.ownerUserId !== authenticatedUserId ||
+      row.leaseId !== leaseId || !Number.isFinite(row.leaseUntil) || row.leaseUntil <= now) {
+    await done;
+    return false;
+  }
+  store.put({ ...row, leaseUntil: Math.max(row.leaseUntil, now + leaseMs), leaseRenewedAt: now });
+  await done;
+  return true;
+}
+
+/**
  * An expired sending lease is ambiguous: the server may have committed.
  * Move it to needs_review; never blindly resend it after a tab/browser crash.
  */

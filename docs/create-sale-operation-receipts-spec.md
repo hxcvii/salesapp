@@ -178,3 +178,35 @@ Rollback must disable the new client path first. Do not drop receipt history whi
 The main branch currently stores historical/manual SQL references under `sql/`; it has no `supabase/migrations` directory. Some SQL files are explicitly marked reference-only or already deployed. Before a future migration is authored, define one canonical migration ledger and a human-reviewed apply/rollback procedure. Do not assume a checked-in SQL file has been applied or is safe to rerun.
 
 **Safety boundary:** this document is a proposal only. The active `public/index.html` v103 and live Supabase project remain unchanged.
+## 13. v103 call-site correction — create and personal edit share the queue
+
+A second direct trace of the active public/index.html (APP_VER 103, main branch) found a critical detail that narrows the integration plan:
+
+- The save handler sets id = EDITING || crypto.randomUUID().
+- New personal and organization sales build their full scope fields; a personal edit builds only { id, ...salePayload } and relies on qAdd to merge the old queued row.
+- Both new sales and personal edits call the same qAdd(row, items, custObj).
+- qAdd merges any existing row with the same sale ID and persists only timestamp, owner, row, items, customer, and tries; it does not persist an operation kind or immutable operation ID.
+- flushQueue sends every row through the same upsert-style save_sale RPC.
+- The current undo path removes a matching local queue row if present; otherwise it calls delete_sale. It does not prove that an in-flight request was cancelled.
+- Organization edits have a separate direct RPC path (the v65/v69 edit handlers), and are not part of this shared personal queue path.
+
+### Consequence — a create-only RPC cannot replace the shared queue blindly
+
+The first integration must classify operations before they enter the queue:
+
+1. New sale create: generate and persist a stable operation ID and immutable payload snapshot; dispatch only to create_sale_with_receipt.
+2. Personal edit of an existing sale: do not send it to the create-only RPC. Until a separately designed idempotent edit contract exists, preserve the current online edit route only if its semantics are explicitly retained and tested; do not silently make offline personal edits look like creates.
+3. Edit of a not-yet-dispatched local create: this is a mutation of the pending create snapshot only while the operation is provably undispatched. Once dispatched or outcome-unknown, it must become a new dependent operation or require reconciliation; never mutate the original operation payload under the same operation ID.
+4. Legacy queue rows: existing rows have no operation kind or operation ID. Do not infer whether they are creates or edits from sale-ID existence, and do not auto-convert or auto-delete them. They need a separately tested compatibility/review policy.
+5. Undo: safe local cancellation is permitted only when the operation is provably not dispatched. After dispatch/unknown outcome, undo is a compensating operation after receipt reconciliation, not local queue deletion.
+
+### Required new tests before integration
+
+- New personal create and new organization create each receive a stable operation ID and the correct scope.
+- Personal edit of an existing sale never calls the create-only RPC.
+- Editing a pending create before dispatch updates its immutable snapshot under a defined rule; after dispatch it cannot overwrite the original envelope.
+- A queue entry with missing/unknown operation kind is quarantined or handled by an explicitly approved legacy policy.
+- Undo-before-dispatch cancels locally; undo-after-dispatch cannot claim cancellation.
+- A same-sale create and edit cannot overtake or be merged into one operation.
+
+This correction supersedes any implication in sections 1 and 8 that the existing queue contains only create operations. The active v103 code and live database remain unchanged.

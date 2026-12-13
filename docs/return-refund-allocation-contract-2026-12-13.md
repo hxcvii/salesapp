@@ -19,19 +19,19 @@ The live `return_context` currently computes `unit_refund = round(line_total_min
 For each real `sale_item_id`, derive all monetary values server-side from the original sale item and active prior return rows. Never use client `unit_refund_minor` as the amount authority.
 
 Let:
-- (Q) = original sale-item quantity
-- (L) = original `line_total_minor`
-- (q_p) = sum of quantities in prior reserving returns
-- (a_p) = sum of persisted `refund_total_minor` in those same returns
-- (q_n) = requested quantity in this operation
-- (q_c = q_p + q_n)
+- `Q`: original sale-item quantity
+- `L`: original `line_total_minor`
+- `q_p`: sum of quantities in prior reserving returns
+- `a_p`: sum of persisted `refund_total_minor` in those same returns
+- `q_n`: requested quantity in this operation
+- `q_c = q_p + q_n`: cumulative reserved quantity after this operation
 
 Rules:
 1. Lock the parent `sales` row first; then re-run authorization and read/aggregate the relevant sale items and active return rows inside the same transaction.
 2. Aggregate duplicate request rows for the same sale item before validation. Reject malformed rows rather than silently skipping them.
-3. Reject (q_n le 0), (q_c > Q), missing/foreign sale-item IDs, invalid precision, or negative computed allocations.
+3. Require `q_n > 0`; reject `q_c > Q), missing/foreign sale-item IDs, invalid precision, or negative computed allocations.
 4. Define the cumulative target refund:
-   - if (q_c = Q), target = exactly (L);
+   - if `q_c = Q`, target = exactly `L`;
    - otherwise target = PostgreSQL `round(L * q_c / Q)` using numeric arithmetic.
 5. The refund for this operation is `target - a_p`. Persist that exact value in `refund_total_minor`. This cumulative-delta method makes split order deterministic and ensures the final full return consumes every remaining minor unit.
 6. Keep `unit_refund_minor` only as a legacy/display compatibility field (for example, rounded `refund_total_minor / q_n`); it must not be used to recompute the persisted refund or exchange difference.

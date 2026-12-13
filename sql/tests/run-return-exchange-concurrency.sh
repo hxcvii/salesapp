@@ -121,3 +121,46 @@ if [ "$RACE3" != "rejected:1:3.000:100" ]; then
 fi
 
 echo "PASS: manager rejection released reservation before seller retry; final active reservation qty 3 / refund 100."
+
+
+# Race 4: request wins the parent lock; the waiting edit must reject after
+# observing the committed return history.
+REQUEST_EDIT_SALE="73000000-0000-0000-0000-000000000001"
+REQUEST_EDIT_ITEM="73000000-0000-0000-0000-000000000002"
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${REQUEST_EDIT_SALE}','race-request-first-edit',jsonb_build_array(jsonb_build_object('sale_item_id','${REQUEST_EDIT_ITEM}','quantity',1,'unit_refund_minor',34)));" >"$FIRST_LOG" 2>&1 &
+REQUEST_PID=$!
+sleep 0.5
+set +e
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.test_edit_sale_with_return_guard('${REQUEST_EDIT_SALE}');" >"$REVIEW_LOG" 2>&1
+EDIT_STATUS=$?
+wait "$REQUEST_PID"
+REQUEST_STATUS=$?
+set -e
+if [ "$REQUEST_STATUS" -ne 0 ] || [ "$EDIT_STATUS" -eq 0 ] || ! grep -q "Sale has a return" "$REVIEW_LOG"; then
+  cat "$FIRST_LOG" "$REVIEW_LOG"
+  echo "FAIL: request-first edit race did not preserve return history"
+  exit 1
+fi
+echo "PASS: request acquired parent lock first; waiting edit rejected after observing return history."
+
+# Race 5: edit wins the parent lock; the waiting request proceeds after commit.
+EDIT_REQUEST_SALE="74000000-0000-0000-0000-000000000001"
+EDIT_REQUEST_ITEM="74000000-0000-0000-0000-000000000002"
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.test_edit_sale_with_return_guard('${EDIT_REQUEST_SALE}');" >"$REVIEW_LOG" 2>&1 &
+EDIT_PID=$!
+sleep 0.5
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${EDIT_REQUEST_SALE}','race-edit-first-request',jsonb_build_array(jsonb_build_object('sale_item_id','${EDIT_REQUEST_ITEM}','quantity',1,'unit_refund_minor',34)));" >"$FIRST_LOG" 2>&1
+REQUEST_STATUS=$?
+wait "$EDIT_PID"
+EDIT_STATUS=$?
+if [ "$REQUEST_STATUS" -ne 0 ] || [ "$EDIT_STATUS" -ne 0 ]; then
+  cat "$FIRST_LOG" "$REVIEW_LOG"
+  echo "FAIL: edit-first request race lost an operation"
+  exit 1
+fi
+RACE5="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT description || ':' || count(*) || ':' || coalesce(sum(ri.quantity),0) FROM public.sales s LEFT JOIN public.sale_returns r ON r.sale_id=s.id AND r.status IN ('requested','approved','completed') LEFT JOIN public.sale_return_items ri ON ri.return_id=r.id WHERE s.id='${EDIT_REQUEST_SALE}' GROUP BY s.description;")"
+if [ "$RACE5" != "race-edit-first:1:1.000" ]; then
+  echo "FAIL: edit-first request final state mismatch: $RACE5"
+  exit 1
+fi
+echo "PASS: edit acquired parent lock first; subsequent request serialized and persisted."

@@ -59,7 +59,7 @@ function buildOutput() {
     if (!item || typeof item !== 'object' || typeof item.file !== 'string' || !item.file.trim()) {
       fail(`ورودی شماره ${index + 1} در Manifest فاقد مسیر معتبر است.`);
     }
-    const normalized = item.file.replace(/\\\\/g, '/');
+    const normalized = item.file.replace(/\\/g, '/');
     if (path.isAbsolute(normalized) || normalized.split('/').includes('..')) {
       fail('مسیر ناامن در Manifest: ' + item.file);
     }

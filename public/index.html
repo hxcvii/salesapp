@@ -2195,12 +2195,10 @@ function rjGet(){ return store(() => JSON.parse(localStorage.getItem(SRJ) || "[]
 function rjSet(a){ store(() => localStorage.setItem(SRJ, JSON.stringify(a.slice(-50)))); try { rjPill(); } catch (e) {} }
 function isAuthErr(e){ const m = (e && (e.message || "")) + " " + ((e && e.code) || ""); return /jwt|token|expired|authentication required|not authenticated|401|PGRST30/i.test(m); }
 /* فقط خطای قطعیِ دیتابیس/قانون (کلاس ۲۲، ۲۳، ۴۲، P0) دائمی است؛ شبکه، ۵xx، احراز هویت و ناشناخته دوباره امتحان می‌شود */
-const TRY59 = {};
-function isPermanent(e, id){
+function isPermanent(e){
   if (!e || isNet(e) || isAuthErr(e)) return false;
-  if (/^(22|23|42|P0)/.test(String(e.code || ""))) return true;
-  /* خطای ناشناخته (نه شبکه): بعد از ۸ بار تلاش دیگر صف را گیر نمی‌اندازد و به «ردشده‌ها» می‌رود */
-  return !!id && (TRY59[id] = (TRY59[id] || 0) + 1) >= 8;
+  /* فقط SQLSTATEهای قطعی؛ خطای ناشناخته هرگز به رد قطعی تبدیل نمی‌شود. */
+  return /^(22|23|42|P0)/.test(String(e.code || ""));
 }
 function rjPill(){
   const n = rjGet().filter(x => !USER || x.u === USER.id).length; let e = $("rj-pill");
@@ -2212,22 +2210,12 @@ async function rjShow(){
   const list = rjGet().filter(x => !USER || x.u === USER.id);
   if (!list.length) return rjPill();
   const lines = list.map(x => "• " + (x.row.description || "—") + " — " + fmt(x.row.amount_minor || 0, "IRR") + " ریال\n   علت: " + (x.err || "نامشخص")).join("\n");
-  const r = await UI.choose("فروش‌های ردشده", lines + "\n\nاین فروش‌ها به سرور نرسیدند. می‌توانی متن‌شان را کپی کنی و به مدیر بدهی.", [{ k: "copy", t: "کپی اطلاعات" }, { k: "del", t: "حذف از فهرست", d: 1 }, { k: "x", t: "بستن", g: 1 }]);
+  const r = await UI.choose("فروش‌های ردشده", lines + "\n\nنتیجه درخواست‌های قدیمی ممکن است نامشخص باشد. پیش از حذف، اطلاعات ذخیره‌شده را بررسی کن؛ برای بازیابی می‌توانی متن را کپی کنی.", [{ k: "copy", t: "کپی اطلاعات" }, { k: "del", t: "حذف از فهرست", d: 1 }, { k: "x", t: "بستن", g: 1 }]);
   if (r === "copy") { try { await navigator.clipboard.writeText(JSON.stringify(list.map(x => ({ ...x.row, items: x.items, error: x.err })), null, 1)); say("کپی شد.", "ok"); } catch (e) { say("کپی نشد."); } }
   else if (r === "del") { rjSet(rjGet().filter(x => USER && x.u !== USER.id)); say("از فهرست پاک شد.", "ok"); }
 }
-/* v84: اگر فروش قبلاً به سرور رسیده (جواب اولین ارسال گم شده)، ارسال دوباره خطا می‌دهد ولی فروش سالم است؛ ردش نکن */
-async function onServer(id){
-  try { const r = await withTO(sb.from("sales").select("id").eq("id", id).maybeSingle(), 15000); return !!(r && r.data && r.data.id); } catch (e) { return false; }
-}
-let RJCLEAN = false;
-async function rjClean(){
-  if (RJCLEAN || !USER) return; RJCLEAN = true;
-  const all = rjGet(), mine = all.filter(x => x.u === USER.id); if (!mine.length) return;
-  const gone = new Set();
-  for (const x of mine) { if (x.row && x.row.id && await onServer(x.row.id)) gone.add(x.row.id); }
-  if (gone.size) rjSet(rjGet().filter(x => !(x.u === USER.id && x.row && gone.has(x.row.id))));
-}
+/* تا زمان وجود رسید دقیق عملیات، پاک‌سازی خودکار ممنوع است. */
+async function rjClean(){ return; }
 async function saveSaleRemote(row, items, cust){
   if (!navigator.onLine) return qAdd(row, items, cust);
   try {
@@ -2253,7 +2241,7 @@ function qPill(){
 }
 async function flushQueue(){
   if (FLUSHING || !sb || !USER || !navigator.onLine) return;
-  FLUSHING = true; rjClean();
+  FLUSHING = true; await rjClean();
   let sent = 0, dropped = 0, netFail = false;
   try {
     const done = new Map();
@@ -2262,9 +2250,15 @@ async function flushQueue(){
       try {
         const r = await withTO(sb.rpc("save_sale", { p_sale: x.row, p_items: x.items, p_customer: x.cust || null }), 20000);
         if (r.error && !isPermanent(r.error, x.row.id)) { netFail = true; if (isAuthErr(r.error)) say("نشست ورود منقضی شده؛ دوباره وارد شو. فروش‌هایت روی گوشی محفوظ است."); break; }
-        done.set(x.row.id, x.t);
-        if (r.error && await onServer(x.row.id)) { sent++; continue; }
-        if (r.error) { dropped++; rjSet(rjGet().concat([{ ...x, err: r.error.message }])); say("یک فروش رد شد و در «ردشده‌ها» نگه داشته شد: " + r.error.message); } else sent++;
+        if (r.error) {
+          dropped++;
+          rjSet(rjGet().concat([{ ...x, err: r.error.message }]));
+          say("یک فروش با خطای قطعی رد شد و در «ردشده‌ها» نگه داشته شد: " + r.error.message);
+          done.set(x.row.id, x.t);
+        } else {
+          done.set(x.row.id, x.t);
+          sent++;
+        }
       } catch (e) { netFail = true; break; }
     }
     /* فقط همان نسخه‌ای که فرستاده شد حذف می‌شود؛ فروش‌های تازه‌ثبت‌شده در حین ارسال می‌مانند */

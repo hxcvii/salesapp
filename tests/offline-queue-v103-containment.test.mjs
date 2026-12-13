@@ -129,3 +129,28 @@ test('flushQueue scopes completion and deletion to the account that started the 
   assert.match(flush, /x\.u === flushOwnerId && done\.has\(x\.row\.id\)/);
   assert.match(flush, /x\.u === USER\.id && HOLD/);
 });
+
+
+test('legacy queue rows without an owner are preserved and never claimed by a signed-in user', () => {
+  const fn = section('function qAdd(', '/* v59: فروش ردشده');
+  let queue = [
+    { t: 1, row: { id: 'legacy-sale', description: 'unknown owner' }, items: ['legacy'], cust: null },
+  ];
+  const qAdd = vm.runInNewContext(fn + '; qAdd', {
+    qGet: () => queue,
+    qSet: next => { queue = next; },
+    USER: { id: 'user-B' },
+    Date: { now: () => 2 },
+  });
+  qAdd({ id: 'legacy-sale', description: 'B sale' }, ['B'], null);
+  assert.equal(queue.length, 2);
+  assert.equal(queue[0].u, undefined);
+  assert.equal(queue[0].row.description, 'unknown owner');
+  assert.equal(queue[1].u, 'user-B');
+});
+
+test('flushQueue skips ownerless legacy rows without deleting or transmitting them', () => {
+  const flush = section('async function flushQueue()', 'window.addEventListener("online"');
+  assert.match(flush, /if \(x\.u !== flushOwnerId \|\| HOLD\[x\.row\.id\] > Date\.now\(\)\) continue/);
+  assert.match(flush, /x\.u === flushOwnerId && done\.has\(x\.row\.id\)/);
+});

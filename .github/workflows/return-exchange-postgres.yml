@@ -58,7 +58,7 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f sql/tests/return-edit-schema-extension.sql
       - name: Guard edit patch against return/exchange RPC regression
         run: |
-          if grep -Eq 'CREATE OR REPLACE FUNCTION (public\\.(request_return|exchange_sale|review_return)|app_private\\._allocate_sale_return_items)' sql/patch-manager-edit-return-integrity.sql; then
+          if grep -Eq 'CREATE OR REPLACE FUNCTION (public[.](request_return|exchange_sale|review_return)|app_private[.]_allocate_sale_return_items)' sql/patch-manager-edit-return-integrity.sql; then
             echo "FAIL: edit patch must not redefine return/exchange RPCs or allocator"
             exit 1
           fi

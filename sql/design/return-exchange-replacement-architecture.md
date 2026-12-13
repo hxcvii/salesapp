@@ -321,3 +321,8 @@ The core arithmetic was independently exercised in the current tool runtime: 4 b
 8. Add notification outbox or prove pg_net transactional behavior before relying on trigger delivery.
 9. Run migration and multi-session tests on a production-shaped staging database.
 10. Only then request explicit approval for Production deployment.
+
+
+### Local Node execution result
+
+The committed test artifact was checked for the sold-quantity precondition and its eight test scenarios were executed with Node's built-in test runner in an isolated local runtime. Result: **8 tests passed, 0 failed**. The first run exposed an ordering defect in the test helper (zero sold quantity reached the over-return branch); the guard was moved to the allocator entry point and the complete suite then passed. This verifies the test helper and pure arithmetic only, not the PostgreSQL implementation.

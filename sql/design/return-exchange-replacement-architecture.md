@@ -264,3 +264,60 @@ No stage approval until all are green:
 **HOLD — design contract only.**
 
 The current prepared SQL patch does not implement this architecture. It must be rewritten as a coordinated replacement; do not incrementally execute fragments from it. Production remains unchanged. Staging is not currently available/verified, so no database test result is claimed.
+
+
+## 13. Exact live-function integration notes (read-only catalog snapshot)
+
+The following details were confirmed from the current Production function definitions. They narrow the implementation requirements and must be preserved or explicitly changed in the replacement.
+
+### Existing authorization helper is pre-lock only
+
+- `app_private._return_auth(uuid)` is `STABLE SECURITY DEFINER`; it reads the sale and membership/access state but does not lock the sale.
+- Current `request_return` and `exchange_sale` call this helper **before** selecting the sale, and the sale SELECT is not `FOR UPDATE`.
+- Therefore the replacement must not treat a pre-lock `_return_auth` result as final authorization. It must acquire the parent sale lock, then re-read the sale and derive seller/manager/personal role again inside the transaction. If a helper is retained, create a clearly named locked/recheck variant or inline the checks; do not make a STABLE helper pretend to serialize writes.
+
+### Existing exchange apply helper has inverse lock order
+
+- `app_private._exchange_apply(uuid)` currently locks `sale_returns` first, then reads `sales` without `FOR UPDATE`.
+- It inserts a replacement sale and sale items, then updates the return row with the replacement sale ID and difference.
+- The replacement must change this contract: caller holds the parent sale lock first; helper reuses that lock, then locks/re-reads the return row and referenced data in the shared order. Do not call the current helper from a new parent-sale-first protocol without replacing its return-first lock behavior.
+- Ensure it is idempotent on `exchange_sale_id`, validates status, and derives refund total from persisted canonical allocations only.
+
+### Reservation status mismatch across helpers
+
+- `_refunded(sale_id)` currently sums only `approved` and `completed` rows; it does not include `requested`.
+- Quantity/amount trigger and `return_context` reserve `requested`, `approved`, and `completed`.
+- Keep these concepts separate in the replacement: **reserved quantity/amount** includes requested+approved+completed; **finalized/approved refund accounting** may intentionally use a narrower status set. Name aggregate helpers explicitly so a caller cannot accidentally use finalized refunds where reservation capacity is required.
+- The manager edit function currently compares amount only against `_refunded`; the replacement must apply the agreed edit policy consistently and must not permit an edit to invalidate any requested reservation. Seller edit currently rejects any return history.
+
+### Active exchange behavior to preserve
+
+- `request_return` creates personal self-returns as `completed`, manager-created returns as `approved`, and seller requests as `requested`.
+- `exchange_sale` creates manager exchanges as `approved` and seller exchanges as `requested`; approved exchanges call `_exchange_apply` immediately.
+- `review_return` currently only accepts `requested`, then changes status to approved/rejected; for exchange rows it calls `_exchange_apply` after approval.
+- The new protocol must preserve these role/status semantics unless a separately approved product decision changes them. Test immediate manager and personal flows, not only pending seller requests.
+
+### Return context compatibility
+
+- `return_context` currently returns `sale_id`, `description`, `amount_minor`, `currency`, `items[]` with `id/name/qty/remaining/unit_refund`, and `remaining_amount`.
+- `unit_refund` is rounded from `line_total_minor / quantity`; keep it only as a display/legacy compatibility field. It must never be treated as the authoritative persisted allocation.
+- Preserve the response keys and semantics of `remaining` and `remaining_amount`, but calculate them from the same reservation status policy and quarantined-history rules as the allocator.
+
+## 14. Arithmetic test artifact
+
+Added `sql/tests/return-allocation-math.test.js`, a dependency-free Node test file. Its arithmetic contract represents quantity in thousandths (matching the live `numeric(14,3)` column), uses BigInt rational arithmetic to avoid floating-point drift, applies PostgreSQL positive NUMERIC rounding semantics, and tests both 100/3 return orders, fractional quantities, duplicate aggregation, invalid over-return, and deterministic partitions.
+
+The core arithmetic was independently exercised in the current tool runtime: 4 basic assertions and 5,000 deterministic partition-conservation cases passed. This is **pure arithmetic verification only**. It is not a PostgreSQL trigger test, SQL parser test, concurrency test, RLS/ACL test, or evidence that the production functions have changed.
+
+## 15. Updated implementation sequence
+
+1. Preserve exact current function and trigger definitions as a review baseline.
+2. Implement and test a pure allocator contract first; do not yet change the live trigger.
+3. Build the locked transaction protocol and status-specific aggregate helpers.
+4. Replace request, exchange, review, and exchange-apply together so no mixed old/new lock order remains.
+5. Replace both return-item triggers to share the same reservation and canonical amount rules.
+6. Fix seller/manager quick-sale empty-items compatibility in the same migration.
+7. Narrow direct INSERT permissions only after client usage is proven and PostgREST staging tests pass.
+8. Add notification outbox or prove pg_net transactional behavior before relying on trigger delivery.
+9. Run migration and multi-session tests on a production-shaped staging database.
+10. Only then request explicit approval for Production deployment.

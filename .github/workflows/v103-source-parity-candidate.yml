@@ -26,6 +26,13 @@ jobs:
           path: source
           fetch-depth: 1
 
+      - name: Checkout focused regression tests
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: spec/create-sale-operation-receipts
+          path: qa
+          fetch-depth: 1
+
       - name: Set up Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -71,6 +78,11 @@ jobs:
           print('\n'.join(report))
           PY
           cat ../candidate/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Test product-code inference and workspace isolation
+        env:
+          V103_SOURCE_ROOT: source
+        run: node --test qa/tests/v103-product-code-inference.test.js
 
       - name: Upload candidate and comparison report
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

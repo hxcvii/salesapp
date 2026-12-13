@@ -164,8 +164,8 @@ Any skipped test, missing concurrency session, unresolved historical discrepancy
 ## Current status
 
 - Pure arithmetic Node suite: 8/8 passed locally; this does not validate PostgreSQL functions, triggers, locks, RLS, ACLs, or v103 integration.
-- Prepared edit patch: seller/manager empty-array quick-sale compatibility branches have been corrected in the draft; PostgreSQL execution is not yet verified.
-- Return/exchange v2 SQL candidate: authored as a review draft; no SQL parser or PostgreSQL execution has been run. Treat as unverified until staging compilation and integration tests.
+- Prepared seller/manager quick-sale edit patch remains a review draft and has not been applied to any database; it still needs isolated staging execution and v103 browser verification.
+- Return/exchange v2 SQL candidate: review draft; it has compiled and passed the disposable PostgreSQL 17 fixture suite and two-session race in workflow [49123374719](https://github.com/hxcvii/salesapp/actions/runs/49123374719). Actual Supabase staging compilation/integration remains unverified.
 - Isolated staging environment: not yet verified.
 - Candidate migration: not yet produced or applied.
 - Production: unchanged by this work.
@@ -224,7 +224,7 @@ The disposable PostgreSQL fixture now mirrors the live `_return_auth(uuid)` deci
 
 The fixture's manager helper is intentionally isolated to a dedicated manager test UUID. The organization membership table now also enforces the live `organization_id NOT NULL` contract and the seller/manager test identities are distinct. This avoids the earlier overly-permissive fixture behavior where one user could be treated as both seller and manager.
 
-The updated fixture and assertions are being re-run in PostgreSQL CI; do not treat this fidelity refinement as passed until the latest workflow run completes successfully.
+Superseded: the authorization-fidelity fixture and assertions completed successfully in workflow [49123374719](https://github.com/hxcvii/salesapp/actions/runs/49123374719). Actual Supabase Auth/RLS parity remains unverified.
 
 ## Latest PostgreSQL CI rerun — authorization fixture correction (2026-12-13)
 

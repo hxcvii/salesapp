@@ -47,6 +47,14 @@ function buildOutput() {
   const manifestPath = path.join(srcRoot, 'manifest.json');
   let manifest;
   try {
+    const sourceRootStat = fs.lstatSync(srcRoot);
+    if (sourceRootStat.isSymbolicLink() || !sourceRootStat.isDirectory()) {
+      fail('پوشه src باید یک پوشه واقعی باشد و پیوند نمادین نباشد.');
+    }
+    const manifestStat = fs.lstatSync(manifestPath);
+    if (manifestStat.isSymbolicLink() || !manifestStat.isFile()) {
+      fail('src/manifest.json باید یک فایل معمولی باشد و پیوند نمادین نباشد.');
+    }
     manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   } catch (error) {
     fail('خواندن src/manifest.json ناموفق بود: ' + error.message);

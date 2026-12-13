@@ -1,0 +1,81 @@
+name: v103 source parity candidate (no deploy)
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/v103-source-parity-candidate.yml"
+      - "docs/**"
+  push:
+    branches:
+      - spec/create-sale-operation-receipts
+    paths:
+      - ".github/workflows/v103-source-parity-candidate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-candidate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout v103 source branch at reviewed commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: chore/sync-v103-source
+          path: source
+          fetch-depth: 1
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+
+      - name: Build isolated candidate and compare with preserved artifact
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f public/index.html
+          test -f public/version.json
+          test -f src/manifest.json
+          mkdir -p ../candidate
+          cp public/index.html ../candidate/public-index-before.html
+          cp public/version.json ../candidate/public-version.json
+          node build.js
+          cp public/index.html ../candidate/public-index-candidate.html
+          python3 - <<'PY'
+          import difflib, hashlib, pathlib
+          base = pathlib.Path('../candidate/public-index-before.html').read_bytes()
+          built = pathlib.Path('../candidate/public-index-candidate.html').read_bytes()
+          sha = lambda b: hashlib.sha256(b).hexdigest()
+          same = base == built
+          a = base.decode('utf-8', errors='replace').splitlines()
+          b = built.decode('utf-8', errors='replace').splitlines()
+          diff = list(difflib.unified_diff(a, b, fromfile='preserved-v103', tofile='rebuilt-candidate', lineterm=''))
+          pathlib.Path('../candidate/source-parity.diff').write_text('\n'.join(diff) + '\n', encoding='utf-8')
+          report = [
+            '# v103 source parity candidate',
+            '',
+            f'- Byte-for-byte parity: **{"PASS" if same else "DRIFT"}**',
+            f'- Preserved artifact bytes: {len(base)}',
+            f'- Candidate bytes: {len(built)}',
+            f'- Preserved SHA-256: `{sha(base)}`',
+            f'- Candidate SHA-256: `{sha(built)}`',
+            f'- Diff lines: {len(diff)}',
+            '',
+            'The build ran only in this ephemeral checkout. No tracked production artifact was committed or deployed.',
+          ]
+          pathlib.Path('../candidate/report.md').write_text('\n'.join(report) + '\n', encoding='utf-8')
+          pathlib.Path('../candidate/parity.txt').write_text('PASS\n' if same else 'DRIFT\n', encoding='utf-8')
+          print('\n'.join(report))
+          PY
+          cat ../candidate/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload candidate and comparison report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v103-source-parity-candidate
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 7

@@ -50,3 +50,21 @@ INSERT INTO public.sale_return_items (
   'Tehran start-edge refund',
   1, 100, 100, 'IRT'
 );
+
+
+-- Model the existing Production function ACL before CREATE OR REPLACE.
+-- PostgreSQL otherwise grants EXECUTE to PUBLIC on a brand-new function,
+-- which would make the local fixture unlike the existing protected function.
+CREATE OR REPLACE FUNCTION app_private.bonus_base(p_bonus_id uuid)
+RETURNS TABLE(currency_code text, net_minor bigint)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public'
+AS $stub$
+  SELECT NULL::text, NULL::bigint WHERE false;
+$stub$;
+
+REVOKE ALL ON FUNCTION app_private.bonus_base(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app_private.bonus_base(uuid) FROM anon;
+REVOKE ALL ON FUNCTION app_private.bonus_base(uuid) FROM authenticated;

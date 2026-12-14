@@ -89,3 +89,36 @@ A second read-only catalog query confirmed the push dependency chain:
 - Therefore a complete isolated side-effect fixture needs Vault-compatible secret lookup stubs and a safe local/mock HTTP destination, or a controlled test seam around `push_send`. Never point staging tests at the Production push endpoint.
 
 The live `period_locks` table has: `id uuid`, `organization_id uuid`, `period_start date`, `period_end date`, optional `note text`, `closed_by uuid`, and `closed_at timestamptz`; constraints include `period_end >= period_start`, organization FK with ON DELETE CASCADE, and UNIQUE(`organization_id`, `period_start`, `period_end`). The period-lock trigger uses the Tehran-local date of `sales.sold_at` and guards INSERT/DELETE plus relevant UPDATE changes to amount, status, currency, description, or sold_at. This exact behavior should be represented in the disposable fixture, including a boundary test around Asia/Tehran midnight.
+
+
+## Follow-up — live security advisor snapshot (read-only, 2026-12-14)
+
+Supabase security checks completed with these warning-level findings:
+
+| Check | Affected count | Required treatment |
+|---|---:|---|
+| Anon-executable SECURITY DEFINER RPCs | 4 | acc_ingest, guard_request_submit, invite_peek, log_client_error; review public contracts before any ACL change |
+| Authenticated-executable SECURITY DEFINER RPCs | 166 | Inventory each function's intended caller, authorization checks, owner, and API exposure; count alone does not prove exploitability |
+| Leaked-password protection disabled | 1 | Auth configuration finding; owner decision required before changing behavior |
+| Extension in public schema | 1 | pg_net 0.20.4 is in public; relocation requires dependency planning |
+| Mutable search_path | 1 | app_private.drv_day_start; inspect body and callers before pinning |
+
+No finding was auto-remediated. Do not revoke EXECUTE or alter Auth settings from linter output alone: invite, bridge, and error-reporting flows may depend on these contracts. Prior review found acc_ingest uses an organization bridge/key-hash flow and failed-attempt lockout, but its proxy-derived client-IP trust boundary still needs verification. guard_request_submit and invite_peek may return organization invite-code metadata; owner/product intent must be confirmed. log_client_error has length caps and a global rate limit; cross-client exhaustion remains a design consideration.
+
+## Live function fingerprints — baseline for later parity comparison
+
+These read-only catalog fingerprints were captured from Production. They are identifiers for comparison, not a restorable schema dump:
+
+| Function | SECURITY DEFINER | Owner | search_path | Definition MD5 |
+|---|---|---|---|---|
+| app_private._exchange_apply(uuid) | yes | postgres | pg_catalog, public | eb52a86cf1316e986b8f9464bef70654 |
+| app_private.check_return_amount() | yes | postgres | empty | 41b7e4073628fe9c334a2fe98097a138 |
+| app_private.check_return_quantity() | yes | postgres | empty | e99c90ffbbce75cfdf639d9522dd4743 |
+| app_private.push_send(uuid[], text, text) | yes | postgres | pg_catalog, public | 30afcc574f1db0dc880263c27ae6f34b |
+| app_private.trg_push_return() | yes | postgres | pg_catalog, public | 780eb73de0e13163ada19e530f17544e |
+| app_private.trg_sales_period_lock() | yes | postgres | pg_catalog, public | 23d3186bb7f4af7f2f03dbb45c558e7c |
+| public.audit_trg() | yes | postgres | pg_catalog, public | b22b2e3fec54274dc4519f173365bbad |
+| public.edit_org_sale_manager_v2(...) | yes | postgres | pg_catalog, public | 006e8149a2d2a36f20c67ad2d095cec6 |
+| public.edit_org_sale_v2(...) | yes | postgres | pg_catalog, public | e5ae52a30cf58671846aaab454165b5c |
+
+These are live Production definitions, not the candidate definitions in PR #2. The PR's advisory-lock and return-validation changes must be compared against these exact live baselines in a schema-faithful disposable database before release. Candidate CI fixtures do not establish complete before/after parity for owners, ACLs, RLS, triggers, constraints, and all indirect dependencies.

@@ -454,7 +454,6 @@ BEGIN
                    )::bigint
               END
     ) THEN
-      RAISE EXCEPTION 'Historical return allocation mismatch; reconcile before approval';THEN
       RAISE EXCEPTION 'Historical return allocation mismatch; reconcile before approval';
     END IF;
   END IF;

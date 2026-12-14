@@ -369,3 +369,36 @@ The following was captured through read-only catalog queries against project `hd
 - The same workflow passed candidate application, PostgreSQL functional assertions, the edit-patch regression guard, seller/manager quick-sale and itemized-edit assertions, all **10** two-session concurrency races (including actual seller and manager edit RPCs), and the cumulative allocation arithmetic suite.
 - **Qualification:** this is a source-contract test, not a browser E2E test. It validates the deployed-client contract statically; actual v103 browser interaction against isolated Supabase staging remains open.
 - **HOLD** remains. No Production migration, merge, or deployment.
+
+## Superseding integration evidence — 2026-12-14 (PR head 2df93369e7fdcd328df2b67a7e12a008776d7c88)
+
+The following CI runs completed successfully on the exact PR head above:
+
+- Supabase local Auth + v103 integration: [49221260767](https://github.com/hxcvii/salesapp/actions/runs/49221260767) — **success**.
+- Cloudflare static asset build validation: [49221260599](https://github.com/hxcvii/salesapp/actions/runs/49221260599) — **success**.
+
+The Supabase local integration run completed every step:
+- Started an isolated local Supabase Auth/PostgREST/PostgreSQL stack and created a CI-only synthetic Auth user.
+- Applied the return/exchange candidate, return-context preview candidate, sale-item mutation guard, and seller/manager edit patch to the local stack only.
+- Verified authenticated JWT, RPC, RLS SELECT, and denial of direct return writes through PostgREST.
+- Passed all 10 independent-session concurrency scenarios, including the actual seller/manager edit RPC races.
+- Installed Chromium and passed the active public/index.html v103 browser smoke test:
+  - actual login through local GoTrue;
+  - app home visible;
+  - RPC and RLS SELECT routed only to local PostgREST;
+  - return modal opened and cumulative preview asserted at 34 for the split-return fixture;
+  - allocator split orders produced 33+67 and 67+33;
+  - cumulative persisted refund checked as 33+34=67;
+  - no uncaught browser JavaScript exceptions.
+- Stopped the local Supabase stack successfully.
+
+The Cloudflare validation confirms the static asset build only; it is not a deployment.
+
+### Remaining release blockers — still HOLD
+
+1. No isolated staging project matching the live Production schema has been provisioned. The local Supabase integration uses a synthetic fixture and does not prove complete production catalog parity.
+2. The live pg_net path was inspected read-only: Production has pg_net 0.20.4; app_private.push_send() calls net.http_post, and the installed function inserts into net.http_request_queue before calling net.wake(). A rollback/commit side-effect test against an isolated staging endpoint is still required; no live notification test was performed.
+3. Before/after catalog snapshots and a complete schema-faithful dry run remain required.
+4. The candidate SQL remains review-only. No Production SQL, merge, or deployment has occurred. PR2 remains open and Draft.
+
+A green local integration run is strong evidence for the tested candidate and active v103 path, but it does not waive the staging, notification side-effect, historical-data review, or independent migration review gates.

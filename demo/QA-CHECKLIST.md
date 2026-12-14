@@ -24,11 +24,12 @@ Data: fictional in-page constants only.
 - [x] Sales-originated unavailable-item requests remain in manual review and are not auto-completed by warehouse receipt.
 - [x] Manager can add a fictional staff member; the invitation appears in the in-session staff list without sending a real invite.
 - [x] Demo banner states sample data / no real account connection.
+- [x] Compact mobile CSS adds horizontally scrollable bottom navigation, tighter header controls, and horizontally scrollable data tables.
 - [x] No Supabase client, API integration, or persistence code is present.
 - [x] README documents role behavior, safety boundaries, and limitations.
 
 ## Manual checks still required
-- [ ] Open on Android Chrome and verify bottom navigation, modal sizing, and scroll behavior.
+- [ ] Open on Android Chrome and verify bottom navigation, compact header wrapping, modal sizing, table horizontal scrolling, and scroll behavior.
 - [ ] Open on desktop browser and verify sidebar, role selector, and tables.
 - [ ] Walk through each role and confirm navigation returns to Home when a role cannot access the current page.
 - [ ] Confirm receipt button changes only the warehouse-originated request status and adds exactly four units to the matching inventory item.

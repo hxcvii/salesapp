@@ -43,6 +43,12 @@ jobs:
           source /tmp/supabase-local.env
           set +a
           printf 'API_URL=%s\nDB_URL=%s\nANON_KEY=%s\nSERVICE_ROLE_KEY=%s\n' "$API_URL" "$DB_URL" "$ANON_KEY" "$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
+      - name: Verify sale_delete_own success and rejection paths in isolated local database
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE sale_delete_rpc_test"
+          RPC_TEST_DB_URL="${DB_URL%/postgres}/sale_delete_rpc_test"
+          psql "$RPC_TEST_DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/sale-delete-own-rpc-fixture.sql
+          psql "$RPC_TEST_DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/sale-delete-own-rpc-assertions.sql
       - name: Regression-test organization direct sale UPDATE policy removal in isolated local database
         run: |
           psql "$DB_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE sales_void_policy_test"

@@ -28,3 +28,11 @@ Home, sales, warehouse, operations, reports, staff, and store tools.
 - Demo records are temporary in-memory state, not persistent records. This prototype does not implement a real accounting or stock audit trail.
 - No automated browser/device accessibility or visual regression test has been completed.
 - Google Fonts is requested externally with system-font fallback.
+
+
+## Financial reporting and operational accountability (2026-12-15)
+- Manager financial reporting now calculates organization-only gross sales, invoice discounts, returned amounts, net sales, return rate, inventory movement count, and open demand count from the current in-memory session data.
+- Seller reporting separately calculates the seller's own gross sales, discounts, returns, net sales, and an illustrative 7% commission estimate. Seller data is not included in manager totals or the manager audit log.
+- Manager operations now shows demand origin, requester label, section, quantity, status, and a recent action trail with actor, action, target, detail, and local session time.
+- The in-session audit trail records organization invoices and returns, seller demand creation, staff invitations, manual inventory receipts/issues, warehouse receipt confirmation, and manual fulfillment.
+- Audit events and financial totals are demo-only in-memory values; they reset on refresh and are not an immutable or legally reliable audit ledger.

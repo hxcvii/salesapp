@@ -111,3 +111,53 @@ BEGIN
 END $$;
 
 SELECT 'PASS: seller/manager quick-sale compatibility, itemized empty-array protection, and return-history edit guards.' AS result;
+
+
+-- Period-lock RPC parity: the seller and manager edit entry points must
+-- reject a sale whose Tehran-local sold date is covered by period_locks.
+-- This calls the actual candidate RPCs, not only the standalone trigger fixture.
+INSERT INTO public.period_locks(organization_id,period_start,period_end)
+SELECT 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
+       (sold_at AT TIME ZONE 'Asia/Tehran')::date,
+       (sold_at AT TIME ZONE 'Asia/Tehran')::date
+FROM public.sales
+WHERE id IN (
+ '81000000-0000-0000-0000-000000000001',
+ '81000000-0000-0000-0000-000000000003'
+);
+
+SELECT set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',false);
+DO $$
+BEGIN
+ BEGIN
+  PERFORM public.edit_org_sale_v2(
+   '81000000-0000-0000-0000-000000000001',NULL,'must remain locked',140,'[]'::jsonb,NULL
+  );
+  RAISE EXCEPTION 'seller edit unexpectedly passed a closed period';
+ EXCEPTION WHEN OTHERS THEN
+  IF SQLERRM='seller edit unexpectedly passed a closed period' THEN RAISE; END IF;
+  IF SQLERRM NOT LIKE '%Period is closed%' THEN RAISE; END IF;
+ END;
+ IF (SELECT amount_minor FROM public.sales WHERE id='81000000-0000-0000-0000-000000000001') <> 120 THEN
+  RAISE EXCEPTION 'seller closed-period edit changed sale data';
+ END IF;
+END $$;
+
+SELECT set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',false);
+DO $$
+BEGIN
+ BEGIN
+  PERFORM public.edit_org_sale_manager_v2(
+   '81000000-0000-0000-0000-000000000003',NULL,'must remain locked',150,'[]'::jsonb,'closed period test',NULL
+  );
+  RAISE EXCEPTION 'manager edit unexpectedly passed a closed period';
+ EXCEPTION WHEN OTHERS THEN
+  IF SQLERRM='manager edit unexpectedly passed a closed period' THEN RAISE; END IF;
+  IF SQLERRM NOT LIKE '%Period is closed%' THEN RAISE; END IF;
+ END;
+ IF (SELECT amount_minor FROM public.sales WHERE id='81000000-0000-0000-0000-000000000003') <> 130 THEN
+  RAISE EXCEPTION 'manager closed-period edit changed sale data';
+ END IF;
+END $$;
+
+SELECT 'PASS: seller and manager edit RPCs reject closed Tehran periods without changing sale values.' AS result;

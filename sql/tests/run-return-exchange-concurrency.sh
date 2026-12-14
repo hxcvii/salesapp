@@ -303,9 +303,23 @@ TRIGGER_LOCK_RETURN="80000000-0000-0000-0000-000000000003"
 TRIGGER_LOCK_ROW="80000000-0000-0000-0000-000000000004"
 psql -v ON_ERROR_STOP=1 -c "INSERT INTO public.sales(id,workspace_type,seller_user_id,description,amount_minor,currency_code) VALUES ('${TRIGGER_LOCK_SALE}','personal','${USER_ID}','trigger-only lock test',100,'IRT'); INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code) VALUES ('${TRIGGER_LOCK_ITEM}','${TRIGGER_LOCK_SALE}','trigger lock item',1,100,100,'IRT');"
 
-psql -v ON_ERROR_STOP=1 -c "BEGIN; SELECT id FROM public.sales WHERE id='${TRIGGER_LOCK_SALE}' FOR UPDATE; SELECT pg_sleep(3); COMMIT;" >"${REVIEW_LOG}" 2>&1 &
+psql -At -v ON_ERROR_STOP=1 -c "BEGIN; SELECT id FROM public.sales WHERE id='${TRIGGER_LOCK_SALE}' FOR UPDATE; SELECT pg_sleep(3); COMMIT;" >"${REVIEW_LOG}" 2>&1 &
 TRIGGER_LOCK_HOLDER_PID=$!
-sleep 0.5
+# Wait until the holder has printed the locked sale ID, proving FOR UPDATE ran.
+for attempt in $(seq 1 50); do
+  if grep -q "${TRIGGER_LOCK_SALE}" "${REVIEW_LOG}"; then break; fi
+  if ! kill -0 "${TRIGGER_LOCK_HOLDER_PID}" 2>/dev/null; then
+    cat "${REVIEW_LOG}"
+    echo "FAIL: parent-lock holder exited before acquiring the lock"
+    exit 1
+  fi
+  sleep 0.1
+done
+if ! grep -q "${TRIGGER_LOCK_SALE}" "${REVIEW_LOG}"; then
+  cat "${REVIEW_LOG}"
+  echo "FAIL: timed out waiting for parent-sale lock holder"
+  exit 1
+fi
 TRIGGER_LOCK_START="$(date +%s%N)"
 set +e
 psql -v ON_ERROR_STOP=1 -c "BEGIN; INSERT INTO public.sale_returns(id,sale_id,created_by,status) VALUES ('${TRIGGER_LOCK_RETURN}','${TRIGGER_LOCK_SALE}','${USER_ID}','completed'); INSERT INTO public.sale_return_items(id,return_id,sale_id,sale_item_id,item_name,quantity,unit_refund_minor,refund_total_minor,currency_code) VALUES ('${TRIGGER_LOCK_ROW}','${TRIGGER_LOCK_RETURN}','${TRIGGER_LOCK_SALE}','${TRIGGER_LOCK_ITEM}','trigger lock item',1,100,100,'IRT'); COMMIT;" >"${FIRST_LOG}" 2>&1

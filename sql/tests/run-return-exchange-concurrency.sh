@@ -297,10 +297,10 @@ echo "PASS: actual manager edit RPC acquired parent lock first; waiting legacy r
 # This intentionally uses the privileged PostgreSQL role to exercise a direct
 # table-write path outside the supported RPCs. The trigger must still serialize
 # the item insert behind a concurrent parent-sale lock.
-TRIGGER_LOCK_SALE="80000000-0000-0000-0000-000000000001"
-TRIGGER_LOCK_ITEM="80000000-0000-0000-0000-000000000002"
-TRIGGER_LOCK_RETURN="80000000-0000-0000-0000-000000000003"
-TRIGGER_LOCK_ROW="80000000-0000-0000-0000-000000000004"
+TRIGGER_LOCK_SALE="89000000-0000-0000-0000-000000000001"
+TRIGGER_LOCK_ITEM="89000000-0000-0000-0000-000000000002"
+TRIGGER_LOCK_RETURN="89000000-0000-0000-0000-000000000003"
+TRIGGER_LOCK_ROW="89000000-0000-0000-0000-000000000004"
 psql -v ON_ERROR_STOP=1 -c "INSERT INTO public.sales(id,workspace_type,seller_user_id,description,amount_minor,currency_code) VALUES ('${TRIGGER_LOCK_SALE}','personal','${USER_ID}','trigger-only lock test',100,'IRT'); INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code) VALUES ('${TRIGGER_LOCK_ITEM}','${TRIGGER_LOCK_SALE}','trigger lock item',1,100,100,'IRT');"
 
 psql -At -v ON_ERROR_STOP=1 -c "BEGIN; SELECT id FROM public.sales WHERE id='${TRIGGER_LOCK_SALE}' FOR UPDATE; SELECT pg_sleep(3); COMMIT;" >"${REVIEW_LOG}" 2>&1 &

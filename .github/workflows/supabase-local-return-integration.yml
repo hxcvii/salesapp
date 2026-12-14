@@ -43,6 +43,13 @@ jobs:
           source /tmp/supabase-local.env
           set +a
           printf 'API_URL=%s\nDB_URL=%s\nANON_KEY=%s\nSERVICE_ROLE_KEY=%s\n' "$API_URL" "$DB_URL" "$ANON_KEY" "$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
+      - name: Regression-test organization direct sale UPDATE policy removal in isolated local database
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE sales_void_policy_test"
+          POLICY_TEST_DB_URL="${DB_URL%/postgres}/sales_void_policy_test"
+          psql "$POLICY_TEST_DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/sales-void-policy-fixture.sql
+          psql "$POLICY_TEST_DB_URL" -v ON_ERROR_STOP=1 -f sql/candidates/remove-org-direct-sale-void-policy-v1.sql
+          psql "$POLICY_TEST_DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/sales-void-policy-assertions.sql
       - name: Verify real pg_net transaction commit and rollback semantics locally
         run: |
           psql "$DB_URL" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_net;"

@@ -42,6 +42,20 @@ const { chromium } = require('playwright');
     await page.locator('#go').click();
     await page.locator('#v-home').waitFor({ state: 'visible', timeout: 15000 });
 
+    // Exercise the real v103 return modal against the isolated local return_context.
+    // The PostgREST smoke step has already reserved 1/3 and persisted 33, so
+    // the next one-unit preview must show the exact incremental amount: 34.
+    await page.evaluate(async () => {
+      if (typeof window.openReturn !== 'function') throw new Error('v103 openReturn modal entry point is unavailable');
+      await window.openReturn({ id: '80000000-0000-0000-0000-000000000001' });
+    });
+    await page.locator('.ov2 .rt-q').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('.ov2 .rt-q').fill('1');
+    const modalPreview = await page.locator('.ov2 #rt-tot').innerText();
+    const previewMinor = modalPreview.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^\\d]/g, '');
+    assert.equal(previewMinor, '34', 'actual v103 return modal must preview the incremental cumulative allocation of 34');
+    await page.locator('.ov2 #rt-x').click();
+
     const browserResult = await page.evaluate(async () => {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) throw new Error('Tony8 login did not persist an Auth session');

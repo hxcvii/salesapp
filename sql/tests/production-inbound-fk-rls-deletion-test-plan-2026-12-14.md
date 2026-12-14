@@ -126,3 +126,12 @@ Release remains HOLD pending schema-faithful staging, complete affected-function
 
 ## Verification boundary
 This is catalog-level evidence and a test/remediation plan. It does not claim that all 32 tables are behaviorally safe, that every FK cascade has been exercised, or that Cloudflare production is mapped to this PR head.
+
+## 8) Push trigger closure — function bodies verified
+The two newly discovered commission triggers were inspected from live Production function definitions:
+- `app_private.trg_push_bonus()`: SECURITY DEFINER, postgres-owned, EXECUTE only for postgres, pinned `search_path = pg_catalog, public`. When a bonus enters `awaiting_accountant`, it reads approved accountant memberships in the same organization and calls `app_private.push_send(...)`. Exceptions are swallowed so push failure does not abort the bonus insert.
+- `app_private.trg_push_payment()`: SECURITY DEFINER, postgres-owned, EXECUTE only for postgres, pinned `search_path = pg_catalog, public`. When payment status is not `paid` and a recipient membership exists, it resolves that membership's user and calls `app_private.push_send(...)`. Exceptions are swallowed so push failure does not abort the payment insert.
+
+Both functions read only `organization_memberships` directly and delegate delivery to the already inventoried `app_private.push_send`; no additional table dependency was identified from these two function bodies. Their triggers are AFTER INSERT on `commission_bonuses` and `commission_payments`, respectively.
+
+This closes the direct table dependency of these two commission push triggers at the function-body level. It does not prove external push delivery, retry durability, or recipient correctness; those remain separate staging/integration gates.

@@ -52,7 +52,7 @@ const { chromium } = require('playwright');
     await page.locator('.ov2 .rt-q').waitFor({ state: 'visible', timeout: 5000 });
     await page.locator('.ov2 .rt-q').fill('1');
     const modalPreview = await page.locator('.ov2 #rt-tot').innerText();
-    const previewMinor = modalPreview.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^\\d]/g, '');
+    const previewMinor = modalPreview.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^0-9]/g, '');
     assert.equal(previewMinor, '34', 'actual v103 return modal must preview the incremental cumulative allocation of 34');
     await page.locator('.ov2 #rt-x').click();
 

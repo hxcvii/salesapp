@@ -20,6 +20,9 @@ Data: fictional in-page constants only.
 - [x] Manager can create a multi-item invoice using semicolon-separated `name:quantity:unit-price` lines, invoice-level discount percentage, and seller; duplicate invoice codes and invalid line/discount values are rejected.
 - [x] Invoice gross amount, discount amount, and net payable are calculated across all lines; the sales table displays item summary and all three totals.
 - [x] Item-level partial/full return flow validates invoice code, exact item name, and remaining quantity on that line; returned amount accounts for the invoice discount and net sales reporting subtracts returned amounts.
+- [x] Organization invoices deduct matching tracked inventory and create outbound movement records; seller personal invoices do not alter organization inventory.
+- [x] Organization invoice creation rejects insufficient stock before writing the invoice, including aggregate quantity across duplicate product lines.
+- [x] Partial/full returns restore only the returned quantity for organization invoice lines whose stock was deducted; seller personal returns do not change organization inventory.
 - [x] Return action is disabled when the full invoice quantity has already been returned.
 - [x] The manager demo report total is calculated from the in-session sample sales array.
 - [x] A seller can submit an unavailable-item request; it appears in the seller's request list and shared operational queue.
@@ -43,6 +46,10 @@ Data: fictional in-page constants only.
 - [ ] Switch to Seller and verify inventory is read-only; no stock receipt or issue controls are visible.
 - [ ] Try an inventory issue greater than available stock; it must be rejected without changing stock.
 - [ ] Record a valid receipt and issue; verify the movement log and stock summary update.
+- [ ] Create an organization invoice for a tracked product; verify stock decreases by the sold quantity and an outbound movement is logged.
+- [ ] Create an organization invoice with duplicate lines for one tracked product where the combined quantity exceeds stock; verify the entire invoice is rejected and stock is unchanged.
+- [ ] Return part of an organization invoice line; verify stock increases by exactly the returned quantity and an inbound movement is logged.
+- [ ] Create and return a seller personal invoice; verify organization stock and movement history remain unchanged.
 - [ ] Create an invoice with at least two different item lines and a nonzero discount; verify gross, discount, and net amounts.
 - [ ] Return part of one item line; verify that line's remaining quantity, returned amount, and net report total update correctly.
 - [ ] Return the remaining quantity of an item line; verify full invoice return status only when all invoice quantities have been returned.

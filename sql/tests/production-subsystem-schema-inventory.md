@@ -1,0 +1,79 @@
+# Production sales/return subsystem — read-only schema inventory
+
+> **Scope and safety:** captured from Supabase project `hdblioqfcudgkgdfwnlh` using read-only catalog queries on 2026-12-14. This is structural metadata only: no production rows, secrets, or credentials are included. No DDL, DML, migration, policy/grant change, branch creation, or deployment was performed. This is a dependency inventory, **not** a restorable schema dump or staging sign-off.
+
+## Verified production baseline
+
+- PostgreSQL project status was previously observed as ACTIVE_HEALTHY; the live migration ledger contains 66 applied migrations, latest `20261207180840 secure_nh_push_api_v2_atomic_subscription_owner`.
+- Catalog inventory reports 62 tables across `public` and `app_private`.
+- RLS is enabled on the directly relevant tables inspected: `public.sales`, `public.sale_items`, `public.sale_returns`, `public.sale_return_items`, `public.audit_log`, `public.organizations`, `public.organization_memberships`, `public.branches`, `public.period_locks`, `public.seller_workspaces`, `public.catalog_items`, and `public.customers`. FORCE ROW LEVEL SECURITY is false on the inspected tables.
+- The repository does not contain the full 66-migration SQL baseline, so a reproducible full production clone cannot currently be rebuilt from tracked migrations.
+
+## Minimum dependency closure for the affected behavior
+
+The following is the **minimum identified** dependency set, not a claim that every indirect dependency has been enumerated:
+
+| Object | Why it is required |
+|---|---|
+| `public.sales` | Parent sale, ownership/workspace/org/branch scope, amounts, status, sold_at |
+| `public.sale_items` | Original line quantities, totals, item identity, catalog link |
+| `public.sale_returns` | Return state machine, creator/reviewer, exchange link |
+| `public.sale_return_items` | Persisted item allocations and refund totals |
+| `public.organizations` | Organization scope and base metadata |
+| `public.organization_memberships` | Seller/manager authorization and push recipient lookup |
+| `public.branches` | Sale branch and membership scope |
+| `public.period_locks` | Existing BEFORE trigger's closed-period enforcement |
+| `public.seller_workspaces` | Personal seller ownership validation in RLS |
+| `public.catalog_items` | `sale_items.catalog_item_id` FK with ON DELETE SET NULL |
+| `public.customers` | `sales.customer_id` FK with ON DELETE SET NULL |
+| `public.audit_log` | AFTER triggers persist old/new row images |
+| Supabase Auth roles/functions | `auth.uid()`, authenticated JWT/PostgREST role checks and user FKs |
+| `app_private` helpers | Return validation and push trigger helper functions |
+| `net.http_request_queue` / pg_net | Push enqueue side effect invoked through `app_private.push_send()` |
+
+Additional FK edges discovered from the catalog include composite keys that must be preserved exactly:
+- `sale_return_items(return_id, sale_id) → sale_returns(id, sale_id)`
+- `sale_return_items(sale_item_id, sale_id) → sale_items(id, sale_id)`
+- `sale_return_items UNIQUE(return_id, sale_item_id)`
+- `sale_items(id, sale_id)` has a unique supporting index used by the composite FK.
+- `sale_returns(id, sale_id)` has a unique supporting index used by the composite FK.
+- `sale_items.catalog_item_id` references `catalog_items(id)` with ON DELETE SET NULL.
+- `sales.customer_id` references `customers(id)` with ON DELETE SET NULL.
+- `sales.branch_id, organization_id` and membership/workspace scope use composite foreign keys; do not reduce these to single-column approximations.
+
+## Existing production trigger stack — verified definitions
+
+| Table | Trigger | Timing/events | Function behavior |
+|---|---|---|---|
+| `sales` | `audit_sales` | AFTER INSERT/UPDATE/DELETE | `public.audit_trg()` writes old/new row images to `public.audit_log` |
+| `sales` | `trg_sales_period_lock` | BEFORE INSERT/UPDATE/DELETE | Blocks relevant organization-sale changes whose Tehran-local sold date falls in a locked period |
+| `sale_items` | `audit_sale_items` | AFTER INSERT/UPDATE/DELETE | Same audit-log writer |
+| `sale_return_items` | `trg_check_return_amount` | BEFORE INSERT/UPDATE | SECURITY DEFINER, empty search_path; current legacy per-unit amount equality check |
+| `sale_return_items` | `trg_check_return_quantity` | BEFORE INSERT | SECURITY DEFINER, empty search_path; locks sale/sale_item and checks cumulative quantity or amount cap |
+| `sale_returns` | `push_return` | AFTER INSERT | For requested returns, calls `app_private.push_send()`; notification errors are swallowed |
+
+All six trigger functions were observed as postgres-owned SECURITY DEFINER functions. The audit and period-lock functions pin `search_path=pg_catalog, public`; the two return validators pin an empty search_path. The push trigger pins `search_path=pg_catalog, public`.
+
+## Candidate parity requirements
+
+1. Preserve `audit_sales` and `audit_sale_items`; candidate sale-item mutations must still produce audit rows exactly once.
+2. Preserve `trg_sales_period_lock` semantics on every path that mutates a sale. CI must include locked-period INSERT/UPDATE/DELETE assertions using Tehran-local date boundaries.
+3. Replace the legacy return amount validator only after proving the cumulative allocator and trigger agree on persisted values; remove the separate quantity trigger only if the replacement validator fully covers both quantity and amount invariants.
+4. Preserve or deliberately redesign `push_return` behavior. Staging must prove `push_send()` enqueues through pg_net in the same transaction, rollback removes the queued request, and post-commit delivery is tested against a non-production endpoint.
+5. Preserve composite FKs, supporting unique indexes, delete actions, and RLS expressions; test as actual anon/authenticated roles through PostgREST, not only as postgres.
+6. Capture before/after owners, SECURITY DEFINER flags, search_path, EXECUTE ACLs, table grants, policies, triggers, constraints, and indexes from a disposable schema-faithful environment.
+
+## Current release decision
+
+- The local CI stack and disposable PostgreSQL fixture are useful contract tests, but they do not reproduce the full 62-table production schema or the full trigger/extension stack.
+- The schema-faithful staging gate remains **BLOCKED** until a complete, reviewed baseline (including required Auth/roles/extensions and all dependent objects) can be reconstructed without copying production data.
+- The hosted Supabase development branch quote was previously observed as approximately $0.01344/hour; no paid branch has been created. Do not create one without explicit user approval.
+- PR remains Draft/HOLD/unmerged. Production remains unchanged.
+
+## Next technical work
+
+- Build a deterministic, schema-only snapshot for the minimum dependency closure above, then iteratively expand it whenever catalog dependencies or function bodies reveal another required object.
+- Add a dedicated test proving the period-lock trigger still blocks prohibited sale mutations after the candidate edit RPCs run.
+- Add audit-log assertions for sale and sale-item insert/update/delete paths.
+- Add pg_net rollback/commit integration using a local or isolated staging endpoint only.
+- Record any unresolved dependency as BLOCKED; do not label this inventory a complete production clone.

@@ -292,3 +292,43 @@ if [ "${REAL_MANAGER_FINAL}" != "race-real-manager-edit-first:120:1:100" ]; then
   exit 1
 fi
 echo "PASS: actual manager edit RPC acquired parent lock first; waiting legacy return persisted against updated amount."
+
+# Race 11: the validation trigger itself must acquire the parent-sale lock.
+# This intentionally uses the privileged PostgreSQL role to exercise a direct
+# table-write path outside the supported RPCs. The trigger must still serialize
+# the item insert behind a concurrent parent-sale lock.
+TRIGGER_LOCK_SALE="80000000-0000-0000-0000-000000000001"
+TRIGGER_LOCK_ITEM="80000000-0000-0000-0000-000000000002"
+TRIGGER_LOCK_RETURN="80000000-0000-0000-0000-000000000003"
+TRIGGER_LOCK_ROW="80000000-0000-0000-0000-000000000004"
+psql -v ON_ERROR_STOP=1 -c "INSERT INTO public.sales(id,workspace_type,seller_user_id,description,amount_minor,currency_code) VALUES ('${TRIGGER_LOCK_SALE}','personal','${USER_ID}','trigger-only lock test',100,'IRT'); INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code) VALUES ('${TRIGGER_LOCK_ITEM}','${TRIGGER_LOCK_SALE}','trigger lock item',1,100,100,'IRT');"
+
+psql -v ON_ERROR_STOP=1 -c "BEGIN; SELECT id FROM public.sales WHERE id='${TRIGGER_LOCK_SALE}' FOR UPDATE; SELECT pg_sleep(3); COMMIT;" >"${REVIEW_LOG}" 2>&1 &
+TRIGGER_LOCK_HOLDER_PID=$!
+sleep 0.5
+TRIGGER_LOCK_START="$(date +%s%N)"
+set +e
+psql -v ON_ERROR_STOP=1 -c "BEGIN; INSERT INTO public.sale_returns(id,sale_id,created_by,status) VALUES ('${TRIGGER_LOCK_RETURN}','${TRIGGER_LOCK_SALE}','${USER_ID}','completed'); INSERT INTO public.sale_return_items(id,return_id,sale_id,sale_item_id,item_name,quantity,unit_refund_minor,refund_total_minor,currency_code) VALUES ('${TRIGGER_LOCK_ROW}','${TRIGGER_LOCK_RETURN}','${TRIGGER_LOCK_SALE}','${TRIGGER_LOCK_ITEM}','trigger lock item',1,100,100,'IRT'); COMMIT;" >"${FIRST_LOG}" 2>&1
+TRIGGER_INSERT_STATUS=$?
+wait "${TRIGGER_LOCK_HOLDER_PID}"
+TRIGGER_HOLDER_STATUS=$?
+set -e
+TRIGGER_LOCK_END="$(date +%s%N)"
+TRIGGER_LOCK_ELAPSED_MS="$(( (TRIGGER_LOCK_END - TRIGGER_LOCK_START) / 1000000 ))"
+if [ "${TRIGGER_HOLDER_STATUS}" -ne 0 ] || [ "${TRIGGER_INSERT_STATUS}" -ne 0 ]; then
+  cat "${REVIEW_LOG}" "${FIRST_LOG}"
+  echo "FAIL: privileged trigger-only lock scenario failed"
+  exit 1
+fi
+if [ "${TRIGGER_LOCK_ELAPSED_MS}" -lt 2000 ]; then
+  cat "${FIRST_LOG}"
+  echo "FAIL: direct return-item insert did not wait for parent-sale lock (elapsed ${TRIGGER_LOCK_ELAPSED_MS}ms)"
+  exit 1
+fi
+TRIGGER_LOCK_FINAL="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT count(*) || ':' || coalesce(sum(refund_total_minor),0) FROM public.sale_return_items WHERE id='${TRIGGER_LOCK_ROW}';")"
+if [ "${TRIGGER_LOCK_FINAL}" != "1:100" ]; then
+  echo "FAIL: trigger-only lock scenario final state mismatch: ${TRIGGER_LOCK_FINAL}"
+  exit 1
+fi
+echo "PASS: privileged direct return-item insert blocked on the parent-sale lock for ${TRIGGER_LOCK_ELAPSED_MS}ms; trigger independently enforces serialization."
+

@@ -77,3 +77,15 @@ All six trigger functions were observed as postgres-owned SECURITY DEFINER funct
 - Add audit-log assertions for sale and sale-item insert/update/delete paths.
 - Add pg_net rollback/commit integration using a local or isolated staging endpoint only.
 - Record any unresolved dependency as BLOCKED; do not label this inventory a complete production clone.
+
+
+## Follow-up dependency detail — push secrets and period-lock schema
+
+A second read-only catalog query confirmed the push dependency chain:
+
+- `app_private.push_send(uuid[], text, text)` is postgres-owned SECURITY DEFINER with `search_path=pg_catalog, public`.
+- It reads the named secrets `push_url` and `push_secret` from `vault.decrypted_secrets`, then calls `net.http_post(...)`. Secret values were not selected or exposed.
+- The installed `pg_net` extension is version `0.20.4`, installed in schema `public`; its network function is referenced through schema `net`.
+- Therefore a complete isolated side-effect fixture needs Vault-compatible secret lookup stubs and a safe local/mock HTTP destination, or a controlled test seam around `push_send`. Never point staging tests at the Production push endpoint.
+
+The live `period_locks` table has: `id uuid`, `organization_id uuid`, `period_start date`, `period_end date`, optional `note text`, `closed_by uuid`, and `closed_at timestamptz`; constraints include `period_end >= period_start`, organization FK with ON DELETE CASCADE, and UNIQUE(`organization_id`, `period_start`, `period_end`). The period-lock trigger uses the Tehran-local date of `sales.sold_at` and guards INSERT/DELETE plus relevant UPDATE changes to amount, status, currency, description, or sold_at. This exact behavior should be represented in the disposable fixture, including a boundary test around Asia/Tehran midnight.

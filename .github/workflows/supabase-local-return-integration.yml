@@ -73,7 +73,7 @@ jobs:
       - name: Verify real PostgREST JWT, RPC, RLS and direct-write denial
         run: |
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/supabase-postgrest-return-smoke-fixture.sql
-          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "UPDATE public.sales SET seller_user_id = '$AUTH_TEST_USER_ID' WHERE id = '80000000-0000-0000-0000-000000000001';"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "UPDATE public.sales SET seller_user_id = '$AUTH_TEST_USER_ID' WHERE id = '88000000-0000-0000-0000-000000000001';"
           node sql/tests/supabase-postgrest-return-smoke.js
       - name: Run independent-session concurrency scenarios on local Supabase Postgres
         env:

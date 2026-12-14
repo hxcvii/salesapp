@@ -69,7 +69,7 @@ Use two independent authenticated database sessions (A and B), with explicit bar
 
 1. Session A begins a return transaction and acquires the parent sales row lock.
 2. Pause A before inserting the normalized return allocation.
-3. Session B submits a return for the same remaining quantity and must wait on the parent sale lock.
+3. Session B submits a return for the same remaining quantity and must wait on the per-sale advisory mutex, then acquire the parent sale row lock.
 4. Commit A.
 5. B resumes, re-reads current reservations after the lock, and must reject the now-excess request.
 6. Assert exactly one valid return exists and aggregate reserved quantity/refund never exceeds the original.
@@ -94,26 +94,26 @@ Repeat C02 with the manager RPC. Confirm that manager edits cannot delete or rep
 
 1. A begins review of a requested return.
 2. B begins a second return against the same sale.
-3. Verify both operations serialize on the parent sale first, then lock the return row.
+3. Verify both operations acquire the per-sale advisory mutex, then the parent sale row, then the return row.
 4. Approval keeps the reservation; rejection releases it.
 5. Assert there is no interval in which the same quantity is accepted twice.
 
 ### C05 — exchange versus return/edit
 
-Race exchange creation against another return and against both edit RPCs. Assert one canonical parent-sale lock order, no deadlock, no duplicate replacement sale, and no inconsistent exchange difference.
+Race exchange creation against another return and against both edit RPCs. Assert one canonical advisory-mutex-then-parent-row order, no deadlock, no duplicate replacement sale, and no inconsistent exchange difference.
 
 ### C06 — lock-order/deadlock regression
 
-Run repeated mixed operations (return, exchange, review, seller edit, manager edit) with randomized start order. Capture pg_locks / deadlock errors. The test passes only if all operations terminate within the timeout and no code path locks a return row before the parent sale row.
+Run repeated mixed operations (return, exchange, review, seller edit, manager edit) with randomized start order. Capture pg_locks / deadlock errors. The test passes only if all operations terminate within the timeout, every supported path acquires the advisory mutex before the parent sale row, and no code path locks a return row before the sale mutex.
 
 ### C07 — return versus save_sale and direct sale-item mutation
 
-The active v103 frontend calls `save_sale` for both new sales and updates. Authenticated also has direct INSERT on `sale_items`, and personal owners have direct DELETE. These paths must use the same parent-sale-first serialization contract.
+The active v103 frontend calls `save_sale` for both new sales and updates. Authenticated also has direct INSERT on `sale_items`, and personal owners have direct DELETE. These paths share a per-sale advisory mutex followed by the parent-row lock. Because DELETE/UPDATE may hold a target tuple before a row-level trigger runs, those trigger paths must fail fast rather than wait if another operation owns the mutex.
 
-1. Session A begins `request_return` and holds the parent sale lock.
-2. Session B attempts an existing-sale `save_sale` update and a direct `sale_items` INSERT/DELETE. Both must wait.
-3. Commit A. Session B must reject because return history now exists; a quick-sale update with no item rows must also reject.
-4. Reverse the order: Session A locks and updates the sale through `save_sale` or item mutation; Session B's return waits, then allocates against the committed sale/item state.
+1. Session A begins `request_return` and holds the advisory mutex and parent sale lock.
+2. Session B attempts an existing-sale `save_sale` update and direct `sale_items` INSERT/DELETE. `save_sale` and INSERT wait for the mutex; DELETE uses a try-lock and fails fast if A still owns it.
+3. Commit A. Waiting `save_sale` rejects because return history now exists; waiting INSERT rejects after acquiring the mutex and observing return history; DELETE either fails fast while A holds the mutex or rejects on return history if it starts afterward.
+4. Reverse the order: Session A acquires the mutex and commits `save_sale` or a direct item mutation. Session B's return waits, then allocates against the committed sale/item state. If DELETE removes an item first, a return referencing the removed item must fail atomically; an amount-only return may proceed only if the sale now has no item rows and the request uses the legacy synthetic-line contract.
 5. Verify that new-sale `save_sale` still succeeds and that existing sales without return history remain editable under their existing RLS rules.
 6. Verify cascading deletion of a sale with no return history still works, while any sale with return history remains protected by the foreign keys and mutation guard.
 
@@ -155,7 +155,7 @@ Run the exact active frontend build/version 103 against staging. Do not substitu
 
 - Confirm the return validation triggers do not reintroduce round(quantity * unit_refund_minor) as the authoritative amount rule.
 - Confirm quantity and amount reservations use the same status set.
-- Confirm the trigger lock order cannot invert the parent-sale-first RPC lock order.
+- Confirm INSERT acquires the advisory mutex before the parent row; UPDATE/DELETE use a nonblocking mutex attempt and fail fast when busy, so no tuple-lock inversion occurs.
 - Force an exception after return insert but before transaction completion. Verify no partial return rows remain.
 - Verify notification delivery is transactional or safely deferred. A rolled-back transaction must not produce a user-visible notification for a return that does not exist.
 - If an outbox is introduced, place it in a non-exposed schema where appropriate, define RLS/privileges explicitly, and test worker-only access. Do not assume a new public table is automatically exposed or automatically protected.

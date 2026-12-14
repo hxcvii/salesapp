@@ -15,7 +15,10 @@ Data: fictional in-page constants only.
 - [x] Warehouse role has an explicit receipt confirmation interaction with in-memory state.
 - [x] Seller inventory view is read-only and exposes the unavailable-item request path instead of stock mutation controls.
 - [x] Warehouse-originated receipt does not mark the seller's unavailable-item request complete; that request remains pending manual review.
-- [x] Manager can add a demo sale with required code, amount, and seller fields; the new row appears in the sales list.
+- [x] Manager can create an invoice with code, item, positive quantity, unit price, discount percentage, and seller; duplicate invoice codes and invalid discount/quantity values are rejected.
+- [x] Invoice gross amount, discount amount, and net payable are calculated in the demo; the sales table displays all three values.
+- [x] Partial/full return flow validates invoice code and remaining quantity; returned amount is calculated proportionally and net sales reporting subtracts returned amounts.
+- [x] Return action is disabled when the full invoice quantity has already been returned.
 - [x] The manager demo report total is calculated from the in-session sample sales array.
 - [x] A seller can submit an unavailable-item request; it appears in the seller's request list and shared operational queue.
 - [x] Manager/warehouse can record inventory receipt and issue with positive-integer quantity validation; stock totals and movement log update in session state.
@@ -24,19 +27,23 @@ Data: fictional in-page constants only.
 - [x] Sales-originated unavailable-item requests remain in manual review and are not auto-completed by warehouse receipt.
 - [x] Manager can add a fictional staff member; the invitation appears in the in-session staff list without sending a real invite.
 - [x] Demo banner states sample data / no real account connection.
+- [x] Header environment switcher exposes آراستین, دستیار مالی, دفترچه, and مینی‌اپ‌ها; finance/notebook open illustrative panels and mini-apps route to Store Tools.
 - [x] Compact mobile CSS adds horizontally scrollable bottom navigation, tighter header controls, and horizontally scrollable data tables.
 - [x] No Supabase client, API integration, or persistence code is present.
 - [x] README documents role behavior, safety boundaries, and limitations.
 
 ## Manual checks still required
-- [ ] Open on Android Chrome and verify bottom navigation, compact header wrapping, modal sizing, table horizontal scrolling, and scroll behavior.
+- [ ] Open on Android Chrome and verify bottom navigation, environment menu, compact header wrapping, modal sizing, table horizontal scrolling, and scroll behavior.
 - [ ] Open on desktop browser and verify sidebar, role selector, and tables.
 - [ ] Walk through each role and confirm navigation returns to Home when a role cannot access the current page.
 - [ ] Confirm receipt button changes only the warehouse-originated request status and adds exactly four units to the matching inventory item.
 - [ ] Switch to Seller and verify inventory is read-only; no stock receipt or issue controls are visible.
 - [ ] Try an inventory issue greater than available stock; it must be rejected without changing stock.
 - [ ] Record a valid receipt and issue; verify the movement log and stock summary update.
-- [ ] Add a demo sale, navigate to Reports, and verify the calculated total includes the new sale.
+- [ ] Create an invoice with quantity greater than one and a nonzero discount; verify gross, discount, and net amounts.
+- [ ] Return part of an invoice quantity; verify remaining quantity, returned amount, and net report total update correctly.
+- [ ] Attempt to return more than the remaining quantity and verify rejection without state changes.
+- [ ] Create a sale, navigate to Reports, and verify the net total includes the sale and subtracts any returns.
 - [ ] Submit an unavailable-item request as Seller, switch to Manager/Warehouse, and verify it remains pending manual review.
 - [ ] Add a fictional staff member and verify the invitation is shown as demo-only, with no email or notification sent.
 - [ ] Keyboard and screen-reader review; focus management in modal; contrast and touch-target review.

@@ -62,7 +62,7 @@ CREATE OR REPLACE FUNCTION public.test_pause_first_return()
 RETURNS trigger LANGUAGE plpgsql
 AS $$
 BEGIN
-  IF NEW.reason IN ('race-first', 'race-request-review', 'race-request-first-edit', 'race-request-first-real-seller-edit') OR NEW.reason LIKE 'تعویض: race-exchange-first%' OR NEW.reason LIKE 'تعویض: race-exchange-vs-exchange-first%' THEN
+  IF NEW.reason IN ('race-first', 'race-request-review', 'race-request-first-edit', 'race-request-first-real-seller-edit', 'race-save-return-first', 'race-item-mutation-return-first') OR NEW.reason LIKE 'تعویض: race-exchange-first%' OR NEW.reason LIKE 'تعویض: race-exchange-vs-exchange-first%' THEN
     PERFORM pg_sleep(4);
   END IF;
   RETURN NEW;
@@ -182,13 +182,30 @@ $$;
 CREATE OR REPLACE FUNCTION public.test_pause_edit_first()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  IF NEW.description IN ('race-edit-first','race-real-manager-edit-first') THEN PERFORM pg_sleep(4); END IF;
+  IF NEW.description IN ('race-edit-first','race-real-manager-edit-first','race-save-sale-first') THEN PERFORM pg_sleep(4); END IF;
   RETURN NEW;
 END
 $$;
 CREATE TRIGGER test_pause_edit_first
 BEFORE UPDATE ON public.sales
 FOR EACH ROW EXECUTE FUNCTION public.test_pause_edit_first();
+
+CREATE OR REPLACE FUNCTION public.test_pause_sale_item_mutation()
+RETURNS trigger LANGUAGE plpgsql AS $
+BEGIN
+  IF TG_OP = 'INSERT' AND NEW.item_name = 'race-direct-item-first' THEN
+    PERFORM pg_sleep(4);
+  ELSIF TG_OP = 'DELETE' AND OLD.item_name = 'race-direct-delete-first' THEN
+    PERFORM pg_sleep(4);
+  END IF;
+  IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+  RETURN NEW;
+END
+$;
+CREATE TRIGGER test_pause_sale_item_mutation
+AFTER INSERT OR DELETE ON public.sale_items
+FOR EACH ROW EXECUTE FUNCTION public.test_pause_sale_item_mutation();
+
 
 
 -- Exchange-vs-return fixture: exchange is a reservation too and must serialize
@@ -245,3 +262,19 @@ VALUES
  ('79000000-0000-0000-0000-000000000001','organization','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','71000000-0000-0000-0000-000000000004','71000000-0000-0000-0000-000000000003','71000000-0000-0000-0000-000000000005','real manager edit race',100,'IRT');
 INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code)
 VALUES('78000000-0000-0000-0000-000000000002','78000000-0000-0000-0000-000000000001','real seller edit item',3,34,100,'IRT');
+
+
+-- C07 fixtures: active v103 save_sale and direct sale_items mutations must
+-- serialize against returns in both lock orders.
+INSERT INTO public.sales(id,workspace_type,seller_user_id,description,amount_minor,currency_code)
+VALUES
+ ('83000000-0000-0000-0000-000000000001','personal','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','save-return-first',100,'IRT'),
+ ('84000000-0000-0000-0000-000000000001','personal','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','save-sale-first',100,'IRT'),
+ ('85000000-0000-0000-0000-000000000001','personal','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','return-item-mutation-first',100,'IRT'),
+ ('86000000-0000-0000-0000-000000000001','personal','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','direct-item-insert-first',100,'IRT'),
+ ('87000000-0000-0000-0000-000000000001','personal','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','direct-item-delete-first',100,'IRT');
+INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code)
+VALUES
+ ('85000000-0000-0000-0000-000000000002','85000000-0000-0000-0000-000000000001','return-first item',1,100,100,'IRT'),
+ ('86000000-0000-0000-0000-000000000003','86000000-0000-0000-0000-000000000001','existing half',1,50,50,'IRT'),
+ ('87000000-0000-0000-0000-000000000002','87000000-0000-0000-0000-000000000001','race-direct-delete-first',1,100,100,'IRT');

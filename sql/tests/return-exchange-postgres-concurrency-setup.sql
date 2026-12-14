@@ -191,7 +191,7 @@ BEFORE UPDATE ON public.sales
 FOR EACH ROW EXECUTE FUNCTION public.test_pause_edit_first();
 
 CREATE OR REPLACE FUNCTION public.test_pause_sale_item_mutation()
-RETURNS trigger LANGUAGE plpgsql AS $
+RETURNS trigger LANGUAGE plpgsql AS $function$
 BEGIN
   IF TG_OP = 'INSERT' AND NEW.item_name = 'race-direct-item-first' THEN
     PERFORM pg_sleep(4);
@@ -201,7 +201,7 @@ BEGIN
   IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
   RETURN NEW;
 END
-$;
+$function$;
 CREATE TRIGGER test_pause_sale_item_mutation
 AFTER INSERT OR DELETE ON public.sale_items
 FOR EACH ROW EXECUTE FUNCTION public.test_pause_sale_item_mutation();

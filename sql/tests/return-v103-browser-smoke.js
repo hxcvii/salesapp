@@ -47,7 +47,7 @@ const { chromium } = require('playwright');
     // the next one-unit preview must show the exact incremental amount: 34.
     await page.evaluate(async () => {
       if (typeof window.openReturn !== 'function') throw new Error('v103 openReturn modal entry point is unavailable');
-      await window.openReturn({ id: '80000000-0000-0000-0000-000000000001' });
+      await window.openReturn({ id: '88000000-0000-0000-0000-000000000001' });
     });
     await page.locator('.ov2 .rt-q').waitFor({ state: 'visible', timeout: 5000 });
     await page.locator('.ov2 .rt-q').fill('1');
@@ -68,10 +68,10 @@ const { chromium } = require('playwright');
       const reverseFirst = window.allocatedItemRefund({ ...sample, prior_quantity: 0, prior_refund_minor: 0 }, 2);
       const reverseSecond = window.allocatedItemRefund({ ...sample, prior_quantity: 2, prior_refund_minor: reverseFirst }, 1);
       const rpc = await sb.rpc('request_return', {
-        p_sale_id: '80000000-0000-0000-0000-000000000001',
+        p_sale_id: '88000000-0000-0000-0000-000000000001',
         p_reason: 'Tony8 v103 Chromium authenticated return smoke',
         p_items: [{
-          sale_item_id: '80000000-0000-0000-0000-000000000002',
+          sale_item_id: '88000000-0000-0000-0000-000000000002',
           quantity: 1,
           unit_refund_minor: 34,
         }],
@@ -79,7 +79,7 @@ const { chromium } = require('playwright');
       if (rpc.error) throw rpc.error;
       const query = await sb.from('sale_return_items')
         .select('quantity,refund_total_minor')
-        .eq('sale_id', '80000000-0000-0000-0000-000000000001');
+        .eq('sale_id', '88000000-0000-0000-0000-000000000001');
       if (query.error) throw query.error;
       return {
         userId: session.user.id,

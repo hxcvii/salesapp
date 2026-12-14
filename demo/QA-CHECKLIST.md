@@ -18,6 +18,7 @@ Data: fictional in-page constants only.
 - [x] The manager demo report total is calculated from the in-session sample sales array.
 - [x] A seller can submit an unavailable-item request; it appears in the seller's request list and shared operational queue.
 - [x] Sales-originated unavailable-item requests remain in manual review and are not auto-completed by warehouse receipt.
+- [x] Manager can add a fictional staff member; the invitation appears in the in-session staff list without sending a real invite.
 - [x] Demo banner states sample data / no real account connection.
 - [x] No Supabase client, API integration, or persistence code is present.
 - [x] README documents role behavior, safety boundaries, and limitations.
@@ -29,12 +30,13 @@ Data: fictional in-page constants only.
 - [ ] Confirm receipt button changes only the warehouse-originated request status.
 - [ ] Add a demo sale, navigate to Reports, and verify the calculated total includes the new sale.
 - [ ] Submit an unavailable-item request as Seller, switch to Manager/Warehouse, and verify it remains pending manual review.
+- [ ] Add a fictional staff member and verify the invitation is shown as demo-only, with no email or notification sent.
 - [ ] Keyboard and screen-reader review; focus management in modal; contrast and touch-target review.
 - [ ] Test without Google Fonts access to confirm system fallback.
 
 ## Known limitations / release boundary
 - Role selector is a demo switch, not authentication or a security boundary.
-- Sales and unavailable-item requests update in-memory demo state for the current page session only; a refresh clears those changes. Other forms only show a confirmation toast; records do not persist.
+- Sales, unavailable-item requests, and staff invitations update in-memory demo state for the current page session only; a refresh clears those changes. Other forms only show a confirmation toast; records do not persist.
 - No backend, real account, production database, or push integration.
 - This demo branch is not staging, not a production deployment, and is not part of PR #2.
 - Do not use real customer, employee, or sales data in this prototype.

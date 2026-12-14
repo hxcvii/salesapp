@@ -66,3 +66,11 @@ Data: fictional in-page constants only.
 - No backend, real account, production database, or push integration.
 - This demo branch is not staging, not a production deployment, and is not part of PR #2.
 - Do not use real customer, employee, or sales data in this prototype.
+
+
+## Seller demand workflow smoke test (2026-12-15)
+- [x] Mocked-DOM JavaScript smoke test passed: seller creates a structured request with code, name, section, and quantity.
+- [x] Attempted warehouse allocation with insufficient stock; request status and stock remained unchanged.
+- [x] Added inventory through the warehouse stock-entry action; seller request remained pending.
+- [x] Explicitly allocated the requested quantity; request changed to `تأمین شد`, stock decreased by exactly the allocated quantity, and an outbound movement was logged.
+- [ ] Repeat the full workflow in a real browser and on Android Chrome; mocked-DOM execution is not visual, accessibility, or device certification.

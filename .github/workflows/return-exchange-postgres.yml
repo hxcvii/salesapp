@@ -9,6 +9,7 @@ on:
       - "sql/candidates/sale-item-mutation-guard-v1.sql"
       - "sql/tests/return-exchange-postgres-fixture.sql"
       - "sql/tests/return-exchange-postgres-assertions.sql"
+      - "sql/tests/return-exchange-staging-runbook.md"
       - "sql/tests/return-exchange-postgres-concurrency-setup.sql"
       - "sql/tests/run-return-exchange-concurrency.sh"
       - "sql/tests/return-allocation-math.test.js"

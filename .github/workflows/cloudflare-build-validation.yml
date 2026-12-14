@@ -7,6 +7,13 @@ on:
       - "wrangler.toml"
       - "public/**"
       - ".github/workflows/cloudflare-build-validation.yml"
+  push:
+    branches: [fix/manager-edit-return-integrity]
+    paths:
+      - "wrangler.toml"
+      - "public/**"
+      - ".github/workflows/cloudflare-build-validation.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read

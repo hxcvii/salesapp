@@ -4,13 +4,20 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "sql/candidates/return-exchange-integrity-v2.sql"
-      - "sql/candidates/return-context-preview-v1.sql"
-      - "sql/candidates/sale-item-mutation-guard-v1.sql"
+      - "sql/candidates/**"
       - "sql/patch-manager-edit-return-integrity.sql"
       - "sql/tests/**"
       - "public/**"
       - ".github/workflows/supabase-local-return-integration.yml"
+  push:
+    branches: [fix/manager-edit-return-integrity]
+    paths:
+      - "sql/candidates/**"
+      - "sql/patch-manager-edit-return-integrity.sql"
+      - "sql/tests/**"
+      - "public/**"
+      - ".github/workflows/supabase-local-return-integration.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read

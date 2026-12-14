@@ -166,7 +166,66 @@ BEGIN
   END;
   IF NOT v_caught THEN RAISE EXCEPTION 'Legacy 33+33 history was not flagged'; END IF;
 
-  -- 8) RPC-only insert ACL and trigger shape.
+  -- 8) All sale-item mutation paths serialize on the parent and reject return history.
+  v_sale := '70000000-0000-0000-0000-000000000001';
+  v_item := '70000000-0000-0000-0000-000000000002';
+  INSERT INTO public.sales(id,workspace_type,seller_user_id,description,amount_minor,currency_code)
+  VALUES(v_sale,'personal',v_uid,'immutable itemized sale',100,'IRT');
+  INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code)
+  VALUES(v_item,v_sale,'shirt',1,100,100,'IRT');
+  PERFORM public.request_return(v_sale,'return before item mutation',
+    jsonb_build_array(jsonb_build_object('sale_item_id',v_item,'quantity',1,'unit_refund_minor',100)));
+
+  v_caught := false;
+  BEGIN
+    INSERT INTO public.sale_items(sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code)
+    VALUES(v_sale,'late item',1,1,1,'IRT');
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+    IF v_message NOT LIKE 'Sale has return history%' THEN RAISE; END IF;
+    v_caught := true;
+  END;
+  IF NOT v_caught THEN RAISE EXCEPTION 'Direct sale_items INSERT after return history was allowed'; END IF;
+
+  v_caught := false;
+  BEGIN
+    DELETE FROM public.sale_items WHERE id=v_item;
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+    IF v_message NOT LIKE 'Sale has return history%' THEN RAISE; END IF;
+    v_caught := true;
+  END;
+  IF NOT v_caught THEN RAISE EXCEPTION 'Direct sale_items DELETE after return history was allowed'; END IF;
+
+  -- 9) save_sale must also reject amount-only quick-sale overwrite after return.
+  v_sale := '80000000-0000-0000-0000-000000000001';
+  INSERT INTO public.sales(id,workspace_type,seller_user_id,description,amount_minor,currency_code)
+  VALUES(v_sale,'personal',v_uid,'immutable quick sale',50,'IRT');
+  PERFORM public.request_return(v_sale,'legacy quick-sale return',
+    jsonb_build_array(jsonb_build_object('sale_item_id',NULL,'quantity',1,'unit_refund_minor',50)));
+
+  v_caught := false;
+  BEGIN
+    PERFORM public.save_sale(
+      jsonb_build_object(
+        'id',v_sale,'description','overwritten quick sale','amount_minor',40,
+        'currency_code','IRT','base_currency_code','IRT','exchange_rate_to_base',1,
+        'sold_at',now(),'payment_method','cash','customer_id',NULL,'is_temp_branch',false
+      ),
+      '[]'::jsonb,
+      NULL
+    );
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+    IF v_message NOT LIKE 'Sale has return history%' THEN RAISE; END IF;
+    v_caught := true;
+  END;
+  IF NOT v_caught THEN RAISE EXCEPTION 'save_sale overwrote a quick sale with return history'; END IF;
+  IF (SELECT amount_minor FROM public.sales WHERE id=v_sale) <> 50 THEN
+    RAISE EXCEPTION 'save_sale changed quick-sale amount despite return history';
+  END IF;
+
+  -- 10) RPC-only return insert ACL and trigger shape.
   IF has_table_privilege('authenticated','public.sale_returns','INSERT') THEN
     RAISE EXCEPTION 'authenticated still has direct INSERT on sale_returns';
   END IF;

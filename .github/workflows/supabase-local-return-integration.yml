@@ -62,6 +62,11 @@ jobs:
         run: |
           psql "$DB_URL" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_net;"
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/pg-net-transaction-smoke.sql
+      - name: Verify audit and Tehran period-lock trigger behavior in isolated database
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE audit_period_trigger_test"
+          TRIGGER_TEST_DB_URL="${DB_URL%/postgres}/audit_period_trigger_test"
+          psql "$TRIGGER_TEST_DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/audit-period-lock-trigger-smoke.sql
       - name: Verify Tehran commission period boundaries under UTC
         run: psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/tehran-period-boundary.sql
       - name: Create isolated local Auth user

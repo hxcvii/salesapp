@@ -74,3 +74,17 @@ Data: fictional in-page constants only.
 - [x] Added inventory through the warehouse stock-entry action; seller request remained pending.
 - [x] Explicitly allocated the requested quantity; request changed to `تأمین شد`, stock decreased by exactly the allocated quantity, and an outbound movement was logged.
 - [ ] Repeat the full workflow in a real browser and on Android Chrome; mocked-DOM execution is not visual, accessibility, or device certification.
+
+
+## Financial reporting and operational accountability QA (2026-12-15)
+- [x] Manager report calculates organization gross sales, discounts, returned amount, net sales, return rate, inventory movement count, and open demand count from current demo arrays.
+- [x] Seller report calculates only personal gross sales, discounts, returns, and net sales; sample commission estimate is calculated from personal net sales.
+- [x] Manager financial aggregates use only `demoSales`; personal `demoPersonalSales` are excluded.
+- [x] Manager operations shows demand origin, requester label, section, quantity, and status.
+- [x] Operational audit log records organization sale/return, seller demand creation, staff invitation, inventory receipt/issue, warehouse-originated receipt, and manual seller-request fulfillment.
+- [x] Personal seller invoices and returns are not added to the manager audit log.
+- [ ] Browser QA: create organization invoice with discount, return one item, verify gross/discount/return/net totals reconcile.
+- [ ] Browser QA: create seller invoice and return, verify only seller report changes and manager report/audit remain unchanged.
+- [ ] Browser QA: create demand, receive stock, fulfill manually, and verify actor/action trail and inventory movement match.
+- [ ] Browser QA: verify local time display and responsive layout for long audit labels on Android Chrome.
+- Note: the audit trail is mutable in-memory demo state, not persistent, immutable, or compliance-grade logging.

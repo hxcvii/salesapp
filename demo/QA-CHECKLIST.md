@@ -12,6 +12,7 @@ Data: fictional in-page constants only.
 - [x] Navigation is filtered by selected role; warehouse role is limited to Home, Warehouse, and Operations.
 - [x] Seller home, sales, reports, and operations use personal-only sample data and carry explicit privacy messaging.
 - [x] Seller-created invoices write to a separate in-memory personal sales collection; manager organization sales table reads only the organization collection.
+- [x] Seller personal invoice list exposes a return action; return processing selects the personal collection while Seller role is active.
 - [x] Manager views show organization-level sample data; personal seller commission is not included in manager screens.
 - [x] Warehouse role has an explicit receipt confirmation interaction with in-memory state.
 - [x] Seller inventory view is read-only and exposes the unavailable-item request path instead of stock mutation controls.
@@ -37,7 +38,7 @@ Data: fictional in-page constants only.
 - [ ] Open on Android Chrome and verify bottom navigation, environment menu, compact header wrapping, modal sizing, table horizontal scrolling, and scroll behavior.
 - [ ] Open on desktop browser and verify sidebar, role selector, and tables.
 - [ ] Walk through each role and confirm navigation returns to Home when a role cannot access the current page.
-- [ ] Create a sale as Seller, switch to Manager, and verify that personal invoice does not appear in organization sales; switch back to Seller and verify it remains in personal sales.
+- [ ] Create a sale as Seller, process a partial return from the personal invoice list, then switch to Manager and verify neither the personal invoice nor return appears in organization sales; switch back to Seller and verify the updated personal net amount.
 - [ ] Confirm receipt button changes only the warehouse-originated request status and adds exactly four units to the matching inventory item.
 - [ ] Switch to Seller and verify inventory is read-only; no stock receipt or issue controls are visible.
 - [ ] Try an inventory issue greater than available stock; it must be rejected without changing stock.

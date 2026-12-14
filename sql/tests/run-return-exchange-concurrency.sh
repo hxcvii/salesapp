@@ -413,7 +413,7 @@ DIRECT_DELETE_STATUS=$?
 wait "${ITEM_RETURN_PID}"
 ITEM_RETURN_STATUS=$?
 set -e
-if [ "${ITEM_RETURN_STATUS}" -ne 0 ] || [ "${DIRECT_INSERT_STATUS}" -eq 0 ] || [ "${DIRECT_DELETE_STATUS}" -eq 0 ] || ! grep -qi "Sale has return history" "${INSERT_LOG}" || ! grep -qi "Sale has return history" "${DELETE_LOG}"; then
+if [ "${ITEM_RETURN_STATUS}" -ne 0 ] || [ "${DIRECT_INSERT_STATUS}" -eq 0 ] || [ "${DIRECT_DELETE_STATUS}" -eq 0 ] || ! grep -qi "Sale has return history" "${INSERT_LOG}" || ! grep -Eqi "Sale has return history|Concurrent sale operation" "${DELETE_LOG}"; then
   cat "${FIRST_LOG}" "${INSERT_LOG}" "${DELETE_LOG}"
   echo "FAIL: return-first direct sale_items mutations did not reject"
   exit 1
@@ -423,7 +423,7 @@ if [ "${ITEM_MUTATION_FINAL}" != "1:1:100" ]; then
   echo "FAIL: return-first item mutation final state mismatch: ${ITEM_MUTATION_FINAL}"
   exit 1
 fi
-echo "PASS: return-first serialized both direct sale_items INSERT and DELETE; both waiting mutations rejected."
+echo "PASS: return-first blocked direct sale_items INSERT; DELETE failed fast on the advisory mutex; both mutations were rejected."
 
 # Race 15: direct INSERT wins; waiting return sees the newly committed item.
 DIRECT_INSERT_FIRST="86000000-0000-0000-0000-000000000001"

@@ -44,6 +44,19 @@ The project advisor completed security, performance, and health checks. Findings
 6. Apply only a complete reviewed replacement migration in staging, then run the full runbook and independent-session tests.
 7. Attach before/after catalog snapshots, test evidence, historical-return reconciliation, independent SQL review, and rollback/recovery rehearsal.
 
+
+## Follow-up verification — exact PR head 74880d8 (2026-12-14)
+
+A fresh read-only Supabase connector inventory supersedes stale counts above:
+
+- Migration ledger returns **69 entries** (not 60 or 66); latest remains `20261207180840 secure_nh_push_api_v2_atomic_subscription_owner`. The higher count appears to reflect a different inventory snapshot/API result; version ordering and the latest version are consistent. Do not infer three new schema migrations from the count delta alone.
+- `public` and `app_private` contain **62 base tables total** (60 public, 2 app_private); RLS is enabled on all 62 in this inventory.
+- The branch endpoint returns only the default `main` branch for this project; there is no separate development branch available. The listed `main` entry is not an isolated staging target.
+- Seven extensions are reported installed: `uuid-ossp`, `pg_cron`, `pgcrypto`, `plpgsql`, `supabase_vault`, `pg_net`, and `pg_stat_statements`. A schema-faithful snapshot must also account for extension versions, schemas, configuration, and dependencies—not just tables.
+- On exact PR head `74880d847086c64c8514f7d878ca881c4a2e9545`, all three CI workflows completed successfully: Cloudflare dry-run, disposable PostgreSQL candidate/concurrency, and ephemeral local Supabase Auth/PostgREST/v103 integration. These remain CI fixtures, not a 62-table Production clone.
+
+The migration-count discrepancy is retained explicitly for reconciliation; no ledger rows were modified. No Production writes, migration, branch creation, deployment, or merge occurred.
+
 ## Release decision
 
 **HOLD.** No Production SQL, data, Auth setting, Supabase branch/project, Cloudflare setting, deployment, or PR merge was changed by this inventory.

@@ -6,8 +6,8 @@ psql -v ON_ERROR_STOP=1 -f sql/tests/return-exchange-postgres-concurrency-setup.
 FIRST_LOG="$(mktemp)"
 SECOND_LOG="$(mktemp)"
 USER_ID="aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
-SALE_ID="70000000-0000-0000-0000-000000000001"
-ITEM_ID="70000000-0000-0000-0000-000000000002"
+SALE_ID="68000000-0000-0000-0000-000000000001"
+ITEM_ID="68000000-0000-0000-0000-000000000002"
 
 set +e
 psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${SALE_ID}','race-first',jsonb_build_array(jsonb_build_object('sale_item_id','${ITEM_ID}','quantity',2,'unit_refund_minor',33)));" >"$FIRST_LOG" 2>&1 &

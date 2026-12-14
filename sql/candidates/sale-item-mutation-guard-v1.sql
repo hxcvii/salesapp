@@ -17,15 +17,27 @@ AS $function$
 DECLARE
   v_sale_id uuid;
   v_sale public.sales%rowtype;
+  v_lock_key bigint;
 BEGIN
   IF TG_OP = 'UPDATE' AND OLD.sale_id IS DISTINCT FROM NEW.sale_id THEN
     RAISE EXCEPTION 'Moving a sale item between sales is not allowed';
   END IF;
 
   v_sale_id := CASE WHEN TG_OP = 'DELETE' THEN OLD.sale_id ELSE NEW.sale_id END;
+  v_lock_key := pg_catalog.hashtextextended(v_sale_id::text, 0);
 
-  -- Every item mutation locks the parent sale first. This is the same lock
-  -- order used by request_return, exchange_sale, review_return and edit RPCs.
+  -- DELETE/UPDATE already hold the target item tuple lock before a row-level
+  -- BEFORE trigger runs. Never wait for the sale mutex while holding that tuple:
+  -- fail fast if a return/edit owns it, avoiding the FK/row-lock deadlock.
+  -- INSERT has no existing tuple lock, so it can safely wait for the mutex.
+  IF TG_OP IN ('DELETE', 'UPDATE') THEN
+    IF NOT pg_catalog.pg_try_advisory_xact_lock(v_lock_key) THEN
+      RAISE EXCEPTION 'Concurrent sale operation; retry';
+    END IF;
+  ELSE
+    PERFORM pg_catalog.pg_advisory_xact_lock(v_lock_key);
+  END IF;
+
   SELECT * INTO v_sale
   FROM public.sales
   WHERE id = v_sale_id
@@ -78,6 +90,10 @@ DECLARE
   v_existing public.sales%rowtype;
 BEGIN
   IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
+
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(v_id::text, 0)
+  );
 
   IF v_temp THEN
     SELECT b.id INTO v_home

@@ -5,8 +5,8 @@ const anonKey = process.env.ANON_KEY;
 const sellerId = process.env.AUTH_TEST_USER_ID;
 const email = process.env.AUTH_TEST_EMAIL;
 const password = process.env.AUTH_TEST_PASSWORD;
-const saleId = '80000000-0000-0000-0000-000000000001';
-const saleItemId = '80000000-0000-0000-0000-000000000002';
+const saleId = '88000000-0000-0000-0000-000000000001';
+const saleItemId = '88000000-0000-0000-0000-000000000002';
 
 assert.ok(apiUrl && anonKey && sellerId && email && password,
   'local API, anon key, and isolated Auth test-user credentials must be exported');

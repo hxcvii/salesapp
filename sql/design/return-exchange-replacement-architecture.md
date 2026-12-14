@@ -10,7 +10,7 @@ Replace the current return/exchange implementation as one coordinated transactio
 
 - Exact cumulative refund allocation for item-linked returns, including quantities whose line total is not evenly divisible.
 - One server-authoritative normalized allocation result consumed by request, exchange, review, and persistence.
-- A consistent parent-sale-first serialization order shared by sale edits and all return lifecycle operations.
+- One transaction-scoped advisory mutex per sale, acquired before the parent-sale row lock, shared by sale edits and all return lifecycle operations.
 - A protected write path that does not let authenticated clients forge return headers or item refund amounts through direct table INSERT.
 - Compatibility with the active v103 UI, including amount-only legacy returns and quick-sale edits with an empty item array.
 - Explicit quarantine/reconciliation for historical rows written under the old per-unit rounding rule.
@@ -19,30 +19,31 @@ Replace the current return/exchange implementation as one coordinated transactio
 
 1. **Actor:** derive actor exclusively from `auth.uid()`; never trust actor IDs supplied in JSON.
 2. **Scope:** derive sale, organization, membership, branch, currency, and customer scope from locked database rows. Reject foreign/mismatched references.
-3. **Serialization:** every mutation touching a sale's amount, items, return reservations, return status, or exchange state locks the parent `sales` row first.
+3. **Serialization:** every supported mutation touching a sale's amount, items, return reservations, return status, or exchange state acquires the per-sale transaction advisory mutex first, then locks the parent `sales` row.
 4. **Reauthorization:** after acquiring the parent lock, re-read and re-check actor permissions, sale status, period lock, membership status, and operation eligibility.
 5. **Canonical allocation:** calculate each accepted return row once on the server. All validation, inserts, return totals, exchange differences, and response fields consume that exact normalized allocation set.
 6. **No client arithmetic authority:** `unit_refund_minor` from the client is compatibility/display input only. It never determines the persisted refund amount.
 7. **Atomicity:** validate every row and all aggregate constraints before writing. Any invalid row aborts the complete transaction; no silent `CONTINUE` or partial acceptance.
-8. **Reservations:** `requested`, `approved`, and `completed` reserve quantity and amount. `rejected` does not. State transitions serialize on the same parent sale lock.
+8. **Reservations:** `requested`, `approved`, and `completed` reserve quantity and amount. `rejected` does not. State transitions serialize on the same advisory mutex and parent sale row.
 9. **Historical safety:** never silently rewrite old return amounts or manufacture negative residuals. Detect and quarantine inconsistent historical reservations for explicit reconciliation.
 10. **No direct client writes:** authenticated clients must not directly INSERT return headers or details once compatibility is proven and RPC-only writes are deployed.
 
 ## 3. Shared transaction protocol
 
-All functions that mutate a sale or its return lifecycle follow this lock order:
+All supported functions that mutate a sale or its return lifecycle follow this lock order:
 
 1. Read the minimal routing key without a row lock (for a review request, resolve `sale_id` from the return ID).
-2. Lock the parent sale row: `SELECT ... FROM public.sales WHERE id = ... FOR UPDATE`.
-3. Re-read all relevant rows and re-authorize after the lock is held.
-4. Lock existing return header rows for that sale in deterministic UUID order where needed.
-5. Lock relevant `sale_items` rows in deterministic UUID order.
-6. Read active return details and aggregate reservations only after the serialization lock and row locks.
-7. Validate the entire operation and produce the normalized allocation set.
-8. Perform writes using only normalized values.
-9. Return the committed transaction result. The RPC response is not a success receipt until the database transaction commits.
+2. Acquire a transaction-scoped advisory mutex derived from the sale UUID.
+3. Lock the parent sale row: `SELECT ... FROM public.sales WHERE id = ... FOR UPDATE`.
+4. Re-read all relevant rows and re-authorize after the locks are held.
+5. Lock existing return header rows for that sale in deterministic UUID order where needed.
+6. Lock relevant `sale_items` rows in deterministic UUID order.
+7. Read active return details and aggregate reservations only after the serialization mutex and row locks.
+8. Validate the entire operation and produce the normalized allocation set.
+9. Perform writes using only normalized values.
+10. Return the committed transaction result. The RPC response is not a success receipt until the database transaction commits.
 
-Because all operations for a sale serialize on the same parent row, no competing request/review/edit/exchange can pass the critical section using a stale reservation snapshot. Secondary row locks remain deterministic and follow the parent lock.
+The advisory mutex is the first serialization point; the parent row remains the database row-level consistency lock. For `sale_items` INSERT, the trigger may wait on the mutex because no existing target tuple is locked. For UPDATE/DELETE, PostgreSQL may lock the target tuple before a row-level BEFORE trigger runs, so the trigger must use a nonblocking advisory-lock attempt and fail fast if another sale operation owns the mutex. This avoids a tuple-lock/advisory-lock/FK-check deadlock. If the direct mutation wins the mutex first, it locks the parent sale and completes before a waiting return re-reads the committed item state.
 
 ### Functions included in the protocol
 
@@ -123,7 +124,7 @@ Replace the trigger function in the same migration as the RPCs. Do not simply dr
 
 The replacement trigger must independently verify the persisted row against the canonical cumulative rule using the parent sale/item and prior active reservations, or enforce a private server-authoritative allocation mechanism whose provenance cannot be forged by authenticated clients. It must:
 
-- Follow parent-sale-first locking and never introduce an inverse lock order.
+- Follow advisory-mutex-first, then parent-sale-row locking and never introduce an inverse lock order.
 - Validate `sale_id`, `sale_item_id`, currency, quantity scale, positive/valid amounts, and cumulative capacity.
 - Accept valid residual allocations (e.g. 67 for quantity 2 in the 100/3 example).
 - Reject forged amounts and over-returns.
@@ -132,7 +133,7 @@ The replacement trigger must independently verify the persisted row against the 
 
 Do not weaken the trigger to `refund_total_minor >= 0` or trust caller-provided values.
 
-The live `trg_check_return_quantity` must also be reviewed/replaced or adjusted so its secondary locks follow the shared parent-sale-first order. Do not leave two independent trigger rules that disagree about reservation semantics.
+The live `trg_check_return_quantity` must also be reviewed/replaced or adjusted so its secondary locks follow the shared advisory-mutex-first, then parent-sale-row order. Do not leave two independent trigger rules that disagree about reservation semantics.
 
 ## 6. RPC responsibilities
 
@@ -159,7 +160,7 @@ The live `trg_check_return_quantity` must also be reviewed/replaced or adjusted 
 ### `review_return`
 
 - Resolve `sale_id` from return ID without locking the return row.
-- Lock parent sale first.
+- Acquire the per-sale advisory mutex, then lock the parent sale row.
 - Re-read and reauthorize reviewer membership/role after acquiring the parent lock.
 - Lock the return header, then its details and referenced sale items in deterministic order.
 - Re-read current status and active reservations.
@@ -230,7 +231,7 @@ No stage approval until all are green:
 - Request vs approval, rejection, exchange, seller edit, manager edit.
 - Multiple reviews of the same return.
 - Amount-only vs item-linked mixed operations.
-- Verify parent-sale-first lock order, no deadlock, no duplicate reservation, no capacity overrun.
+- Verify advisory-mutex-first, then parent-sale-row lock order, no deadlock, no duplicate reservation, no capacity overrun.
 
 ### Trigger, ACL, and notification
 - Trigger accepts valid 33+67 and 67+33 cumulative allocations.
@@ -280,7 +281,7 @@ The following details were confirmed from the current Production function defini
 
 - `app_private._exchange_apply(uuid)` currently locks `sale_returns` first, then reads `sales` without `FOR UPDATE`.
 - It inserts a replacement sale and sale items, then updates the return row with the replacement sale ID and difference.
-- The replacement must change this contract: caller holds the parent sale lock first; helper reuses that lock, then locks/re-reads the return row and referenced data in the shared order. Do not call the current helper from a new parent-sale-first protocol without replacing its return-first lock behavior.
+- The replacement must change this contract: caller holds the parent sale lock first; helper reuses that lock, then locks/re-reads the return row and referenced data in the shared order. Do not call the current helper from a new advisory-mutex-first, then parent-sale-row protocol without replacing its return-first lock behavior.
 - Ensure it is idempotent on `exchange_sale_id`, validates status, and derives refund total from persisted canonical allocations only.
 
 ### Reservation status mismatch across helpers

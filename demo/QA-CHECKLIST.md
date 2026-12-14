@@ -13,6 +13,7 @@ Data: fictional in-page constants only.
 - [x] Seller home, sales, reports, and operations use personal-only sample data and carry explicit privacy messaging.
 - [x] Manager views show organization-level sample data; personal seller commission is not included in manager screens.
 - [x] Warehouse role has an explicit receipt confirmation interaction with in-memory state.
+- [x] Seller inventory view is read-only and exposes the unavailable-item request path instead of stock mutation controls.
 - [x] Warehouse-originated receipt does not mark the seller's unavailable-item request complete; that request remains pending manual review.
 - [x] Manager can add a demo sale with required code, amount, and seller fields; the new row appears in the sales list.
 - [x] The manager demo report total is calculated from the in-session sample sales array.
@@ -31,6 +32,7 @@ Data: fictional in-page constants only.
 - [ ] Open on desktop browser and verify sidebar, role selector, and tables.
 - [ ] Walk through each role and confirm navigation returns to Home when a role cannot access the current page.
 - [ ] Confirm receipt button changes only the warehouse-originated request status and adds exactly four units to the matching inventory item.
+- [ ] Switch to Seller and verify inventory is read-only; no stock receipt or issue controls are visible.
 - [ ] Try an inventory issue greater than available stock; it must be rejected without changing stock.
 - [ ] Record a valid receipt and issue; verify the movement log and stock summary update.
 - [ ] Add a demo sale, navigate to Reports, and verify the calculated total includes the new sale.

@@ -1,23 +1,29 @@
-# Tony8 interactive demo
+# Tony8 — Demo Prototype
 
-This directory contains a standalone, front-end-only product showcase.
+A standalone, Persian RTL, mobile-first product walkthrough.
 
 ## Open
-
 Open `index.html` in a modern browser. No build step, Supabase project, API key, login, or server is required.
 
+## Demo roles
+Use the role selector in the header:
+- **Manager:** organization overview, sales, warehouse, operations, reports, staff, and store tools.
+- **Sales consultant:** personal sales, personal performance, estimated commission, and only the seller's own request list. The demo explicitly models seller-first privacy: personal workspace data is not automatically visible to managers; organization sharing requires explicit permission.
+- **Warehouse:** stock and fulfillment workflow. A request initiated from the warehouse workflow can be marked received after confirmation. A seller's unavailable-item request remains pending for separate review and is not auto-completed by a stock receipt.
+
+## Screens
+Home, sales, warehouse, operations, reports, staff, and store tools.
+
 ## Safety and scope
-
-- All names, amounts, inventory, activities, and metrics are fictional sample data.
-- The demo does not import the production application bundle.
-- No Supabase client, authentication, database writes, push delivery, or external business integrations are used.
-- Buttons and forms demonstrate navigation and interaction only; submitting a form does not persist or transmit data.
-- This is a concept/demo artifact, not a production release or a substitute for the live app.
-
-## Included screens
-
-Home overview, sales, warehouse, operations and unmet-demand requests, reports, staff, and store tools. The mobile bottom navigation and desktop sidebar share the same screen state.
+- All names, amounts, products, requests, and metrics are fictional sample data.
+- Interactions are local to the current page session; they do not persist or transmit data.
+- No Supabase client, authentication, database writes, push delivery, or external business integration is included.
+- This is a product-experience prototype, not a production-ready application or deployable release.
+- The TONY8 mark is temporary; the final public product brand name has not been selected.
+- Environment switching and some mini-apps are illustrative only.
 
 ## Current limitations
-
-This is the first interaction prototype. It does not yet include a complete role-based walkthrough, persistent demo state, realistic workflow transitions, accessibility QA, or device/browser test evidence.
+- Role switching is a presentation aid, not real authentication or authorization.
+- Forms demonstrate intent with a toast; they do not create persistent records.
+- No automated browser/device accessibility or visual regression test has been completed.
+- Google Fonts is requested externally with system-font fallback.

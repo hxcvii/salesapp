@@ -37,3 +37,20 @@ No screenshot, user upload, Cloudflare setting change, or production deployment 
 - Continue static code review, local synthetic CI, documentation, and release-readiness work on the PR branch.
 - Recheck CI results and inspect candidate changes.
 - Do not create billable staging resources, alter Production, or deploy without explicit approval.
+
+
+## Follow-up verification from the current PR tree
+
+At the later read-only review on 2026-12-14:
+- Current PR head had advanced through documentation commits; the latest inspected head before this update was `e8913f38887e5c5524896c891328d51210a7d53d`.
+- PR #2 remained Open / Draft / Unmerged and GitHub reported `mergeable: true` in the latest snapshot. This supersedes an earlier transient `mergeable: false`; the value should be refreshed before any eventual merge.
+- The current PR tree contains only three workflows: `cloudflare-build-validation.yml`, `return-exchange-postgres.yml`, and `supabase-local-return-integration.yml`. There is no repository workflow that deploys the Worker.
+- `cloudflare-build-validation.yml` runs on PR changes to `wrangler.toml`, `public/**`, or itself. It checks the v103 asset and runs `wrangler@4.148.0 deploy --dry-run`; the workflow explicitly does not deploy.
+- The dry-run reads the PR's `wrangler.toml` compatibility date `2026-12-13`. The historical hosted deployment command explicitly overrode the date to `2026-11-01`. These are two different validation/deployment configurations; no evidence currently proves the date change is safe or required.
+- The current `main` tree has no `wrangler.toml`; the PR branch adds it. Therefore the config is candidate-only and must not be treated as the active production config.
+
+## Release gate impact
+
+The Cloudflare source mapping remains **unverified**. The most defensible source candidate remains `main@e520bd2` based on the v103 asset fingerprint and timing, but there is no Cloudflare Version ID → source SHA evidence. The PR's dry-run is useful static validation only; it is not a production deployment test and does not resolve compatibility-date parity.
+
+Do not deploy the PR branch or alter the production compatibility date as part of this review.

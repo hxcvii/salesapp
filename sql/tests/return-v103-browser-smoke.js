@@ -66,7 +66,7 @@ const { chromium } = require('playwright');
     await page.locator('.ov2.xc69 .rt-q').fill('1');
     const exchangePreview = await page.locator('.ov2.xc69 #xc-sum').innerText();
     const exchangeNormalized = exchangePreview.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-    assert.match(exchangeNormalized, /کالای برگشتی:\\s*34\\b/, 'actual v103 exchange modal must preview the same cumulative incremental refund of 34');
+    assert.match(exchangeNormalized, /کالای برگشتی:\s*34\b/, 'actual v103 exchange modal must preview the same cumulative incremental refund of 34');
     await page.locator('.ov2.xc69 #xc-x').click();
 
     const browserResult = await page.evaluate(async () => {

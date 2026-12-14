@@ -303,7 +303,8 @@ TRIGGER_LOCK_RETURN="89000000-0000-0000-0000-000000000003"
 TRIGGER_LOCK_ROW="89000000-0000-0000-0000-000000000004"
 psql -v ON_ERROR_STOP=1 -c "INSERT INTO public.sales(id,workspace_type,seller_user_id,description,amount_minor,currency_code) VALUES ('${TRIGGER_LOCK_SALE}','personal','${USER_ID}','trigger-only lock test',100,'IRT'); INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code) VALUES ('${TRIGGER_LOCK_ITEM}','${TRIGGER_LOCK_SALE}','trigger lock item',1,100,100,'IRT');"
 
-psql -At -v ON_ERROR_STOP=1 -c "BEGIN; SELECT id FROM public.sales WHERE id='${TRIGGER_LOCK_SALE}' FOR UPDATE; SELECT pg_sleep(3); COMMIT;" >"${REVIEW_LOG}" 2>&1 &
+: >"${REVIEW_LOG}"
+stdbuf -o0 psql -At -v ON_ERROR_STOP=1 -c "BEGIN; SELECT id FROM public.sales WHERE id='${TRIGGER_LOCK_SALE}' FOR UPDATE; SELECT pg_sleep(3); COMMIT;" >"${REVIEW_LOG}" 2>&1 &
 TRIGGER_LOCK_HOLDER_PID=$!
 # Wait until the holder has printed the locked sale ID, proving FOR UPDATE ran.
 for attempt in $(seq 1 50); do

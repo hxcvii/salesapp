@@ -43,6 +43,10 @@ jobs:
           source /tmp/supabase-local.env
           set +a
           printf 'API_URL=%s\nDB_URL=%s\nANON_KEY=%s\nSERVICE_ROLE_KEY=%s\n' "$API_URL" "$DB_URL" "$ANON_KEY" "$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
+      - name: Verify real pg_net transaction commit and rollback semantics locally
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_net;"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/pg-net-transaction-smoke.sql
       - name: Create isolated local Auth user
         run: |
           TEST_EMAIL="tony8-ci@example.test"

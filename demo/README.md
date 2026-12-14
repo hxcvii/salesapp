@@ -7,7 +7,7 @@ Open `index.html` in a modern browser. No build step, Supabase project, API key,
 
 ## Demo roles
 Use the role selector in the header:
-- **Manager:** organization overview, sales, warehouse, operations, reports, staff, and store tools. The demo supports in-session sale entry, unavailable-item request creation, staff invitation, and inventory receipt/issue.
+- **Manager:** organization overview, sales, warehouse, operations, reports, staff, and store tools. The demo supports in-session invoice entry with quantity and percentage discount, net-total calculation, controlled partial/full returns, unavailable-item request creation, staff invitation, and inventory receipt/issue.
 - **Sales consultant:** personal sales, personal performance, estimated commission, and only the seller's own request list. The demo explicitly models seller-first privacy: personal workspace data is not automatically visible to managers; organization sharing requires explicit permission.
 - **Warehouse:** stock and fulfillment workflow. Receipt confirmation updates the warehouse-originated request, increases the matching sample stock, and logs an inbound movement. Inventory receipts and issues validate quantities and update the in-session stock ledger. A seller's unavailable-item request remains pending for separate review and is not auto-completed by a stock receipt.
 - **Seller inventory:** read-only stock visibility with a route to submit an unavailable-item request; no stock mutation controls.
@@ -17,11 +17,11 @@ Home, sales, warehouse, operations, reports, staff, and store tools.
 
 ## Safety and scope
 - All names, amounts, products, requests, and metrics are fictional sample data.
-- Sales, unavailable-item requests, staff invitations, inventory receipts/issues, and warehouse fulfillment update in-memory demo state for the current page session only; refreshing clears these changes. Other forms only show a confirmation toast. Nothing is persisted or transmitted.
+- Sales invoices (including discount and return calculations), unavailable-item requests, staff invitations, inventory receipts/issues, and warehouse fulfillment update in-memory demo state for the current page session only; refreshing clears these changes. Other forms only show a confirmation toast. Nothing is persisted or transmitted.
 - No Supabase client, authentication, database writes, push delivery, or external business integration is included.
 - This is a product-experience prototype, not a production-ready application or deployable release.
 - The TONY8 mark is temporary; the final public product brand name has not been selected.
-- Environment switching and some mini-apps are illustrative only.
+- The header environment switcher demonstrates آراستین, دستیار مالی, دفترچه, and مینی‌اپ‌ها. Finance/notebook are illustrative panels and mini-apps route to the tools screen.
 
 ## Current limitations
 - Role switching is a presentation aid, not real authentication or authorization.

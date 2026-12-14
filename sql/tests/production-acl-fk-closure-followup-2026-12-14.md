@@ -90,3 +90,19 @@ The earlier `mergeable:false` observation is stale relative to this fresh PR sna
 
 ## Verification boundary
 This document records catalog metadata only. It does not establish behavioral correctness of every dependent subsystem, actual reachability of every granted privilege through PostgREST, or exact deployed Cloudflare source revision.
+
+## Default-ACL owner blast-radius check (additional read-only finding)
+Object ownership inventory shows why a blanket default-function ACL change is unsafe:
+- `postgres` owns functions in `public` (186), `app_private` (45), and `extensions` (49), plus objects in other schemas.
+- `supabase_admin` owns functions across `cron`, `extensions`, `graphql_public`, `information_schema`, `net`, `pg_catalog`, `pgbouncer`, and `vault` (including 3,319 functions in `pg_catalog`).
+
+PostgreSQL schema-scoped default ACLs are additive to global defaults; a schema-scoped REVOKE cannot remove a privilege inherited from the global default ACL. In particular, default EXECUTE for PUBLIC on new functions is a global default unless explicitly changed at the owner level. A global `ALTER DEFAULT PRIVILEGES ... REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC` for `supabase_admin` would have a broad future-object blast radius across system/extension schemas. Do not apply it as a blanket fix.
+
+Revised safe path:
+1. Keep the current schema-scoped revokes for `anon` and `authenticated` as a candidate only, after validating creator-role behavior and intended RPC exposure.
+2. Treat PUBLIC function EXECUTE as a separate owner-wide design decision. First inventory every schema where each owner creates functions and the extension/platform upgrade expectations.
+3. Prefer changing the application object creator/owner model (dedicated role for application-owned objects) so app defaults can be hardened without changing Supabase-managed object defaults.
+4. If owner-wide PUBLIC revoke is ever considered, explicitly restore narrowly required default grants per schema and validate Supabase-managed extension/platform upgrade workflows in staging before any deployment.
+5. Keep service_role and internal execution paths explicit; do not assume that preserving service_role alone preserves all platform behavior.
+
+No default ACL was modified. This finding supersedes any simplistic interpretation that a public-schema-only default function REVOKE would fully remove inherited PUBLIC EXECUTE.

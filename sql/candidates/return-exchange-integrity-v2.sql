@@ -239,11 +239,13 @@ DECLARE
   v_target bigint;
   v_expected bigint;
 BEGIN
-  -- Defense in depth: the trigger itself enforces the canonical parent-sale
-  -- lock, even when reached outside the supported RPC call paths. Supported
-  -- RPCs already hold this lock; reacquiring it in the same transaction is safe.
-  -- All return-item writes for one sale therefore serialize before reading
-  -- prior reservations or the sale-item snapshot.
+  -- A transaction-scoped advisory mutex is acquired before any sale/item row
+  -- lock. This avoids the row-lock/FK-check inversion possible with direct
+  -- sale_items DELETE. Supported RPCs already hold it; reacquisition is safe.
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(NEW.sale_id::text, 0)
+  );
+
   SELECT * INTO v_sale
   FROM public.sales s
   WHERE s.id = NEW.sale_id
@@ -496,7 +498,11 @@ BEGIN
 
   IF NOT FOUND THEN RETURN NULL; END IF;
 
-  -- Canonical order: parent sale, then return row.
+  -- Canonical order: advisory sale mutex, parent sale row, then return row.
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(v_sale_id::text, 0)
+  );
+
   SELECT * INTO s
   FROM public.sales
   WHERE id = v_sale_id
@@ -622,6 +628,10 @@ DECLARE
 BEGIN
   v_role := app_private._return_auth(p_sale_id);
 
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(p_sale_id::text, 0)
+  );
+
   SELECT * INTO s
   FROM public.sales
   WHERE id = p_sale_id
@@ -695,6 +705,10 @@ DECLARE
   v_sale uuid;
 BEGIN
   v_role := app_private._return_auth(p_sale_id);
+
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(p_sale_id::text, 0)
+  );
 
   SELECT * INTO s
   FROM public.sales
@@ -826,7 +840,11 @@ BEGIN
 
   IF NOT FOUND THEN RAISE EXCEPTION 'Return not pending'; END IF;
 
-  -- Canonical lock order: sale, then return. Never reverse it.
+  -- Canonical lock order: advisory sale mutex, sale row, then return row.
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(v_sale_id::text, 0)
+  );
+
   SELECT * INTO s
   FROM public.sales
   WHERE id = v_sale_id

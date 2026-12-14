@@ -28,6 +28,7 @@ DECLARE
   v_sum bigint;
 BEGIN
   IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_sale_id::text, 0));
   SELECT * INTO s FROM public.sales WHERE id = p_sale_id FOR UPDATE;
   IF NOT FOUND OR s.workspace_type <> 'organization' THEN RAISE EXCEPTION 'Sale not found'; END IF;
   SELECT * INTO m FROM public.organization_memberships WHERE id = s.membership_id;
@@ -164,6 +165,7 @@ DECLARE
 BEGIN
   IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
 
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_sale_id::text, 0));
   SELECT * INTO s FROM public.sales WHERE id = p_sale_id FOR UPDATE;
   IF NOT FOUND OR s.workspace_type <> 'organization' THEN RAISE EXCEPTION 'Sale not found'; END IF;
   IF NOT (app_private.is_org_admin(s.organization_id) OR app_private.is_org_accountant(s.organization_id)) THEN

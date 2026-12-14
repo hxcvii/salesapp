@@ -15,9 +15,9 @@ Data: fictional in-page constants only.
 - [x] Warehouse role has an explicit receipt confirmation interaction with in-memory state.
 - [x] Seller inventory view is read-only and exposes the unavailable-item request path instead of stock mutation controls.
 - [x] Warehouse-originated receipt does not mark the seller's unavailable-item request complete; that request remains pending manual review.
-- [x] Manager can create an invoice with code, item, positive quantity, unit price, discount percentage, and seller; duplicate invoice codes and invalid discount/quantity values are rejected.
-- [x] Invoice gross amount, discount amount, and net payable are calculated in the demo; the sales table displays all three values.
-- [x] Partial/full return flow validates invoice code and remaining quantity; returned amount is calculated proportionally and net sales reporting subtracts returned amounts.
+- [x] Manager can create a multi-item invoice using semicolon-separated `name:quantity:unit-price` lines, invoice-level discount percentage, and seller; duplicate invoice codes and invalid line/discount values are rejected.
+- [x] Invoice gross amount, discount amount, and net payable are calculated across all lines; the sales table displays item summary and all three totals.
+- [x] Item-level partial/full return flow validates invoice code, exact item name, and remaining quantity on that line; returned amount accounts for the invoice discount and net sales reporting subtracts returned amounts.
 - [x] Return action is disabled when the full invoice quantity has already been returned.
 - [x] The manager demo report total is calculated from the in-session sample sales array.
 - [x] A seller can submit an unavailable-item request; it appears in the seller's request list and shared operational queue.
@@ -40,8 +40,9 @@ Data: fictional in-page constants only.
 - [ ] Switch to Seller and verify inventory is read-only; no stock receipt or issue controls are visible.
 - [ ] Try an inventory issue greater than available stock; it must be rejected without changing stock.
 - [ ] Record a valid receipt and issue; verify the movement log and stock summary update.
-- [ ] Create an invoice with quantity greater than one and a nonzero discount; verify gross, discount, and net amounts.
-- [ ] Return part of an invoice quantity; verify remaining quantity, returned amount, and net report total update correctly.
+- [ ] Create an invoice with at least two different item lines and a nonzero discount; verify gross, discount, and net amounts.
+- [ ] Return part of one item line; verify that line's remaining quantity, returned amount, and net report total update correctly.
+- [ ] Return the remaining quantity of an item line; verify full invoice return status only when all invoice quantities have been returned.
 - [ ] Attempt to return more than the remaining quantity and verify rejection without state changes.
 - [ ] Create a sale, navigate to Reports, and verify the net total includes the sale and subtracts any returns.
 - [ ] Submit an unavailable-item request as Seller, switch to Manager/Warehouse, and verify it remains pending manual review.

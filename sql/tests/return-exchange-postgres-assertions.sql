@@ -248,3 +248,67 @@ END
 $$;
 
 SELECT 'PASS: PostgreSQL candidate smoke assertions completed' AS result;
+
+
+-- 11) Valid reservations must not be rejected when transaction-start timestamps
+-- are inverted relative to the parent-sale lock / allocation order.
+DO $$
+BEGIN
+  INSERT INTO public.sales(id,workspace_type,seller_user_id,description,amount_minor,currency_code)
+  VALUES(
+    '91000000-0000-0000-0000-000000000001',
+    'personal','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+    'inverted transaction timestamps',3,'IRT'
+  );
+  INSERT INTO public.sale_items(
+    id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code
+  ) VALUES(
+    '91000000-0000-0000-0000-000000000002',
+    '91000000-0000-0000-0000-000000000001',
+    'rounding edge item',2,2,3,'IRT'
+  );
+
+  -- First allocation (the transaction that held the sale lock first):
+  -- quantity 1 / refund 2. Its transaction-start timestamp is later.
+  INSERT INTO public.sale_returns(id,sale_id,created_by,status,created_at)
+  VALUES(
+    '91000000-0000-0000-0000-000000000003',
+    '91000000-0000-0000-0000-000000000001',
+    'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','completed','2026-02-02T00:00:00Z'
+  );
+  INSERT INTO public.sale_return_items(
+    id,return_id,sale_id,sale_item_id,item_name,quantity,
+    unit_refund_minor,refund_total_minor,currency_code,created_at
+  ) VALUES(
+    '91000000-0000-0000-0000-000000000004',
+    '91000000-0000-0000-0000-000000000003',
+    '91000000-0000-0000-0000-000000000001',
+    '91000000-0000-0000-0000-000000000002',
+    'rounding edge item',1,2,2,'IRT','2026-02-02T00:00:01Z'
+  );
+
+  -- Second allocation was serialized after the first, but its transaction
+  -- began earlier and therefore has an earlier now() timestamp: quantity 1 / 1.
+  INSERT INTO public.sale_returns(id,sale_id,created_by,status,created_at)
+  VALUES(
+    '91000000-0000-0000-0000-000000000005',
+    '91000000-0000-0000-0000-000000000001',
+    'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','completed','2026-02-01T00:00:00Z'
+  );
+  INSERT INTO public.sale_return_items(
+    id,return_id,sale_id,sale_item_id,item_name,quantity,
+    unit_refund_minor,refund_total_minor,currency_code,created_at
+  ) VALUES(
+    '91000000-0000-0000-0000-000000000006',
+    '91000000-0000-0000-0000-000000000005',
+    '91000000-0000-0000-0000-000000000001',
+    '91000000-0000-0000-0000-000000000002',
+    'rounding edge item',1,2,1,'IRT','2026-02-01T00:00:01Z'
+  );
+
+  PERFORM app_private._assert_sale_return_integrity(
+    '91000000-0000-0000-0000-000000000001'
+  );
+END
+$$;
+

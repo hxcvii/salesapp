@@ -1,26 +1,32 @@
 # Execution checkpoint — 2026-12-14
 
 ## Current PR state
-- PR #2 remains open, Draft, and unmerged.
-- Head at inspection: `71e85bdadb67f68a6c00621089aa688404b0d337`.
-- GitHub reports the PR mergeable; this is not a release approval.
+- PR #2 remains open, Draft, unmerged, and reported mergeable.
+- Current head: `87482cd4a8a3ce7fc46f2d62db66f719e68eaeb9`.
+- The PR contains 31 changed files. Mergeability is not release approval.
 
-## Fresh CI on this head
-- Cloudflare static asset build validation: run [49271834716](https://github.com/hxcvii/salesapp/actions/runs/49271834716) — **success**.
-- Supabase local Auth/v103 integration: run [49271834644](https://github.com/hxcvii/salesapp/actions/runs/49271834644) — **in progress** at inspection.
-- The Supabase job completed checkout, Node setup, PostgreSQL client installation, Supabase CLI setup, and local project initialization. It remained at **Start local Supabase Auth and PostgREST stack**. No later assertions ran, so no end-to-end pass is claimed.
-- The GitHub job-log retrieval endpoint returned a storage 404; root cause cannot be established from available evidence.
+## Fresh CI on the exact current head
+- Cloudflare static asset build validation: run 49272276450 — **success** (GitHub Actions).
+- Supabase local Auth and v103 integration: run 49272276501 — **success** (GitHub Actions).
+- These are local CI and static asset validation results. They are not a hosted Cloudflare deployment or schema-faithful Supabase staging evidence.
 
-## Additional review
-- The workflow uses a fresh isolated local Supabase stack and synthetic CI credentials; no Production endpoint is configured in the workflow.
-- The staging runbook explicitly requires schema-faithful staging, synthetic data, side-effect isolation, separate DB sessions, catalog parity, historical return reconciliation, independent SQL review, and rollback rehearsal.
-- The candidate runbook identifies `save_sale` and direct `sale_items` INSERT/DELETE paths as needing the same parent-sale-first serialization contract. This remains a staging proof requirement.
-- The active Cloudflare Version ID to source commit mapping remains partial correlation only. `main@e520bd2` is the strongest candidate based on v103 fingerprints and timing, not a proven mapping.
+## Active Cloudflare deployment source correlation
+- Owner-confirmed active Worker Version ID: `701a8f24-6f71-4680-97b8-9da779e73cd6`.
+- Strongest source candidate remains `main@e520bd2e90e36007e178bdd4f561af6d39d429e6`, based on timestamp and v103 fingerprints (`APP_VER=103`, `version.json=103`, `sales-v103`).
+- Exact Version ID-to-commit mapping remains **unverified**. The supplied hosted deployment log has no source SHA, and the available connected tools do not expose Cloudflare deployment/version metadata.
+- Hosted deploy command used compatibility date `2026-11-01`; PR `wrangler.toml` declares `2026-12-13`. Do not change or deploy based on inference.
 
-## Decision
-**HOLD.** No Production SQL, data, Auth settings, grants, Cloudflare configuration, or deployment changed. No PR merge performed. No paid staging resource created.
+## Remaining release blockers
+1. Exact active Cloudflare Version ID to source commit/branch mapping.
+2. Compatibility-date discrepancy resolution.
+3. Isolated schema-faithful Supabase staging; no staging branch exists and no paid resource is approved.
+4. Full historical return reconciliation; current Production sample (2 return headers / 2 item rows) is insufficient.
+5. Before/after schema and privilege parity, independent SQL review, and rollback/recovery rehearsal.
+6. External push delivery and crash/restart durability verification.
+7. Scoped security review decisions for public RPCs and Auth leaked-password protection.
 
-## Next safe actions
-1. Inspect the Supabase startup run result again; if it fails or repeatedly stalls, isolate the service startup issue in CI before relying on the integration workflow.
-2. Keep using the separate disposable PostgreSQL candidate workflow and pure arithmetic/client-contract tests where available; do not treat them as substitutes for Auth/PostgREST and schema-faithful staging.
-3. Continue code review and prepare a reproducible staging path without copying real employee/customer data.
+## Decision and safety boundary
+**HOLD.** No Production SQL/data/Auth/grant changes, Cloudflare configuration changes, new deployment, PR merge, or paid staging resource was created by this checkpoint.
+
+## Next safe action
+Continue read-only source/config review and local synthetic tests. Exact deployment-source proof cannot be completed through the currently available GitHub connection alone; it requires Cloudflare deployment metadata or a verifiable source SHA from the hosted build record.

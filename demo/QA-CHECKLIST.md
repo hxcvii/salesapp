@@ -14,6 +14,10 @@ Data: fictional in-page constants only.
 - [x] Manager views show organization-level sample data; personal seller commission is not included in manager screens.
 - [x] Warehouse role has an explicit receipt confirmation interaction with in-memory state.
 - [x] Warehouse-originated receipt does not mark the seller's unavailable-item request complete; that request remains pending manual review.
+- [x] Manager can add a demo sale with required code, amount, and seller fields; the new row appears in the sales list.
+- [x] The manager demo report total is calculated from the in-session sample sales array.
+- [x] A seller can submit an unavailable-item request; it appears in the seller's request list and shared operational queue.
+- [x] Sales-originated unavailable-item requests remain in manual review and are not auto-completed by warehouse receipt.
 - [x] Demo banner states sample data / no real account connection.
 - [x] No Supabase client, API integration, or persistence code is present.
 - [x] README documents role behavior, safety boundaries, and limitations.
@@ -23,12 +27,14 @@ Data: fictional in-page constants only.
 - [ ] Open on desktop browser and verify sidebar, role selector, and tables.
 - [ ] Walk through each role and confirm navigation returns to Home when a role cannot access the current page.
 - [ ] Confirm receipt button changes only the warehouse-originated request status.
+- [ ] Add a demo sale, navigate to Reports, and verify the calculated total includes the new sale.
+- [ ] Submit an unavailable-item request as Seller, switch to Manager/Warehouse, and verify it remains pending manual review.
 - [ ] Keyboard and screen-reader review; focus management in modal; contrast and touch-target review.
 - [ ] Test without Google Fonts access to confirm system fallback.
 
 ## Known limitations / release boundary
 - Role selector is a demo switch, not authentication or a security boundary.
-- Forms only show a confirmation toast; records do not persist.
+- Sales and unavailable-item requests update in-memory demo state for the current page session only; a refresh clears those changes. Other forms only show a confirmation toast; records do not persist.
 - No backend, real account, production database, or push integration.
 - This demo branch is not staging, not a production deployment, and is not part of PR #2.
 - Do not use real customer, employee, or sales data in this prototype.

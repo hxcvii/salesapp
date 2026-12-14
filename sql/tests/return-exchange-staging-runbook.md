@@ -184,18 +184,25 @@ Any skipped test, missing concurrency session, unresolved historical discrepancy
 - Production: unchanged by this work.
 
 
-## Additional v2 review gate: historical allocation drift
+## Superseding v2 review gate: historical allocation drift (2026-12-14)
 
-The candidate's `_assert_sale_return_integrity` now walks each item's active return history in deterministic order (`sale_returns.created_at, sale_returns.id, sale_return_items.created_at, sale_return_items.id`) and compares the cumulative persisted refund against the cumulative target derived from the original `sale_items.line_total_minor` and sold quantity.
+**This section supersedes the earlier timestamp-ordered description above.** The current candidate's `_assert_sale_return_integrity` does **not** reconstruct per-return chronology from `created_at`. It groups active history by `sale_item_id` and checks aggregate reserved quantity and aggregate refund against the cumulative target:
+
+- Reserved statuses: `requested`, `approved`, and `completed`; rejected rows are excluded.
+- Aggregate quantity must not exceed the original sold quantity.
+- Aggregate refund must equal the cumulative target derived from `line_total_minor` and total reserved quantity; a full return must equal the exact original line total.
+- The calculation is independent of transaction-start timestamps and row ordering.
+
+The PostgreSQL regression fixture deliberately stores the first serialized allocation with a later timestamp and the second allocation with an earlier timestamp (line total 3, sold quantity 2, allocations 2 + 1). The current assertion accepts this valid aggregate history. Latest disposable PostgreSQL workflow: [49250099449](https://github.com/hxcvii/salesapp/actions/runs/49250099449), successful on PR head `68531b880a9060a26fbdeec62e004a8952180de3`.
+
+**Important limitation:** aggregate validation proves total reserved quantity and total refund conservation. It cannot prove that each historical return row received its intended individual sequential share when the historical transaction order is unknowable. Do not describe this as per-return chronology validation. Before rollout, separately audit legacy rows for per-return discrepancies; quarantine/reconcile any findings explicitly and never auto-adjust historical money. If future requirements need provable per-return allocation provenance, introduce a persisted monotonic allocation sequence/version in a separately reviewed design.
 
 Staging must verify:
-- A clean new history is accepted.
-- Old 100-minor / quantity-3 history with 33 + 33 is blocked at the second step (cumulative 66 vs target 67).
-- Old full-return history with 33 + 33 + 33 is blocked (99 vs exact line total 100).
-- Rejected returns do not contribute to active history.
-- Reconciliation is explicit and audited; the migration must never auto-adjust historical money.
-
-This check is drafted but not PostgreSQL-compiled or executed as part of the candidate. A read-only SQL expression test confirmed the example mismatch is detected at steps 2 and 3.
+- Clean new aggregate histories are accepted in both split orders.
+- Timestamp inversion does not reject a valid aggregate history.
+- Over-quantity, over-refund, and malformed rows are rejected.
+- Rejected returns do not contribute to active reservations.
+- Historical per-return discrepancies are reported for explicit reconciliation, not silently rewritten.
 
 ## External notification side-effect gate
 
@@ -402,3 +409,13 @@ The Cloudflare validation confirms the static asset build only; it is not a depl
 4. The candidate SQL remains review-only. No Production SQL, merge, or deployment has occurred. PR2 remains open and Draft.
 
 A green local integration run is strong evidence for the tested candidate and active v103 path, but it does not waive the staging, notification side-effect, historical-data review, or independent migration review gates.
+
+## Latest CI verification — PR head 68531b8 (2026-12-14)
+
+The following three workflows completed successfully for the current PR head `68531b880a9060a26fbdeec62e004a8952180de3`:
+
+- Disposable PostgreSQL candidate smoke test: [49250099449](https://github.com/hxcvii/salesapp/actions/runs/49250099449) — **success**.
+- Supabase local Auth and v103 integration: [49250107110](https://github.com/hxcvii/salesapp/actions/runs/49250107110) — **success**.
+- Cloudflare static asset build validation: [49250107032](https://github.com/hxcvii/salesapp/actions/runs/49250107032) — **success**.
+
+These are CI results only. The Cloudflare run is a static asset dry-run, not a hosted Worker deployment. Local Supabase CI is not a schema-faithful staging project. Production remains unchanged; PR2 remains Draft/HOLD pending isolated staging, historical per-return audit, independent migration review, and rollback/recovery rehearsal.

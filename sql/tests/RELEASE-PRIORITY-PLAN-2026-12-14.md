@@ -3,15 +3,16 @@
 Status: **HOLD / controlled pilot not yet release-ready**  
 Repository: `hxcvii/salesapp`  
 PR: [#2 — Harden sale edits and commission period boundaries](https://github.com/hxcvii/salesapp/pull/2)  
-Inspected PR head: `f60a4cb0b15b8d87ec1e7a4a23ae568a193f25cb`
+Inspected PR head: `a463e671ef6de674ec850fa1bab5df2062f4ce98` (current at 2026-12-14 14:34 +03:30)
 
 ## Current verified state
 
 - PR #2 is open, Draft, unmerged, and GitHub reports it mergeable.
-- Latest head has successful GitHub Actions:
-  - Supabase local Auth/v103 integration: run [49261422830](https://github.com/hxcvii/salesapp/actions/runs/49261422830). All 17 substantive setup/test/cleanup steps completed successfully.
-  - Cloudflare static asset build validation: run [49261422838](https://github.com/hxcvii/salesapp/actions/runs/49261422838). v103 asset checks and Wrangler `deploy --dry-run` succeeded.
-- These results are local CI and static build validation. They are **not** a hosted production deployment or schema-faithful staging test.
+- Current PR head `a463e671ef6de674ec850fa1bab5df2062f4ce98` has two fresh workflow runs:
+  - Cloudflare static asset build validation: run [49271510689](https://github.com/hxcvii/salesapp/actions/runs/49271510689) — **success**; v103 asset checks and Wrangler `deploy --dry-run` passed. This is not a hosted deployment.
+  - Supabase local Auth/v103 integration: run [49271510502](https://github.com/hxcvii/salesapp/actions/runs/49271510502) — **in progress** at last check; the local Supabase Auth/PostgREST stack startup was still running. No final test result is claimed.
+- Earlier successful runs belong to older commits and must not be substituted for current-head evidence.
+- Local CI and static build validation are **not** a hosted production deployment or schema-faithful staging test.
 - Active hosted Cloudflare Version ID supplied by the owner: `701a8f24-6f71-4680-97b8-9da779e73cd6`. Its exact source commit/branch is not established.
 - Production Supabase project has no isolated staging/development branch. No billable staging resource has been approved.
 - No Production SQL/data change or PR merge was performed as part of this review.

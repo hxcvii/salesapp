@@ -106,6 +106,19 @@ Race exchange creation against another return and against both edit RPCs. Assert
 
 Run repeated mixed operations (return, exchange, review, seller edit, manager edit) with randomized start order. Capture pg_locks / deadlock errors. The test passes only if all operations terminate within the timeout and no code path locks a return row before the parent sale row.
 
+### C07 — return versus save_sale and direct sale-item mutation
+
+The active v103 frontend calls `save_sale` for both new sales and updates. Authenticated also has direct INSERT on `sale_items`, and personal owners have direct DELETE. These paths must use the same parent-sale-first serialization contract.
+
+1. Session A begins `request_return` and holds the parent sale lock.
+2. Session B attempts an existing-sale `save_sale` update and a direct `sale_items` INSERT/DELETE. Both must wait.
+3. Commit A. Session B must reject because return history now exists; a quick-sale update with no item rows must also reject.
+4. Reverse the order: Session A locks and updates the sale through `save_sale` or item mutation; Session B's return waits, then allocates against the committed sale/item state.
+5. Verify that new-sale `save_sale` still succeeds and that existing sales without return history remain editable under their existing RLS rules.
+6. Verify cascading deletion of a sale with no return history still works, while any sale with return history remains protected by the foreign keys and mutation guard.
+
+The review-draft companion candidate is `sql/candidates/sale-item-mutation-guard-v1.sql`. It adds a BEFORE trigger on sale_items and replaces save_sale while retaining SECURITY INVOKER. It must be tested in isolated staging with the actual RLS policies and authenticated role, not only as the database owner.
+
 ## Authorization and direct-write tests
 
 Run as anon, authenticated seller A, seller B, manager, and a non-member.

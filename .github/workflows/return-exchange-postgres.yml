@@ -1,15 +1,6 @@
 name: Return-exchange PostgreSQL candidate smoke test
 
 on:
-  push:
-    branches:
-      - fix/manager-edit-return-integrity
-    paths:
-      - "sql/candidates/**"
-      - "sql/tests/**"
-      - "sql/patch-manager-edit-return-integrity.sql"
-      - "public/index.html"
-      - ".github/workflows/return-exchange-postgres.yml"
   pull_request:
     branches: [main]
     paths:
@@ -19,6 +10,9 @@ on:
       - "public/index.html"
       - ".github/workflows/return-exchange-postgres.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   postgres-candidate:

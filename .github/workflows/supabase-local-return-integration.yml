@@ -6,14 +6,7 @@ on:
     paths:
       - "sql/candidates/**"
       - "sql/patch-manager-edit-return-integrity.sql"
-      - "sql/tests/**"
-      - "public/**"
-      - ".github/workflows/supabase-local-return-integration.yml"
-  push:
-    branches: [fix/manager-edit-return-integrity]
-    paths:
-      - "sql/candidates/**"
-      - "sql/patch-manager-edit-return-integrity.sql"
+      - "sql/patch-bonus-period-tehran-boundaries.sql"
       - "sql/tests/**"
       - "public/**"
       - ".github/workflows/supabase-local-return-integration.yml"
@@ -83,6 +76,11 @@ jobs:
           fi
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/patch-manager-edit-return-integrity.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/return-edit-postgres-assertions.sql
+      - name: Verify prepared Tehran bonus patch against local synthetic data
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/bonus-period-patch-fixture.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/patch-bonus-period-tehran-boundaries.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/bonus-period-patch-assertions.sql
       - name: Verify real PostgREST JWT, RPC, RLS and direct-write denial
         run: |
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/supabase-postgrest-return-smoke-fixture.sql

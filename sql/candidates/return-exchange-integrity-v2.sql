@@ -239,9 +239,15 @@ DECLARE
   v_target bigint;
   v_expected bigint;
 BEGIN
+  -- Defense in depth: the trigger itself enforces the canonical parent-sale
+  -- lock, even when reached outside the supported RPC call paths. Supported
+  -- RPCs already hold this lock; reacquiring it in the same transaction is safe.
+  -- All return-item writes for one sale therefore serialize before reading
+  -- prior reservations or the sale-item snapshot.
   SELECT * INTO v_sale
   FROM public.sales s
-  WHERE s.id = NEW.sale_id;
+  WHERE s.id = NEW.sale_id
+  FOR UPDATE;
 
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Sale not found';

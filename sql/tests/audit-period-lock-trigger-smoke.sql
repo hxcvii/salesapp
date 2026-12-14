@@ -1,6 +1,8 @@
 -- Production-derived audit + Tehran period-lock trigger contract test.
 -- Run only in a dedicated disposable database; never on Supabase Production.
 
+CREATE SCHEMA IF NOT EXISTS app_private;
+
 CREATE TABLE public.audit_log (
   id bigserial PRIMARY KEY,
   table_name text NOT NULL,
@@ -139,18 +141,6 @@ BEGIN
     IF SQLERRM <> 'Period is closed' THEN RAISE; END IF;
   END;
 
-  -- Existing row on a closed day cannot be changed or deleted.
-  INSERT INTO public.period_locks(id,organization_id,period_start,period_end)
-  VALUES ('99000000-0000-0000-0000-000000000003',
-          '99000000-0000-0000-0000-000000000004','2026-03-21','2026-03-21');
-  INSERT INTO public.sales(id,workspace_type,organization_id,description,amount_minor,currency_code,sold_at)
-  VALUES ('99000000-0000-0000-0000-000000000012','personal',NULL,'seed',100,'IRT','2026-03-20 20:30:00+00');
-  UPDATE public.sales SET workspace_type='organization',organization_id='99000000-0000-0000-0000-000000000004'
-  WHERE id='99000000-0000-0000-0000-000000000012';
-  -- The UPDATE is blocked because NEW is in a locked period; the seed row is
-  -- removed and reinserted below to exercise OLD-row update/delete checks.
-EXCEPTION WHEN raise_exception THEN
-  IF SQLERRM <> 'Period is closed' THEN RAISE; END IF;
 END
 $test$;
 
@@ -182,7 +172,7 @@ $test$;
 
 -- Audit insert/update/delete parity on both tables, including old/new row images.
 INSERT INTO public.sales(id,workspace_type,description,amount_minor,currency_code,sold_at)
-VALUES ('99000000-0000-0000-0000-000000000030','personal','audit sale',10,'IRT','2026-01-01+00');
+VALUES ('99000000-0000-0000-0000-000000000030','personal','audit sale',10,'IRT','2026-01-01 00:00:00+00');
 UPDATE public.sales SET description='audit sale updated' WHERE id='99000000-0000-0000-0000-000000000030';
 INSERT INTO public.sale_items(id,sale_id,item_name,quantity)
 VALUES ('99000000-0000-0000-0000-000000000031','99000000-0000-0000-0000-000000000030','audit item',1);

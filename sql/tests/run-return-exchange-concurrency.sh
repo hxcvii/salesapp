@@ -350,121 +350,121 @@ echo "PASS: privileged direct return-item insert blocked on the parent-sale lock
 
 
 # C07 / Race 12: return wins; waiting active-v103 save_sale must reject.
-SAVE_RETURN_FIRST_SALE=\"83000000-0000-0000-0000-000000000001\"
-psql -v ON_ERROR_STOP=1 -c \"SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${SAVE_RETURN_FIRST_SALE}','race-save-return-first',jsonb_build_array(jsonb_build_object('sale_item_id',NULL,'quantity',1,'unit_refund_minor',100)));\" >\"${FIRST_LOG}\" 2>&1 &
+SAVE_RETURN_FIRST_SALE="83000000-0000-0000-0000-000000000001"
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${SAVE_RETURN_FIRST_SALE}','race-save-return-first',jsonb_build_array(jsonb_build_object('sale_item_id',NULL,'quantity',1,'unit_refund_minor',100)));" >"${FIRST_LOG}" 2>&1 &
 SAVE_RETURN_REQUEST_PID=$!
 sleep 0.5
 set +e
-psql -v ON_ERROR_STOP=1 -c \"SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.save_sale(jsonb_build_object('id','${SAVE_RETURN_FIRST_SALE}','description','must-not-overwrite','amount_minor',80,'currency_code','IRT','base_currency_code','IRT','exchange_rate_to_base',1,'sold_at',now(),'payment_method','cash','customer_id',NULL,'is_temp_branch',false),'[]'::jsonb,NULL);\" >\"${REVIEW_LOG}\" 2>&1
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.save_sale(jsonb_build_object('id','${SAVE_RETURN_FIRST_SALE}','description','must-not-overwrite','amount_minor',80,'currency_code','IRT','base_currency_code','IRT','exchange_rate_to_base',1,'sold_at',now(),'payment_method','cash','customer_id',NULL,'is_temp_branch',false),'[]'::jsonb,NULL);" >"${REVIEW_LOG}" 2>&1
 SAVE_AFTER_RETURN_STATUS=$?
-wait \"${SAVE_RETURN_REQUEST_PID}\"
+wait "${SAVE_RETURN_REQUEST_PID}"
 SAVE_RETURN_REQUEST_STATUS=$?
 set -e
-if [ \"${SAVE_RETURN_REQUEST_STATUS}\" -ne 0 ] || [ \"${SAVE_AFTER_RETURN_STATUS}\" -eq 0 ] || ! grep -qi \"Sale has return history\" \"${REVIEW_LOG}\"; then
-  cat \"${FIRST_LOG}\" \"${REVIEW_LOG}\"
-  echo \"FAIL: return-first save_sale race did not reject the waiting overwrite\"
+if [ "${SAVE_RETURN_REQUEST_STATUS}" -ne 0 ] || [ "${SAVE_AFTER_RETURN_STATUS}" -eq 0 ] || ! grep -qi "Sale has return history" "${REVIEW_LOG}"; then
+  cat "${FIRST_LOG}" "${REVIEW_LOG}"
+  echo "FAIL: return-first save_sale race did not reject the waiting overwrite"
   exit 1
 fi
-SAVE_RETURN_FINAL=\"$(psql -At -v ON_ERROR_STOP=1 -c \"SELECT s.description || ':' || s.amount_minor || ':' || (SELECT count(*) FROM public.sale_returns r WHERE r.sale_id=s.id) || ':' || (SELECT coalesce(sum(ri.refund_total_minor),0) FROM public.sale_return_items ri WHERE ri.sale_id=s.id) FROM public.sales s WHERE s.id='${SAVE_RETURN_FIRST_SALE}';\")\"
-if [ \"${SAVE_RETURN_FINAL}\" != \"save-return-first:100:1:100\" ]; then
-  echo \"FAIL: return-first save_sale final state mismatch: ${SAVE_RETURN_FINAL}\"
+SAVE_RETURN_FINAL="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT s.description || ':' || s.amount_minor || ':' || (SELECT count(*) FROM public.sale_returns r WHERE r.sale_id=s.id) || ':' || (SELECT coalesce(sum(ri.refund_total_minor),0) FROM public.sale_return_items ri WHERE ri.sale_id=s.id) FROM public.sales s WHERE s.id='${SAVE_RETURN_FIRST_SALE}';")"
+if [ "${SAVE_RETURN_FINAL}" != "save-return-first:100:1:100" ]; then
+  echo "FAIL: return-first save_sale final state mismatch: ${SAVE_RETURN_FINAL}"
   exit 1
 fi
-echo \"PASS: return-first serialized active v103 save_sale; waiting overwrite rejected and original amount/history preserved.\"
+echo "PASS: return-first serialized active v103 save_sale; waiting overwrite rejected and original amount/history preserved."
 
 # Race 13: save_sale wins; waiting legacy amount-only return uses updated amount.
-SAVE_FIRST_SALE=\"84000000-0000-0000-0000-000000000001\"
-psql -v ON_ERROR_STOP=1 -c \"SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.save_sale(jsonb_build_object('id','${SAVE_FIRST_SALE}','description','race-save-sale-first','amount_minor',120,'currency_code','IRT','base_currency_code','IRT','exchange_rate_to_base',1,'sold_at',now(),'payment_method','cash','customer_id',NULL,'is_temp_branch',false),'[]'::jsonb,NULL);\" >\"${REVIEW_LOG}\" 2>&1 &
+SAVE_FIRST_SALE="84000000-0000-0000-0000-000000000001"
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.save_sale(jsonb_build_object('id','${SAVE_FIRST_SALE}','description','race-save-sale-first','amount_minor',120,'currency_code','IRT','base_currency_code','IRT','exchange_rate_to_base',1,'sold_at',now(),'payment_method','cash','customer_id',NULL,'is_temp_branch',false),'[]'::jsonb,NULL);" >"${REVIEW_LOG}" 2>&1 &
 SAVE_FIRST_PID=$!
 sleep 0.5
-psql -v ON_ERROR_STOP=1 -c \"SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${SAVE_FIRST_SALE}','race-return-after-save-sale',jsonb_build_array(jsonb_build_object('sale_item_id',NULL,'quantity',1,'unit_refund_minor',120)));\" >\"${FIRST_LOG}\" 2>&1
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${SAVE_FIRST_SALE}','race-return-after-save-sale',jsonb_build_array(jsonb_build_object('sale_item_id',NULL,'quantity',1,'unit_refund_minor',120)));" >"${FIRST_LOG}" 2>&1
 RETURN_AFTER_SAVE_STATUS=$?
-wait \"${SAVE_FIRST_PID}\"
+wait "${SAVE_FIRST_PID}"
 SAVE_FIRST_STATUS=$?
-if [ \"${SAVE_FIRST_STATUS}\" -ne 0 ] || [ \"${RETURN_AFTER_SAVE_STATUS}\" -ne 0 ]; then
-  cat \"${REVIEW_LOG}\" \"${FIRST_LOG}\"
-  echo \"FAIL: save_sale-first return race lost an operation\"
+if [ "${SAVE_FIRST_STATUS}" -ne 0 ] || [ "${RETURN_AFTER_SAVE_STATUS}" -ne 0 ]; then
+  cat "${REVIEW_LOG}" "${FIRST_LOG}"
+  echo "FAIL: save_sale-first return race lost an operation"
   exit 1
 fi
-SAVE_FIRST_FINAL=\"$(psql -At -v ON_ERROR_STOP=1 -c \"SELECT s.description || ':' || s.amount_minor || ':' || (SELECT coalesce(sum(ri.refund_total_minor),0) FROM public.sale_return_items ri WHERE ri.sale_id=s.id) FROM public.sales s WHERE s.id='${SAVE_FIRST_SALE}';\")\"
-if [ \"${SAVE_FIRST_FINAL}\" != \"race-save-sale-first:120:120\" ]; then
-  echo \"FAIL: save_sale-first final state mismatch: ${SAVE_FIRST_FINAL}\"
+SAVE_FIRST_FINAL="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT s.description || ':' || s.amount_minor || ':' || (SELECT coalesce(sum(ri.refund_total_minor),0) FROM public.sale_return_items ri WHERE ri.sale_id=s.id) FROM public.sales s WHERE s.id='${SAVE_FIRST_SALE}';")"
+if [ "${SAVE_FIRST_FINAL}" != "race-save-sale-first:120:120" ]; then
+  echo "FAIL: save_sale-first final state mismatch: ${SAVE_FIRST_FINAL}"
   exit 1
 fi
-echo \"PASS: save_sale-first serialized before return; waiting return used committed amount 120.\"
+echo "PASS: save_sale-first serialized before return; waiting return used committed amount 120."
 
 # Race 14: return wins; direct INSERT and DELETE on sale_items both reject.
-ITEM_MUTATION_RETURN_FIRST=\"85000000-0000-0000-0000-000000000001\"
-ITEM_MUTATION_ITEM=\"85000000-0000-0000-0000-000000000002\"
-psql -v ON_ERROR_STOP=1 -c \"SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${ITEM_MUTATION_RETURN_FIRST}','race-item-mutation-return-first',jsonb_build_array(jsonb_build_object('sale_item_id','${ITEM_MUTATION_ITEM}','quantity',1,'unit_refund_minor',100)));\" >\"${FIRST_LOG}\" 2>&1 &
+ITEM_MUTATION_RETURN_FIRST="85000000-0000-0000-0000-000000000001"
+ITEM_MUTATION_ITEM="85000000-0000-0000-0000-000000000002"
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${ITEM_MUTATION_RETURN_FIRST}','race-item-mutation-return-first',jsonb_build_array(jsonb_build_object('sale_item_id','${ITEM_MUTATION_ITEM}','quantity',1,'unit_refund_minor',100)));" >"${FIRST_LOG}" 2>&1 &
 ITEM_RETURN_PID=$!
 sleep 0.5
-INSERT_LOG=\"$(mktemp)\"
-DELETE_LOG=\"$(mktemp)\"
+INSERT_LOG="$(mktemp)"
+DELETE_LOG="$(mktemp)"
 set +e
-psql -v ON_ERROR_STOP=1 -c \"INSERT INTO public.sale_items(sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code) VALUES ('${ITEM_MUTATION_RETURN_FIRST}','late direct item',1,1,1,'IRT');\" >\"${INSERT_LOG}\" 2>&1 &
+psql -v ON_ERROR_STOP=1 -c "INSERT INTO public.sale_items(sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code) VALUES ('${ITEM_MUTATION_RETURN_FIRST}','late direct item',1,1,1,'IRT');" >"${INSERT_LOG}" 2>&1 &
 DIRECT_INSERT_PID=$!
-psql -v ON_ERROR_STOP=1 -c \"DELETE FROM public.sale_items WHERE id='${ITEM_MUTATION_ITEM}';\" >\"${DELETE_LOG}\" 2>&1 &
+psql -v ON_ERROR_STOP=1 -c "DELETE FROM public.sale_items WHERE id='${ITEM_MUTATION_ITEM}';" >"${DELETE_LOG}" 2>&1 &
 DIRECT_DELETE_PID=$!
-wait \"${DIRECT_INSERT_PID}\"
+wait "${DIRECT_INSERT_PID}"
 DIRECT_INSERT_STATUS=$?
-wait \"${DIRECT_DELETE_PID}\"
+wait "${DIRECT_DELETE_PID}"
 DIRECT_DELETE_STATUS=$?
-wait \"${ITEM_RETURN_PID}\"
+wait "${ITEM_RETURN_PID}"
 ITEM_RETURN_STATUS=$?
 set -e
-if [ \"${ITEM_RETURN_STATUS}\" -ne 0 ] || [ \"${DIRECT_INSERT_STATUS}\" -eq 0 ] || [ \"${DIRECT_DELETE_STATUS}\" -eq 0 ] || ! grep -qi \"Sale has return history\" \"${INSERT_LOG}\" || ! grep -qi \"Sale has return history\" \"${DELETE_LOG}\"; then
-  cat \"${FIRST_LOG}\" \"${INSERT_LOG}\" \"${DELETE_LOG}\"
-  echo \"FAIL: return-first direct sale_items mutations did not reject\"
+if [ "${ITEM_RETURN_STATUS}" -ne 0 ] || [ "${DIRECT_INSERT_STATUS}" -eq 0 ] || [ "${DIRECT_DELETE_STATUS}" -eq 0 ] || ! grep -qi "Sale has return history" "${INSERT_LOG}" || ! grep -qi "Sale has return history" "${DELETE_LOG}"; then
+  cat "${FIRST_LOG}" "${INSERT_LOG}" "${DELETE_LOG}"
+  echo "FAIL: return-first direct sale_items mutations did not reject"
   exit 1
 fi
-ITEM_MUTATION_FINAL=\"$(psql -At -v ON_ERROR_STOP=1 -c \"SELECT (SELECT count(*) FROM public.sale_items WHERE sale_id='${ITEM_MUTATION_RETURN_FIRST}') || ':' || (SELECT count(*) FROM public.sale_returns WHERE sale_id='${ITEM_MUTATION_RETURN_FIRST}') || ':' || (SELECT coalesce(sum(refund_total_minor),0) FROM public.sale_return_items WHERE sale_id='${ITEM_MUTATION_RETURN_FIRST}');\")\"
-if [ \"${ITEM_MUTATION_FINAL}\" != \"1:1:100\" ]; then
-  echo \"FAIL: return-first item mutation final state mismatch: ${ITEM_MUTATION_FINAL}\"
+ITEM_MUTATION_FINAL="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM public.sale_items WHERE sale_id='${ITEM_MUTATION_RETURN_FIRST}') || ':' || (SELECT count(*) FROM public.sale_returns WHERE sale_id='${ITEM_MUTATION_RETURN_FIRST}') || ':' || (SELECT coalesce(sum(refund_total_minor),0) FROM public.sale_return_items WHERE sale_id='${ITEM_MUTATION_RETURN_FIRST}');")"
+if [ "${ITEM_MUTATION_FINAL}" != "1:1:100" ]; then
+  echo "FAIL: return-first item mutation final state mismatch: ${ITEM_MUTATION_FINAL}"
   exit 1
 fi
-echo \"PASS: return-first serialized both direct sale_items INSERT and DELETE; both waiting mutations rejected.\"
+echo "PASS: return-first serialized both direct sale_items INSERT and DELETE; both waiting mutations rejected."
 
 # Race 15: direct INSERT wins; waiting return sees the newly committed item.
-DIRECT_INSERT_FIRST=\"86000000-0000-0000-0000-000000000001\"
-DIRECT_INSERT_ITEM=\"86000000-0000-0000-0000-000000000002\"
-psql -v ON_ERROR_STOP=1 -c \"INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code) VALUES ('${DIRECT_INSERT_ITEM}','${DIRECT_INSERT_FIRST}','race-direct-item-first',1,50,50,'IRT');\" >\"${REVIEW_LOG}\" 2>&1 &
+DIRECT_INSERT_FIRST="86000000-0000-0000-0000-000000000001"
+DIRECT_INSERT_ITEM="86000000-0000-0000-0000-000000000002"
+psql -v ON_ERROR_STOP=1 -c "INSERT INTO public.sale_items(id,sale_id,item_name,quantity,unit_price_minor,line_total_minor,currency_code) VALUES ('${DIRECT_INSERT_ITEM}','${DIRECT_INSERT_FIRST}','race-direct-item-first',1,50,50,'IRT');" >"${REVIEW_LOG}" 2>&1 &
 DIRECT_INSERT_FIRST_PID=$!
 sleep 0.5
-psql -v ON_ERROR_STOP=1 -c \"SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${DIRECT_INSERT_FIRST}','race-return-after-direct-insert',jsonb_build_array(jsonb_build_object('sale_item_id','${DIRECT_INSERT_ITEM}','quantity',1,'unit_refund_minor',50)));\" >\"${FIRST_LOG}\" 2>&1
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${DIRECT_INSERT_FIRST}','race-return-after-direct-insert',jsonb_build_array(jsonb_build_object('sale_item_id','${DIRECT_INSERT_ITEM}','quantity',1,'unit_refund_minor',50)));" >"${FIRST_LOG}" 2>&1
 RETURN_AFTER_INSERT_STATUS=$?
-wait \"${DIRECT_INSERT_FIRST_PID}\"
+wait "${DIRECT_INSERT_FIRST_PID}"
 DIRECT_INSERT_FIRST_STATUS=$?
-if [ \"${DIRECT_INSERT_FIRST_STATUS}\" -ne 0 ] || [ \"${RETURN_AFTER_INSERT_STATUS}\" -ne 0 ]; then
-  cat \"${REVIEW_LOG}\" \"${FIRST_LOG}\"
-  echo \"FAIL: direct-insert-first return race lost an operation\"
+if [ "${DIRECT_INSERT_FIRST_STATUS}" -ne 0 ] || [ "${RETURN_AFTER_INSERT_STATUS}" -ne 0 ]; then
+  cat "${REVIEW_LOG}" "${FIRST_LOG}"
+  echo "FAIL: direct-insert-first return race lost an operation"
   exit 1
 fi
-DIRECT_INSERT_FINAL=\"$(psql -At -v ON_ERROR_STOP=1 -c \"SELECT (SELECT count(*) FROM public.sale_items WHERE sale_id='${DIRECT_INSERT_FIRST}') || ':' || (SELECT count(*) FROM public.sale_return_items WHERE sale_id='${DIRECT_INSERT_FIRST}' AND sale_item_id='${DIRECT_INSERT_ITEM}' AND refund_total_minor=50);\")\"
-if [ \"${DIRECT_INSERT_FINAL}\" != \"2:1\" ]; then
-  echo \"FAIL: direct-insert-first final state mismatch: ${DIRECT_INSERT_FINAL}\"
+DIRECT_INSERT_FINAL="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM public.sale_items WHERE sale_id='${DIRECT_INSERT_FIRST}') || ':' || (SELECT count(*) FROM public.sale_return_items WHERE sale_id='${DIRECT_INSERT_FIRST}' AND sale_item_id='${DIRECT_INSERT_ITEM}' AND refund_total_minor=50);")"
+if [ "${DIRECT_INSERT_FINAL}" != "2:1" ]; then
+  echo "FAIL: direct-insert-first final state mismatch: ${DIRECT_INSERT_FINAL}"
   exit 1
 fi
-echo \"PASS: direct sale_items INSERT acquired parent lock first; waiting return allocated against committed item.\"
+echo "PASS: direct sale_items INSERT acquired parent lock first; waiting return allocated against committed item."
 
 # Race 16: direct DELETE wins; waiting return sees the amount-only sale shape.
-DIRECT_DELETE_FIRST=\"87000000-0000-0000-0000-000000000001\"
-DIRECT_DELETE_ITEM=\"87000000-0000-0000-0000-000000000002\"
-psql -v ON_ERROR_STOP=1 -c \"DELETE FROM public.sale_items WHERE id='${DIRECT_DELETE_ITEM}';\" >\"${REVIEW_LOG}\" 2>&1 &
+DIRECT_DELETE_FIRST="87000000-0000-0000-0000-000000000001"
+DIRECT_DELETE_ITEM="87000000-0000-0000-0000-000000000002"
+psql -v ON_ERROR_STOP=1 -c "DELETE FROM public.sale_items WHERE id='${DIRECT_DELETE_ITEM}';" >"${REVIEW_LOG}" 2>&1 &
 DIRECT_DELETE_FIRST_PID=$!
 sleep 0.5
-psql -v ON_ERROR_STOP=1 -c \"SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${DIRECT_DELETE_FIRST}','race-return-after-direct-delete',jsonb_build_array(jsonb_build_object('sale_item_id',NULL,'quantity',1,'unit_refund_minor',100)));\" >\"${FIRST_LOG}\" 2>&1
+psql -v ON_ERROR_STOP=1 -c "SELECT set_config('request.jwt.claim.sub','${USER_ID}',false); SELECT public.request_return('${DIRECT_DELETE_FIRST}','race-return-after-direct-delete',jsonb_build_array(jsonb_build_object('sale_item_id',NULL,'quantity',1,'unit_refund_minor',100)));" >"${FIRST_LOG}" 2>&1
 RETURN_AFTER_DELETE_STATUS=$?
-wait \"${DIRECT_DELETE_FIRST_PID}\"
+wait "${DIRECT_DELETE_FIRST_PID}"
 DIRECT_DELETE_FIRST_STATUS=$?
-if [ \"${DIRECT_DELETE_FIRST_STATUS}\" -ne 0 ] || [ \"${RETURN_AFTER_DELETE_STATUS}\" -ne 0 ]; then
-  cat \"${REVIEW_LOG}\" \"${FIRST_LOG}\"
-  echo \"FAIL: direct-delete-first return race lost an operation\"
+if [ "${DIRECT_DELETE_FIRST_STATUS}" -ne 0 ] || [ "${RETURN_AFTER_DELETE_STATUS}" -ne 0 ]; then
+  cat "${REVIEW_LOG}" "${FIRST_LOG}"
+  echo "FAIL: direct-delete-first return race lost an operation"
   exit 1
 fi
-DIRECT_DELETE_FINAL=\"$(psql -At -v ON_ERROR_STOP=1 -c \"SELECT (SELECT count(*) FROM public.sale_items WHERE sale_id='${DIRECT_DELETE_FIRST}') || ':' || (SELECT count(*) FROM public.sale_return_items WHERE sale_id='${DIRECT_DELETE_FIRST}' AND sale_item_id IS NULL AND refund_total_minor=100);\")\"
-if [ \"${DIRECT_DELETE_FINAL}\" != \"0:1\" ]; then
-  echo \"FAIL: direct-delete-first final state mismatch: ${DIRECT_DELETE_FINAL}\"
+DIRECT_DELETE_FINAL="$(psql -At -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM public.sale_items WHERE sale_id='${DIRECT_DELETE_FIRST}') || ':' || (SELECT count(*) FROM public.sale_return_items WHERE sale_id='${DIRECT_DELETE_FIRST}' AND sale_item_id IS NULL AND refund_total_minor=100);")"
+if [ "${DIRECT_DELETE_FINAL}" != "0:1" ]; then
+  echo "FAIL: direct-delete-first final state mismatch: ${DIRECT_DELETE_FINAL}"
   exit 1
 fi
-echo \"PASS: direct sale_items DELETE acquired parent lock first; waiting return used committed amount-only shape.\"
+echo "PASS: direct sale_items DELETE acquired parent lock first; waiting return used committed amount-only shape."

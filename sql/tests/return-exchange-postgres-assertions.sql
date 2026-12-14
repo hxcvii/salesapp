@@ -166,6 +166,9 @@ BEGIN
   END;
   IF NOT v_caught THEN RAISE EXCEPTION 'Legacy 33+33 history was not flagged'; END IF;
 
+  -- Restore the seller identity after the manager-review scenario above.
+  PERFORM set_config('request.jwt.claim.sub', v_uid::text, false);
+
   -- 8) All sale-item mutation paths serialize on the parent and reject return history.
   v_sale := '70000000-0000-0000-0000-000000000001';
   v_item := '70000000-0000-0000-0000-000000000002';

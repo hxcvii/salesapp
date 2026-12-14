@@ -423,35 +423,27 @@ BEGIN
       RAISE EXCEPTION 'Existing returns exceed item quantity or line total; reconcile history';
     END IF;
 
-    -- Historical allocations created under the old per-unit formula may be
-    -- internally inconsistent even when their aggregate remains below caps.
-    -- Do not silently bless or compound them: require explicit reconciliation.
+    -- Validate historical reservations by aggregate, not reconstructed chronology.
+    -- created_at defaults to now(), which is transaction-start time and can be
+    -- earlier for a transaction that waited longer on the parent-sale lock.
+    -- The parent-sale lock serializes new allocations; their persisted aggregate
+    -- quantity/refund is therefore authoritative, while timestamp ordering is not.
     IF EXISTS (
-      WITH ordered_history AS (
+      SELECT 1
+      FROM (
         SELECT ri.sale_item_id,
-               ri.quantity,
-               ri.refund_total_minor,
-               si.quantity AS sold_quantity,
-               si.line_total_minor,
-               sum(ri.quantity) OVER (
-                 PARTITION BY ri.sale_item_id
-                 ORDER BY r.created_at, r.id, ri.created_at, ri.id
-                 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-               ) AS cumulative_quantity,
-               sum(ri.refund_total_minor) OVER (
-                 PARTITION BY ri.sale_item_id
-                 ORDER BY r.created_at, r.id, ri.created_at, ri.id
-                 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-               ) AS cumulative_refund
+               sum(ri.quantity)::numeric AS cumulative_quantity,
+               sum(ri.refund_total_minor)::bigint AS cumulative_refund,
+               max(si.quantity)::numeric AS sold_quantity,
+               max(si.line_total_minor)::bigint AS line_total_minor
         FROM public.sale_return_items ri
         JOIN public.sale_returns r ON r.id = ri.return_id
         JOIN public.sale_items si
           ON si.id = ri.sale_item_id AND si.sale_id = ri.sale_id
         WHERE ri.sale_id = p_sale_id
           AND r.status IN ('requested', 'approved', 'completed')
-      )
-      SELECT 1
-      FROM ordered_history h
+        GROUP BY ri.sale_item_id
+      ) h
       WHERE h.cumulative_quantity > h.sold_quantity
          OR h.cumulative_refund <>
               CASE WHEN h.cumulative_quantity = h.sold_quantity
@@ -462,6 +454,7 @@ BEGIN
                    )::bigint
               END
     ) THEN
+      RAISE EXCEPTION 'Historical return allocation mismatch; reconcile before approval';THEN
       RAISE EXCEPTION 'Historical return allocation mismatch; reconcile before approval';
     END IF;
   END IF;

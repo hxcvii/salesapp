@@ -392,3 +392,16 @@ The following was captured through read-only catalog queries against project `hd
 - The same workflow passed candidate application, PostgreSQL functional assertions, the edit-patch regression guard, seller/manager quick-sale and itemized-edit assertions, all **10** two-session concurrency races (including actual seller and manager edit RPCs), and the cumulative allocation arithmetic suite.
 - **Qualification:** this is a source-contract test, not a browser E2E test. It validates the deployed-client contract statically; actual v103 browser interaction against isolated Supabase staging remains open.
 - **HOLD** remains. No Production migration, merge, or deployment.
+
+
+## Latest PR-head verification — 2026-12-14
+
+Current PR head: `68531b880a9060a26fbdeec62e004a8952180de3`.
+
+- Disposable PostgreSQL candidate smoke test: [49250099449](https://github.com/hxcvii/salesapp/actions/runs/49250099449) — success.
+- Supabase local Auth and v103 integration: [49250107110](https://github.com/hxcvii/salesapp/actions/runs/49250107110) — success.
+- Cloudflare static asset build validation: [49250107032](https://github.com/hxcvii/salesapp/actions/runs/49250107032) — success; static dry-run only, not a hosted deployment.
+
+The PostgreSQL assertions include the transaction-timestamp inversion regression (line total 3 / quantity 2 / persisted allocations 2 + 1). The current historical integrity check is aggregate and order-independent: it validates total active reserved quantity and refund per sale item. It does **not** prove the intended individual sequential share for each historical return row. Legacy per-return allocation accuracy therefore remains a separate read-only audit/reconciliation gate.
+
+The Supabase workflow is local CI with synthetic fixtures, not a schema-faithful staging project. Production remains unchanged. PR2 remains open, Draft, and HOLD; no merge or deployment is authorized by these test results.

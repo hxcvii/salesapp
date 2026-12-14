@@ -56,6 +56,19 @@ const { chromium } = require('playwright');
     assert.equal(previewMinor, '34', 'actual v103 return modal must preview the incremental cumulative allocation of 34');
     await page.locator('.ov2 #rt-x').click();
 
+    // Exercise the actual exchange modal separately: it must quote the same
+    // incremental refund as the ordinary return modal for the same sale.
+    await page.evaluate(async () => {
+      if (typeof window.v69Exchange !== 'function') throw new Error('v103 exchange modal entry point is unavailable');
+      await window.v69Exchange('88000000-0000-0000-0000-000000000001');
+    });
+    await page.locator('.ov2.xc69 .rt-q').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('.ov2.xc69 .rt-q').fill('1');
+    const exchangePreview = await page.locator('.ov2.xc69 #xc-sum').innerText();
+    const exchangeNormalized = exchangePreview.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+    assert.match(exchangeNormalized, /کالای برگشتی:\\s*34\\b/, 'actual v103 exchange modal must preview the same cumulative incremental refund of 34');
+    await page.locator('.ov2.xc69 #xc-x').click();
+
     const browserResult = await page.evaluate(async () => {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) throw new Error('Tony8 login did not persist an Auth session');
@@ -98,6 +111,7 @@ const { chromium } = require('playwright');
     console.log('PASS: active v103 page loads in Chromium with Persian RTL metadata');
     console.log('PASS: actual Tony8 login form signs in through local GoTrue; app home becomes visible');
     console.log('PASS: v103 Supabase client RPC and RLS SELECT are routed to local PostgREST');
+    console.log('PASS: actual v103 return and exchange modals both preview the same incremental cumulative refund');
     console.log('PASS: shared allocator is browser-global and both split orders are 33+67 / 67+33');
     console.log('PASS: cumulative refund allocation is 33 + 34 = 67 across Node and browser requests');
     console.log('PASS: no uncaught browser JavaScript exceptions');

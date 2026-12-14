@@ -106,3 +106,31 @@ Revised safe path:
 5. Keep service_role and internal execution paths explicit; do not assume that preserving service_role alone preserves all platform behavior.
 
 No default ACL was modified. This finding supersedes any simplistic interpretation that a public-schema-only default function REVOKE would fully remove inherited PUBLIC EXECUTE.
+
+
+## Expanded public sequence inventory and writer-path proof
+A follow-up inspected all four existing sequences in `public`; all four grant SELECT/UPDATE/USAGE to `anon`, `authenticated`, `service_role`, and `postgres`.
+
+| Sequence | Parent column | Generation | Parent table client grants |
+|---|---|---|---|
+| `app_errors_id_seq` | `app_errors.id` | nextval default | service_role only |
+| `audit_log_id_seq` | `audit_log.id` | identity ALWAYS | service_role only |
+| `nh_log_id_seq` | `nh_log.id` | identity ALWAYS | service_role only |
+| `notif_log_id_seq` | `notif_log.id` | nextval default | anon + authenticated + service_role (RLS enabled, zero policies) |
+
+Function-body review found the expected write paths:
+- `log_client_error(...)` is postgres-owned SECURITY DEFINER and inserts into `app_errors`; it is callable by anon/authenticated, but sequence use occurs inside the definer context.
+- `audit_trg()` is postgres-owned SECURITY DEFINER and inserts into `audit_log` from triggers.
+- `app_private.push_soft(...)` is postgres-owned SECURITY DEFINER and inserts into `notif_log`; its function ACL is postgres-only.
+- No function body referencing `nh_log` was found in the current public/app_private function inventory. Its table grants are service_role-only; its identity sequence is not needed by anon/authenticated based on the inspected paths.
+
+All four parent tables have RLS enabled and zero policies. `notif_log` has broad direct table grants for anon/authenticated, but RLS currently denies direct row operations because no policies exist. This is another latent-grant concern; its legitimate insert path is the SECURITY DEFINER `push_soft` helper.
+
+### Narrow sequence hardening candidate (NOT EXECUTED)
+Based on the above current catalog and function paths, the narrow candidate is:
+- Existing objects: revoke all sequence privileges from `anon` and `authenticated` on the four sequences listed above.
+- Future public sequences: owner-scoped default-privilege revoke of sequence privileges from `anon` and `authenticated` for both `postgres` and `supabase_admin`, while retaining `service_role` and owner privileges.
+
+This candidate is substantially narrower than changing function default EXECUTE. It must still be validated in staging against every client-facing insert/RPC, including notification delivery, audit trigger writes, client error logging, and any external integration not represented in database function bodies. The `nh_log` writer path should be confirmed from application/server code before release.
+
+No sequence or table grant was changed in Production.

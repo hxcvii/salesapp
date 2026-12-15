@@ -5,8 +5,8 @@ const path = require('node:path');
 
 const html = readFileSync(path.join(__dirname, '../../public/index.html'), 'utf8');
 
-test('active public frontend is v103', () => {
-  assert.match(html, /const APP_VER = 103\s*;/);
+test('release candidate app version is v104', () => {
+  assert.match(html, /const APP_VER = 104\s*;/);
 });
 
 test('return creation uses the request_return RPC', () => {

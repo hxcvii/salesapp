@@ -31,7 +31,8 @@ Observed on 2026-12-15 through read-only SQL connector calls:
 | Functions in public | 186 |
 | Functions in app_private | 45 |
 | Total functions in those schemas | 231 |
-| Triggers in public + app_private | 43 |
+| Trigger-event rows in information_schema | 43 |
+| Unique non-internal triggers in pg_trigger | 23 |
 | Installed extensions | 7 |
 
 Extensions and observed versions/schemas:
@@ -246,3 +247,8 @@ The first clean-branch CI run exposed a real mismatch that had been missed by th
 This correction is committed on `integration/v103-clean` and is part of PR #13. Do not claim that `chore/sync-v103-source` is parity-clean until that PR is merged and parity is re-run on the updated source-sync head.
 
 The Cloudflare Pages check on the PR is a separate preview-deployment status and is failing; it is not the Build safety workflow and does not indicate that the Production Worker was deployed or changed. The Build safety checks themselves are green. Investigate Pages preview configuration separately; do not change Production Worker settings to address it.
+
+
+## 15. Final metadata snapshot correction
+
+The 43 count from `information_schema.triggers` is a count of trigger-event rows (a trigger that handles multiple events can appear more than once). The authoritative unique user-trigger count from `pg_trigger` is 23, excluding internal triggers. The baseline JSON records the 23 unique definitions. Do not compare these two counts as if they were the same unit.

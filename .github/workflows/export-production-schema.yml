@@ -1,0 +1,49 @@
+name: Export Production Schema (Schema Only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Export schema only
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${SUPABASE_DB_URL:-}" ]]; then
+            echo "Missing repository secret SUPABASE_DB_URL"
+            exit 1
+          fi
+          npx --yes supabase@latest db dump --db-url "$SUPABASE_DB_URL" --file schema-only.sql
+          test -s schema-only.sql
+          if grep -Eq '^(COPY |INSERT INTO )' schema-only.sql; then
+            echo "Unexpected data statements found; refusing to upload."
+            exit 1
+          fi
+          grep -Eq '^(CREATE|ALTER) ' schema-only.sql || {
+            echo "Dump does not contain expected schema DDL."
+            exit 1
+          }
+
+      - name: Upload private schema artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tony8-production-schema-only
+          path: schema-only.sql
+          if-no-files-found: error
+          retention-days: 3

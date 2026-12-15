@@ -23,11 +23,21 @@ function report(label, bytes) {
   const i = firstDiff(bytes, active);
   console.log(label + ': bytes=' + bytes.length + ', matches active=' + (i === -1));
   if (i !== -1) {
-    const item = manifest.find((p) => {
-      // locate the first differing byte within the concatenated source part
-      return false;
-    });
+    let cursor = 0;
+    let owner = null;
+    for (const [index, p] of manifest.entries()) {
+      const openBytes = Buffer.byteLength(p.open || '', 'utf8');
+      const body = fs.readFileSync(path.join(root, 'src', p.file));
+      const start = cursor;
+      const end = start + openBytes + body.length + Buffer.byteLength(p.close || '', 'utf8');
+      if (i >= start && i < end) {
+        owner = { index, file: p.file, part_offset: i - start, body_offset: i - start - openBytes, start, end };
+        break;
+      }
+      cursor = end;
+    }
     console.log('first difference offset=' + i);
+    console.log('manifest owner=' + JSON.stringify(owner));
     console.log('generated=' + bytes.subarray(Math.max(0, i - 48), i + 96).toString('utf8').replace(/\\n/g, '\\n'));
     console.log('active   =' + active.subarray(Math.max(0, i - 48), i + 96).toString('utf8').replace(/\\n/g, '\\n'));
     console.log('generated hex=' + bytes.subarray(Math.max(0, i - 16), i + 32).toString('hex'));

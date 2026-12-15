@@ -131,7 +131,6 @@ declare
   v_own_refunds numeric;
   v_has_detail boolean;
   v_row_count integer;
-  v_bad_item boolean;
   v_line record;
   v_sold_quantity numeric(14,3);
   v_line_total bigint;
@@ -175,6 +174,10 @@ begin
 
   if v_other_refunds + v_own_refunds > v_sale_amount then
     raise exception 'Refund exceeds sale amount';
+  end if;
+
+  if v_row_count = 0 then
+    raise exception 'Return must contain at least one item';
   end if;
 
   if not exists (

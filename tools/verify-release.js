@@ -36,6 +36,8 @@ need(rootManifest === read("public/manifest-1.webmanifest"), "Root PWA manifest 
 need(html.includes('navigator.serviceWorker.register("sw.js")'), "Main app does not register public/sw.js");
 need(manifest.start_url === "./" && manifest.scope === "./", "PWA manifest start_url/scope must remain rooted at public deployment");
 need(/publish\s*=\s*["']public["']/.test(netlify), "Netlify publish directory is not public");
+need(/\/version\.json\s*\n\s*Cache-Control:\s*no-store/i.test(headers), "PWA version.json must be served with Cache-Control: no-store");
+need(/\/sw\.js\s*\n\s*Cache-Control:\s*no-cache/i.test(headers), "Service worker must be served with Cache-Control: no-cache");
 const required = ["index.html","sw.js","push-sw.js","version.json","manifest-1.webmanifest","_headers","icon-192.png","icon-512.png","icon-maskable-512.png","supabase.min.js","iransansx-400.woff","iransansx-500.woff","iransansx-600.woff","iransansx-700.woff"];
 for (const file of required) {
   need(exists(file), "Missing public deployment asset: " + file);

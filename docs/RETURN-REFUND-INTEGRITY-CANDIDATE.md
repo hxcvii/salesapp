@@ -2,7 +2,7 @@
 
 **Status:** SQL candidate only; not applied to Staging or Production.  
 **Target functions:** `app_private.check_return_quantity()`, `app_private.check_return_status_reservation()`, and the lock-order-only replacement of `public.review_return(uuid,text)`  
-**Evidence baseline:** Production and Staging currently have a BEFORE INSERT/UPDATE trigger named `trg_check_return_quantity`. The current function caps quick-sale aggregate refunds and detailed returned quantity, but does not cap detailed refund money against the sold line's `line_total_minor`.
+**Evidence baseline:** Production currently has a BEFORE INSERT-only trigger named `trg_check_return_quantity`; the Staging catalog must be checked independently before migration. The Production function caps quick-sale aggregate refunds and detailed returned quantity, but does not cap detailed refund money against the sold line's `line_total_minor` or serialize the sale-wide total for detailed returns.
 
 ## Financial invariant
 
@@ -12,6 +12,7 @@ For every sale:
 - For detailed sales, sum of active refund amounts for each item must not exceed `sale_items.line_total_minor`.
 - Rejected returns do not reserve quantity or refund amount.
 - The current row is excluded on INSERT/UPDATE by `ri.id IS DISTINCT FROM NEW.id`.
+- Status reactivation requires at least one return-item row for both quick and detailed sales.
 - Production's existing return-item trigger is INSERT-only; the candidate explicitly recreates it as BEFORE INSERT OR UPDATE.
 - A rejected return becoming active is revalidated by a BEFORE UPDATE OF status trigger; empty return headers cannot be activated.
 - Item writes lock the parent sale before reading return status, preventing a rejected-row insert from racing a status reactivation.
@@ -53,7 +54,7 @@ The candidate locks the parent `sales` row first for every return item, then the
 
 ## Test execution boundary
 
-No hosted authenticated role or concurrency test has been run for this candidate. The isolated suite verifies item UPDATE, rejected-to-active status revalidation, and rejection of empty returns. The test schema remains simplified and does not model every live constraint. No Auth users or test sales were created. Before applying to Staging, use an isolated disposable database with schema-faithful fixtures, then run the full test matrix. Production requires a separate explicit approval.
+No hosted authenticated role or concurrency test has been run for this candidate. The isolated suite verifies item UPDATE, rejected-to-active status revalidation, rejection of empty quick-sale returns, and the detailed-sale empty-header check. The test schema remains simplified and does not model every live constraint. No Auth users or test sales were created. Before applying to Staging, use an isolated disposable database with schema-faithful fixtures, then run the full test matrix. Production requires a separate explicit approval.
 
 
 ## Newly verified Production facts

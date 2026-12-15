@@ -143,7 +143,8 @@ Tony8 زمانی آماده معرفی عملیاتی به مشتری واقعی
 
 - Worker عمومی `salesapp.ihosseinamiri75.workers.dev` با HTTP 200 پاسخ داد؛ HTML سرویس عنوان Tony8 و `APP_VER = 103` را نشان می‌دهد.
 - هدرهای مشاهده‌شده شامل HSTS، CSP محدود، `X-Content-Type-Options: nosniff`، Referrer-Policy و Permissions-Policy هستند. این مشاهده، آزمون امنیتی کامل یا اثبات تطبیق byte-for-byte با فایل مخزن نیست.
-- URL پیش‌نمایش قبلی `9fdec383.tony8-demo.pages.dev` در آزمون HTTP مستقیم 404 داد؛ بنابراین نباید به‌عنوان لینک دموی فعال منتشر شود.
+- دامنه عمومی پروژه Pages یعنی `https://tony8-demo.pages.dev` با HTTP 200 پاسخ داد و عنوان صفحه `TONY8 | نسخه نمایشی` بود.
+- URL پیش‌نمایش قدیمی `9fdec383.tony8-demo.pages.dev` در آزمون مستقیم 404 داد و نباید منتشر شود.
 - `main` همچنان بدون branch protection است؛ Issue27 باز است.
 - PR28 اکنون candidate تکمیلی برای محدودیت تجمعی بازپرداخت، ویرایش ردیف مرجوعی و فعال‌سازی مجدد مرجوعی ردشده دارد؛ تست PostgreSQL ایزوله پاس شده، اما تست نقش واقعی و هم‌زمانی میزبانی‌شده انجام نشده است.
 - PR22 همچنان Draft است؛ policy پرخطر UPDATE در Production حذف نشده است.

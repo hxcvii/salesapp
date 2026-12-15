@@ -4,25 +4,33 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const html = fs.readFileSync('demo/tony8-demo.html', 'utf8');
-const scriptMatch = html.match(/<script>([\\s\\S]*?)<\\/script>/);
+const scriptStart = html.indexOf('<script>');
+const scriptEnd = html.indexOf('</script>', scriptStart);
+const inlineScript = scriptStart >= 0 && scriptEnd > scriptStart
+  ? html.slice(scriptStart + '<script>'.length, scriptEnd)
+  : '';
 
 test('demo contains a self-contained executable script', () => {
-  assert.ok(scriptMatch, 'inline script must exist');
-  assert.doesNotThrow(() => new vm.Script(scriptMatch[1]), 'inline JavaScript must parse');
+  assert.ok(inlineScript.length > 0, 'inline script must exist');
+  assert.doesNotThrow(() => new vm.Script(inlineScript), 'inline JavaScript must parse');
 });
 
 test('demo supports manager and seller role switching', () => {
-  assert.match(html, /function setRole\\(next\\)/);
-  assert.match(html, /مدیر/);
-  assert.match(html, /فروشنده/);
+  assert.ok(html.includes('function setRole(next)'));
+  assert.ok(html.includes('مدیر'));
+  assert.ok(html.includes('فروشنده'));
 });
 
 test('demo is clearly marked as mock data and not a production feature', () => {
-  assert.match(html, /دموی تعاملی/);
-  assert.match(html, /داده‌های ساختگی|داده نمایشی/);
-  assert.match(html, /پیش‌نمایش مفهومی/);
+  assert.ok(html.includes('دموی تعاملی'));
+  assert.ok(html.includes('داده نمایشی'));
+  assert.ok(html.includes('پیش‌نمایش مفهومی'));
 });
 
 test('demo does not call backend or external network APIs', () => {
-  assert.doesNotMatch(html, /fetch\\s*\\(|XMLHttpRequest|WebSocket|supabase\\.co|service_role/i);
+  assert.ok(!html.includes('fetch('));
+  assert.ok(!html.includes('XMLHttpRequest'));
+  assert.ok(!html.includes('WebSocket'));
+  assert.ok(!html.includes('supabase.co'));
+  assert.ok(!html.includes('service_role'));
 });

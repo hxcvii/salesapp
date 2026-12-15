@@ -28,6 +28,16 @@ need(Number.isInteger(appVersion), "public/index.html: APP_VER not found");
 need(Number.isInteger(swVersion), "public/sw.js: cache version not found");
 need(version.v === appVersion, "Version mismatch: version.json v" + version.v + " vs APP_VER " + appVersion);
 need(version.v === swVersion, "Version mismatch: version.json v" + version.v + " vs service worker sales-v" + swVersion);
+const footerVersion = html.match(/<span id="app-ver">([^<]+)<\\/span>/);
+const toAsciiDigits = value => value.replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+need(!!footerVersion && Number(toAsciiDigits(footerVersion[1])) === appVersion, "Visible footer version does not match APP_VER");
+const coreMatch = sw.match(/const CORE = \\[([^\\]]+)\\]/);
+const coreText = coreMatch ? coreMatch[1] : "";
+for (const icon of (manifest.icons || [])) need(coreText.includes(JSON.stringify(icon.src)), "Service worker CORE does not precache manifest icon: " + icon.src);
+need((manifest.shortcuts || []).some(x => x.url === "./?a=sale"), "PWA sale shortcut is missing");
+need((manifest.shortcuts || []).some(x => x.url === "./?a=scan"), "PWA scan shortcut is missing");
+need(html.includes('if (a !== "sale" && a !== "scan") return;') && html.includes('if (a === "scan" && $("scan-btn")) $("scan-btn").click()'), "PWA deep-link handlers for sale/scan are missing");
+
 need(rootHtml === html, "Root index.html is stale; it must match public/index.html");
 need(rootSw === sw, "Root sw.js is stale; it must match public/sw.js");
 need(rootVersion === read("public/version.json"), "Root version.json is stale; it must match public/version.json");

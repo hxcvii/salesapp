@@ -49,7 +49,7 @@ docs/                      مستندات و HANDOFF
 2. اگر تغییر عمداً خروجی را عوض می‌کند، baseline را نیز در همان Pull Request به‌روزرسانی کنید و diff را بررسی کنید.
 3. ترتیب ماژول‌ها را در manifest حفظ کنید؛ جابه‌جایی اسکریپت‌ها و styleها ممکن است رفتار اپ را تغییر دهد.
 4. قبل از merge باید GitHub Actions موفق شود و `node build.js --check public/index.html` برابر بودن خروجی را تأیید کند.
-5. برای انتشار، Cloudflare Pages باید فقط خروجی `public` را منتشر کند. Build command تا وقتی workflow انتشار مستقل و کنترل‌شده تعریف نشده، خالی بماند.
+5. برای Netlify، پوشه‌ی انتشار `public` است. برای Cloudflare Workers، تا زمان ثبت و بازبینی تنظیمات واقعی Worker/Assets، انتشار انجام نده و مسیر ریشه یا `public` را حدس نزن.
 
 ## وضعیت تست
 

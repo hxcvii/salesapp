@@ -18,6 +18,7 @@ on:
       - "manifest-1.webmanifest"
       - "build.js"
       - "tools/**"
+      - "sql/**"
       - ".github/workflows/verify-source.yml"
   pull_request:
     paths:
@@ -35,6 +36,7 @@ on:
       - "manifest-1.webmanifest"
       - "build.js"
       - "tools/**"
+      - "sql/**"
       - ".github/workflows/verify-source.yml"
   workflow_dispatch:
 

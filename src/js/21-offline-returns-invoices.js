@@ -14,6 +14,14 @@ function rtErr(e){
   if (/No items/i.test(m)) return "هیچ موردی انتخاب نشده است.";
   return m;
 }
+function allocatedItemRefund(it, requested) {
+  const sold = Number(it.sold_quantity || it.qty), line = Number(it.line_total_minor);
+  const priorQty = Number(it.prior_quantity || 0), priorRefund = Number(it.prior_refund_minor || 0);
+  if (!(sold > 0) || !Number.isFinite(line)) return Math.round(requested * Number(it.unit_refund));
+  const cumulative = priorQty + requested;
+  const target = Math.abs(cumulative - sold) < 1e-9 ? line : Math.round(line * cumulative / sold);
+  return target - priorRefund;
+}
 async function openReturn(sale){
   if (!sb) return noSb();
   const r = await sb.rpc("return_context", { p_sale_id: sale.id });
@@ -28,7 +36,7 @@ async function openReturn(sale){
   document.body.appendChild(ov);
   const calc = () => {
     if (!hasItems) return Math.round(num(ov.querySelector("#rt-amt").value) || 0);
-    let t = 0; ov.querySelectorAll(".rt-q").forEach(q => { const it = items[+q.dataset.i]; t += Math.round((Number(q.value) || 0) * Number(it.unit_refund)); }); return t;
+    let t = 0; ov.querySelectorAll(".rt-q").forEach(q => { const it = items[+q.dataset.i]; t += allocatedItemRefund(it, Number(q.value) || 0); }); return t;
   };
   ov.addEventListener("input", () => { ov.querySelector("#rt-tot").textContent = fmt(calc(), "IRR"); });
   ov.querySelector("#rt-x").onclick = () => ov.remove();

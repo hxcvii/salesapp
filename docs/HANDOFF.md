@@ -122,7 +122,7 @@
 
 **فایل‌ها:** `src/js/79-v69-fixes-exchange.js` (جدید)، `src/css/79-v69.css` (جدید)، تغییر در `76-v65-edit-sale.js` (مشتری، دلیل، v2ها)، `20-sale-form-tiles.js` (دکمه‌ی ⋯)، `21-offline-returns-invoices.js` (loadOps، فاکتور اصلاحی، پیام تعویض)، `manifest.json`، `63-upd56.js` (APP_VER=69 + RELEASES)، `public/version.json`، `public/sw.js` (`sales-v69`). `node build.js --check public/index.html` باید OK بدهد.
 
-**وضعیت فعلی دیتابیس (2026-12-15): انجام شد.** پس از تأیید اینکه کلاینت فعال نسخه‌ی ۱۰۳ از RPCهای `edit_org_sale_v2` و `edit_org_sale_manager_v2` استفاده می‌کند، دسترسی `authenticated` به دو تابع قدیمی (`edit_org_sale` و `edit_org_sale_manager`) با مایگریشن `v103_lock_legacy_sale_edit_rpcs` لغو شد. دسترسی دو تابع v2 برقرار است. این کار قانون «دلیل اجباری ویرایش مدیریتی» را از مسیر RPC قدیمی دورزدنی نمی‌گذارد.
+**وضعیت فعلی دیتابیس (2026-12-15): انجام شد.** پس از تأیید اینکه کلاینت فعال نسخه‌ی ۱۰۳ از RPCهای `edit_org_sale_v2` و `edit_org_sale_manager_v2` استفاده می‌کند، دسترسی `authenticated` به دو تابع قدیمی (`edit_org_sale` و `edit_org_sale_manager`) با مایگریشن `v103_lock_legacy_sale_edit_rpcs` (فایل `sql/v103-lock-legacy-sale-edit-rpcs.sql`) لغو شد. دسترسی دو تابع v2 برقرار است. این کار قانون «دلیل اجباری ویرایش مدیریتی» را از مسیر RPC قدیمی دورزدنی نمی‌گذارد.
 
 **محدودیت‌ها / نکته‌ها:**
 - «افزودن قلم» برای فروشنده بعد از ۲۴ ساعت (حتی بدون فاکتور) از طریق ویرایش ممکن نیست؛ فروشنده «درخواست اصلاح» می‌دهد. اگر بخواهی «آزاد تا صدور فاکتور» بدون محدودیت ۲۴ ساعت باشد، باید تابع سروری جدا (فقط افزودن، با لاگ) نوشته شود.

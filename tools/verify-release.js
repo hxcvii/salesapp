@@ -28,11 +28,11 @@ need(Number.isInteger(appVersion), "public/index.html: APP_VER not found");
 need(Number.isInteger(swVersion), "public/sw.js: cache version not found");
 need(version.v === appVersion, "Version mismatch: version.json v" + version.v + " vs APP_VER " + appVersion);
 need(version.v === swVersion, "Version mismatch: version.json v" + version.v + " vs service worker sales-v" + swVersion);
-const footerVersion = html.match(/<span id="app-ver">([^<]+)<\\/span>/);
+const footerVersion = html.split('<span id="app-ver">')[1]?.split("</span>")[0] || "";
 const toAsciiDigits = value => value.replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
-need(!!footerVersion && Number(toAsciiDigits(footerVersion[1])) === appVersion, "Visible footer version does not match APP_VER");
-const coreMatch = sw.match(/const CORE = \\[([^\\]]+)\\]/);
-const coreText = coreMatch ? coreMatch[1] : "";
+need(!!footerVersion && Number(toAsciiDigits(footerVersion)) === appVersion, "Visible footer version does not match APP_VER");
+const coreText = sw.split("const CORE = [")[1]?.split("];")[0] || "";
+
 for (const icon of (manifest.icons || [])) need(coreText.includes(JSON.stringify(icon.src)), "Service worker CORE does not precache manifest icon: " + icon.src);
 need((manifest.shortcuts || []).some(x => x.url === "./?a=sale"), "PWA sale shortcut is missing");
 need((manifest.shortcuts || []).some(x => x.url === "./?a=scan"), "PWA scan shortcut is missing");

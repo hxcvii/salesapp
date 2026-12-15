@@ -13,7 +13,7 @@ For every sale:
 - Rejected returns do not reserve quantity or refund amount.
 - The current row is excluded on INSERT/UPDATE by `ri.id IS DISTINCT FROM NEW.id`.
 - Production's existing return-item trigger is INSERT-only; the candidate explicitly recreates it as BEFORE INSERT OR UPDATE.
-- A rejected return becoming active is revalidated by a BEFORE UPDATE OF status trigger.
+- A rejected return becoming active is revalidated by a BEFORE UPDATE OF status trigger; empty return headers cannot be activated.
 - Item writes lock the parent sale before reading return status, preventing a rejected-row insert from racing a status reactivation.
 
 ## Lock order
@@ -33,6 +33,7 @@ The candidate locks the parent `sales` row first for every return item, then the
 | Multiple returns on different items exceed overall sale amount | Reject |
 | Rejected prior return followed by a new request | Prior rejected amount/quantity is not reserved |
 | Requested or approved prior return followed by another request | Prior reservation is counted |
+| Rejected empty return becomes active | Reject |
 | UPDATE of a return-item row | Existing row excluded from aggregate before replacement values are checked |
 | Two concurrent requests for different items on one sale | Parent sale lock serializes; total refund cannot exceed sale amount |
 | Two concurrent requests for the same item | Parent and item locks serialize; quantity and line amount cannot be exceeded |
@@ -52,7 +53,7 @@ The candidate locks the parent `sales` row first for every return item, then the
 
 ## Test execution boundary
 
-No hosted authenticated role or concurrency test has been run for this candidate. The isolated suite must also verify the newly added item UPDATE and rejected-to-active transition guards. No Auth users or test sales were created. Before applying to Staging, use an isolated disposable database with schema-faithful fixtures, then run the full test matrix. Production requires a separate explicit approval.
+No hosted authenticated role or concurrency test has been run for this candidate. The isolated suite verifies item UPDATE, rejected-to-active status revalidation, and rejection of empty returns. The test schema remains simplified and does not model every live constraint. No Auth users or test sales were created. Before applying to Staging, use an isolated disposable database with schema-faithful fixtures, then run the full test matrix. Production requires a separate explicit approval.
 
 
 ## Newly verified Production facts
@@ -60,3 +61,8 @@ No hosted authenticated role or concurrency test has been run for this candidate
 - The live Production `trg_check_return_quantity` is currently **BEFORE INSERT only**, not BEFORE INSERT OR UPDATE. The first candidate version's UPDATE coverage claim was therefore incorrect; v2 explicitly drops/recreates the trigger with INSERT and UPDATE events.
 - `sale_returns` has no direct UPDATE table grant for `authenticated`; its current status mutation path is the SECURITY DEFINER `public.review_return(uuid,text)` RPC. That function currently locks the return header first and reads the parent sale without a row lock.
 - The replacement candidate for `review_return` acquires the parent sale lock first, then locks/rechecks the return header, preserving the existing authorization, status transition, exchange application, and notification behavior. This avoids claiming that a parent-sale lock in a child trigger alone fixes the RPC lock order.
+
+
+## Current candidate revision
+
+The candidate now also includes `sql/candidates/return-review-parent-lock-v1.sql`, a separate lock-order-only replacement for `public.review_return(uuid,text)`. It locks the parent sale before the return header, then rechecks the pending state and retains the existing authorization, exchange and notification behavior. This function replacement has not been applied or independently integration-tested.

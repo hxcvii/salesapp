@@ -1,6 +1,131 @@
 [
   {
-    "file": "active-v103.html",
+    "file": "modules/00-document-head.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/01-head-scripts-and-styles.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/02-app-shell-markup.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/03-core-application-runtime.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/04-core-enhancements.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/05-security-and-accounting.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/06-role-home-components.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/07-base-feature-bundles.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/08-v63-v64-v69-security.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/09-v71-driver-workflow.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/10-v68-v69-v70-styles-and-v72-owner.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/11-v72-first-install-and-v75-v76.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/12-v77-qr-and-remote-onboarding.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/13-v78-v79-guides-and-owner-health.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/14-v80-v81-navigation-and-calendar.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/15-v82-v84-manager-and-feature-rules.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/16-v86-sales-display.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/17-v87-accounting-bridge.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/18-v89-accounting-today.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/19-v90-global-search.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/20-v91-tasks.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/21-v92-sales-assistant.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/22-v93-profile.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/23-v98-owner-only-mode.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/24-v100-owner-dashboard.html",
+    "open": null,
+    "close": null
+  },
+  {
+    "file": "modules/25-v103-liquid-glass-owner-panel.html",
     "open": null,
     "close": null
   }

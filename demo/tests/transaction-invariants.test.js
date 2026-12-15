@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 
 const html = fs.readFileSync("demo/index.html", "utf8");
-const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
+const match = html.match(/<script>([\s\S]*?)<\/script>/i);
 assert.ok(match, "demo script exists");
 new Function(match[1]);
 const script = match[1];
@@ -10,7 +10,7 @@ const script = match[1];
 const digits = value => String(value || "")
   .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
   .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-const strictInt = value => /^\\d+$/.test(digits(value).trim())
+const strictInt = value => /^\d+$/.test(digits(value).trim())
   ? Number(digits(value).trim()) : NaN;
 
 // Execute the parser expression from the actual sale handler.

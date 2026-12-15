@@ -104,7 +104,7 @@ async function openExchange(saleId){
   };
   const read = () => {
     let refund = 0;
-    if (hasItems) ov.querySelectorAll(".rt-q").forEach(q => { const it = items[+q.dataset.i]; refund += Math.round((num(q.value) || 0) * Number(it.unit_refund)); });
+    if (hasItems) ov.querySelectorAll(".rt-q").forEach(q => { const it = items[+q.dataset.i]; refund += allocatedItemRefund(it, num(q.value) || 0); });
     else refund = toMinor(num(ov.querySelector("#rt-amt").value) || 0);
     let total = 0;
     box.querySelectorAll(".xc-row").forEach(d => { const q = num(d.querySelector(".xc-q").value) || 0, p = toMinor(num(d.querySelector(".xc-p").value) || 0); if (q > 0) total += Math.round(q * p); });

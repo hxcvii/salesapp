@@ -1,88 +1,288 @@
-<script id="v81-js">/* ===== v81: تقویم فروش (ماه شمسی) در صفحه‌ی «فروش‌ها» =====
-   جمع هر روز روی خانه‌ی همان روز؛ با زدن روی روز، فروش‌های همان روز زیرش می‌آید. فقط از DATA می‌خواند؛ SQL تازه ندارد. */
+<style id="v103-css">/* v103: پنل مالک با ظاهر «شیشه‌ی مایع» (Liquid Glass) به سبک کتابخانه‌ی Glisse
+   فقط ظاهر: هیچ منطق، داده و متنی تغییر نکرده. همه‌ی قاعده‌ها زیر #own98 و .ow100 هستند؛ بقیه‌ی اپ دست‌نخورده می‌ماند.
+   مادّه‌ی شیشه (فراوانی تار، رنگ‌مایه، لبه‌ی نورگرفته، درخشش) از styles.css گلیس به CSS ساده برگردانده شده؛ نام متغیرها --lg-* است
+   تا بعداً رنگ هر بخش با همان‌ها عوض شود. «خم‌شدن نور» (refraction) عمداً نیست: فقط کروم پشتیبانی می‌کند و روی گوشی سنگین است. */
+
+/* ---------- متغیرها (روشن) ---------- */
+#own98,.ow100{
+  --lg-foreground:var(--ink);
+  --lg-muted:var(--mute);
+  --lg-glass:linear-gradient(150deg,rgba(255,255,255,.74),rgba(255,255,255,.5));
+  --lg-glass-strong:linear-gradient(150deg,rgba(255,255,255,.84),rgba(255,255,255,.62));
+  --lg-blur:18px;
+  --lg-saturate:1.7;
+  --lg-edge:rgba(255,255,255,.65);
+  --lg-spec:rgba(255,255,255,.95);
+  --lg-drop:0 12px 32px -10px rgba(34,58,94,.28),0 2px 6px rgba(34,58,94,.08);
+  --lg-within:rgba(60,70,100,.07);
+  --lg-separator:rgba(60,70,100,.14);
+  --lg-field:rgba(255,255,255,.62);
+  --lg-field-line:rgba(34,58,94,.14);
+  --lg-fill-a:#4E80B6;--lg-fill-b:#335680;
+  --lg-on:#34c759;
+  --lg-track:rgba(118,118,128,.28);
+  --lg-ease:cubic-bezier(.25,.1,.25,1);
+  --lg-spring:cubic-bezier(.34,1.45,.5,1);
+}
+/* ---------- متغیرها (تیره) ---------- */
+html[data-theme=dark] #own98,html[data-theme=dark] .ow100{
+  --lg-glass:linear-gradient(150deg,rgba(62,76,104,.6),rgba(30,40,62,.5));
+  --lg-glass-strong:linear-gradient(150deg,rgba(70,86,118,.7),rgba(34,46,72,.6));
+  --lg-edge:rgba(255,255,255,.2);
+  --lg-spec:rgba(255,255,255,.42);
+  --lg-drop:0 14px 34px -10px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.3);
+  --lg-within:rgba(255,255,255,.07);
+  --lg-separator:rgba(235,235,245,.14);
+  --lg-field:rgba(120,134,164,.2);
+  --lg-field-line:rgba(255,255,255,.14);
+  --lg-fill-a:#4F7DBA;--lg-fill-b:#2B4C7E;
+  --lg-on:#30d158;
+  --lg-track:rgba(235,235,245,.3);
+}
+
+/* ---------- پس‌زمینه: شیشه باید روی چیزی رنگی باشد ---------- */
+#own98{background:#D3E4F6}
+#own98::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(58% 38% at 12% 6%,rgba(110,158,204,.78),transparent 72%),
+    radial-gradient(52% 36% at 94% 20%,rgba(166,146,236,.46),transparent 72%),
+    radial-gradient(58% 40% at 6% 56%,rgba(118,214,202,.44),transparent 72%),
+    radial-gradient(68% 44% at 88% 90%,rgba(255,190,152,.42),transparent 72%),
+    linear-gradient(180deg,#DDEBF9,#C8DCF1)}
+html[data-theme=dark] #own98{background:#0B1322}
+html[data-theme=dark] #own98::before{
+  background:
+    radial-gradient(58% 38% at 12% 6%,rgba(63,106,168,.5),transparent 72%),
+    radial-gradient(52% 36% at 94% 22%,rgba(98,84,190,.34),transparent 72%),
+    radial-gradient(58% 40% at 6% 58%,rgba(32,128,128,.28),transparent 72%),
+    radial-gradient(68% 44% at 88% 90%,rgba(150,84,70,.24),transparent 72%),
+    linear-gradient(180deg,#0E182B,#0A111F)}
+#own98>.o98-w{position:relative;z-index:1}
+
+/* ---------- مادّه‌ی شیشه ---------- */
+.ow100 .drv-sec,.ow100 .ow100-kt,.ow100 .ow100-pc,.ow100 .sub-bn,.ow100 .sub-pay,
+#own98 .o98-h{
+  position:relative;isolation:isolate;
+  background:var(--lg-glass);
+  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-saturate));
+  backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-saturate));
+  border:0;border-radius:26px;
+  box-shadow:inset 0 0 0 .5px var(--lg-edge),inset 0 1px 0 var(--lg-spec),var(--lg-drop);
+}
+/* لبه‌ی نورگرفته: نور از بالا-راست می‌تابد (نوشتار راست‌به‌چپ) و از پایین-چپ برمی‌گردد */
+.ow100 .drv-sec::before,.ow100 .ow100-kt::before,.ow100 .ow100-pc::before,.ow100 .sub-bn::before,
+.ow100 .ow100-hero::before,.ow100 .ow100-tabs::before,#own98 .o98-h::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:-1;
+  background:linear-gradient(225deg,var(--lg-spec),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,var(--lg-edge));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;opacity:.9}
+.ow100 .drv-sec{border-radius:26px;padding:14px 16px;gap:10px}
+#own98 .o98-b{background:none;border:0;box-shadow:none;padding:0;border-radius:0}
+.ow100,.ow100-p{gap:14px}
+
+/* هدر (نوار ابزار) */
+#own98 .o98-h{padding:10px 14px;border-radius:999px;margin-bottom:14px}
+#own98 .o98-h b{font-size:1.05rem}
+#own98 .o98-out{position:relative;border:0;border-radius:999px;padding:9px 18px;min-height:40px;color:var(--lg-foreground);font-weight:700;
+  background:var(--lg-glass-strong);box-shadow:inset 0 0 0 .5px var(--lg-edge),inset 0 1px 0 var(--lg-spec),0 4px 12px -4px rgba(34,58,94,.3)}
+
+/* کارت اصلی درآمد: شیشه‌ی رنگی (tint) */
+.ow100 .ow100-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:30px;padding:18px 20px;
+  background:
+    radial-gradient(120% 70% at 85% -10%,rgba(255,255,255,.42),transparent 58%),
+    linear-gradient(150deg,rgba(60,100,150,.9),rgba(110,158,204,.82));
+  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-saturate));backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-saturate));
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.5),inset 0 1px 0 rgba(255,255,255,.7),0 16px 34px -12px rgba(34,58,94,.55)}
+html[data-theme=dark] .ow100 .ow100-hero{
+  background:
+    radial-gradient(120% 70% at 85% -10%,rgba(255,255,255,.2),transparent 58%),
+    linear-gradient(150deg,rgba(43,76,126,.92),rgba(63,106,168,.8))}
+.ow100 .ow100-hero b{text-shadow:0 1px 10px rgba(20,40,70,.25)}
+
+/* کاشی‌های شمارنده */
+.ow100 .ow100-kt{border-radius:24px;padding:14px 16px}
+.ow100 .ow100-kt.hot{background:linear-gradient(150deg,rgba(255,214,140,.7),rgba(255,190,100,.42));
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7),inset 0 1px 0 var(--lg-spec),0 12px 30px -10px rgba(217,119,6,.35)}
+html[data-theme=dark] .ow100 .ow100-kt.hot{background:linear-gradient(150deg,rgba(180,120,30,.5),rgba(120,80,20,.4))}
+
+/* ---------- نوار تب‌ها (TabBar) ---------- */
+.ow100-tabs{position:relative}
+.ow100 .ow100-tabs{
+  isolation:isolate;border:0;border-radius:999px;padding:5px;gap:2px;
+  background:var(--lg-glass-strong);
+  -webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
+  box-shadow:inset 0 0 0 .5px var(--lg-edge),inset 0 1px 0 var(--lg-spec),0 14px 34px -10px rgba(34,58,94,.4),0 2px 8px rgba(34,58,94,.12)}
+#own98 .ow100-tabs{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);margin:6px 0 0;-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8)}
+.ow100-th{position:absolute;top:0;left:0;z-index:-1;border-radius:999px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.55));
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 3px 10px -2px rgba(34,58,94,.28);
+  transition:transform .5s var(--lg-spring),width .5s var(--lg-spring),height .5s var(--lg-spring)}
+.ow100-th[data-i]{transition:none}
+html[data-theme=dark] .ow100-th{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.1));box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28),0 3px 10px -2px rgba(0,0,0,.5)}
+.ow100 .ow100-t{border-radius:999px;min-height:52px;color:var(--lg-muted);transition:color .25s var(--lg-ease),transform .25s var(--lg-spring);-webkit-tap-highlight-color:transparent}
+.ow100 .ow100-t.on{background:transparent;color:var(--blue);font-weight:700}
+html[data-theme=dark] .ow100 .ow100-t.on{background:transparent;color:#B9D3F5}
+.ow100 .ow100-t:active{transform:scale(.94)}
+.ow100 .ow100-t em{box-shadow:0 0 0 2px rgba(255,255,255,.85),0 2px 6px rgba(220,38,38,.45)}
+html[data-theme=dark] .ow100 .ow100-t em{box-shadow:0 0 0 2px rgba(20,30,50,.9)}
+
+/* ---------- دکمه‌ها (Button) ---------- */
+.ow100 .drv-b{position:relative;overflow:hidden;border:0;border-radius:999px;min-height:46px;color:#fff;
+  background:linear-gradient(180deg,var(--lg-fill-a),var(--lg-fill-b));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 .5px rgba(255,255,255,.28),0 8px 18px -6px rgba(34,58,94,.55);
+  transition:transform .3s var(--lg-spring),filter .2s var(--lg-ease),box-shadow .2s var(--lg-ease);-webkit-tap-highlight-color:transparent}
+.ow100 .drv-b.out{color:var(--blue);background:var(--lg-glass-strong);
+  box-shadow:inset 0 0 0 .5px var(--lg-edge),inset 0 1px 0 var(--lg-spec),0 4px 12px -4px rgba(34,58,94,.25)}
+html[data-theme=dark] .ow100 .drv-b.out{color:#B9D3F5}
+.ow100 .drv-b:active,.ow100 .drv-b[data-pressed]{transform:scale(.95)}
+.ow100 .drv-b:disabled{opacity:.5;transform:none}
+.ow100 .sub-btns .drv-b{min-height:38px}
+
+/* نور زیر انگشت (Glisse: لکه‌ی روشن در محل لمس) */
+.ow100 .drv-b::after,.ow100 .ow100-fc::after,.ow100 .ow100-t::after,.ow100 .ow100-kt::after,#own98 .o98-out::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  background:radial-gradient(circle 120px at var(--lx,50%) var(--ly,50%),rgba(255,255,255,.55),rgba(255,255,255,.12) 55%,transparent);
+  transition:opacity .35s var(--lg-ease)}
+.ow100 [data-pressed]::after,#own98 .o98-out[data-pressed]::after{opacity:1;transition-duration:0s}
+.ow100 .ow100-kt{overflow:hidden;transition:transform .3s var(--lg-spring)}.ow100 .ow100-kt:active{transform:scale(.97)}
+
+/* ---------- فیلدها (Input / Select) ---------- */
+.ow100 .drv-in,.ow100 select.drv-in{border:0;border-radius:18px;min-height:46px;color:var(--lg-foreground);
+  background:var(--lg-field);
+  -webkit-backdrop-filter:blur(8px) saturate(1.5);backdrop-filter:blur(8px) saturate(1.5);
+  box-shadow:inset 0 1px 2px rgba(34,58,94,.12),inset 0 0 0 .5px var(--lg-field-line),0 1px 0 rgba(255,255,255,.7);
+  transition:box-shadow .2s var(--lg-ease),background .2s var(--lg-ease)}
+html[data-theme=dark] .ow100 .drv-in{box-shadow:inset 0 1px 2px rgba(0,0,0,.35),inset 0 0 0 .5px var(--lg-field-line)}
+.ow100 .drv-in:focus{outline:0;background:var(--lg-glass-strong);
+  box-shadow:inset 0 0 0 .5px var(--lg-field-line),0 0 0 3px rgba(78,128,182,.38)}
+.ow100 .drv-in::placeholder{color:var(--lg-muted);opacity:.75}
+.ow100 textarea.drv-in{border-radius:20px}
+
+/* ---------- کلید (Switch) ---------- */
+.ow100 .drv-t{width:58px;height:34px;border:0;background:var(--lg-track);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.18),inset 0 0 0 .5px rgba(0,0,0,.06);transition:background .3s var(--lg-ease)}
+.ow100 .drv-t[aria-checked=true]{background:var(--lg-on)}
+.ow100 .drv-t i{top:3px;inset-inline-start:3px;width:38px;height:28px;border-radius:999px;
+  background:linear-gradient(180deg,#fff,#F2F4F8);
+  box-shadow:0 3px 8px rgba(0,0,0,.28),inset 0 0 0 .5px rgba(0,0,0,.05);
+  transition:inset-inline-start .4s var(--lg-spring),width .25s var(--lg-ease)}
+.ow100 .drv-t[aria-checked=true] i{inset-inline-start:17px}
+.ow100 .drv-t:active i{width:44px}
+.ow100 .drv-t[aria-checked=true]:active i{inset-inline-start:11px}
+.ow100 .drv-t:focus-visible{outline:2px solid var(--blue2);outline-offset:3px}
+
+/* ---------- فیلتر/چیپ و کنترل بخش‌بندی (Segmented) ---------- */
+.ow100 .ow100-fc{position:relative;overflow:hidden;border:0;color:var(--lg-foreground);
+  background:var(--lg-glass-strong);
+  box-shadow:inset 0 0 0 .5px var(--lg-edge),inset 0 1px 0 var(--lg-spec),0 3px 10px -4px rgba(34,58,94,.25);
+  transition:transform .3s var(--lg-spring),background .2s var(--lg-ease)}
+.ow100 .ow100-fc.on{color:#fff;background:linear-gradient(180deg,var(--lg-fill-a),var(--lg-fill-b));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 .5px rgba(255,255,255,.28),0 6px 14px -5px rgba(34,58,94,.5)}
+.ow100 .ow100-fc:active{transform:scale(.95)}
+.ow100 .drv-seg{padding:3px;gap:2px;border-radius:999px;background:var(--lg-within);box-shadow:inset 0 1px 2px rgba(34,58,94,.1)}
+.ow100 .drv-seg button{flex:1;border:0;border-radius:999px;color:var(--lg-muted);transition:background .3s var(--lg-spring),color .2s}
+.ow100 .drv-seg button.on{background:linear-gradient(180deg,#fff,#F1F4F9);color:var(--blue);
+  box-shadow:0 2px 8px -1px rgba(34,58,94,.3),inset 0 0 0 .5px rgba(255,255,255,.9)}
+html[data-theme=dark] .ow100 .drv-seg button.on{background:rgba(255,255,255,.2);color:#B9D3F5;box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 0 0 .5px rgba(255,255,255,.3)}
+
+/* ---------- ردیف‌ها، خط‌های جداکننده و نشان‌ها ---------- */
+.ow100 .ow100-a,.ow100 .ow100-o,.ow100 .sub-li,.ow100 .hl-r{border-bottom:.5px solid var(--lg-separator)}
+.ow100 .ow100-a:last-child,.ow100 .ow100-o:last-child,.ow100 .sub-li:last-child,.ow100 .hl-r:last-child{border-bottom:0}
+.ow100 .ow100-a{position:relative;border-radius:0;transition:background .2s var(--lg-ease)}
+.ow100 .ow100-a:active{background:var(--lg-within)}
+.ow100 .hl-c,.ow100 .sub-ch,.ow100 .ow100-tg{box-shadow:inset 0 0 0 .5px var(--lg-edge),inset 0 1px 0 rgba(255,255,255,.45)}
+.ow100 .ow100-d{box-shadow:0 0 0 3px rgba(22,163,74,.2),0 0 8px rgba(22,163,74,.55)}
+.ow100 .ow100-d.warn{box-shadow:0 0 0 3px rgba(245,158,11,.22),0 0 8px rgba(245,158,11,.55)}
+.ow100 .ow100-d.bad{box-shadow:0 0 0 3px rgba(220,38,38,.2),0 0 8px rgba(220,38,38,.55)}
+.ow100 .ow100-ne,.ow100 .ow100-nt p,.ow100 .sub-info,.ow100 .ow100-aa,.ow100 .ow100-aw{background:var(--lg-within);box-shadow:inset 0 0 0 .5px var(--lg-separator)}
+.ow100 .ow100-aa{background:linear-gradient(150deg,rgba(78,128,182,.16),rgba(78,128,182,.08))}
+.ow100 .ow100-empty{color:var(--lg-muted)}
+
+/* ---------- کارت پرداخت با کشیدن ---------- */
+.ow100 .ow100-pw{border-radius:26px;background:var(--lg-within)}
+.ow100 .ow100-pc{border-radius:26px;touch-action:pan-y;background:linear-gradient(150deg,rgba(255,255,255,.98),rgba(244,248,253,.96))}
+html[data-theme=dark] .ow100 .ow100-pc{background:linear-gradient(150deg,rgba(40,56,88,.98),rgba(26,38,62,.97))}
+.ow100 .ow100-un{border-radius:24px;-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+  box-shadow:inset 0 0 0 .5px var(--lg-edge),inset 0 1px 0 var(--lg-spec),0 8px 22px -10px rgba(34,58,94,.35)}
+
+/* ---------- نمودار میله‌ای ---------- */
+.ow100 .ow100-bw i{width:58%;border-radius:12px 12px 5px 5px;
+  background:linear-gradient(180deg,rgba(110,158,204,.95),rgba(53,89,130,.92));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 1px 0 0 rgba(255,255,255,.28),0 6px 14px -6px rgba(34,58,94,.55)}
+.ow100 .ow100-bw i.z{background:var(--lg-within);box-shadow:none}
+.ow100 .sub-bar{background:var(--lg-within);box-shadow:inset 0 1px 2px rgba(34,58,94,.14)}
+.ow100 .sub-bar i{background:linear-gradient(90deg,var(--lg-fill-a),var(--lg-fill-b));box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+
+/* ---------- ورود نرم صفحه‌ها هنگام تعویض تب ---------- */
+@keyframes lgIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.ow100 .ow100-p:not([hidden])>*{animation:lgIn .45s var(--lg-spring) both}
+.ow100 .ow100-p:not([hidden])>*:nth-child(2){animation-delay:.04s}
+.ow100 .ow100-p:not([hidden])>*:nth-child(3){animation-delay:.08s}
+.ow100 .ow100-p:not([hidden])>*:nth-child(4){animation-delay:.12s}
+.ow100 .ow100-p:not([hidden])>*:nth-child(n+5){animation-delay:.16s}
+
+/* ---------- دسترس‌پذیری: مثل خود Glisse ---------- */
+/* بدون پشتیبانی از تاری: شیشه کدرتر می‌شود تا متن همیشه خوانا بماند */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #own98,.ow100{--lg-glass:rgba(250,252,255,.93);--lg-glass-strong:rgba(255,255,255,.97)}
+  html[data-theme=dark] #own98,html[data-theme=dark] .ow100{--lg-glass:rgba(28,40,64,.96);--lg-glass-strong:rgba(36,50,78,.98)}
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  #own98::before{display:none}
+  #own98,.ow100{--lg-glass:rgba(252,253,255,.98);--lg-glass-strong:#fff;--lg-edge:rgba(34,58,94,.35);--lg-field:#fff;--lg-field-line:rgba(34,58,94,.5)}
+  html[data-theme=dark] #own98,html[data-theme=dark] .ow100{--lg-glass:#16233a;--lg-glass-strong:#1c2b47;--lg-edge:rgba(255,255,255,.4);--lg-field:#1c2b47;--lg-field-line:rgba(255,255,255,.5)}
+  .ow100 *,#own98 .o98-h,#own98 .o98-out{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .ow100-th,.ow100 .ow100-t,.ow100 .drv-b,.ow100 .ow100-fc,.ow100 .ow100-kt,.ow100 .drv-t i{transition-duration:.01s!important}
+  .ow100 .ow100-p:not([hidden])>*{animation:none}
+}
+</style>
+<script id="v103-js">/* v103: پنل مالک به سبک Glisse — فقط جلوه‌ها (هیچ منطق و داده‌ای را عوض نمی‌کند)
+   ۱) «لنز» لغزنده زیر تب فعال نوار پایین   ۲) نور زیر انگشت روی دکمه‌ها
+   با خطا هرگز اپ را نمی‌شکند: همه‌چیز داخل try است و بدون این فایل هم پنل کار می‌کند (فقط لغزش نیست). */
 (function(){
 "use strict";
-const $$ = id => document.getElementById(id);
-const fa = n => Number(n).toLocaleString("fa-IR");
-const WD = ["ش", "ی", "د", "س", "چ", "پ", "ج"], WN = ["شنبه", "یک‌شنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه"];
-const jKey = (y, m, d) => y * 10000 + m * 100 + d;
-let view = null, sel = null, sig = "";
-const nowJ = () => { const n = new Date(); return toJal(n.getFullYear(), n.getMonth() + 1, n.getDate()); };
-const short = t => t >= 1e6 ? fa(Math.round(t / 1e5) / 10) + "م" : t >= 1e3 ? fa(Math.round(t / 1e3)) + "ه" : fa(t);
-const full = t => fa(Math.round(t)) + " تومان";
-function byDay(){
-  const M = {};
-  (DATA || []).forEach(s => {
-    if (s.currency_code !== "IRR" || s.status === "voided") return;
-    const d = new Date(s.sold_at), j = toJal(d.getFullYear(), d.getMonth() + 1, d.getDate()), k = jKey(j.jy, j.jm, j.jd);
-    const o = M[k] || (M[k] = { t: 0, n: 0, rows: [] }); o.t += (s.amount_minor || 0) / 10; o.n++; o.rows.push(s);
-  });
-  return M;
+function place(nav, first){
+  try {
+    const th = nav._th, b = nav.querySelector(".ow100-t.on");
+    if (!th || !b || !b.offsetWidth) return;
+    if (first) th.setAttribute("data-i", "");
+    th.style.width = b.offsetWidth + "px"; th.style.height = b.offsetHeight + "px";
+    th.style.transform = "translate(" + b.offsetLeft + "px," + b.offsetTop + "px)";
+    if (first) requestAnimationFrame(() => requestAnimationFrame(() => th.removeAttribute("data-i")));
+  } catch (e) {}
 }
-function weekdayOf(jy, jm, jd){ const g = toGreg(jy, jm, jd); return (new Date(g.gy, g.gm - 1, g.gd).getDay() + 1) % 7; }
-function render(){
-  const box = $$("cal81"); if (!box || box.classList.contains("hide")) return;
-  const nj = nowJ(); if (!view) view = { y: nj.jy, m: nj.jm };
-  const M = byDay(), len = jMonthLen(view.y, view.m), first = weekdayOf(view.y, view.m, 1);
-  let mt = 0, mn = 0, best = 0, bestD = 0, mx = 0;
-  for (let d = 1; d <= len; d++) { const o = M[jKey(view.y, view.m, d)]; if (o) { mt += o.t; mn += o.n; if (o.t > best) { best = o.t; bestD = d; } if (o.t > mx) mx = o.t; } }
-  let cells = ""; for (let i = 0; i < first; i++) cells += '<i class="c81 e"></i>';
-  for (let d = 1; d <= len; d++) {
-    const k = jKey(view.y, view.m, d), o = M[k], isT = k === jKey(nj.jy, nj.jm, nj.jd), lvl = o && mx ? Math.max(1, Math.ceil(o.t / mx * 4)) : 0;
-    cells += '<button type="button" class="c81 l' + lvl + (isT ? " t" : "") + (sel === k ? " s" : "") + '" data-d="' + d + '" aria-label="' + d + " " + JM[view.m - 1] + (o ? "، " + fa(o.n) + " فروش" : "") + '"><b>' + fa(d) + "</b>" + (o ? "<small>" + short(o.t) + "</small>" : "") + "</button>";
-  }
-  const selD = sel && Math.floor(sel / 10000) === view.y && Math.floor(sel / 100) % 100 === view.m ? sel % 100 : 0;
-  let day = '<div class="sub">یک روز را بزن تا فروش‌هایش را ببینی.</div>';
-  if (selD) {
-    const o = M[sel], wd = WN[weekdayOf(view.y, view.m, selD)];
-    day = '<div class="d81-h"><b>' + wd + " " + fa(selD) + " " + JM[view.m - 1] + "</b><span>" + (o ? fa(o.n) + " فروش · " + full(o.t) : "فروشی نداشتی") + '</span></div><div id="d81-list"></div>';
-  }
-  box.innerHTML = '<div class="m81"><button type="button" data-c81="next" aria-label="ماه بعد">‹</button><div><b>' + JM[view.m - 1] + " " + String(view.y).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]) + "</b><small>" + (mn ? fa(mn) + " فروش · " + full(mt) : "فروشی در این ماه نیست") + (bestD ? " · بهترین روز: " + fa(bestD) : "") + '</small></div><button type="button" data-c81="prev" aria-label="ماه قبل">›</button></div>' +
-    '<div class="w81">' + WD.map(x => "<span>" + x + "</span>").join("") + '</div><div class="g81">' + cells + '</div><div class="row81"><button type="button" class="btn ghost" data-c81="today">امروز</button></div>' + day;
-  if (selD && M[sel]) { try { fillList($$("d81-list"), M[sel].rows.slice().sort((a, b) => new Date(a.sold_at) - new Date(b.sold_at)), ""); } catch (e) {} }
+function init(nav){
+  if (nav._th) return;
+  try {
+    const th = document.createElement("i"); th.className = "ow100-th"; th.setAttribute("aria-hidden", "true");
+    nav.insertBefore(th, nav.firstChild); nav._th = th;
+    place(nav, true);
+    new MutationObserver(() => place(nav)).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    if (window.ResizeObserver) new ResizeObserver(() => place(nav, true)).observe(nav);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => place(nav, true));
+  } catch (e) {}
 }
-function mount(){
-  const L = $$("p-list"); if (!L || $$("cal81")) return !!$$("cal81");
-  const tools = L.querySelector(".list-tools"); if (!tools) return false;
-  const tg = document.createElement("button"); tg.type = "button"; tg.id = "cal81-tg"; tg.className = "btn ghost cal81-tg"; tg.setAttribute("aria-expanded", "false"); tg.textContent = "📅 تقویم فروش"; tg.dataset.c81 = "toggle";
-  tools.insertAdjacentElement("beforebegin", tg);
-  const box = document.createElement("div"); box.id = "cal81"; box.className = "glass panel hide"; tg.insertAdjacentElement("afterend", box);
-  return true;
-}
-function openCal(on){
-  mount(); const box = $$("cal81"), tg = $$("cal81-tg"); if (!box) return;
-  box.classList.toggle("hide", !on); if (tg) { tg.setAttribute("aria-expanded", on ? "true" : "false"); tg.textContent = on ? "📅 بستن تقویم" : "📅 تقویم فروش"; }
-  try { localStorage.setItem("cal81_open", on ? "1" : "0"); } catch (e) {}
-  if (on) render();
-}
-document.addEventListener("click", e => {
-  const b = e.target.closest("[data-c81]"); if (b) {
-    const a = b.dataset.c81;
-    if (a === "toggle") openCal($$("cal81").classList.contains("hide"));
-    else if (a === "prev") { view.m--; if (view.m < 1) { view.m = 12; view.y--; } render(); }
-    else if (a === "next") { view.m++; if (view.m > 12) { view.m = 1; view.y++; } render(); }
-    else if (a === "today") { const n = nowJ(); view = { y: n.jy, m: n.jm }; sel = jKey(n.jy, n.jm, n.jd); render(); }
-    else if (a === "open") { try { setPage("list"); } catch (x) {} mount(); openCal(true); const n = nowJ(); view = { y: n.jy, m: n.jm }; render(); setTimeout(() => { const c = $$("cal81"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); }
-    return;
-  }
-  const c = e.target.closest(".c81[data-d]"); if (c && view) { sel = jKey(view.y, view.m, +c.dataset.d); render(); const d = $$("d81-list"); if (d) setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "nearest" }), 100); }
-});
-/* میان‌بر در صفحه‌ی خانه، کنار «دیدن همه» */
-function homeLink(){
-  const s = $$("see-all"); if (!s || $$("cal81-home")) return;
-  const b = document.createElement("button"); b.type = "button"; b.id = "cal81-home"; b.className = s.className; b.dataset.c81 = "open"; b.textContent = "📅 تقویم"; b.style.marginInlineStart = "8px";
-  s.insertAdjacentElement("afterend", b);
-}
-function tick(){
-  const U = typeof USER !== "undefined" && USER; if (!U) return;
-  homeLink(); if (!mount()) return;
-  const open = !$$("cal81").classList.contains("hide");
-  if (!open && !tick.init) { tick.init = 1; let v = null; try { v = localStorage.getItem("cal81_open"); } catch (e) {} if (v === "1" || (v == null && document.documentElement.classList.contains("role-seller"))) openCal(true); }
-  const L = $$("p-list"); if (!open || !L || L.classList.contains("hide")) return;
-  const s2 = (DATA || []).length + ":" + ((DATA || [])[0] && DATA[0].id) + ":" + (view && view.m) + ":" + sel;
-  if (s2 !== sig) { sig = s2; render(); }
-}
-setInterval(tick, 1500); setTimeout(tick, 900);
-window.CAL81 = { render };
+let q = false;
+function scan(){ q = false; try { document.querySelectorAll(".ow100-tabs").forEach(init); } catch (e) {} }
+try {
+  new MutationObserver(() => { if (!q) { q = true; requestAnimationFrame(scan); } }).observe(document.body, { childList: true, subtree: true });
+  scan();
+} catch (e) {}
+
+/* نور زیر انگشت */
+const LIT = ".drv-b, .ow100-fc, .ow100-t, .ow100-kt, .o98-out";
+let cur = null;
+function off(){ if (cur) { cur.removeAttribute("data-pressed"); cur = null; } }
+document.addEventListener("pointerdown", ev => {
+  try {
+    const t = ev.target.closest && ev.target.closest(LIT);
+    if (!t || !(t.closest(".ow100") || t.closest("#own98")) || t.disabled) return;
+    const r = t.getBoundingClientRect();
+    t.style.setProperty("--lx", (ev.clientX - r.left) + "px"); t.style.setProperty("--ly", (ev.clientY - r.top) + "px");
+    off(); t.setAttribute("data-pressed", ""); cur = t;
+  } catch (e) {}
+}, { passive: true });
+["pointerup", "pointercancel", "pointerleave", "dragstart", "scroll"].forEach(n => document.addEventListener(n, off, { passive: true, capture: true }));
 })();
 </script>

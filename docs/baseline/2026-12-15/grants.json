@@ -1,0 +1,6939 @@
+[
+  {
+    "table_schema": "app_private",
+    "table_name": "app_error_rate_limits",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "app_error_rate_limits",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "app_error_rate_limits",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "app_error_rate_limits",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "app_error_rate_limits",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "app_error_rate_limits",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "app_error_rate_limits",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "permissions",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "permissions",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "permissions",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "permissions",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "permissions",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "permissions",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "permissions",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "role_permissions",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "role_permissions",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "role_permissions",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "role_permissions",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "role_permissions",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "role_permissions",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "app_private",
+    "table_name": "role_permissions",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_bridge",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_bridge",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_bridge",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_bridge",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_bridge",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_bridge",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_bridge",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_bridge",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_bridge",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_bridge",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_bridge",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_bridge",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_bridge",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_bridge",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_invoices",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_invoices",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_invoices",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_invoices",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_invoices",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_invoices",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_invoices",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_invoices",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_invoices",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_invoices",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_invoices",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_invoices",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_invoices",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_invoices",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_seller_map",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_seller_map",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_seller_map",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_seller_map",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_seller_map",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_seller_map",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_seller_map",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_seller_map",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_seller_map",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_seller_map",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_seller_map",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_seller_map",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_seller_map",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "acc_seller_map",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_errors",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_errors",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_errors",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_errors",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_errors",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_errors",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_errors",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_errors",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_errors",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_errors",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_errors",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_errors",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_errors",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_errors",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "audit_log",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "audit_log",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "audit_log",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "audit_log",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "audit_log",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "audit_log",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "audit_log",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "audit_log",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "audit_log",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "audit_log",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "audit_log",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "audit_log",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "audit_log",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "audit_log",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "branches",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "branches",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "branches",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "branches",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "branches",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "branches",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "branches",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "branches",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "branches",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "branches",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "branches",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "branches",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "branches",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "branches",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "branches",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "catalog_items",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "catalog_items",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "catalog_items",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "catalog_items",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "catalog_items",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "catalog_items",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "catalog_items",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "catalog_items",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "catalog_items",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "catalog_items",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "catalog_items",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "catalog_items",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "catalog_items",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "catalog_items",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "catalog_items",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "catalog_items",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_bonuses",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_bonuses",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_bonuses",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_bonuses",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_bonuses",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_bonuses",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_bonuses",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_bonuses",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_bonuses",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_bonuses",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_bonuses",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_bonuses",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_bonuses",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_bonuses",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_bonuses",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_payments",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_payments",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_payments",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_payments",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_payments",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_payments",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_payments",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_payments",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_payments",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_payments",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_payments",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_payments",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_payments",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_payments",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_payments",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_payments",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_tiers",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_tiers",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_tiers",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_tiers",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_tiers",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_tiers",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_tiers",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_tiers",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_tiers",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_tiers",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_tiers",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_tiers",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_tiers",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "commission_tiers",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "authenticated",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "authenticated",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "customers",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "authenticated",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "authenticated",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "authenticated",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "authenticated",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "authenticated",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "demand_entries",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_drivers",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_drivers",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_drivers",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_drivers",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_drivers",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_drivers",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_drivers",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_drivers",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_drivers",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_drivers",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_drivers",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_drivers",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_drivers",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_drivers",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_invoices",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_invoices",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_invoices",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_invoices",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_invoices",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_invoices",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_invoices",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_invoices",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_invoices",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_invoices",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_invoices",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_invoices",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_invoices",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_invoices",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_payouts",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_payouts",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_payouts",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_payouts",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_payouts",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_payouts",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_payouts",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_payouts",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_payouts",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_payouts",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_payouts",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_payouts",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_payouts",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_payouts",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_settings",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_settings",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_settings",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_settings",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_settings",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_settings",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_settings",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_settings",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_settings",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_settings",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_settings",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_settings",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_settings",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_settings",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_visits",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_visits",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_visits",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_visits",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_visits",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_visits",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_visits",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_visits",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_visits",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_visits",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_visits",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_visits",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_visits",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "drv_visits",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_devices",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_devices",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_devices",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_devices",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_devices",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_devices",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_devices",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_devices",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_devices",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_devices",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_devices",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_devices",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_devices",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_devices",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "anon",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "anon",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "anon",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "anon",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "anon",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "anon",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "anon",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "authenticated",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "authenticated",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "authenticated",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "authenticated",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "authenticated",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_doors",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_events",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_events",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_events",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_events",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_events",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_events",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_events",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_events",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_events",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_events",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_events",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_events",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_events",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_events",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_guards",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_guards",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_guards",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_guards",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_guards",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_guards",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_guards",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_guards",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_guards",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_guards",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_guards",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_guards",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_guards",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_guards",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_incidents",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_incidents",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_incidents",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_incidents",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_incidents",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_incidents",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_incidents",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_incidents",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_incidents",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_incidents",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_incidents",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_incidents",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_incidents",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_incidents",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "anon",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "anon",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "anon",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "anon",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "anon",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "anon",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "anon",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "authenticated",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "authenticated",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "authenticated",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "authenticated",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "authenticated",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "gate_settings",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "guard_requests",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "guard_requests",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "guard_requests",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "guard_requests",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "guard_requests",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "guard_requests",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "guard_requests",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "guard_requests",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "guard_requests",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "guard_requests",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "guard_requests",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "guard_requests",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "guard_requests",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "guard_requests",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "membership_branches",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "membership_branches",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "membership_branches",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "membership_branches",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "membership_branches",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "membership_branches",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "membership_branches",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "membership_branches",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "membership_branches",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "membership_branches",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "membership_branches",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "membership_branches",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "membership_branches",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "membership_branches",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "membership_branches",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "anon",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "anon",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "anon",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "anon",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "anon",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "anon",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "anon",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "authenticated",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "authenticated",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "authenticated",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "authenticated",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "authenticated",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_api_rate_limits",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_config",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_config",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_config",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_config",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_config",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_config",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_config",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_config",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_config",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_config",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_config",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_config",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_config",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_config",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_log",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_log",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_log",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_log",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_log",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_log",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_log",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_log",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_log",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_log",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_log",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_log",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_log",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_log",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_subs",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_subs",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_subs",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_subs",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_subs",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_subs",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_subs",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_subs",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_subs",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_subs",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_subs",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_subs",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_subs",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "nh_subs",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "anon",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "anon",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "anon",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "anon",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "anon",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "anon",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "anon",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "authenticated",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "authenticated",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "authenticated",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "authenticated",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "authenticated",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_log",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "anon",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "anon",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "anon",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "anon",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "anon",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "anon",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "anon",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "authenticated",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "authenticated",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "authenticated",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "authenticated",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "authenticated",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "notif_prefs",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "authenticated",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "authenticated",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_challenges",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_features",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_features",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_features",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_features",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_features",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_features",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_features",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_features",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_features",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_features",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_features",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_features",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_features",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_features",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invites",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invites",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invites",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invites",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invites",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invites",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invites",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invites",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invites",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invites",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invites",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invites",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invites",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invites",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invoice_counters",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invoice_counters",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invoice_counters",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invoice_counters",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invoice_counters",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invoice_counters",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invoice_counters",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invoice_counters",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invoice_counters",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invoice_counters",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invoice_counters",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invoice_counters",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invoice_counters",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_invoice_counters",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_policy",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_policy",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_policy",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_policy",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_policy",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_policy",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_policy",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_policy",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_policy",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_policy",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_policy",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_policy",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_policy",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_policy",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_tasks",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_tasks",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_tasks",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_tasks",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_tasks",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_tasks",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_tasks",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_tasks",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_tasks",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_tasks",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_tasks",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_tasks",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_tasks",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "org_tasks",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organization_memberships",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organization_memberships",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organization_memberships",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organization_memberships",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organization_memberships",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organization_memberships",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organization_memberships",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organization_memberships",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organization_memberships",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organization_memberships",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organization_memberships",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organization_memberships",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organization_memberships",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organization_memberships",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organization_memberships",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organizations",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organizations",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organizations",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organizations",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organizations",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organizations",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organizations",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organizations",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organizations",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organizations",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organizations",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organizations",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organizations",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "organizations",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "owner_org_notes",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "owner_org_notes",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "owner_org_notes",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "owner_org_notes",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "owner_org_notes",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "owner_org_notes",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "owner_org_notes",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "owner_org_notes",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "owner_org_notes",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "owner_org_notes",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "owner_org_notes",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "owner_org_notes",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "owner_org_notes",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "owner_org_notes",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "period_locks",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "period_locks",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "period_locks",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "period_locks",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "period_locks",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "period_locks",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "period_locks",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "period_locks",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "period_locks",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "period_locks",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "period_locks",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "period_locks",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "period_locks",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "period_locks",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "authenticated",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "profiles",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "push_subscriptions",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "push_subscriptions",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "push_subscriptions",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "push_subscriptions",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "push_subscriptions",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "push_subscriptions",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "push_subscriptions",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "push_subscriptions",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "push_subscriptions",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "push_subscriptions",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "push_subscriptions",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "push_subscriptions",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "push_subscriptions",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "push_subscriptions",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "anon",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "anon",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "anon",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "anon",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "anon",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "anon",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "anon",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "authenticated",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "authenticated",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "authenticated",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "authenticated",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "authenticated",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_fix_requests",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "authenticated",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_items",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_return_items",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_return_items",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_return_items",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_return_items",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_return_items",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_return_items",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_return_items",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_return_items",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_return_items",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_return_items",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_return_items",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_return_items",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_return_items",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_return_items",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_return_items",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_returns",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_returns",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_returns",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_returns",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_returns",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_returns",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_returns",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_returns",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_returns",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_returns",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_returns",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_returns",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_returns",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_returns",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sale_returns",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "authenticated",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "authenticated",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "authenticated",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "authenticated",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sales_targets",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "authenticated",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "authenticated",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_preferences",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "authenticated",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "authenticated",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "seller_workspaces",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_codes",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_codes",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_codes",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_codes",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_codes",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_codes",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_codes",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_codes",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_codes",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_codes",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_codes",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_codes",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_codes",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_codes",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_login_fails",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_login_fails",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_login_fails",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_login_fails",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_login_fails",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_login_fails",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_login_fails",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_login_fails",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_login_fails",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_login_fails",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_login_fails",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_login_fails",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_login_fails",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "staff_login_fails",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_codes",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_codes",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_codes",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_codes",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_codes",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_codes",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_codes",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_codes",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_codes",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_codes",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_codes",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_codes",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_codes",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_codes",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_global",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_global",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_global",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_global",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_global",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_global",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_global",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_global",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_global",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_global",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_global",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_global",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_global",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_global",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_orgs",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_orgs",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_orgs",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_orgs",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_orgs",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_orgs",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_orgs",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_orgs",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_orgs",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_orgs",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_orgs",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_orgs",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_orgs",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_orgs",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_owners",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_owners",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_owners",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_owners",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_owners",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_owners",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_owners",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_owners",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_owners",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_owners",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_owners",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_owners",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_owners",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_owners",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_payments",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_payments",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_payments",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_payments",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_payments",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_payments",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_payments",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_payments",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_payments",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_payments",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_payments",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_payments",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_payments",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_payments",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_prices",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_prices",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_prices",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_prices",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_prices",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_prices",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_prices",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_prices",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_prices",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_prices",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_prices",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_prices",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_prices",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_prices",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_redemptions",
+    "grantee": "postgres",
+    "privilege_type": "DELETE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_redemptions",
+    "grantee": "postgres",
+    "privilege_type": "INSERT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_redemptions",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_redemptions",
+    "grantee": "postgres",
+    "privilege_type": "SELECT",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_redemptions",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_redemptions",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_redemptions",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE",
+    "is_grantable": "YES"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_redemptions",
+    "grantee": "service_role",
+    "privilege_type": "DELETE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_redemptions",
+    "grantee": "service_role",
+    "privilege_type": "INSERT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_redemptions",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_redemptions",
+    "grantee": "service_role",
+    "privilege_type": "SELECT",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_redemptions",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_redemptions",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE",
+    "is_grantable": "NO"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "sub_redemptions",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE",
+    "is_grantable": "NO"
+  }
+]

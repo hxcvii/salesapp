@@ -36,7 +36,15 @@ need(html.includes('navigator.serviceWorker.register("sw.js")'), "Main app does 
 need(manifest.start_url === "./" && manifest.scope === "./", "PWA manifest start_url/scope must remain rooted at public deployment");
 need(/publish\s*=\s*["']public["']/.test(netlify), "Netlify publish directory is not public");
 const required = ["index.html","sw.js","push-sw.js","version.json","manifest-1.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","supabase.min.js","iransansx-400.woff","iransansx-500.woff","iransansx-600.woff","iransansx-700.woff"];
-for (const file of required) need(exists(file), "Missing public deployment asset: " + file);
+for (const file of required) {
+  need(exists(file), "Missing public deployment asset: " + file);
+  const rootFile = path.join(root, file);
+  const publicFile = path.join(pub, file);
+  need(fs.existsSync(rootFile), "Missing root compatibility asset: " + file);
+  if (fs.existsSync(rootFile) && fs.existsSync(publicFile)) {
+    need(fs.readFileSync(rootFile).equals(fs.readFileSync(publicFile)), "Root/public asset mismatch: " + file);
+  }
+}
 for (const icon of (manifest.icons || [])) need(exists(icon.src.split("?")[0]), "Missing PWA icon: " + icon.src);
 if (fail.length) { console.error("RELEASE QA FAILED"); for (const e of fail) console.error(" - " + e); process.exit(1); }
 console.log("RELEASE QA OK");

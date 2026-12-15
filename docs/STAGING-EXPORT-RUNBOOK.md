@@ -38,3 +38,7 @@ Do not copy Production application data, Auth users, API keys, JWT secrets, webh
 - Staging: `rrnopxckvueqiidwzjzq`
 
 No database passwords or API secrets belong in this document.
+
+
+## Status update — 2026-12-15
+The initial Production-to-Staging schema baseline has now been created directly through the connected Supabase database tools. The user does **not** need to run this export workflow or upload a SQL file for the initial transfer. Keep this workflow as a controlled backup/export path for future refreshes only. The Staging baseline has been checked against Production object counts and structural hashes; see `docs/STAGING-BASELINE-STATUS.md`.

@@ -1,0 +1,878 @@
+[
+  {
+    "schemaname": "app_private",
+    "tablename": "app_error_rate_limits",
+    "indexname": "app_error_rate_limits_pkey",
+    "indexdef": "CREATE UNIQUE INDEX app_error_rate_limits_pkey ON app_private.app_error_rate_limits USING btree (actor_hash)"
+  },
+  {
+    "schemaname": "app_private",
+    "tablename": "permissions",
+    "indexname": "permissions_pkey",
+    "indexdef": "CREATE UNIQUE INDEX permissions_pkey ON app_private.permissions USING btree (permission_key)"
+  },
+  {
+    "schemaname": "app_private",
+    "tablename": "role_permissions",
+    "indexname": "role_permissions_pkey",
+    "indexdef": "CREATE UNIQUE INDEX role_permissions_pkey ON app_private.role_permissions USING btree (role, permission_key)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "acc_bridge",
+    "indexname": "acc_bridge_pkey",
+    "indexdef": "CREATE UNIQUE INDEX acc_bridge_pkey ON public.acc_bridge USING btree (organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "acc_invoices",
+    "indexname": "acc_invoices_org_time",
+    "indexdef": "CREATE INDEX acc_invoices_org_time ON public.acc_invoices USING btree (organization_id, invoiced_at DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "acc_invoices",
+    "indexname": "acc_invoices_organization_id_kind_invoice_no_key",
+    "indexdef": "CREATE UNIQUE INDEX acc_invoices_organization_id_kind_invoice_no_key ON public.acc_invoices USING btree (organization_id, kind, invoice_no)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "acc_invoices",
+    "indexname": "acc_invoices_pkey",
+    "indexdef": "CREATE UNIQUE INDEX acc_invoices_pkey ON public.acc_invoices USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "acc_seller_map",
+    "indexname": "acc_seller_map_pkey",
+    "indexdef": "CREATE UNIQUE INDEX acc_seller_map_pkey ON public.acc_seller_map USING btree (organization_id, ext_key)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "app_errors",
+    "indexname": "app_errors_at_idx",
+    "indexdef": "CREATE INDEX app_errors_at_idx ON public.app_errors USING btree (at DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "app_errors",
+    "indexname": "app_errors_pkey",
+    "indexdef": "CREATE UNIQUE INDEX app_errors_pkey ON public.app_errors USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "audit_log",
+    "indexname": "audit_log_pkey",
+    "indexdef": "CREATE UNIQUE INDEX audit_log_pkey ON public.audit_log USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "branches",
+    "indexname": "branches_id_org_uq",
+    "indexdef": "CREATE UNIQUE INDEX branches_id_org_uq ON public.branches USING btree (id, organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "branches",
+    "indexname": "branches_pkey",
+    "indexdef": "CREATE UNIQUE INDEX branches_pkey ON public.branches USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "branches",
+    "indexname": "idx_branches_id_org",
+    "indexdef": "CREATE UNIQUE INDEX idx_branches_id_org ON public.branches USING btree (id, organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "branches",
+    "indexname": "idx_branches_org",
+    "indexdef": "CREATE INDEX idx_branches_org ON public.branches USING btree (organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "catalog_items",
+    "indexname": "catalog_items_pkey",
+    "indexdef": "CREATE UNIQUE INDEX catalog_items_pkey ON public.catalog_items USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "catalog_items",
+    "indexname": "catalog_org_sku_uq",
+    "indexdef": "CREATE UNIQUE INDEX catalog_org_sku_uq ON public.catalog_items USING btree (organization_id, sku)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "catalog_items",
+    "indexname": "catalog_personal_sku_uq",
+    "indexdef": "CREATE UNIQUE INDEX catalog_personal_sku_uq ON public.catalog_items USING btree (seller_workspace_id, sku)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "catalog_items",
+    "indexname": "idx_catalog_active",
+    "indexdef": "CREATE INDEX idx_catalog_active ON public.catalog_items USING btree (is_active)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "catalog_items",
+    "indexname": "idx_catalog_org",
+    "indexdef": "CREATE INDEX idx_catalog_org ON public.catalog_items USING btree (organization_id) WHERE (workspace_type = 'organization'::text)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "catalog_items",
+    "indexname": "idx_catalog_personal",
+    "indexdef": "CREATE INDEX idx_catalog_personal ON public.catalog_items USING btree (seller_user_id) WHERE (workspace_type = 'personal'::text)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_bonuses",
+    "indexname": "commission_bonuses_org_idx",
+    "indexdef": "CREATE INDEX commission_bonuses_org_idx ON public.commission_bonuses USING btree (organization_id, status, created_at DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_bonuses",
+    "indexname": "commission_bonuses_pkey",
+    "indexdef": "CREATE UNIQUE INDEX commission_bonuses_pkey ON public.commission_bonuses USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_payments",
+    "indexname": "commission_creator_idx",
+    "indexdef": "CREATE INDEX commission_creator_idx ON public.commission_payments USING btree (created_by_membership_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_payments",
+    "indexname": "commission_payments_pkey",
+    "indexdef": "CREATE UNIQUE INDEX commission_payments_pkey ON public.commission_payments USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_payments",
+    "indexname": "commission_recipient_idx",
+    "indexdef": "CREATE INDEX commission_recipient_idx ON public.commission_payments USING btree (recipient_membership_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_payments",
+    "indexname": "idx_commission_payments_branch",
+    "indexdef": "CREATE INDEX idx_commission_payments_branch ON public.commission_payments USING btree (branch_id, payment_date DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_payments",
+    "indexname": "idx_commission_payments_org",
+    "indexdef": "CREATE INDEX idx_commission_payments_org ON public.commission_payments USING btree (organization_id, membership_id, payment_date DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_payments",
+    "indexname": "idx_commission_payments_seller",
+    "indexdef": "CREATE INDEX idx_commission_payments_seller ON public.commission_payments USING btree (seller_user_id, payment_date DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_payments",
+    "indexname": "idx_commission_payments_status",
+    "indexdef": "CREATE INDEX idx_commission_payments_status ON public.commission_payments USING btree (payment_status)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_tiers",
+    "indexname": "commission_tiers_organization_id_min_minor_key",
+    "indexdef": "CREATE UNIQUE INDEX commission_tiers_organization_id_min_minor_key ON public.commission_tiers USING btree (organization_id, min_minor)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_tiers",
+    "indexname": "commission_tiers_pkey",
+    "indexdef": "CREATE UNIQUE INDEX commission_tiers_pkey ON public.commission_tiers USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "customers",
+    "indexname": "customers_member_idx",
+    "indexdef": "CREATE INDEX customers_member_idx ON public.customers USING btree (membership_id, name)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "customers",
+    "indexname": "customers_owner_idx",
+    "indexdef": "CREATE INDEX customers_owner_idx ON public.customers USING btree (seller_user_id, name)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "customers",
+    "indexname": "customers_pkey",
+    "indexdef": "CREATE UNIQUE INDEX customers_pkey ON public.customers USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "demand_entries",
+    "indexname": "demand_entries_membership_idx",
+    "indexdef": "CREATE INDEX demand_entries_membership_idx ON public.demand_entries USING btree (membership_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "demand_entries",
+    "indexname": "demand_entries_org_created_idx",
+    "indexdef": "CREATE INDEX demand_entries_org_created_idx ON public.demand_entries USING btree (organization_id, created_at DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "demand_entries",
+    "indexname": "demand_entries_pkey",
+    "indexdef": "CREATE UNIQUE INDEX demand_entries_pkey ON public.demand_entries USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "drv_drivers",
+    "indexname": "drv_drivers_mobile_idx",
+    "indexdef": "CREATE INDEX drv_drivers_mobile_idx ON public.drv_drivers USING btree (organization_id, mobile)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "drv_drivers",
+    "indexname": "drv_drivers_name_idx",
+    "indexdef": "CREATE INDEX drv_drivers_name_idx ON public.drv_drivers USING btree (organization_id, full_name)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "drv_drivers",
+    "indexname": "drv_drivers_organization_id_code_key",
+    "indexdef": "CREATE UNIQUE INDEX drv_drivers_organization_id_code_key ON public.drv_drivers USING btree (organization_id, code)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "drv_drivers",
+    "indexname": "drv_drivers_pkey",
+    "indexdef": "CREATE UNIQUE INDEX drv_drivers_pkey ON public.drv_drivers USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "drv_invoices",
+    "indexname": "drv_invoices_client_id_key",
+    "indexdef": "CREATE UNIQUE INDEX drv_invoices_client_id_key ON public.drv_invoices USING btree (client_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "drv_invoices",
+    "indexname": "drv_invoices_no_uq",
+    "indexdef": "CREATE UNIQUE INDEX drv_invoices_no_uq ON public.drv_invoices USING btree (organization_id, invoice_no) WHERE ((invoice_no IS NOT NULL) AND (voided_at IS NULL))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "drv_invoices",
+    "indexname": "drv_invoices_pkey",
+    "indexdef": "CREATE UNIQUE INDEX drv_invoices_pkey ON public.drv_invoices USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "drv_invoices",
+    "indexname": "drv_invoices_visit_idx",
+    "indexdef": "CREATE INDEX drv_invoices_visit_idx ON public.drv_invoices USING btree (visit_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "drv_payouts",
+    "indexname": "drv_payouts_pkey",
+    "indexdef": "CREATE UNIQUE INDEX drv_payouts_pkey ON public.drv_payouts USING btree (organization_id, driver_id, pay_day)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "drv_settings",
+    "indexname": "drv_settings_pkey",
+    "indexdef": "CREATE UNIQUE INDEX drv_settings_pkey ON public.drv_settings USING btree (organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "drv_visits",
+    "indexname": "drv_visits_client_id_key",
+    "indexdef": "CREATE UNIQUE INDEX drv_visits_client_id_key ON public.drv_visits USING btree (client_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "drv_visits",
+    "indexname": "drv_visits_driver_idx",
+    "indexdef": "CREATE INDEX drv_visits_driver_idx ON public.drv_visits USING btree (driver_id, in_at DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "drv_visits",
+    "indexname": "drv_visits_one_open",
+    "indexdef": "CREATE UNIQUE INDEX drv_visits_one_open ON public.drv_visits USING btree (driver_id) WHERE ((out_at IS NULL) AND (voided_at IS NULL))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "drv_visits",
+    "indexname": "drv_visits_org_in_idx",
+    "indexdef": "CREATE INDEX drv_visits_org_in_idx ON public.drv_visits USING btree (organization_id, in_at DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "drv_visits",
+    "indexname": "drv_visits_pkey",
+    "indexdef": "CREATE UNIQUE INDEX drv_visits_pkey ON public.drv_visits USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "gate_devices",
+    "indexname": "gate_devices_pkey",
+    "indexdef": "CREATE UNIQUE INDEX gate_devices_pkey ON public.gate_devices USING btree (membership_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "gate_doors",
+    "indexname": "gate_doors_org_name_uq",
+    "indexdef": "CREATE UNIQUE INDEX gate_doors_org_name_uq ON public.gate_doors USING btree (organization_id, lower(btrim(name)))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "gate_doors",
+    "indexname": "gate_doors_pkey",
+    "indexdef": "CREATE UNIQUE INDEX gate_doors_pkey ON public.gate_doors USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "gate_events",
+    "indexname": "gate_events_client_id_key",
+    "indexdef": "CREATE UNIQUE INDEX gate_events_client_id_key ON public.gate_events USING btree (client_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "gate_events",
+    "indexname": "gate_events_org_time",
+    "indexdef": "CREATE INDEX gate_events_org_time ON public.gate_events USING btree (organization_id, occurred_at DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "gate_events",
+    "indexname": "gate_events_pkey",
+    "indexdef": "CREATE UNIQUE INDEX gate_events_pkey ON public.gate_events USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "gate_guards",
+    "indexname": "gate_guards_org",
+    "indexdef": "CREATE INDEX gate_guards_org ON public.gate_guards USING btree (organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "gate_guards",
+    "indexname": "gate_guards_pkey",
+    "indexdef": "CREATE UNIQUE INDEX gate_guards_pkey ON public.gate_guards USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "gate_guards",
+    "indexname": "gate_guards_user_uq",
+    "indexdef": "CREATE UNIQUE INDEX gate_guards_user_uq ON public.gate_guards USING btree (user_id) WHERE (user_id IS NOT NULL)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "gate_incidents",
+    "indexname": "gate_incidents_client_id_key",
+    "indexdef": "CREATE UNIQUE INDEX gate_incidents_client_id_key ON public.gate_incidents USING btree (client_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "gate_incidents",
+    "indexname": "gate_incidents_org_idx",
+    "indexdef": "CREATE INDEX gate_incidents_org_idx ON public.gate_incidents USING btree (organization_id, created_at DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "gate_incidents",
+    "indexname": "gate_incidents_pkey",
+    "indexdef": "CREATE UNIQUE INDEX gate_incidents_pkey ON public.gate_incidents USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "gate_settings",
+    "indexname": "gate_settings_pkey",
+    "indexdef": "CREATE UNIQUE INDEX gate_settings_pkey ON public.gate_settings USING btree (organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "guard_requests",
+    "indexname": "guard_requests_org_idx",
+    "indexdef": "CREATE INDEX guard_requests_org_idx ON public.guard_requests USING btree (organization_id, status, created_at DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "guard_requests",
+    "indexname": "guard_requests_pkey",
+    "indexdef": "CREATE UNIQUE INDEX guard_requests_pkey ON public.guard_requests USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "membership_branches",
+    "indexname": "membership_branches_pkey",
+    "indexdef": "CREATE UNIQUE INDEX membership_branches_pkey ON public.membership_branches USING btree (membership_id, branch_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "nh_api_rate_limits",
+    "indexname": "nh_api_rate_limits_pkey",
+    "indexdef": "CREATE UNIQUE INDEX nh_api_rate_limits_pkey ON public.nh_api_rate_limits USING btree (user_id, action)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "nh_config",
+    "indexname": "nh_config_pkey",
+    "indexdef": "CREATE UNIQUE INDEX nh_config_pkey ON public.nh_config USING btree (k)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "nh_log",
+    "indexname": "nh_log_pkey",
+    "indexdef": "CREATE UNIQUE INDEX nh_log_pkey ON public.nh_log USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "nh_subs",
+    "indexname": "nh_subs_owner_user_id_idx",
+    "indexdef": "CREATE INDEX nh_subs_owner_user_id_idx ON public.nh_subs USING btree (owner_user_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "nh_subs",
+    "indexname": "nh_subs_pkey",
+    "indexdef": "CREATE UNIQUE INDEX nh_subs_pkey ON public.nh_subs USING btree (endpoint)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "notif_log",
+    "indexname": "notif_log_pkey",
+    "indexdef": "CREATE UNIQUE INDEX notif_log_pkey ON public.notif_log USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "notif_log",
+    "indexname": "notif_log_user_at",
+    "indexdef": "CREATE INDEX notif_log_user_at ON public.notif_log USING btree (user_id, at DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "notif_prefs",
+    "indexname": "notif_prefs_pkey",
+    "indexdef": "CREATE UNIQUE INDEX notif_prefs_pkey ON public.notif_prefs USING btree (user_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "org_challenges",
+    "indexname": "idx_org_challenges_org",
+    "indexdef": "CREATE INDEX idx_org_challenges_org ON public.org_challenges USING btree (organization_id, is_active)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "org_challenges",
+    "indexname": "org_challenges_pkey",
+    "indexdef": "CREATE UNIQUE INDEX org_challenges_pkey ON public.org_challenges USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "org_features",
+    "indexname": "org_features_pkey",
+    "indexdef": "CREATE UNIQUE INDEX org_features_pkey ON public.org_features USING btree (organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "org_invites",
+    "indexname": "org_invites_org_idx",
+    "indexdef": "CREATE INDEX org_invites_org_idx ON public.org_invites USING btree (organization_id, kind, created_at DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "org_invites",
+    "indexname": "org_invites_pkey",
+    "indexdef": "CREATE UNIQUE INDEX org_invites_pkey ON public.org_invites USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "org_invites",
+    "indexname": "org_invites_token_key",
+    "indexdef": "CREATE UNIQUE INDEX org_invites_token_key ON public.org_invites USING btree (token)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "org_invoice_counters",
+    "indexname": "org_invoice_counters_pkey",
+    "indexdef": "CREATE UNIQUE INDEX org_invoice_counters_pkey ON public.org_invoice_counters USING btree (organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "org_policy",
+    "indexname": "org_policy_pkey",
+    "indexdef": "CREATE UNIQUE INDEX org_policy_pkey ON public.org_policy USING btree (organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "org_tasks",
+    "indexname": "org_tasks_assignee_idx",
+    "indexdef": "CREATE INDEX org_tasks_assignee_idx ON public.org_tasks USING btree (assignee_user_id, status)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "org_tasks",
+    "indexname": "org_tasks_org_idx",
+    "indexdef": "CREATE INDEX org_tasks_org_idx ON public.org_tasks USING btree (organization_id, status, created_at DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "org_tasks",
+    "indexname": "org_tasks_pkey",
+    "indexdef": "CREATE UNIQUE INDEX org_tasks_pkey ON public.org_tasks USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "organization_memberships",
+    "indexname": "idx_memberships_id_org",
+    "indexdef": "CREATE UNIQUE INDEX idx_memberships_id_org ON public.organization_memberships USING btree (id, organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "organization_memberships",
+    "indexname": "idx_memberships_org",
+    "indexdef": "CREATE INDEX idx_memberships_org ON public.organization_memberships USING btree (organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "organization_memberships",
+    "indexname": "idx_memberships_user",
+    "indexdef": "CREATE INDEX idx_memberships_user ON public.organization_memberships USING btree (user_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "organization_memberships",
+    "indexname": "memberships_id_org_uq",
+    "indexdef": "CREATE UNIQUE INDEX memberships_id_org_uq ON public.organization_memberships USING btree (id, organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "organization_memberships",
+    "indexname": "organization_memberships_organization_id_user_id_key",
+    "indexdef": "CREATE UNIQUE INDEX organization_memberships_organization_id_user_id_key ON public.organization_memberships USING btree (organization_id, user_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "organization_memberships",
+    "indexname": "organization_memberships_pkey",
+    "indexdef": "CREATE UNIQUE INDEX organization_memberships_pkey ON public.organization_memberships USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "organizations",
+    "indexname": "organizations_invite_code_key",
+    "indexdef": "CREATE UNIQUE INDEX organizations_invite_code_key ON public.organizations USING btree (invite_code)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "organizations",
+    "indexname": "organizations_pkey",
+    "indexdef": "CREATE UNIQUE INDEX organizations_pkey ON public.organizations USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "owner_org_notes",
+    "indexname": "owner_org_notes_pkey",
+    "indexdef": "CREATE UNIQUE INDEX owner_org_notes_pkey ON public.owner_org_notes USING btree (organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "period_locks",
+    "indexname": "period_locks_organization_id_period_start_period_end_key",
+    "indexdef": "CREATE UNIQUE INDEX period_locks_organization_id_period_start_period_end_key ON public.period_locks USING btree (organization_id, period_start, period_end)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "period_locks",
+    "indexname": "period_locks_pkey",
+    "indexdef": "CREATE UNIQUE INDEX period_locks_pkey ON public.period_locks USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "profiles",
+    "indexname": "profiles_pkey",
+    "indexdef": "CREATE UNIQUE INDEX profiles_pkey ON public.profiles USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "push_subscriptions",
+    "indexname": "push_subscriptions_endpoint_key",
+    "indexdef": "CREATE UNIQUE INDEX push_subscriptions_endpoint_key ON public.push_subscriptions USING btree (endpoint)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "push_subscriptions",
+    "indexname": "push_subscriptions_pkey",
+    "indexdef": "CREATE UNIQUE INDEX push_subscriptions_pkey ON public.push_subscriptions USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "push_subscriptions",
+    "indexname": "push_subscriptions_user_idx",
+    "indexdef": "CREATE INDEX push_subscriptions_user_idx ON public.push_subscriptions USING btree (user_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_fix_requests",
+    "indexname": "sale_fix_open_uq",
+    "indexdef": "CREATE UNIQUE INDEX sale_fix_open_uq ON public.sale_fix_requests USING btree (sale_id) WHERE (status = 'open'::text)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_fix_requests",
+    "indexname": "sale_fix_org_idx",
+    "indexdef": "CREATE INDEX sale_fix_org_idx ON public.sale_fix_requests USING btree (organization_id, status, created_at DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_fix_requests",
+    "indexname": "sale_fix_requests_pkey",
+    "indexdef": "CREATE UNIQUE INDEX sale_fix_requests_pkey ON public.sale_fix_requests USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_items",
+    "indexname": "idx_sale_items_catalog",
+    "indexdef": "CREATE INDEX idx_sale_items_catalog ON public.sale_items USING btree (catalog_item_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_items",
+    "indexname": "idx_sale_items_id_sale",
+    "indexdef": "CREATE UNIQUE INDEX idx_sale_items_id_sale ON public.sale_items USING btree (id, sale_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_items",
+    "indexname": "idx_sale_items_sale",
+    "indexdef": "CREATE INDEX idx_sale_items_sale ON public.sale_items USING btree (sale_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_items",
+    "indexname": "sale_items_pkey",
+    "indexdef": "CREATE UNIQUE INDEX sale_items_pkey ON public.sale_items USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_return_items",
+    "indexname": "idx_return_items_return",
+    "indexdef": "CREATE INDEX idx_return_items_return ON public.sale_return_items USING btree (return_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_return_items",
+    "indexname": "idx_return_items_sale_item",
+    "indexdef": "CREATE INDEX idx_return_items_sale_item ON public.sale_return_items USING btree (sale_item_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_return_items",
+    "indexname": "return_items_unique",
+    "indexdef": "CREATE UNIQUE INDEX return_items_unique ON public.sale_return_items USING btree (return_id, sale_item_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_return_items",
+    "indexname": "sale_return_items_pkey",
+    "indexdef": "CREATE UNIQUE INDEX sale_return_items_pkey ON public.sale_return_items USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_returns",
+    "indexname": "idx_sale_returns_creator",
+    "indexdef": "CREATE INDEX idx_sale_returns_creator ON public.sale_returns USING btree (created_by)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_returns",
+    "indexname": "idx_sale_returns_sale",
+    "indexdef": "CREATE INDEX idx_sale_returns_sale ON public.sale_returns USING btree (sale_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_returns",
+    "indexname": "idx_sale_returns_status",
+    "indexdef": "CREATE INDEX idx_sale_returns_status ON public.sale_returns USING btree (status)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_returns",
+    "indexname": "sale_returns_id_sale_unique",
+    "indexdef": "CREATE UNIQUE INDEX sale_returns_id_sale_unique ON public.sale_returns USING btree (id, sale_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_returns",
+    "indexname": "sale_returns_pkey",
+    "indexdef": "CREATE UNIQUE INDEX sale_returns_pkey ON public.sale_returns USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales",
+    "indexname": "idx_sales_branch_v2",
+    "indexdef": "CREATE INDEX idx_sales_branch_v2 ON public.sales USING btree (branch_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales",
+    "indexname": "idx_sales_date_v2",
+    "indexdef": "CREATE INDEX idx_sales_date_v2 ON public.sales USING btree (sold_at)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales",
+    "indexname": "idx_sales_org_v2",
+    "indexdef": "CREATE INDEX idx_sales_org_v2 ON public.sales USING btree (organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales",
+    "indexname": "idx_sales_seller_v2",
+    "indexdef": "CREATE INDEX idx_sales_seller_v2 ON public.sales USING btree (seller_user_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales",
+    "indexname": "sales_active_sold_idx",
+    "indexdef": "CREATE INDEX sales_active_sold_idx ON public.sales USING btree (sold_at DESC) WHERE (deleted_at IS NULL)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales",
+    "indexname": "sales_customer_idx",
+    "indexdef": "CREATE INDEX sales_customer_idx ON public.sales USING btree (customer_id) WHERE (customer_id IS NOT NULL)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales",
+    "indexname": "sales_invoice_no_uq",
+    "indexdef": "CREATE UNIQUE INDEX sales_invoice_no_uq ON public.sales USING btree (organization_id, invoice_no) WHERE (invoice_no IS NOT NULL)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales",
+    "indexname": "sales_pkey",
+    "indexdef": "CREATE UNIQUE INDEX sales_pkey ON public.sales USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales_targets",
+    "indexname": "idx_sales_targets_branch_dates",
+    "indexdef": "CREATE INDEX idx_sales_targets_branch_dates ON public.sales_targets USING btree (branch_id, start_date, end_date)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales_targets",
+    "indexname": "idx_sales_targets_membership_dates",
+    "indexdef": "CREATE INDEX idx_sales_targets_membership_dates ON public.sales_targets USING btree (membership_id, start_date, end_date)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales_targets",
+    "indexname": "idx_sales_targets_seller_dates",
+    "indexdef": "CREATE INDEX idx_sales_targets_seller_dates ON public.sales_targets USING btree (seller_user_id, start_date, end_date)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales_targets",
+    "indexname": "sales_targets_pkey",
+    "indexdef": "CREATE UNIQUE INDEX sales_targets_pkey ON public.sales_targets USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "seller_preferences",
+    "indexname": "seller_preferences_pkey",
+    "indexdef": "CREATE UNIQUE INDEX seller_preferences_pkey ON public.seller_preferences USING btree (user_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "seller_workspaces",
+    "indexname": "idx_workspaces_id_user",
+    "indexdef": "CREATE UNIQUE INDEX idx_workspaces_id_user ON public.seller_workspaces USING btree (id, user_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "seller_workspaces",
+    "indexname": "seller_workspaces_pkey",
+    "indexdef": "CREATE UNIQUE INDEX seller_workspaces_pkey ON public.seller_workspaces USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "seller_workspaces",
+    "indexname": "seller_workspaces_user_id_key",
+    "indexdef": "CREATE UNIQUE INDEX seller_workspaces_user_id_key ON public.seller_workspaces USING btree (user_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "staff_codes",
+    "indexname": "staff_codes_org_idx",
+    "indexdef": "CREATE INDEX staff_codes_org_idx ON public.staff_codes USING btree (organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "staff_codes",
+    "indexname": "staff_codes_pkey",
+    "indexdef": "CREATE UNIQUE INDEX staff_codes_pkey ON public.staff_codes USING btree (membership_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "staff_login_fails",
+    "indexname": "staff_login_fails_pkey",
+    "indexdef": "CREATE UNIQUE INDEX staff_login_fails_pkey ON public.staff_login_fails USING btree (key)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sub_codes",
+    "indexname": "sub_codes_pkey",
+    "indexdef": "CREATE UNIQUE INDEX sub_codes_pkey ON public.sub_codes USING btree (code)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sub_global",
+    "indexname": "sub_global_pkey",
+    "indexdef": "CREATE UNIQUE INDEX sub_global_pkey ON public.sub_global USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sub_orgs",
+    "indexname": "sub_orgs_pkey",
+    "indexdef": "CREATE UNIQUE INDEX sub_orgs_pkey ON public.sub_orgs USING btree (organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sub_owners",
+    "indexname": "sub_owners_pkey",
+    "indexdef": "CREATE UNIQUE INDEX sub_owners_pkey ON public.sub_owners USING btree (user_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sub_payments",
+    "indexname": "sub_payments_pkey",
+    "indexdef": "CREATE UNIQUE INDEX sub_payments_pkey ON public.sub_payments USING btree (id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sub_payments",
+    "indexname": "sub_payments_status_idx",
+    "indexdef": "CREATE INDEX sub_payments_status_idx ON public.sub_payments USING btree (status, created_at DESC)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sub_prices",
+    "indexname": "sub_prices_pkey",
+    "indexdef": "CREATE UNIQUE INDEX sub_prices_pkey ON public.sub_prices USING btree (plan, months)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sub_redemptions",
+    "indexname": "sub_redemptions_pkey",
+    "indexdef": "CREATE UNIQUE INDEX sub_redemptions_pkey ON public.sub_redemptions USING btree (id)"
+  }
+]

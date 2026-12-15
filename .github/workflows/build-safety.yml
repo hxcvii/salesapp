@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - "build.js"
-      - "test/build.test.js"
+      - "test/**"
       - "src/**"
       - ".github/workflows/build-safety.yml"
   push:

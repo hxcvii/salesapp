@@ -1,0 +1,569 @@
+[
+  {
+    "schema_name": "app_private",
+    "table_name": "app_error_rate_limits",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "app_private",
+    "table_name": "permissions",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "app_private",
+    "table_name": "role_permissions",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "acc_bridge",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "acc_invoices",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "acc_seller_map",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "app_errors",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "audit_log",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "branches",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "catalog_items",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_bonuses",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_payments",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_tiers",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "customers",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "demand_entries",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_drivers",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_invoices",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_payouts",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_settings",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_visits",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_devices",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_doors",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_events",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_guards",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_incidents",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_settings",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "guard_requests",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "membership_branches",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "nh_api_rate_limits",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "nh_config",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "nh_log",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "nh_subs",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "notif_log",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "notif_prefs",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_challenges",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_features",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_invites",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_invoice_counters",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_policy",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_tasks",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "organization_memberships",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "organizations",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "owner_org_notes",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "period_locks",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "profiles",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "push_subscriptions",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_fix_requests",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_items",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_return_items",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_returns",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales_targets",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "seller_preferences",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "seller_workspaces",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "staff_codes",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "staff_login_fails",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_codes",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_global",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_orgs",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_owners",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_payments",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_prices",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_redemptions",
+    "owner": "postgres",
+    "rls_enabled": true,
+    "force_rls": false,
+    "persistence": "p",
+    "relation_kind": "r"
+  }
+]

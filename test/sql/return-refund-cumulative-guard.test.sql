@@ -119,7 +119,7 @@ end $$;
 -- Empty return headers cannot be reactivated as an active reservation.
 insert into public.sales values ('00000000-0000-0000-0000-000000000006', 500);
 insert into public.sale_returns values ('10000000-0000-0000-0000-000000000012','00000000-0000-0000-0000-000000000006','rejected');
-do $
+do $$
 begin
   begin
     update public.sale_returns set status='requested'
@@ -130,7 +130,7 @@ begin
       raise exception 'Status guard accepted an empty return';
     end if;
   end;
-end $;
+end $$;
 
 -- UPDATE of an active item row is now explicitly protected (Production
 -- previously had an INSERT-only trigger).

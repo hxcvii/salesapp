@@ -138,7 +138,7 @@ insert into public.sale_items values
  ('30000000-0000-0000-0000-000000000007','00000000-0000-0000-0000-000000000007',1,500);
 insert into public.sale_returns values
  ('10000000-0000-0000-0000-000000000013','00000000-0000-0000-0000-000000000007','rejected');
-do $
+do $empty_detail$
 begin
   begin
     update public.sale_returns set status='requested'
@@ -149,7 +149,7 @@ begin
       raise exception 'Status guard accepted an empty detailed return';
     end if;
   end;
-end $;
+end $empty_detail$;
 
 -- UPDATE of an active item row is now explicitly protected (Production
 -- previously had an INSERT-only trigger).

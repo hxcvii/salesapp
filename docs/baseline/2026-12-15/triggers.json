@@ -1,0 +1,209 @@
+[
+  {
+    "schema_name": "public",
+    "table_name": "app_errors",
+    "trigger_name": "owner_push_err",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "app_private.trg_push_owner()",
+    "definition": "CREATE TRIGGER owner_push_err AFTER INSERT ON app_errors FOR EACH ROW EXECUTE FUNCTION app_private.trg_push_owner()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_bonuses",
+    "trigger_name": "audit_commission_bonuses",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "audit_trg()",
+    "definition": "CREATE TRIGGER audit_commission_bonuses AFTER INSERT OR DELETE OR UPDATE ON commission_bonuses FOR EACH ROW EXECUTE FUNCTION audit_trg()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_bonuses",
+    "trigger_name": "push_bonus",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "app_private.trg_push_bonus()",
+    "definition": "CREATE TRIGGER push_bonus AFTER INSERT ON commission_bonuses FOR EACH ROW EXECUTE FUNCTION app_private.trg_push_bonus()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_payments",
+    "trigger_name": "audit_commission_payments",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "audit_trg()",
+    "definition": "CREATE TRIGGER audit_commission_payments AFTER INSERT OR DELETE OR UPDATE ON commission_payments FOR EACH ROW EXECUTE FUNCTION audit_trg()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_payments",
+    "trigger_name": "push_payment",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "app_private.trg_push_payment()",
+    "definition": "CREATE TRIGGER push_payment AFTER INSERT ON commission_payments FOR EACH ROW EXECUTE FUNCTION app_private.trg_push_payment()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "customers",
+    "trigger_name": "audit_customers",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "audit_trg()",
+    "definition": "CREATE TRIGGER audit_customers AFTER INSERT OR DELETE OR UPDATE ON customers FOR EACH ROW EXECUTE FUNCTION audit_trg()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_events",
+    "trigger_name": "gate_events_stamp_door",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "gate_stamp_door()",
+    "definition": "CREATE TRIGGER gate_events_stamp_door BEFORE INSERT ON gate_events FOR EACH ROW EXECUTE FUNCTION gate_stamp_door()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_incidents",
+    "trigger_name": "gate_incidents_stamp_door",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "gate_stamp_door()",
+    "definition": "CREATE TRIGGER gate_incidents_stamp_door BEFORE INSERT ON gate_incidents FOR EACH ROW EXECUTE FUNCTION gate_stamp_door()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_incidents",
+    "trigger_name": "push_incident",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "app_private.trg_push_incident()",
+    "definition": "CREATE TRIGGER push_incident AFTER INSERT ON gate_incidents FOR EACH ROW EXECUTE FUNCTION app_private.trg_push_incident()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "organization_memberships",
+    "trigger_name": "push_membership",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "app_private.trg_push_membership()",
+    "definition": "CREATE TRIGGER push_membership AFTER INSERT OR UPDATE OF status ON organization_memberships FOR EACH ROW EXECUTE FUNCTION app_private.trg_push_membership()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "organizations",
+    "trigger_name": "owner_push_org",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "app_private.trg_push_owner()",
+    "definition": "CREATE TRIGGER owner_push_org AFTER INSERT ON organizations FOR EACH ROW EXECUTE FUNCTION app_private.trg_push_owner()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "profiles",
+    "trigger_name": "on_profile_created_workspace",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "handle_new_profile_workspace()",
+    "definition": "CREATE TRIGGER on_profile_created_workspace AFTER INSERT ON profiles FOR EACH ROW EXECUTE FUNCTION handle_new_profile_workspace()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "profiles",
+    "trigger_name": "profiles_name_guard",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "app_private.profile_name_guard()",
+    "definition": "CREATE TRIGGER profiles_name_guard BEFORE UPDATE ON profiles FOR EACH ROW EXECUTE FUNCTION app_private.profile_name_guard()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_fix_requests",
+    "trigger_name": "audit_sale_fix_requests",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "audit_trg()",
+    "definition": "CREATE TRIGGER audit_sale_fix_requests AFTER INSERT OR DELETE OR UPDATE ON sale_fix_requests FOR EACH ROW EXECUTE FUNCTION audit_trg()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_items",
+    "trigger_name": "audit_sale_items",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "audit_trg()",
+    "definition": "CREATE TRIGGER audit_sale_items AFTER INSERT OR DELETE OR UPDATE ON sale_items FOR EACH ROW EXECUTE FUNCTION audit_trg()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_return_items",
+    "trigger_name": "audit_sale_return_items",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "audit_trg()",
+    "definition": "CREATE TRIGGER audit_sale_return_items AFTER INSERT OR DELETE OR UPDATE ON sale_return_items FOR EACH ROW EXECUTE FUNCTION audit_trg()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_return_items",
+    "trigger_name": "trg_check_return_amount",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "app_private.check_return_amount()",
+    "definition": "CREATE TRIGGER trg_check_return_amount BEFORE INSERT OR UPDATE ON sale_return_items FOR EACH ROW EXECUTE FUNCTION app_private.check_return_amount()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_return_items",
+    "trigger_name": "trg_check_return_quantity",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "app_private.check_return_quantity()",
+    "definition": "CREATE TRIGGER trg_check_return_quantity BEFORE INSERT ON sale_return_items FOR EACH ROW EXECUTE FUNCTION app_private.check_return_quantity()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_returns",
+    "trigger_name": "audit_sale_returns",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "audit_trg()",
+    "definition": "CREATE TRIGGER audit_sale_returns AFTER INSERT OR DELETE OR UPDATE ON sale_returns FOR EACH ROW EXECUTE FUNCTION audit_trg()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_returns",
+    "trigger_name": "push_return",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "app_private.trg_push_return()",
+    "definition": "CREATE TRIGGER push_return AFTER INSERT ON sale_returns FOR EACH ROW EXECUTE FUNCTION app_private.trg_push_return()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales",
+    "trigger_name": "audit_sales",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "audit_trg()",
+    "definition": "CREATE TRIGGER audit_sales AFTER INSERT OR DELETE OR UPDATE ON sales FOR EACH ROW EXECUTE FUNCTION audit_trg()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales",
+    "trigger_name": "trg_sales_period_lock",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "app_private.trg_sales_period_lock()",
+    "definition": "CREATE TRIGGER trg_sales_period_lock BEFORE INSERT OR DELETE OR UPDATE ON sales FOR EACH ROW EXECUTE FUNCTION app_private.trg_sales_period_lock()"
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_payments",
+    "trigger_name": "owner_push_pay",
+    "enabled_state": "O",
+    "internal": false,
+    "function_signature": "app_private.trg_push_owner()",
+    "definition": "CREATE TRIGGER owner_push_pay AFTER INSERT ON sub_payments FOR EACH ROW EXECUTE FUNCTION app_private.trg_push_owner()"
+  }
+]

@@ -103,12 +103,12 @@ const data={
 function nav(){
  const managerAll=navItems.map(x=>x[0]);
  const roleConfig={
-  manager:{side:managerAll,mobile:["home","sales","warehouse","reports"],action:"sale",more:"tools"},
-  seller:{side:["home","sales","reports","tools"],mobile:["home","sales","reports","tools"],action:"sale"},
-  warehouse:{side:["home","warehouse","operations"],mobile:["home","warehouse","operations"],action:"stock"}
+  manager:{side:managerAll,allowed:managerAll,mobile:["home","sales","warehouse","reports"],action:"sale",more:"tools"},
+  seller:{side:["home","sales","reports","tools"],allowed:["home","sales","reports","tools","warehouse","operations"],mobile:["home","sales","reports","tools"],action:"sale"},
+  warehouse:{side:["home","warehouse","operations"],allowed:["home","warehouse","operations","tools"],mobile:["home","warehouse","operations"],action:"stock"}
  };
  const cfg=roleConfig[currentRole]||roleConfig.manager;
- if(!cfg.side.includes(current))current="home";
+ if(!cfg.allowed.includes(current))current="home";
  const itemById=id=>navItems.find(x=>x[0]===id);
  const make=(ids)=>ids.map(id=>{const [key,ico,label]=itemById(id);const text=currentRole==="seller"&&id==="tools"?"بیشتر":label;return `<button class="nav ${current===key?"active":""}" data-page="${key}" aria-current="${current===key?"page":"false"}"><span class="ico">${ico}</span><span>${text}</span></button>`}).join("");
  document.getElementById("sideNav").innerHTML=make(cfg.side)+(currentRole==="seller"?'<button class="nav" data-action="sale"><span class="ico">＋</span><span>ثبت فروش</span></button>':"");

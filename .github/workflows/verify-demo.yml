@@ -5,12 +5,14 @@ on:
     paths:
       - "demo/tony8-demo.html"
       - "test/demo.test.js"
+      - "docs/DEMO-VISUAL-FIDELITY.md"
       - ".github/workflows/verify-demo.yml"
   push:
     branches: [main]
     paths:
       - "demo/tony8-demo.html"
       - "test/demo.test.js"
+      - "docs/DEMO-VISUAL-FIDELITY.md"
       - ".github/workflows/verify-demo.yml"
 
 permissions:
@@ -20,11 +22,8 @@ jobs:
   demo-smoke:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Validate demo
-        run: node --test test/demo.test.js
+      - run: node --test test/demo.test.js

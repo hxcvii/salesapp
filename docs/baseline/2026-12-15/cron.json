@@ -1,0 +1,83 @@
+[
+  {
+    "jobid": 1,
+    "jobname": "nh-push-wold",
+    "schedule": "30 6 * * *",
+    "username": "postgres",
+    "database": "postgres",
+    "active": true,
+    "command_md5": "ca4ad106eab3748998a853ee1a81ae02"
+  },
+  {
+    "jobid": 2,
+    "jobname": "nh-push-wait",
+    "schedule": "30 10 * * *",
+    "username": "postgres",
+    "database": "postgres",
+    "active": true,
+    "command_md5": "b69be3e83aae52d2d839ccc6ea7a4e38"
+  },
+  {
+    "jobid": 3,
+    "jobname": "nh-push-task",
+    "schedule": "30 13 * * *",
+    "username": "postgres",
+    "database": "postgres",
+    "active": true,
+    "command_md5": "e438fd6d9332bf8b7f9fd39bea24b256"
+  },
+  {
+    "jobid": 4,
+    "jobname": "nh-push-end",
+    "schedule": "0 17 * * *",
+    "username": "postgres",
+    "database": "postgres",
+    "active": true,
+    "command_md5": "7ea931e6249a581ee8f9b56cb9e01daf"
+  },
+  {
+    "jobid": 5,
+    "jobname": "nh-push-sales",
+    "schedule": "*/5 * * * *",
+    "username": "postgres",
+    "database": "postgres",
+    "active": true,
+    "command_md5": "74bb6ffc902f46385d7bf73218124b36"
+  },
+  {
+    "jobid": 6,
+    "jobname": "sales-notif-scan",
+    "schedule": "*/30 * * * *",
+    "username": "postgres",
+    "database": "postgres",
+    "active": true,
+    "command_md5": "19234db95f2a054a9c277c88f4ba9ac9"
+  },
+  {
+    "jobid": 7,
+    "jobname": "notif-scan-extra",
+    "schedule": "10,40 * * * *",
+    "username": "postgres",
+    "database": "postgres",
+    "active": true,
+    "command_md5": "69e98efbd00b3f63e6d890811a620a9c"
+  },
+  {
+    "jobid": 8,
+    "jobname": "daily-digest-v79",
+    "schedule": "30 17 * * *",
+    "username": "postgres",
+    "database": "postgres",
+    "active": true,
+    "command_md5": "175868def35e1dc6e6d3d298c754189b"
+  },
+  {
+    "jobid": 9,
+    "jobname": "acc-notif-scan",
+    "schedule": "*/15 * * * *",
+    "username": "postgres",
+    "database": "postgres",
+    "active": true,
+    "command_md5": "e4fc4a7779e718c663529ec60126e4ba"
+  }
+]

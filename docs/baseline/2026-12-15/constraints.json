@@ -1,0 +1,2506 @@
+[
+  {
+    "schema_name": "app_private",
+    "table_name": "app_error_rate_limits",
+    "conname": "app_error_rate_limits_count_check",
+    "contype": "c",
+    "definition": "CHECK (request_count >= 0 AND request_count <= 31)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "app_private",
+    "table_name": "app_error_rate_limits",
+    "conname": "app_error_rate_limits_hash_check",
+    "contype": "c",
+    "definition": "CHECK (actor_hash ~ '^[0-9a-f]{64}$'::text)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "app_private",
+    "table_name": "app_error_rate_limits",
+    "conname": "app_error_rate_limits_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (actor_hash)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "app_private",
+    "table_name": "permissions",
+    "conname": "permissions_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (permission_key)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "app_private",
+    "table_name": "role_permissions",
+    "conname": "role_permissions_permission_key_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (permission_key) REFERENCES app_private.permissions(permission_key) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "app_private",
+    "table_name": "role_permissions",
+    "conname": "role_permissions_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (role, permission_key)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "acc_bridge",
+    "conname": "acc_bridge_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "acc_bridge",
+    "conname": "acc_bridge_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "acc_bridge",
+    "conname": "acc_bridge_unit_factor_check",
+    "contype": "c",
+    "definition": "CHECK (unit_factor = ANY (ARRAY[1, 10]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "acc_invoices",
+    "conname": "acc_invoices_amount_minor_check",
+    "contype": "c",
+    "definition": "CHECK (amount_minor >= 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "acc_invoices",
+    "conname": "acc_invoices_kind_check",
+    "contype": "c",
+    "definition": "CHECK (kind = ANY (ARRAY['sale'::text, 'return'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "acc_invoices",
+    "conname": "acc_invoices_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "acc_invoices",
+    "conname": "acc_invoices_organization_id_kind_invoice_no_key",
+    "contype": "u",
+    "definition": "UNIQUE (organization_id, kind, invoice_no)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "acc_invoices",
+    "conname": "acc_invoices_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "acc_seller_map",
+    "conname": "acc_seller_map_membership_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (membership_id) REFERENCES organization_memberships(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "acc_seller_map",
+    "conname": "acc_seller_map_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "acc_seller_map",
+    "conname": "acc_seller_map_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (organization_id, ext_key)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "app_errors",
+    "conname": "app_errors_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "audit_log",
+    "conname": "audit_log_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "branches",
+    "conname": "branches_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "branches",
+    "conname": "branches_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "catalog_items",
+    "conname": "catalog_items_currency_code_check",
+    "contype": "c",
+    "definition": "CHECK (currency_code ~ '^[A-Z]{3}$'::text)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "catalog_items",
+    "conname": "catalog_items_default_price_minor_check",
+    "contype": "c",
+    "definition": "CHECK (default_price_minor IS NULL OR default_price_minor >= 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "catalog_items",
+    "conname": "catalog_items_item_type_check",
+    "contype": "c",
+    "definition": "CHECK (item_type = ANY (ARRAY['product'::text, 'service'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "catalog_items",
+    "conname": "catalog_items_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "catalog_items",
+    "conname": "catalog_items_workspace_type_check",
+    "contype": "c",
+    "definition": "CHECK (workspace_type = ANY (ARRAY['personal'::text, 'organization'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "catalog_items",
+    "conname": "catalog_org_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "catalog_items",
+    "conname": "catalog_org_sku_uq",
+    "contype": "u",
+    "definition": "UNIQUE (organization_id, sku)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "catalog_items",
+    "conname": "catalog_personal_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (seller_workspace_id, seller_user_id) REFERENCES seller_workspaces(id, user_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "catalog_items",
+    "conname": "catalog_personal_sku_uq",
+    "contype": "u",
+    "definition": "UNIQUE (seller_workspace_id, sku)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "catalog_items",
+    "conname": "catalog_scope_check",
+    "contype": "c",
+    "definition": "CHECK (workspace_type = 'personal'::text AND seller_user_id IS NOT NULL AND seller_workspace_id IS NOT NULL AND organization_id IS NULL OR workspace_type = 'organization'::text AND seller_user_id IS NULL AND seller_workspace_id IS NULL AND organization_id IS NOT NULL)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_bonuses",
+    "conname": "commission_bonuses_branch_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (branch_id) REFERENCES branches(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_bonuses",
+    "conname": "commission_bonuses_created_by_membership_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (created_by_membership_id) REFERENCES organization_memberships(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_bonuses",
+    "conname": "commission_bonuses_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_bonuses",
+    "conname": "commission_bonuses_percent_check",
+    "contype": "c",
+    "definition": "CHECK (percent IS NULL OR percent > 0::numeric AND percent <= 100::numeric)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_bonuses",
+    "conname": "commission_bonuses_period_valid",
+    "contype": "c",
+    "definition": "CHECK (period_end >= period_start)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_bonuses",
+    "conname": "commission_bonuses_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_bonuses",
+    "conname": "commission_bonuses_processed_by_membership_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (processed_by_membership_id) REFERENCES organization_memberships(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_bonuses",
+    "conname": "commission_bonuses_recipient_membership_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (recipient_membership_id) REFERENCES organization_memberships(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_bonuses",
+    "conname": "commission_bonuses_status_check",
+    "contype": "c",
+    "definition": "CHECK (status = ANY (ARRAY['awaiting_accountant'::text, 'paid'::text, 'cancelled'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_payments",
+    "conname": "commission_creator_membership_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (created_by_membership_id, organization_id) REFERENCES organization_memberships(id, organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_payments",
+    "conname": "commission_payments_amount_positive",
+    "contype": "c",
+    "definition": "CHECK (amount_minor > 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_payments",
+    "conname": "commission_payments_branch_org_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (branch_id, organization_id) REFERENCES branches(id, organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_payments",
+    "conname": "commission_payments_currency_valid",
+    "contype": "c",
+    "definition": "CHECK (currency_code ~ '^[A-Z]{3,5}$'::text)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_payments",
+    "conname": "commission_payments_membership_org_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (membership_id, organization_id) REFERENCES organization_memberships(id, organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_payments",
+    "conname": "commission_payments_period_valid",
+    "contype": "c",
+    "definition": "CHECK (period_start IS NULL OR period_end IS NULL OR period_end >= period_start)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_payments",
+    "conname": "commission_payments_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_payments",
+    "conname": "commission_payments_seller_workspace_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (seller_workspace_id, seller_user_id) REFERENCES seller_workspaces(id, user_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_payments",
+    "conname": "commission_payments_status_valid",
+    "contype": "c",
+    "definition": "CHECK (payment_status = ANY (ARRAY['paid'::text, 'pending'::text, 'cancelled'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_payments",
+    "conname": "commission_payments_workspace_scope_valid",
+    "contype": "c",
+    "definition": "CHECK (workspace_type = 'personal'::text AND seller_user_id IS NOT NULL AND seller_workspace_id IS NOT NULL AND organization_id IS NULL AND membership_id IS NULL AND branch_id IS NULL OR workspace_type = 'organization'::text AND seller_user_id IS NULL AND seller_workspace_id IS NULL AND organization_id IS NOT NULL AND membership_id IS NOT NULL)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_payments",
+    "conname": "commission_payments_workspace_type_valid",
+    "contype": "c",
+    "definition": "CHECK (workspace_type = ANY (ARRAY['personal'::text, 'organization'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_payments",
+    "conname": "commission_receipt_user_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (receipt_confirmed_by) REFERENCES auth.users(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_payments",
+    "conname": "commission_recipient_membership_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (recipient_membership_id, organization_id) REFERENCES organization_memberships(id, organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_tiers",
+    "conname": "commission_tiers_min_minor_check",
+    "contype": "c",
+    "definition": "CHECK (min_minor >= 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_tiers",
+    "conname": "commission_tiers_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_tiers",
+    "conname": "commission_tiers_organization_id_min_minor_key",
+    "contype": "u",
+    "definition": "UNIQUE (organization_id, min_minor)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_tiers",
+    "conname": "commission_tiers_percent_check",
+    "contype": "c",
+    "definition": "CHECK (percent > 0::numeric AND percent <= 100::numeric)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "commission_tiers",
+    "conname": "commission_tiers_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "customers",
+    "conname": "customers_membership_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (membership_id, organization_id) REFERENCES organization_memberships(id, organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "customers",
+    "conname": "customers_name_check",
+    "contype": "c",
+    "definition": "CHECK (char_length(btrim(name)) >= 1 AND char_length(btrim(name)) <= 100)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "customers",
+    "conname": "customers_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "customers",
+    "conname": "customers_personal_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (seller_workspace_id, seller_user_id) REFERENCES seller_workspaces(id, user_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "customers",
+    "conname": "customers_phone_check",
+    "contype": "c",
+    "definition": "CHECK (phone IS NULL OR char_length(phone) <= 20)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "customers",
+    "conname": "customers_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "customers",
+    "conname": "customers_scope_chk",
+    "contype": "c",
+    "definition": "CHECK (workspace_type = 'personal'::text AND seller_user_id IS NOT NULL AND seller_workspace_id IS NOT NULL AND organization_id IS NULL AND membership_id IS NULL OR workspace_type = 'organization'::text AND organization_id IS NOT NULL AND membership_id IS NOT NULL AND seller_user_id IS NULL AND seller_workspace_id IS NULL)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "customers",
+    "conname": "customers_seller_user_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (seller_user_id) REFERENCES auth.users(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "customers",
+    "conname": "customers_workspace_type_check",
+    "contype": "c",
+    "definition": "CHECK (workspace_type = ANY (ARRAY['personal'::text, 'organization'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "demand_entries",
+    "conname": "demand_entries_branch_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "demand_entries",
+    "conname": "demand_entries_customer_phone_check",
+    "contype": "c",
+    "definition": "CHECK (customer_phone IS NULL OR char_length(customer_phone) <= 20)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "demand_entries",
+    "conname": "demand_entries_expected_price_minor_check",
+    "contype": "c",
+    "definition": "CHECK (expected_price_minor IS NULL OR expected_price_minor >= 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "demand_entries",
+    "conname": "demand_entries_item_name_check",
+    "contype": "c",
+    "definition": "CHECK (char_length(btrim(item_name)) >= 1 AND char_length(btrim(item_name)) <= 120)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "demand_entries",
+    "conname": "demand_entries_kind_check",
+    "contype": "c",
+    "definition": "CHECK (kind = ANY (ARRAY['out'::text, 'new'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "demand_entries",
+    "conname": "demand_entries_membership_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (membership_id) REFERENCES organization_memberships(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "demand_entries",
+    "conname": "demand_entries_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "demand_entries",
+    "conname": "demand_entries_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "demand_entries",
+    "conname": "demand_entries_qty_check",
+    "contype": "c",
+    "definition": "CHECK (qty >= 1 AND qty <= 1000)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "demand_entries",
+    "conname": "demand_entries_source_check",
+    "contype": "c",
+    "definition": "CHECK (source IS NULL OR char_length(source) <= 60)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "demand_entries",
+    "conname": "demand_entries_status_check",
+    "contype": "c",
+    "definition": "CHECK (status = ANY (ARRAY['new'::text, 'review'::text, 'ordered'::text, 'rejected'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "demand_entries",
+    "conname": "demand_entries_variant_check",
+    "contype": "c",
+    "definition": "CHECK (variant IS NULL OR char_length(variant) <= 120)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_drivers",
+    "conname": "drv_drivers_card_no_check",
+    "contype": "c",
+    "definition": "CHECK (card_no IS NULL OR card_no ~ '^[0-9]{16}$'::text)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_drivers",
+    "conname": "drv_drivers_code_check",
+    "contype": "c",
+    "definition": "CHECK (code ~ '^[0-9]{1,9}$'::text)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_drivers",
+    "conname": "drv_drivers_full_name_check",
+    "contype": "c",
+    "definition": "CHECK (char_length(btrim(full_name)) >= 3 AND char_length(btrim(full_name)) <= 80)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_drivers",
+    "conname": "drv_drivers_mobile_check",
+    "contype": "c",
+    "definition": "CHECK (mobile IS NULL OR mobile ~ '^09[0-9]{9}$'::text)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_drivers",
+    "conname": "drv_drivers_national_id_check",
+    "contype": "c",
+    "definition": "CHECK (national_id IS NULL OR national_id ~ '^[0-9]{10}$'::text)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_drivers",
+    "conname": "drv_drivers_organization_id_code_key",
+    "contype": "u",
+    "definition": "UNIQUE (organization_id, code)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_drivers",
+    "conname": "drv_drivers_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_drivers",
+    "conname": "drv_drivers_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_drivers",
+    "conname": "drv_drivers_special_rate_check",
+    "contype": "c",
+    "definition": "CHECK (special_rate IS NULL OR special_rate >= 0::numeric AND special_rate <= 60::numeric)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_drivers",
+    "conname": "drv_drivers_vehicle_check",
+    "contype": "c",
+    "definition": "CHECK (vehicle = ANY (ARRAY['sedan'::text, 'van'::text, 'bus'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_invoices",
+    "conname": "drv_invoices_amount_minor_check",
+    "contype": "c",
+    "definition": "CHECK (amount_minor > 0 AND amount_minor <= '999999999999999'::bigint)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_invoices",
+    "conname": "drv_invoices_client_id_key",
+    "contype": "u",
+    "definition": "UNIQUE (client_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_invoices",
+    "conname": "drv_invoices_guard_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (guard_id) REFERENCES gate_guards(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_invoices",
+    "conname": "drv_invoices_items_check",
+    "contype": "c",
+    "definition": "CHECK (items >= 1 AND items <= 999)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_invoices",
+    "conname": "drv_invoices_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_invoices",
+    "conname": "drv_invoices_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_invoices",
+    "conname": "drv_invoices_visit_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (visit_id) REFERENCES drv_visits(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_payouts",
+    "conname": "drv_payouts_driver_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (driver_id) REFERENCES drv_drivers(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_payouts",
+    "conname": "drv_payouts_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_payouts",
+    "conname": "drv_payouts_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (organization_id, driver_id, pay_day)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_settings",
+    "conname": "drv_settings_base_rate_check",
+    "contype": "c",
+    "definition": "CHECK (base_rate >= 0::numeric AND base_rate <= 60::numeric)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_settings",
+    "conname": "drv_settings_big_amount_minor_check",
+    "contype": "c",
+    "definition": "CHECK (big_amount_minor > 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_settings",
+    "conname": "drv_settings_fee_bus_check",
+    "contype": "c",
+    "definition": "CHECK (fee_bus >= 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_settings",
+    "conname": "drv_settings_fee_sedan_check",
+    "contype": "c",
+    "definition": "CHECK (fee_sedan >= 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_settings",
+    "conname": "drv_settings_fee_van_check",
+    "contype": "c",
+    "definition": "CHECK (fee_van >= 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_settings",
+    "conname": "drv_settings_late_hours_check",
+    "contype": "c",
+    "definition": "CHECK (late_hours >= 1 AND late_hours <= 24)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_settings",
+    "conname": "drv_settings_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_settings",
+    "conname": "drv_settings_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_visits",
+    "conname": "drv_visits_buyers_check",
+    "contype": "c",
+    "definition": "CHECK (buyers IS NULL OR buyers >= 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_visits",
+    "conname": "drv_visits_client_id_key",
+    "contype": "u",
+    "definition": "UNIQUE (client_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_visits",
+    "conname": "drv_visits_door_check",
+    "contype": "c",
+    "definition": "CHECK (door = ANY (ARRAY['parking'::text, 'main'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_visits",
+    "conname": "drv_visits_driver_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (driver_id) REFERENCES drv_drivers(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_visits",
+    "conname": "drv_visits_guard_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (guard_id) REFERENCES gate_guards(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_visits",
+    "conname": "drv_visits_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_visits",
+    "conname": "drv_visits_pax_check",
+    "contype": "c",
+    "definition": "CHECK (pax >= 1 AND pax <= 200)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_visits",
+    "conname": "drv_visits_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_visits",
+    "conname": "drv_visits_reason_check",
+    "contype": "c",
+    "definition": "CHECK (reason IS NULL OR (reason = ANY (ARRAY['size'::text, 'price'::text, 'notfound'::text, 'looking'::text, 'other'::text])))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "drv_visits",
+    "conname": "drv_visits_vehicle_check",
+    "contype": "c",
+    "definition": "CHECK (vehicle = ANY (ARRAY['sedan'::text, 'van'::text, 'bus'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_devices",
+    "conname": "gate_devices_branch_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_devices",
+    "conname": "gate_devices_membership_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (membership_id) REFERENCES organization_memberships(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_devices",
+    "conname": "gate_devices_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_devices",
+    "conname": "gate_devices_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (membership_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_doors",
+    "conname": "gate_doors_name_check",
+    "contype": "c",
+    "definition": "CHECK (char_length(btrim(name)) >= 1 AND char_length(btrim(name)) <= 40)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_doors",
+    "conname": "gate_doors_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_doors",
+    "conname": "gate_doors_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_events",
+    "conname": "gate_events_branch_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_events",
+    "conname": "gate_events_client_id_key",
+    "contype": "u",
+    "definition": "UNIQUE (client_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_events",
+    "conname": "gate_events_door_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (door_id) REFERENCES gate_doors(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_events",
+    "conname": "gate_events_event_type_check",
+    "contype": "c",
+    "definition": "CHECK (event_type = ANY (ARRAY['in'::text, 'out'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_events",
+    "conname": "gate_events_gender_check",
+    "contype": "c",
+    "definition": "CHECK (gender = ANY (ARRAY['m'::text, 'f'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_events",
+    "conname": "gate_events_guard_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (guard_id) REFERENCES gate_guards(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_events",
+    "conname": "gate_events_items_count_check",
+    "contype": "c",
+    "definition": "CHECK (items_count IS NULL OR items_count >= 0 AND items_count <= 999)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_events",
+    "conname": "gate_events_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_events",
+    "conname": "gate_events_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_events",
+    "conname": "gate_events_reason_check",
+    "contype": "c",
+    "definition": "CHECK (reason IS NULL OR (reason = ANY (ARRAY['size'::text, 'price'::text, 'notfound'::text, 'looking'::text, 'other'::text])))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_guards",
+    "conname": "gate_guards_door_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (door_id) REFERENCES gate_doors(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_guards",
+    "conname": "gate_guards_membership_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (membership_id) REFERENCES organization_memberships(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_guards",
+    "conname": "gate_guards_name_check",
+    "contype": "c",
+    "definition": "CHECK (length(TRIM(BOTH FROM name)) >= 2 AND length(TRIM(BOTH FROM name)) <= 40)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_guards",
+    "conname": "gate_guards_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_guards",
+    "conname": "gate_guards_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_guards",
+    "conname": "gate_guards_user_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_incidents",
+    "conname": "gate_incidents_branch_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_incidents",
+    "conname": "gate_incidents_category_check",
+    "contype": "c",
+    "definition": "CHECK (category = ANY (ARRAY['theft'::text, 'conflict'::text, 'damage'::text, 'medical'::text, 'suspicious'::text, 'other'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_incidents",
+    "conname": "gate_incidents_client_id_key",
+    "contype": "u",
+    "definition": "UNIQUE (client_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_incidents",
+    "conname": "gate_incidents_description_check",
+    "contype": "c",
+    "definition": "CHECK (char_length(btrim(description)) >= 3 AND char_length(btrim(description)) <= 2000)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_incidents",
+    "conname": "gate_incidents_door_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (door_id) REFERENCES gate_doors(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_incidents",
+    "conname": "gate_incidents_guard_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (guard_id) REFERENCES gate_guards(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_incidents",
+    "conname": "gate_incidents_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_incidents",
+    "conname": "gate_incidents_photo_check",
+    "contype": "c",
+    "definition": "CHECK (photo IS NULL OR char_length(photo) <= 400000 AND photo ~~ 'data:image/%'::text)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_incidents",
+    "conname": "gate_incidents_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_incidents",
+    "conname": "gate_incidents_severity_check",
+    "contype": "c",
+    "definition": "CHECK (severity = ANY (ARRAY['low'::text, 'normal'::text, 'high'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_incidents",
+    "conname": "gate_incidents_status_check",
+    "contype": "c",
+    "definition": "CHECK (status = ANY (ARRAY['open'::text, 'seen'::text, 'resolved'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_settings",
+    "conname": "gate_settings_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_settings",
+    "conname": "gate_settings_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "gate_settings",
+    "conname": "gate_settings_updated_by_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "guard_requests",
+    "conname": "guard_requests_invite_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (invite_id) REFERENCES org_invites(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "guard_requests",
+    "conname": "guard_requests_name_check",
+    "contype": "c",
+    "definition": "CHECK (char_length(name) >= 2 AND char_length(name) <= 40)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "guard_requests",
+    "conname": "guard_requests_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "guard_requests",
+    "conname": "guard_requests_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "guard_requests",
+    "conname": "guard_requests_status_check",
+    "contype": "c",
+    "definition": "CHECK (status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "membership_branches",
+    "conname": "membership_branches_branch_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "membership_branches",
+    "conname": "membership_branches_branch_org_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (branch_id, organization_id) REFERENCES branches(id, organization_id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "membership_branches",
+    "conname": "membership_branches_member_org_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (membership_id, organization_id) REFERENCES organization_memberships(id, organization_id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "membership_branches",
+    "conname": "membership_branches_membership_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (membership_id) REFERENCES organization_memberships(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "membership_branches",
+    "conname": "membership_branches_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (membership_id, branch_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "nh_api_rate_limits",
+    "conname": "nh_api_rate_limits_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (user_id, action)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "nh_api_rate_limits",
+    "conname": "nh_api_rate_limits_user_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "nh_config",
+    "conname": "nh_config_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (k)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "nh_log",
+    "conname": "nh_log_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "nh_subs",
+    "conname": "nh_subs_owner_user_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (owner_user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "nh_subs",
+    "conname": "nh_subs_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (endpoint)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "notif_log",
+    "conname": "notif_log_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "notif_prefs",
+    "conname": "notif_prefs_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (user_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "notif_prefs",
+    "conname": "notif_prefs_quiet_from_check",
+    "contype": "c",
+    "definition": "CHECK (quiet_from >= 0 AND quiet_from <= 23)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "notif_prefs",
+    "conname": "notif_prefs_quiet_to_check",
+    "contype": "c",
+    "definition": "CHECK (quiet_to >= 0 AND quiet_to <= 23)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "notif_prefs",
+    "conname": "notif_prefs_user_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_challenges",
+    "conname": "org_challenges_branch_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_challenges",
+    "conname": "org_challenges_check",
+    "contype": "c",
+    "definition": "CHECK (end_date >= start_date)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_challenges",
+    "conname": "org_challenges_created_by_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_challenges",
+    "conname": "org_challenges_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_challenges",
+    "conname": "org_challenges_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_challenges",
+    "conname": "org_challenges_reward_text_check",
+    "contype": "c",
+    "definition": "CHECK (reward_text IS NULL OR char_length(reward_text) <= 80)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_challenges",
+    "conname": "org_challenges_target_amount_minor_check",
+    "contype": "c",
+    "definition": "CHECK (target_amount_minor > 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_challenges",
+    "conname": "org_challenges_title_check",
+    "contype": "c",
+    "definition": "CHECK (char_length(title) >= 1 AND char_length(title) <= 120)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_features",
+    "conname": "org_features_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_features",
+    "conname": "org_features_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_invites",
+    "conname": "org_invites_kind_check",
+    "contype": "c",
+    "definition": "CHECK (kind = ANY (ARRAY['seller'::text, 'guard'::text, 'manager'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_invites",
+    "conname": "org_invites_max_uses_check",
+    "contype": "c",
+    "definition": "CHECK (max_uses >= 1 AND max_uses <= 1000)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_invites",
+    "conname": "org_invites_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_invites",
+    "conname": "org_invites_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_invites",
+    "conname": "org_invites_role_check",
+    "contype": "c",
+    "definition": "CHECK (role IS NULL OR (role = ANY (ARRAY['branch_manager'::text, 'area_manager'::text, 'accountant'::text])))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_invites",
+    "conname": "org_invites_token_key",
+    "contype": "u",
+    "definition": "UNIQUE (token)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_invoice_counters",
+    "conname": "org_invoice_counters_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_invoice_counters",
+    "conname": "org_invoice_counters_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_policy",
+    "conname": "org_policy_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_policy",
+    "conname": "org_policy_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_policy",
+    "conname": "org_policy_seller_delete_minutes_check",
+    "contype": "c",
+    "definition": "CHECK (seller_delete_minutes = ANY (ARRAY[10, 1440, 4320, 10080, 43200]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_tasks",
+    "conname": "org_tasks_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_tasks",
+    "conname": "org_tasks_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_tasks",
+    "conname": "org_tasks_section_check",
+    "contype": "c",
+    "definition": "CHECK (section IS NULL OR char_length(section) <= 60)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_tasks",
+    "conname": "org_tasks_status_check",
+    "contype": "c",
+    "definition": "CHECK (status = ANY (ARRAY['open'::text, 'done'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "org_tasks",
+    "conname": "org_tasks_title_check",
+    "contype": "c",
+    "definition": "CHECK (char_length(btrim(title)) >= 2 AND char_length(btrim(title)) <= 200)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "organization_memberships",
+    "conname": "organization_memberships_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "organization_memberships",
+    "conname": "organization_memberships_organization_id_user_id_key",
+    "contype": "u",
+    "definition": "UNIQUE (organization_id, user_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "organization_memberships",
+    "conname": "organization_memberships_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "organization_memberships",
+    "conname": "organization_memberships_role_check",
+    "contype": "c",
+    "definition": "CHECK (role = ANY (ARRAY['seller'::text, 'branch_manager'::text, 'area_manager'::text, 'organization_admin'::text, 'accountant'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "organization_memberships",
+    "conname": "organization_memberships_status_check",
+    "contype": "c",
+    "definition": "CHECK (status = ANY (ARRAY['pending'::text, 'approved'::text, 'suspended'::text, 'rejected'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "organization_memberships",
+    "conname": "organization_memberships_user_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "organizations",
+    "conname": "organizations_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "owner_org_notes",
+    "conname": "owner_org_notes_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "owner_org_notes",
+    "conname": "owner_org_notes_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "period_locks",
+    "conname": "period_locks_check",
+    "contype": "c",
+    "definition": "CHECK (period_end >= period_start)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "period_locks",
+    "conname": "period_locks_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "period_locks",
+    "conname": "period_locks_organization_id_period_start_period_end_key",
+    "contype": "u",
+    "definition": "UNIQUE (organization_id, period_start, period_end)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "period_locks",
+    "conname": "period_locks_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "profiles",
+    "conname": "profiles_avatar_chk",
+    "contype": "c",
+    "definition": "CHECK (avatar IS NULL OR char_length(avatar) <= 80000 AND avatar ~~ 'data:image/jpeg;base64,%'::text)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "profiles",
+    "conname": "profiles_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "profiles",
+    "conname": "profiles_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "push_subscriptions",
+    "conname": "push_subscriptions_endpoint_key",
+    "contype": "u",
+    "definition": "UNIQUE (endpoint)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "push_subscriptions",
+    "conname": "push_subscriptions_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "push_subscriptions",
+    "conname": "push_subscriptions_user_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_fix_requests",
+    "conname": "sale_fix_requests_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_fix_requests",
+    "conname": "sale_fix_requests_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_fix_requests",
+    "conname": "sale_fix_requests_reason_check",
+    "contype": "c",
+    "definition": "CHECK (char_length(btrim(reason)) >= 3 AND char_length(btrim(reason)) <= 500)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_fix_requests",
+    "conname": "sale_fix_requests_requested_by_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (requested_by) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_fix_requests",
+    "conname": "sale_fix_requests_resolved_by_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (resolved_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_fix_requests",
+    "conname": "sale_fix_requests_sale_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_fix_requests",
+    "conname": "sale_fix_requests_status_check",
+    "contype": "c",
+    "definition": "CHECK (status = ANY (ARRAY['open'::text, 'done'::text, 'rejected'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_items",
+    "conname": "sale_items_catalog_item_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (catalog_item_id) REFERENCES catalog_items(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_items",
+    "conname": "sale_items_currency_code_check",
+    "contype": "c",
+    "definition": "CHECK (currency_code ~ '^[A-Z]{3}$'::text)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_items",
+    "conname": "sale_items_discount_check",
+    "contype": "c",
+    "definition": "CHECK (discount_minor::numeric <= (quantity * unit_price_minor::numeric))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_items",
+    "conname": "sale_items_discount_minor_check",
+    "contype": "c",
+    "definition": "CHECK (discount_minor >= 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_items",
+    "conname": "sale_items_item_type_check",
+    "contype": "c",
+    "definition": "CHECK (item_type = ANY (ARRAY['product'::text, 'service'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_items",
+    "conname": "sale_items_line_total_minor_check",
+    "contype": "c",
+    "definition": "CHECK (line_total_minor >= 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_items",
+    "conname": "sale_items_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_items",
+    "conname": "sale_items_quantity_check",
+    "contype": "c",
+    "definition": "CHECK (quantity > 0::numeric)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_items",
+    "conname": "sale_items_sale_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_items",
+    "conname": "sale_items_tax_minor_check",
+    "contype": "c",
+    "definition": "CHECK (tax_minor >= 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_items",
+    "conname": "sale_items_unit_price_minor_check",
+    "contype": "c",
+    "definition": "CHECK (unit_price_minor >= 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_return_items",
+    "conname": "return_items_return_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (return_id, sale_id) REFERENCES sale_returns(id, sale_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_return_items",
+    "conname": "return_items_sale_item_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (sale_item_id, sale_id) REFERENCES sale_items(id, sale_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_return_items",
+    "conname": "return_items_unique",
+    "contype": "u",
+    "definition": "UNIQUE (return_id, sale_item_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_return_items",
+    "conname": "sale_return_items_currency_code_check",
+    "contype": "c",
+    "definition": "CHECK (currency_code ~ '^[A-Z]{3}$'::text)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_return_items",
+    "conname": "sale_return_items_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_return_items",
+    "conname": "sale_return_items_quantity_check",
+    "contype": "c",
+    "definition": "CHECK (quantity > 0::numeric)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_return_items",
+    "conname": "sale_return_items_refund_total_minor_check",
+    "contype": "c",
+    "definition": "CHECK (refund_total_minor >= 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_return_items",
+    "conname": "sale_return_items_unit_refund_minor_check",
+    "contype": "c",
+    "definition": "CHECK (unit_refund_minor >= 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_returns",
+    "conname": "sale_returns_created_by_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_returns",
+    "conname": "sale_returns_exchange_sale_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (exchange_sale_id) REFERENCES sales(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_returns",
+    "conname": "sale_returns_id_sale_unique",
+    "contype": "u",
+    "definition": "UNIQUE (id, sale_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_returns",
+    "conname": "sale_returns_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_returns",
+    "conname": "sale_returns_reviewed_by_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (reviewed_by) REFERENCES auth.users(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_returns",
+    "conname": "sale_returns_sale_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (sale_id) REFERENCES sales(id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sale_returns",
+    "conname": "sale_returns_status_check",
+    "contype": "c",
+    "definition": "CHECK (status = ANY (ARRAY['requested'::text, 'approved'::text, 'rejected'::text, 'completed'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales",
+    "conname": "sales_amount_minor_check",
+    "contype": "c",
+    "definition": "CHECK (amount_minor >= 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales",
+    "conname": "sales_branch_fk_v2",
+    "contype": "f",
+    "definition": "FOREIGN KEY (branch_id, organization_id) REFERENCES branches(id, organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales",
+    "conname": "sales_currency_code_check",
+    "contype": "c",
+    "definition": "CHECK (currency_code ~ '^[A-Z]{3}$'::text)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales",
+    "conname": "sales_customer_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales",
+    "conname": "sales_edited_by_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (edited_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales",
+    "conname": "sales_home_branch_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (home_branch_id) REFERENCES branches(id) ON DELETE SET NULL",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales",
+    "conname": "sales_membership_fk_v2",
+    "contype": "f",
+    "definition": "FOREIGN KEY (membership_id, organization_id) REFERENCES organization_memberships(id, organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales",
+    "conname": "sales_payment_method_chk",
+    "contype": "c",
+    "definition": "CHECK (payment_method IS NULL OR (payment_method = ANY (ARRAY['cash'::text, 'pos'::text, 'card_transfer'::text, 'cheque'::text, 'credit'::text, 'transfer'::text, 'online'::text, 'snapppay'::text, 'digipay'::text, 'tara'::text, 'greenpay'::text, 'torobpay'::text, 'azki'::text, 'other'::text])))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales",
+    "conname": "sales_personal_fk_v2",
+    "contype": "f",
+    "definition": "FOREIGN KEY (seller_workspace_id, seller_user_id) REFERENCES seller_workspaces(id, user_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales",
+    "conname": "sales_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales",
+    "conname": "sales_scope_check_v2",
+    "contype": "c",
+    "definition": "CHECK (workspace_type = 'personal'::text AND seller_user_id IS NOT NULL AND seller_workspace_id IS NOT NULL AND organization_id IS NULL AND membership_id IS NULL AND branch_id IS NULL OR workspace_type = 'organization'::text AND seller_user_id IS NULL AND seller_workspace_id IS NULL AND organization_id IS NOT NULL AND membership_id IS NOT NULL)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales_targets",
+    "conname": "sales_targets_amount_check",
+    "contype": "c",
+    "definition": "CHECK (target_amount_minor > 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales_targets",
+    "conname": "sales_targets_branch_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (branch_id, organization_id) REFERENCES branches(id, organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales_targets",
+    "conname": "sales_targets_currency_check",
+    "contype": "c",
+    "definition": "CHECK (currency_code ~ '^[A-Z]{3}$'::text)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales_targets",
+    "conname": "sales_targets_dates_check",
+    "contype": "c",
+    "definition": "CHECK (end_date >= start_date)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales_targets",
+    "conname": "sales_targets_membership_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (membership_id, organization_id) REFERENCES organization_memberships(id, organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales_targets",
+    "conname": "sales_targets_period_check",
+    "contype": "c",
+    "definition": "CHECK (period_type = ANY (ARRAY['daily'::text, 'weekly'::text, 'monthly'::text, 'custom'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales_targets",
+    "conname": "sales_targets_personal_fk",
+    "contype": "f",
+    "definition": "FOREIGN KEY (seller_workspace_id, seller_user_id) REFERENCES seller_workspaces(id, user_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales_targets",
+    "conname": "sales_targets_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales_targets",
+    "conname": "sales_targets_scope_check",
+    "contype": "c",
+    "definition": "CHECK (workspace_type = 'personal'::text AND seller_user_id IS NOT NULL AND seller_workspace_id IS NOT NULL AND organization_id IS NULL AND membership_id IS NULL AND branch_id IS NULL OR workspace_type = 'organization'::text AND seller_user_id IS NULL AND seller_workspace_id IS NULL AND organization_id IS NOT NULL AND membership_id IS NOT NULL)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sales_targets",
+    "conname": "sales_targets_workspace_check",
+    "contype": "c",
+    "definition": "CHECK (workspace_type = ANY (ARRAY['personal'::text, 'organization'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "seller_preferences",
+    "conname": "seller_preferences_commission_rate_check",
+    "contype": "c",
+    "definition": "CHECK (commission_rate >= 0::numeric AND commission_rate <= 100::numeric)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "seller_preferences",
+    "conname": "seller_preferences_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (user_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "seller_preferences",
+    "conname": "seller_preferences_user_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "seller_workspaces",
+    "conname": "seller_workspaces_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "seller_workspaces",
+    "conname": "seller_workspaces_user_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "seller_workspaces",
+    "conname": "seller_workspaces_user_id_key",
+    "contype": "u",
+    "definition": "UNIQUE (user_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "staff_codes",
+    "conname": "staff_codes_display_name_check",
+    "contype": "c",
+    "definition": "CHECK (char_length(btrim(display_name)) >= 2 AND char_length(btrim(display_name)) <= 40)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "staff_codes",
+    "conname": "staff_codes_membership_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (membership_id) REFERENCES organization_memberships(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "staff_codes",
+    "conname": "staff_codes_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "staff_codes",
+    "conname": "staff_codes_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (membership_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "staff_codes",
+    "conname": "staff_codes_user_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "staff_login_fails",
+    "conname": "staff_login_fails_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (key)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_codes",
+    "conname": "sub_codes_check",
+    "contype": "c",
+    "definition": "CHECK (kind <> 'pct'::text OR value <= 100)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_codes",
+    "conname": "sub_codes_check1",
+    "contype": "c",
+    "definition": "CHECK (kind <> 'free'::text OR value >= 1 AND value <= 36)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_codes",
+    "conname": "sub_codes_kind_check",
+    "contype": "c",
+    "definition": "CHECK (kind = ANY (ARRAY['free'::text, 'pct'::text, 'amt'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_codes",
+    "conname": "sub_codes_max_uses_check",
+    "contype": "c",
+    "definition": "CHECK (max_uses >= 1 AND max_uses <= 10000)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_codes",
+    "conname": "sub_codes_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_codes",
+    "conname": "sub_codes_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (code)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_codes",
+    "conname": "sub_codes_plan_check",
+    "contype": "c",
+    "definition": "CHECK (plan = ANY (ARRAY['basic'::text, 'pro'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_codes",
+    "conname": "sub_codes_value_check",
+    "contype": "c",
+    "definition": "CHECK (value > 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_global",
+    "conname": "sub_global_grace_days_check",
+    "contype": "c",
+    "definition": "CHECK (grace_days >= 0 AND grace_days <= 30)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_global",
+    "conname": "sub_global_id_check",
+    "contype": "c",
+    "definition": "CHECK (id = 1)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_global",
+    "conname": "sub_global_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_global",
+    "conname": "sub_global_trial_days_check",
+    "contype": "c",
+    "definition": "CHECK (trial_days >= 1 AND trial_days <= 90)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_orgs",
+    "conname": "sub_orgs_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_orgs",
+    "conname": "sub_orgs_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (organization_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_orgs",
+    "conname": "sub_orgs_plan_check",
+    "contype": "c",
+    "definition": "CHECK (plan = ANY (ARRAY['basic'::text, 'pro'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_owners",
+    "conname": "sub_owners_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (user_id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_payments",
+    "conname": "sub_payments_amount_minor_check",
+    "contype": "c",
+    "definition": "CHECK (amount_minor >= 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_payments",
+    "conname": "sub_payments_months_check",
+    "contype": "c",
+    "definition": "CHECK (months = ANY (ARRAY[6, 12]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_payments",
+    "conname": "sub_payments_organization_id_fkey",
+    "contype": "f",
+    "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_payments",
+    "conname": "sub_payments_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_payments",
+    "conname": "sub_payments_plan_check",
+    "contype": "c",
+    "definition": "CHECK (plan = ANY (ARRAY['basic'::text, 'pro'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_payments",
+    "conname": "sub_payments_status_check",
+    "contype": "c",
+    "definition": "CHECK (status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_prices",
+    "conname": "sub_prices_monthly_minor_check",
+    "contype": "c",
+    "definition": "CHECK (monthly_minor > 0)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_prices",
+    "conname": "sub_prices_months_check",
+    "contype": "c",
+    "definition": "CHECK (months = ANY (ARRAY[6, 12]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_prices",
+    "conname": "sub_prices_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (plan, months)",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_prices",
+    "conname": "sub_prices_plan_check",
+    "contype": "c",
+    "definition": "CHECK (plan = ANY (ARRAY['basic'::text, 'pro'::text]))",
+    "convalidated": true
+  },
+  {
+    "schema_name": "public",
+    "table_name": "sub_redemptions",
+    "conname": "sub_redemptions_pkey",
+    "contype": "p",
+    "definition": "PRIMARY KEY (id)",
+    "convalidated": true
+  }
+]

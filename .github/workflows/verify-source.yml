@@ -31,3 +31,5 @@ jobs:
           node-version: "20"
       - name: Verify assembled source against active v103
         run: node build.js --check public/index.html
+      - name: Verify release and PWA assets
+        run: node tools/verify-release.js

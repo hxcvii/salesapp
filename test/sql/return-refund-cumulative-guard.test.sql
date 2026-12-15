@@ -132,6 +132,25 @@ begin
   end;
 end $$;
 
+-- Empty detailed return headers are rejected on activation too.
+insert into public.sales values ('00000000-0000-0000-0000-000000000007', 500);
+insert into public.sale_items values
+ ('30000000-0000-0000-0000-000000000007','00000000-0000-0000-0000-000000000007',1,500);
+insert into public.sale_returns values
+ ('10000000-0000-0000-0000-000000000013','00000000-0000-0000-0000-000000000007','rejected');
+do $
+begin
+  begin
+    update public.sale_returns set status='requested'
+     where id='10000000-0000-0000-0000-000000000013';
+    raise exception 'TEST_EXPECTED_REJECTION';
+  exception when others then
+    if sqlerrm='TEST_EXPECTED_REJECTION' then
+      raise exception 'Status guard accepted an empty detailed return';
+    end if;
+  end;
+end $;
+
 -- UPDATE of an active item row is now explicitly protected (Production
 -- previously had an INSERT-only trigger).
 update public.sale_return_items set refund_total_minor=900

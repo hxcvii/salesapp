@@ -1,0 +1,3236 @@
+[
+  {
+    "schema_name": "app_private",
+    "proname": "_exchange_apply",
+    "identity_arguments": "p_return uuid",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "32e334e80ae6aa6903680418fe24241a3fb7edee04f199f6359c3e132ee5a6ce",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "_notify",
+    "identity_arguments": "p_users uuid[], p_body text, p_kind text, p_ref text",
+    "result_type": "void",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "8109074f94b274379dc3654d2f2e23929525a36aed9e3d4caf51156dc1097ca5",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "_refunded",
+    "identity_arguments": "p_sale uuid",
+    "result_type": "bigint",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "087f67fa4351dc670653bf853724d4bb178d78f97f26cdaf6a7c7f98d65f348c",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "_return_auth",
+    "identity_arguments": "p_sale_id uuid",
+    "result_type": "text",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "f89bedfff933aa461ae99172f117d6ae0027ffcdc311e456d7281feb55f1748c",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "_sale_customer",
+    "identity_arguments": "p_org uuid, p_mem uuid, p_c jsonb, p_sale uuid, p_cur uuid",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "2ebdea7cd375ab4faa7532f7b0c35dc50b93fb34d6ff8dc4a9cdd6380560932d",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "acc_client_key",
+    "identity_arguments": "p_org uuid",
+    "result_type": "text",
+    "language": "plpgsql",
+    "security_definer": false,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog"
+    ],
+    "definition_sha256": "217edc8f81128f561a5d55dbba9c122efe3e3674354596689caa5852d913648f",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "acc_health",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "a26954639d23846e579d5c4d8dceeda7dc974d5385eb0404334379790a50bc25",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "acc_match",
+    "identity_arguments": "p_org uuid, p_from timestamp with time zone, p_to timestamp with time zone",
+    "result_type": "TABLE(sale_id uuid, rial numeric, proven boolean)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "46338784e9206219aac5c9256a6ea7fb7fda587f455092f1ea2a07c375156b6a",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "acc_norm",
+    "identity_arguments": "t text",
+    "result_type": "text",
+    "language": "sql",
+    "security_definer": false,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog"
+    ],
+    "definition_sha256": "74abbafd4e3aa01e6c8b4b2a5b0680404e9abacba1e5fc95e56066a1e8049cbd",
+    "acl": "(default ACL)"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "acc_today",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "1741c2798ca2459352d0858dbe602fe826996106da681fae698dcb88754afac8",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "bonus_base",
+    "identity_arguments": "p_bonus_id uuid",
+    "result_type": "TABLE(currency_code text, net_minor bigint)",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "85bbf58973a3dd5172464c413b94e7fb4df9f3990a5fa167f2077dc7ded489fe",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "can_access_org_branch",
+    "identity_arguments": "p_org_id uuid, p_branch_id uuid",
+    "result_type": "boolean",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "e0447bf42296115df4278557a83ae8da0806238ab2aa8bd1016b76378624942f",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "can_view_gate",
+    "identity_arguments": "p_org uuid, p_branch uuid",
+    "result_type": "boolean",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "1a7f468616af42e2785795da612d330f39559875e88e89bba548dabc199d6703",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "can_view_leaderboard",
+    "identity_arguments": "p_org_id uuid",
+    "result_type": "boolean",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "17503ee76195585bb5600ade436dacc7b3331c6c84d3fcd4f1adf265176814a4",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "check_return_amount",
+    "identity_arguments": "",
+    "result_type": "trigger",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=\"\""
+    ],
+    "definition_sha256": "e29aadaad5b2da3702231e7b5dd8ffa805d535652f04941e7cfedb0434b4f4f8",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "check_return_quantity",
+    "identity_arguments": "",
+    "result_type": "trigger",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=\"\""
+    ],
+    "definition_sha256": "5b5aa2aca8222309dc82095b41d0795c442216cd62a7a12b9117975f08bf10fc",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "daily_digest",
+    "identity_arguments": "",
+    "result_type": "integer",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "b0eb0059622c065d6e65ddc6fce371ee3c1c721e93ec366879684fd15f60c99e",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "drv_day_start",
+    "identity_arguments": "p_day date",
+    "result_type": "timestamp with time zone",
+    "language": "sql",
+    "security_definer": false,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog"
+    ],
+    "definition_sha256": "bee2afc29ee343737a8cf7a27b28056851a89426a5acddec8673731e2d0e35ed",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "drv_guard",
+    "identity_arguments": "p_org uuid, p_guard uuid",
+    "result_type": "gate_devices",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "90a426dd9137142b1d38d330fe5661b19a1e26965867a6f36154a89766d523f2",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "drv_money_ok",
+    "identity_arguments": "p_org uuid",
+    "result_type": "boolean",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "c956db1a09bfd225496582b8f9332721eded878076d86687b342fe885701e6d5",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "drv_reader",
+    "identity_arguments": "p_org uuid",
+    "result_type": "gate_devices",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "0b703359cf218e22b6a9b06599e539abe14602d01bcde081000670fe1a1afaa1",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "gate_device",
+    "identity_arguments": "p_org uuid",
+    "result_type": "SETOF gate_devices",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "91b825ed65c5a8615fe9e280d5db9cb1e7cffb81446ad3589d65453b83a7a588",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "is_approved_org_member",
+    "identity_arguments": "p_org_id uuid",
+    "result_type": "boolean",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=\"\""
+    ],
+    "definition_sha256": "c6760d8eb23cb6f9bdc6dd235e0ea65318ab59051d27c851110cee5bb808cd5e",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "is_org_accountant",
+    "identity_arguments": "p_org_id uuid",
+    "result_type": "boolean",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "ea196d89772cb7f416611fb0287e33a428d221dbcbee1c5aa7cf003791d2aed7",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "is_org_admin",
+    "identity_arguments": "p_org_id uuid",
+    "result_type": "boolean",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "ae92cd33052cade3524a6b95d63133bc849b648b3694dbf99d97b972e221c426",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "notif_scan",
+    "identity_arguments": "p_dry boolean",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "2c0ec0d07490fd785817c12e561e35ef8d7323324ffcaa09002904bf6f96bb85",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "notif_scan_acc",
+    "identity_arguments": "p_dry boolean, p_hour integer",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "ca1ea40a171e42d69d11d400fe6633b2547a02f9b59f15ff9d4fbe7d6aa19da0",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "notif_scan_extra",
+    "identity_arguments": "p_dry boolean",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "8e342e204bf3748ad31bb114289e93c88a64f60afdb292f37532a74e380389d7",
+    "acl": "(default ACL)"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "profile_name_guard",
+    "identity_arguments": "",
+    "result_type": "trigger",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "ba71162fb560e98307f4dc9401f2ecf57b94ed68d9ccf6bf6e1c7fbcc707ff6f",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "push_send",
+    "identity_arguments": "p_users uuid[], p_body text, p_tag text",
+    "result_type": "void",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "d8fdaff8f4aa58a049fdbd95330a1b875b566cb029a3c5e6e39d01d84e956771",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "push_soft",
+    "identity_arguments": "p_users uuid[], p_body text, p_tag text, p_kind text, p_ref text, p_force boolean, p_dry boolean",
+    "result_type": "integer",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "05129c894b47e28aa95f2665d8c672b65e7c84cc4d14409290e78bcf00c797cd",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "sub_calc",
+    "identity_arguments": "p_org uuid, p_plan text, p_months integer, p_code text",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "962f308e5d103d773dddf6dd5730c202f1e9a764fc8d47e2470d5d9770122bfa",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "sub_feature_ok",
+    "identity_arguments": "p_org uuid, p_feature text",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "0b0d22bdb9e4ba9cd11defcae77e65f110db8e86f21d33dc9b0491cb2a292443",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "sub_owner_req",
+    "identity_arguments": "",
+    "result_type": "void",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "558410569e413a5084f35b28ab5320c6650a04d1525beff4624f89993584ef93",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "sub_require",
+    "identity_arguments": "p_org uuid, p_feature text",
+    "result_type": "void",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "f6447ec0db66b2d5e1dfb076377f7cae26afd89d4b55cfb158f0402efc201b2f",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "sub_state",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "0714861c084b4f98148f533598302140c4e181a532905855de7e8032eccbbb7c",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "task_is_manager",
+    "identity_arguments": "p_org uuid",
+    "result_type": "boolean",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "bf47956208e883d716e9e49aa3ba87ce60bd852d916a70da90e7161f9207f295",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "task_is_member",
+    "identity_arguments": "p_org uuid, p_user uuid",
+    "result_type": "boolean",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "497b19b74c1f77fddc30e582c5ab3266653bb6c33119552d583a476abe42d1cc",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "trg_push_bonus",
+    "identity_arguments": "",
+    "result_type": "trigger",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "2ac738ff624ff4bac8c6b16f090c54e6796e251176afb8bc2bb391dd1fe9badd",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "trg_push_incident",
+    "identity_arguments": "",
+    "result_type": "trigger",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "954f5cd4378e25b3f3e5734d2551566626788d16de6242f3702efecc823ce27b",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "trg_push_membership",
+    "identity_arguments": "",
+    "result_type": "trigger",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "fda39da836387f778829ce892469f72332d9de333855e688bfd8e62db2243277",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "trg_push_owner",
+    "identity_arguments": "",
+    "result_type": "trigger",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "f671e1a5b588e7bb5ad33389b2057ffda319d58db7cf3c3c6d9bca04cf4c2fc5",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "trg_push_payment",
+    "identity_arguments": "",
+    "result_type": "trigger",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "a826420fc45cc8883a5810fce1c279263d0e7ead9e26ef003a5563e4cf6dc4c5",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "trg_push_return",
+    "identity_arguments": "",
+    "result_type": "trigger",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "1cedb6e18cdbd385bb3ab8e48b7c69ca9cefbc11786257e11fd684ce2faef688",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "app_private",
+    "proname": "trg_sales_period_lock",
+    "identity_arguments": "",
+    "result_type": "trigger",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "f8794df181cf4c38ffb21bc33402b1604d30cb8aa7d3b3afdc58434664febd63",
+    "acl": "{postgres=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "acc_bridge_setup",
+    "identity_arguments": "p_org uuid, p_source text, p_unit integer, p_rotate boolean",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public, extensions"
+    ],
+    "definition_sha256": "d46d61f77486ffbbfda651f895c9eed5669f364f0ffdfeeb6982949958195782",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "acc_bridge_state",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "f1b32bec4619b9c5d96e44d0fc7889cf24165d5eb810857b5a59910afd745e35",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "acc_ingest",
+    "identity_arguments": "p_org uuid, p_key text, p_rows jsonb",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public, extensions"
+    ],
+    "definition_sha256": "af3a656164ae4040e1e466e2c8d1c84881828014dedd5992958431e16c8331b0",
+    "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "acc_map_set",
+    "identity_arguments": "p_org uuid, p_key text, p_membership uuid",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "f3829bb50a17fd936bd219be33dca2eb2a937c8fa378e46bf83e092afd040c3a",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "acc_my_invoices",
+    "identity_arguments": "p_org uuid, p_from timestamp with time zone, p_to timestamp with time zone",
+    "result_type": "TABLE(id uuid, invoice_no text, kind text, invoiced_at timestamp with time zone, amount_minor bigint, customer text, items jsonb)",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "fa56049c1091cd94b285caadb9e1e6da75b612f6ae0aaf22b9a849ed9b6e60f7",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "acc_my_orgs",
+    "identity_arguments": "",
+    "result_type": "TABLE(organization_id uuid)",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "4237e84e0d7bb83389825573e4daf516272851432290058d2ed1341094f4242e",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "acc_my_status",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "84df22a38e985d66e3915db8c30f43d637199d807a9bfe55b3d954baa66d61cf",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "acc_org_report",
+    "identity_arguments": "p_org uuid, p_from timestamp with time zone, p_to timestamp with time zone",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "a3768632fd6aa2646bad38ab74ffe1053a0e83446e9aa592902c39788db01341",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "acc_today_card",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "e56b6803109527cd072fe7b46d544d0c4a6ea5c381e166a57dbe4a32675f8c5c",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "assign_member_to_branch",
+    "identity_arguments": "p_membership_id uuid, p_branch_id uuid",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "7ac5453ddf5c36e4027397a60e77d8c2c8d095735fec86ebc5ae863d530841ba",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "audit_trg",
+    "identity_arguments": "",
+    "result_type": "trigger",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "13aa52549abc624a050fdb8a9976e06ef4e9b6ab59a343223fd4f179c6ac3584",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "bonus_preview",
+    "identity_arguments": "p_bonus_id uuid, p_percent numeric",
+    "result_type": "TABLE(currency_code text, sales_minor bigint, bonus_minor bigint)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "72f6ee50d790249c9512a280f30d39ec2edd9f6b0153694fd729496eb3b21a47",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "bonus_tier_suggest",
+    "identity_arguments": "p_bonus_id uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "789a00ec09d58a28666e985387b8447d3f5defee9ead124b10bfdbba8edfa44f",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "branch_sales_summary",
+    "identity_arguments": "p_organization_id uuid, p_from timestamp with time zone, p_to timestamp with time zone",
+    "result_type": "TABLE(membership_id uuid, full_name text, branch_id uuid, branch_name text, currency_code text, sales_count bigint, total_minor numeric)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "64f568e9b3eb5debe36cd6d3401f27f5aa1649c5d38632bedc86e95d0a7d9b98",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "cancel_bonus",
+    "identity_arguments": "p_bonus_id uuid",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "6b3710e234343cb976a6ba716a80ca0c65fb81e2b831c58156aeba5f31d03c7d",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "close_period",
+    "identity_arguments": "p_org uuid, p_start date, p_end date, p_note text",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "f9960c9767ff6685309f2a9ce32ef19d33ab6b9d591ca81902109a0aefb804da",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "confirm_commission_receipt",
+    "identity_arguments": "p_payment_id uuid",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "66bbdab7cb584933929992dbbf71004c7a1e722a0eaf3a7ca8c23f14eb88cf4b",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "create_bonus",
+    "identity_arguments": "p_organization_id uuid, p_recipient_membership_id uuid, p_branch_id uuid, p_period_start date, p_period_end date, p_notes text",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "7949d5bd957b94deeb2fd69c0c64835f2201e81f4329465ae2e5e24cc76101dc",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "create_branch",
+    "identity_arguments": "p_organization_id uuid, p_name text",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "4a4dd06e67a80f31f27ce12aecb72951d03a83318e1d3ea6e80508baa6b4045b",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "create_commission_payment",
+    "identity_arguments": "p_recipient_membership_id uuid, p_organization_id uuid, p_branch_id uuid, p_amount_minor bigint, p_currency_code text, p_payment_date date, p_period_start date, p_period_end date, p_payment_method text, p_reference text, p_notes text",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "4750eba4eddf4d10b69b46fa0e7ba720a16f0116ec7a0008df6ee8f5085bd1a3",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "create_organization",
+    "identity_arguments": "p_name text, p_base_currency text",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "4ece32a70e859af7d5660307adc3a59cc85aabd78670a9af0d51d0be1006442d",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "customers_import",
+    "identity_arguments": "p_org uuid, p_rows jsonb",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "26d501e800730a234fc7558e5b028c90cdc645a5520916533f5b14aa9e0c5155",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "delete_branch",
+    "identity_arguments": "p_branch_id uuid",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "f1b35a7674b1b7cdfa2db21ed7836dac0f3835aa101f30dfafea2723a3ad730b",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "delete_push_subscription",
+    "identity_arguments": "p_endpoint text",
+    "result_type": "void",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "a0847d86b16dd2b5b49eaba5b15e1e5c8eef26cf514fd0e49005c5a93148b25b",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "delete_sale",
+    "identity_arguments": "p_id uuid, p_reason text",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": false,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "a2ffefe73d21370572787b84e2f4c791e94c9fbb6d188bbe0b6f88a3eb4c2434",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "demand_branch_ok",
+    "identity_arguments": "p_org uuid, p_branch uuid",
+    "result_type": "boolean",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "194ad3179c16a302d2f7f7697cf83533b4d216c35106eb36192289bbf8031b5b",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "demand_can_insert",
+    "identity_arguments": "p_org uuid, p_mem uuid, p_branch uuid",
+    "result_type": "boolean",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "73833af3a6260fe43e55aa3616a207bb76a46a72bb0e9b0f9359b5e49d5158f3",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "demand_is_mine",
+    "identity_arguments": "p_mem uuid",
+    "result_type": "boolean",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "bba9d068e373caa414f5bcfb7f64314cad0fd3c627b46804b556707cca40546d",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "demand_my_role",
+    "identity_arguments": "p_org uuid",
+    "result_type": "text",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "e6d9200fcf59b8af3c1ad3c662c48ac04739bd72b0cfaea4631749f9a8ccb8cb",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "demand_supported",
+    "identity_arguments": "",
+    "result_type": "boolean",
+    "language": "sql",
+    "security_definer": false,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog"
+    ],
+    "definition_sha256": "7234bf202f44f53b68bea9f82d40ee666cb23ae23d14af403225a5e4226f37f9",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "drv_alerts",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "50a39f01509d4ebb7cba5399320fc934092bd51acf08dba0d5c8a01321738126",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "drv_desk",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "2e07d85ad95b7c0af6768a87ec83331b14e2148b3e8975527108159e8fbfdaa8",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "drv_driver_card",
+    "identity_arguments": "p_org uuid, p_driver uuid",
+    "result_type": "text",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "d5f0897c562605d443d2d65ebb5875cda8363800ab1599f8a5204d2eaf6e7e0f",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "drv_driver_list",
+    "identity_arguments": "p_org uuid, p_q text, p_filter text, p_limit integer, p_offset integer",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "8ab7960b34981b346c3f4ddba8ed32946255db63a02da084a5cf96ef3e639698",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "drv_driver_save",
+    "identity_arguments": "p_org uuid, p_id uuid, p_d jsonb",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "1eab76ae26f499e423163e8bfda64a146d7b8f975b9d29b83ecb5ac27076d146",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "drv_enter",
+    "identity_arguments": "p_org uuid, p_guard uuid, p_driver uuid, p_vehicle text, p_door text, p_pax integer, p_client uuid, p_at timestamp with time zone",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "971db4f0d5ac1fe6a5e2ca75b9535c7b0929e477a923b7b21b8875a9f84b9b9f",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "drv_exit",
+    "identity_arguments": "p_org uuid, p_guard uuid, p_visit uuid, p_buyers integer, p_reason text, p_at timestamp with time zone",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "5fbc2d3a3462dfed479ca16228345fb7ff1f7febae7185d3eb0c9a277af80ff9",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "drv_invoice_add",
+    "identity_arguments": "p_org uuid, p_guard uuid, p_visit uuid, p_no text, p_amount_minor bigint, p_items integer, p_client uuid",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "0c8b26876533fccd90e43fffa329930f307c22a10b95a352c99eb9347d2fe8e5",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "drv_invoice_void",
+    "identity_arguments": "p_org uuid, p_guard uuid, p_invoice uuid",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "3635c5848e5d2946e749a168586ee879f3ad024d3a5dc6ff13b7209af063eb08",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "drv_payout_mark",
+    "identity_arguments": "p_org uuid, p_driver uuid, p_day date, p_paid boolean",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "b655a62ed323fc7f92788258ac5d10a19b38341b94e16b5eb823150c1f5fb343",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "drv_payouts_day",
+    "identity_arguments": "p_org uuid, p_day date",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "20f1eaab24e1a6fad655179cb41fb1f48491b7c9391a0355ae7f554dac4699eb",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "drv_quality",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "00ffed9368e53265f3c283fa167155490905a26e1aeabbd7784fa1dd85605119",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "drv_report",
+    "identity_arguments": "p_org uuid, p_from date, p_to date",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "6a525be274d3cd6ac1cad771835884e2a5f764f9d19d21abe7c94639880c1cbb",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "drv_search",
+    "identity_arguments": "p_org uuid, p_q text",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "8778102d51c647ce81293c4025f7372819c94ae758ac70ed0be0a8f5e5d003c7",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "drv_settings_get",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "b5face5ac471f20df35615658782646fd955e11564408856c7d0b245b48bc004",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "drv_settings_set",
+    "identity_arguments": "p_org uuid, p_s jsonb",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "71521f15471ed39bc27c081e4ac469c2c70fc31941cedf3f1ece46ee5dabfe11",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "edit_org_sale",
+    "identity_arguments": "p_sale_id uuid, p_branch_id uuid, p_description text, p_amount_minor bigint, p_items jsonb",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "cd62f71dd383d7301bf99f49a315dba81de4581fb0445d352e761b4d20befa95",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "edit_org_sale_manager",
+    "identity_arguments": "p_sale_id uuid, p_branch_id uuid, p_description text, p_amount_minor bigint, p_items jsonb",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "58a0c8d89376932197873fd60cb21ef2b76cde352a35d48b7dd5c5d54d140c43",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "edit_org_sale_manager_v2",
+    "identity_arguments": "p_sale_id uuid, p_branch_id uuid, p_description text, p_amount_minor bigint, p_items jsonb, p_reason text, p_customer jsonb",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "17f1c1540e946db00c2f5c71d496b02aadc3b3bea00f6fd52f77b17ee6a9d933",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "edit_org_sale_v2",
+    "identity_arguments": "p_sale_id uuid, p_branch_id uuid, p_description text, p_amount_minor bigint, p_items jsonb, p_customer jsonb",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "cf2d976ddd8b9b7a6cc63a3400b0df46ab348ac49dccc013a238ec199244b7fa",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "exchange_sale",
+    "identity_arguments": "p_sale_id uuid, p_return_items jsonb, p_new_items jsonb, p_reason text",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "bfde17030ae02fc27d82464153598ecfcab62f547f215cacc36638837a651af9",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_add_event",
+    "identity_arguments": "p_org uuid, p_guard uuid, p_event jsonb",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "f5c2ec8ad340d7d98d61c8548a6aa4306afa45a596e32dc80639e721632b4ac9",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_door_delete",
+    "identity_arguments": "p_org uuid, p_door uuid",
+    "result_type": "void",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "e6e57b14fd648b7bae23de85a2a1f3b9b49afb095713150adb0d8139ace48c78",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_door_list",
+    "identity_arguments": "p_org uuid",
+    "result_type": "TABLE(id uuid, name text, guard_count integer)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "d75ede6cc0d312af7ec9d55e078966fe5ef5c9af3717ec2c18cff52037b1b51d",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_door_save",
+    "identity_arguments": "p_org uuid, p_door uuid, p_name text",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "a4a9b6d0d7bc1263e052391ca207cd3cd22c10a88f31848177a26bcd35bcfd6a",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_events_list",
+    "identity_arguments": "p_org uuid, p_from timestamp with time zone, p_to timestamp with time zone, p_branch uuid, p_limit integer",
+    "result_type": "TABLE(occurred_at timestamp with time zone, event_type text, gender text, bought boolean, items_count integer, reason text, guard_name text, branch_name text)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "6fc17e42724fb8476e71ad82fb6d5838322289d3a2b0e4b5e9ebc763ddbd504b",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_guard_list",
+    "identity_arguments": "p_org uuid",
+    "result_type": "TABLE(id uuid, name text, is_active boolean, locked boolean, has_login boolean, branch_id uuid, branch_name text, membership_id uuid, door_id uuid, door_name text)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "f1f67a0319f3ce55a48a840cea674fd5d184694684d62f393ee80bb105fea306",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_guard_set_door",
+    "identity_arguments": "p_org uuid, p_guard uuid, p_door uuid",
+    "result_type": "void",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "b67df699b5b478c1057b8dad1479917b5874a866c08d9f7c3dd8c205abccdacb",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_import_legacy",
+    "identity_arguments": "p_org uuid, p_branch uuid, p_events jsonb",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public, extensions"
+    ],
+    "definition_sha256": "bd82265e4872172497e806e8ed0ea4bcbfd9d54a2ec65e3fe543a18a2fae6574",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_incident_photo",
+    "identity_arguments": "p_id uuid",
+    "result_type": "text",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "853293bc50221e377d175813d64f02aa18c0e78cdbe0041516ba1f43d139bbf9",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_incident_update",
+    "identity_arguments": "p_id uuid, p_status text, p_note text",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "a899c0a9608c380d944ded05408ffca23960835bd2c414b3a814e04c751ce3d7",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_incidents_list",
+    "identity_arguments": "p_org uuid, p_status text, p_limit integer",
+    "result_type": "TABLE(id uuid, occurred_at timestamp with time zone, category text, severity text, description text, has_photo boolean, status text, guard_name text, branch_name text, seen_at timestamp with time zone, resolved_at timestamp with time zone, resolution_note text)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "74b2c1bd4221d3b2258f69425910bfd44c930d10049a9a0040fce625d66d680b",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_invoice_checks",
+    "identity_arguments": "p_org uuid, p_limit integer",
+    "result_type": "TABLE(occurred_at timestamp with time zone, guard_name text, door_name text, invoice_no integer, invoice_amount_minor bigint, items_count integer, invoice_found boolean, invoice_match boolean, sale_amount_minor bigint)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "5d4d92b50b943c3f0fc9cda6dc8d1872027622a3ff9b1b4c14bb8f78a9399658",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_list_devices",
+    "identity_arguments": "p_org uuid",
+    "result_type": "TABLE(membership_id uuid, full_name text, branch_id uuid, branch_name text)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "7a2290153321789113c7472a7674b35e63703306b975cf54f81866d5b9cee551",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_list_guards",
+    "identity_arguments": "p_org uuid",
+    "result_type": "TABLE(id uuid, name text, is_active boolean, locked boolean)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "c43334e9b50b9145a12fa71022f96b5e864ce1d0731de8c234d1262d7a06aa47",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_live",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "22ce7ab7b2037746aba31343fa9cc5422f9d3fccd72cb7a0f3c5a2740672773f",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_report",
+    "identity_arguments": "p_org uuid, p_from timestamp with time zone, p_to timestamp with time zone, p_branch uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "5547edac0062b16e0540635e1e40a29287c5da1c30d51d0cece4b111509ac65c",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_report_incident",
+    "identity_arguments": "p_org uuid, p_guard uuid, p_in jsonb",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "189dddb0808672acb64125f22f758f1743ee0e1b5d9abcca6dcec83ada71e67f",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_save_guard",
+    "identity_arguments": "p_org uuid, p_guard_id uuid, p_name text, p_pin text, p_active boolean",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public, extensions"
+    ],
+    "definition_sha256": "cd9d41099669adec4dab1be6f8fda67e6c7e4758ea19295de671b09617dbb7fc",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_set_device",
+    "identity_arguments": "p_membership_id uuid, p_on boolean, p_branch_id uuid",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "452ec0a30ff0ba55e0c285387bbc50903f63dae38cb515bb054be6596c3b4bf9",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_settings_get",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "23295e337a6e79db03540760b14c57a7a71a7a844065522257489a6ede61d788",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_settings_set",
+    "identity_arguments": "p_org uuid, p_items boolean, p_invoice_no boolean, p_invoice_amount boolean",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "870de4c4f9f19cb77d5637484109a384d4ac7c6bd928145695af71bc2a182649",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_stamp_door",
+    "identity_arguments": "",
+    "result_type": "trigger",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "e954b80a0a01dce01ad53a8828fe60722b3f51e751b133ea3337763c31d4c5a0",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_verify_pin",
+    "identity_arguments": "p_org uuid, p_guard uuid, p_pin text",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public, extensions"
+    ],
+    "definition_sha256": "5985fb7df00ed59b0542718ee29eccb2a51a4ba7d92c520f020c5392b1a9b4e7",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "gate_void_event",
+    "identity_arguments": "p_event uuid",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "5a42fa32dc119b8a4b2408ce913032f124ad6912857e3d96db0b90fa2b4d59f2",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "get_commission_tiers",
+    "identity_arguments": "p_org uuid",
+    "result_type": "TABLE(min_minor bigint, percent numeric)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "68f311bd7ffb6b2293a3ab229a2b430c7d1e387f9d205e365a26c227ec45fb16",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "get_notif_prefs",
+    "identity_arguments": "",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "a7748ea1e3dfa70224fcc092f0696466c565e086134f5f7ec1b7b5fe75f3eabf",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "get_notif_prefs_v2",
+    "identity_arguments": "",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "e0b96a282aa3a8e2f8ee13daed5508fca133044e8a1cae4118465ebaacfe7ee3",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "guard_login",
+    "identity_arguments": "p_org_code text, p_code text, p_ip text",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public, extensions"
+    ],
+    "definition_sha256": "31b893cac3c716795e0a1fb27cc7687d00759d6581bf38b3ba6fe243f5499d08",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "guard_register",
+    "identity_arguments": "p_org uuid, p_user uuid, p_name text, p_code text, p_branch uuid, p_by uuid",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public, extensions"
+    ],
+    "definition_sha256": "73d1fb0d0e57d2294e7d4d49fa4ce5d8d3ef59c010451e8cc5afd696a0fc8bf5",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "guard_request_decide",
+    "identity_arguments": "p_org uuid, p_id uuid, p_approve boolean",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "493590e2bc0095fa3f65dfc9043c65606995b58226f0ea05d359b302a17fcb7d",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "guard_request_list",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "4a0aa1cb3bdbe5ab0438dfdebe3f88b11996c10105cd4f53ff0f28662cfa129e",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "guard_request_submit",
+    "identity_arguments": "p_token text, p_name text",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "6bc0f4a0926a53fb343b0ab70f97669e5600c062e25ff063620c956b7527da9a",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres,anon=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "guard_update",
+    "identity_arguments": "p_org uuid, p_guard uuid, p_name text, p_code text, p_active boolean, p_branch uuid, p_set_branch boolean",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public, extensions"
+    ],
+    "definition_sha256": "317d7df3ab5bcd007a92dc7d12a2d88a0acf96d9c2cae4a4fe9fdc725d2a4d63",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "handle_new_profile_workspace",
+    "identity_arguments": "",
+    "result_type": "trigger",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=\"\""
+    ],
+    "definition_sha256": "de5a1da78af3477cfca510bd62971c2df587a895e94320e81aacda2e0f8b2a13",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "handle_new_user",
+    "identity_arguments": "",
+    "result_type": "trigger",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=\"\""
+    ],
+    "definition_sha256": "1a3b165135a245bf9dcc4f437609ff729e24e2344c18a49e47558ec6b806cf3d",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "invite_create",
+    "identity_arguments": "p_org uuid, p_kind text, p_hours integer, p_max integer",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "12c651da894f369d7e475c4fb83030ed7953e0e964193ee737b97ca6ad8d5080",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "invite_create_mgr",
+    "identity_arguments": "p_org uuid, p_role text, p_hours integer, p_max integer",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "8745c803ec360639d63063b92f673d629ea6c143b7523ed38ed114f8418eec28",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "invite_join",
+    "identity_arguments": "p_token text",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "45290937e9b0ba424499d659145708b401e33c748c24db6a7481b5ecae12795f",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "invite_list",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "ee15b40aa19a3694b61c214641005a64c53fd107a6e201dd7a084f098ceab15c",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "invite_peek",
+    "identity_arguments": "p_token text",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "ac0275fd1801eb87ae7fb17d430a4164b30bc648e3479edeb76f284061f1da99",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres,anon=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "invite_revoke",
+    "identity_arguments": "p_org uuid, p_id uuid",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "03d19ad5e34d6450192d24aff9bcea9e5dcb945a93160612199b40e3510dc4a9",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "issue_invoice",
+    "identity_arguments": "p_sale_id uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "bb3cb3a710c4ed42a0552203e2db61cea65b856e58644e4196b9f1f5e1f01e76",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "list_leaderboard_managers",
+    "identity_arguments": "p_organization_id uuid",
+    "result_type": "TABLE(membership_id uuid, full_name text, role text, leaderboard_access boolean)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "b2fe0fbd0d765f9c6383381bfca7773edff72e3f6d3026b11aadaf0031c38f69",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "list_member_branches",
+    "identity_arguments": "p_organization_id uuid",
+    "result_type": "TABLE(membership_id uuid, branch_id uuid, branch_name text)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "3da794e03ffbd46c59791c8ee5331c91054191b36b7d1381b1f9ec857cc37a34",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "list_organization_members",
+    "identity_arguments": "p_organization_id uuid",
+    "result_type": "TABLE(membership_id uuid, user_id uuid, full_name text, role text, status text, created_at timestamp with time zone)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "49679f9ef7500175ab330977adc26d47628cb25950e4d5ea36f5151109160492",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "list_payable_sellers",
+    "identity_arguments": "p_organization_id uuid",
+    "result_type": "TABLE(membership_id uuid, full_name text, branch_id uuid, branch_name text)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "5be614ab8d0da7efc2c8380c67da0dc876a7aac19fee4b7b76fa361555f6f6f1",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "list_period_locks",
+    "identity_arguments": "p_org uuid",
+    "result_type": "TABLE(id uuid, period_start date, period_end date, note text, closed_at timestamp with time zone, closed_by_name text)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "e6019a971f4e2584639f106640fda710071dc28cb665059fa645434dd6481996",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "list_returns",
+    "identity_arguments": "p_organization_id uuid",
+    "result_type": "TABLE(return_id uuid, sale_id uuid, sale_description text, sale_amount_minor bigint, seller_name text, branch_name text, reason text, status text, refund_minor bigint, created_at timestamp with time zone)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "8f8b7b5afb80e547ff614083b8ef76318e92c4efed42774a2918cb31c27335db",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "list_sale_fixes",
+    "identity_arguments": "p_org uuid",
+    "result_type": "TABLE(id uuid, sale_id uuid, status text, reason text, resolve_note text, created_at timestamp with time zone, requester_name text, description text, amount_minor bigint, invoice_no integer, mine boolean)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "23aba4a70c3f6f30bc87f3d44bc6525b0d64084768211b990eaf7a5c26b3d5a3",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "log_client_error",
+    "identity_arguments": "p_ver integer, p_src text, p_msg text",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public, extensions"
+    ],
+    "definition_sha256": "4be612a88d6b36ba4f7d7759d0454d96bb43527b8cfe0f2a7f1589089dd07a50",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres,anon=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "my_gate_device",
+    "identity_arguments": "",
+    "result_type": "TABLE(organization_id uuid, organization_name text, branch_id uuid, branch_name text)",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "8e6d1e3aa33c63992d5a31296de4db1231be2bf08eb712f78f2d82bb5408dd4f",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "my_gate_guard",
+    "identity_arguments": "",
+    "result_type": "TABLE(id uuid, name text, organization_id uuid, is_active boolean)",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "2dac74576dada2587161360b195b590c574bd9b56e8ee2de5314f31a4305b5f4",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "my_memberships",
+    "identity_arguments": "",
+    "result_type": "TABLE(membership_id uuid, organization_id uuid, organization_name text, role text, status text, invite_code text, created_at timestamp with time zone)",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "2804441819486ee56f5ae9af13b5f4c4e7690880b4c21d6e10625d38e70bb84b",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "my_sale_refunds",
+    "identity_arguments": "",
+    "result_type": "TABLE(sale_id uuid, refunded_minor bigint, pending_minor bigint)",
+    "language": "sql",
+    "security_definer": false,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "249c6a1953433037fbfa98b6047db90545a5fd60725a87803bf994b5951a920a",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "nh_push_rate_limit",
+    "identity_arguments": "p_user_id uuid, p_action text, p_limit integer, p_window_seconds integer",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "b9898b17cf4db084df7b12d8186b8674433e9984890b5caf1e81b0555d3e368a",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "nh_push_subscribe",
+    "identity_arguments": "p_user_id uuid, p_endpoint text, p_p256dh text, p_auth text, p_cfg jsonb, p_snap jsonb, p_ua text",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "6b6665b02f216c133b6130bf042cbc25b2ca2d7cee48c57a9657c8b5a6c923b4",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "notif_test",
+    "identity_arguments": "",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "c195dcb61b965865e16b46f1ba65ca2a9846aef39e13e3034d260c6f83156eee",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_audit_feed",
+    "identity_arguments": "p_org uuid, p_limit integer",
+    "result_type": "TABLE(at timestamp with time zone, actor_name text, table_name text, action text, row_id text, old_status text, new_status text, old_amount bigint, new_amount bigint, currency_code text, description text)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "85a709a171462ec577050669d6a93bb521dcd5cf9a6e9d06a37c91e8f768efef",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_backup_export",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "3a795b0b72f3760a81dd0608a8feec3e00c499a5212f2ca22aba4cf53385dd60",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_challenge_progress",
+    "identity_arguments": "p_organization_id uuid",
+    "result_type": "TABLE(challenge_id uuid, title text, branch_id uuid, branch_name text, target_amount_minor bigint, current_minor numeric, start_date date, end_date date, reward_text text, is_active boolean, participants bigint)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "5478771ef0ff18f572188e770137b0b8d64e4798c909d6f4e2783ed0429dc121",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_features_get",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "2031d044a37e16312b828969e47af19319b757e06847bd242c4456b596a8499f",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_features_set",
+    "identity_arguments": "p_org uuid, p_module text, p_on boolean",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "7ec9bb51f6b9355539b888603b386f8ac3d2780298987ce290c85353fe9f70ed",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_leaderboard",
+    "identity_arguments": "p_organization_id uuid, p_from timestamp with time zone, p_to timestamp with time zone",
+    "result_type": "TABLE(membership_id uuid, full_name text, role text, sales_count bigint, xp_period bigint, xp_total bigint)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "58631d68198dedf34ec6a17d026efcd2c214b3e1633acd9db7ef9ba562495d12",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_leaderboard_visible",
+    "identity_arguments": "p_organization_id uuid",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "f30079c5cc953dcac06e2e65c8b04086257fa34af3aa36162847d791283406e9",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_live_dashboard",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "17bab78254601f8ca88bfb261e347abcaf0964098b8aa506fa5869132b7c04b7",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_policy_get",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "e1c073d6117d58cf0b97fb40ad025c152b6ce1597d01baf48a14fe1dfbf4818f",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_policy_set",
+    "identity_arguments": "p_org uuid, p_minutes integer",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "6bc1a8fd44f157097a5529a8afceee5ce695c3679ec555949bc28aa3f6960352",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_reconcile",
+    "identity_arguments": "p_org uuid, p_from date, p_to date",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "e07f7e5002d856b970088e3990203d705d556278614fb12185ac357555b8ce72",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_sale_edit_data",
+    "identity_arguments": "p_sale_id uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "05d36dda731b94a7344cdee5c1dfb43f0eed0b6a9d6df50aa9dd8fdc8e40bf93",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_sales_list",
+    "identity_arguments": "p_organization_id uuid, p_limit integer",
+    "result_type": "TABLE(sale_id uuid, sold_at timestamp with time zone, description text, amount_minor bigint, refunded_minor bigint, seller_name text, branch_name text, payment_method text, customer_name text, invoice_no integer, edited_at timestamp with time zone, invoice_rev integer, edit_reason text, customer_phone text)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "cf284383841a974f3228f8cd399af0df5fb0df07cfdcaf6172871bd3d5471f18",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_sales_report",
+    "identity_arguments": "p_organization_id uuid, p_from timestamp with time zone, p_to timestamp with time zone",
+    "result_type": "TABLE(sale_id uuid, sold_at timestamp with time zone, membership_id uuid, seller_name text, branch_name text, customer_name text, payment_method text, description text, invoice_no integer, currency_code text, amount_minor bigint, refunded_minor bigint)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "a006677e1bca7f5e3e188742c2f1f2839e7966a5d5e2f739580ae4f8abf62720",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_sales_summary",
+    "identity_arguments": "p_organization_id uuid, p_from timestamp with time zone, p_to timestamp with time zone",
+    "result_type": "TABLE(membership_id uuid, full_name text, currency_code text, sales_count bigint, total_minor numeric)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "d047c825d26fae5e1ec038f118e8c93e475d000e903a398cf34168cf4d0626c5",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_todo",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "fb9b81447055135547e1ae4fcd29560fa6e8ce0bbd9648092b353ecce4886e12",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "org_usage",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "028b600cbcec4aa16b1854a9a177298f4edddf4334f0406bec226814bc8ca0f5",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "owner_assistant_context",
+    "identity_arguments": "",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "88bbfd4d1a64fe13ede4f1a3e22c21819f2cf7d2226c7589efc3e56e875a4f5d",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "owner_health",
+    "identity_arguments": "",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "31adb0a92dbd1e181525f6e70358199aaafc349f2f87529639b92adbeba04724",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "owner_isolation_test",
+    "identity_arguments": "",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "12794d96434ba08852115e87bcb53fd3d4a2cc02653c2474d1a7b75d3b4c04a2",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "owner_note_set",
+    "identity_arguments": "p_org uuid, p_note text, p_tags text[]",
+    "result_type": "void",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "348d3498109fb67e722587037ce190978158e95ae0bb742da7367753a87256d8",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "owner_notes_list",
+    "identity_arguments": "",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "7dc2a6b1fde9479409ebebfdf45a395de51022d2764a9dd395b83ae2cfd3baa0",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "owner_revenue",
+    "identity_arguments": "",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "7635375c047f8338b478b11bdb2511f9273568a6ae9cd7aec47bdad821634cca",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "owner_series",
+    "identity_arguments": "",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "93ed5f79eda8d3e40077d5492a51a183efbb658bcf7bd48cedf9c7b9542dec7e",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "pay_bonus",
+    "identity_arguments": "p_bonus_id uuid, p_percent numeric, p_payment_date date, p_payment_method text, p_notes text",
+    "result_type": "integer",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "c3db3dbbbc239f720157b0b0a695f3a6e8f4a5e2ecffc4cf8ebe942e04300ba7",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "push_config",
+    "identity_arguments": "",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "8c5db023f0cf31b8259ad9abaff08d701825d97d02e763ee5e2314369e7114d4",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "remove_member_from_branch",
+    "identity_arguments": "p_membership_id uuid, p_branch_id uuid",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "c8c5cdd021684c0d25a87bd68036b003c792b1b457a73d8de4d33e5204e96a82",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "rename_branch",
+    "identity_arguments": "p_branch_id uuid, p_name text",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "d7ce56028c2dae48cddec692df1bbdade78d06e13645b2900d084afb47e6d51b",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "reopen_period",
+    "identity_arguments": "p_org uuid, p_lock uuid",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "f357cb9b3d6f9b2deeb83b76359e640ba6fea196549fd68f612cc3822b09ad97",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "request_membership_by_code",
+    "identity_arguments": "p_code text",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "56d151126776f515be7367fafa012c06c911faf308601b9f4b2ea7e963777a77",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "request_organization_membership",
+    "identity_arguments": "p_organization_id uuid",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "8a567e50d094834966eaf011091785495a0f03b4ac85359ae84fbd42d13a9c63",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "request_return",
+    "identity_arguments": "p_sale_id uuid, p_reason text, p_items jsonb",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "29d00cf67b4b3397c388a4f9581276db654cd9545d962fd25ed4af022b775bbc",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "request_sale_fix",
+    "identity_arguments": "p_sale_id uuid, p_reason text",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "3b463b8ec44fdb4a5a4a80028d13be0c49a1fe21a8c28f16c0550e76949665d8",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "resolve_sale_fix",
+    "identity_arguments": "p_id uuid, p_decision text, p_note text",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "00acd4fb776836750c4fc19e15d25470bf8358dd341c5e2d93f324e20f05b5e3",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "return_context",
+    "identity_arguments": "p_sale_id uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "d5b093d1c9f07fabb1dfbd8f20bd67c5919cf6d129a03a477b03c8ac94eda5fd",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "review_organization_membership",
+    "identity_arguments": "p_membership_id uuid, p_decision text",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "503557d4f8510f6b8207f2ccc8aeee1a92302d9af8d24fce5d1deafc8065718a",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "review_return",
+    "identity_arguments": "p_return_id uuid, p_decision text",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "be3d0c99c7b203df775687823fbb0752539666f94c4b6ac95da7e213caea4200",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "sale_delete_own",
+    "identity_arguments": "p_id uuid, p_reason text",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "fd5e5b9df93107483a9345c27833e3e96aa5402b3a4243575b97b444431d2cb2",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "save_push_subscription",
+    "identity_arguments": "p_endpoint text, p_p256dh text, p_auth text, p_ua text",
+    "result_type": "void",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "18dc4ee9fd5f2b19249867c80b0477be92ee280b4b9720f646310fb70ec37b70",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "save_sale",
+    "identity_arguments": "p_sale jsonb, p_items jsonb, p_customer jsonb",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": false,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "fa6cf023b775d7648e92258d34a5c7f0cad8889583213c8c7259a4d90fc95aab",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "set_commission_tiers",
+    "identity_arguments": "p_org uuid, p_tiers jsonb",
+    "result_type": "integer",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "b10e0e7cbadcbe424b38d6e1efb5306d530a8a798548f2c964fec567a4410350",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "set_demand_status",
+    "identity_arguments": "p_id uuid, p_status text",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "ddd095d51686b27e3ec8cb49a40564e187c0caa4c4bfe1ae0bcf26d81010d747",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "set_demand_status_many",
+    "identity_arguments": "p_ids uuid[], p_status text",
+    "result_type": "integer",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "e426dcaec2acb8fa506f920dd6699365ac1731570a8aa5e55378b42482ea50c7",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "set_leaderboard_visibility",
+    "identity_arguments": "p_organization_id uuid, p_visible boolean",
+    "result_type": "void",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "c6ad5be34368bdba745ac98573ee1ab7e8590c1a191435357eddefb692a6ebed",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "set_member_leaderboard_access",
+    "identity_arguments": "p_membership_id uuid, p_allowed boolean",
+    "result_type": "void",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "186a1d169b78c32b2fca5447e0484f6ebf11c9f8cb61c994af1630ffcb4681de",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "set_member_suspended",
+    "identity_arguments": "p_membership_id uuid, p_suspend boolean",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "1de8a3fdd1ea62a1bd3b2e25b3c7db25cee48b89f5427b030033ba20822fae03",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "set_notif_prefs",
+    "identity_arguments": "p_drop boolean, p_incident boolean, p_unconf boolean, p_qf integer, p_qt integer",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "39ebc7c394f806ddd5bd3c090a577070749ab21733cd31b9797602942df378a9",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "set_notif_prefs_v2",
+    "identity_arguments": "p_drop boolean, p_incident boolean, p_unconf boolean, p_record boolean, p_qf integer, p_qt integer",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "28c475b2d93b74b27dd36f8667e9b40a4e0da46986eaf4e2dec5565ce23c8af1",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "set_organization_member_role",
+    "identity_arguments": "p_membership_id uuid, p_new_role text",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "b4996a1718c1f0287fdc7216f59a5f632647b1427fff9ad514f2cfa86537747d",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "setup_status",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "2fbde8e9f2e34117e050b5caf17abaabb3571d3ca55394b0254395af289f734d",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "staff_bump",
+    "identity_arguments": "p_key text, p_limit integer",
+    "result_type": "integer",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "dbc12d0796e9d9a338e9ad639410e8411a918d75dc67058e79cbd6e615cb69d1",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "staff_list",
+    "identity_arguments": "p_org uuid",
+    "result_type": "TABLE(membership_id uuid, display_name text, is_active boolean, created_at timestamp with time zone)",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "0a643ac7ed58f2999ce30b4bd087937d493f9c5269208d1ad3916cd26ee8ad9e",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "staff_lock_minutes",
+    "identity_arguments": "p_key text",
+    "result_type": "integer",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "87020b80455da0f59f62dc06336b183731ce40af44ba149649a48dbf3fcb406d",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "staff_login",
+    "identity_arguments": "p_org_code text, p_code text, p_ip text",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public, extensions"
+    ],
+    "definition_sha256": "499e2beeccd4c79269a0bb30f871dd3e1c390b579b02c3badaf5c2359b2e11de",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "staff_register",
+    "identity_arguments": "p_org uuid, p_user uuid, p_name text, p_code text, p_by uuid",
+    "result_type": "uuid",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public, extensions"
+    ],
+    "definition_sha256": "e0aba7ccd316fd2e78906773c7d3f796c4e48168334f187765b8be655e2ba495",
+    "acl": "{postgres=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "staff_set_active",
+    "identity_arguments": "p_org uuid, p_membership uuid, p_active boolean",
+    "result_type": "void",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "a067026cf0d0fb320c634036137e9107a2496f5447c279c8b0d5f05d84bb73ba",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "staff_set_code",
+    "identity_arguments": "p_org uuid, p_membership uuid, p_code text",
+    "result_type": "void",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public, extensions"
+    ],
+    "definition_sha256": "0ae197fb94ccda1d2df15e0d42db8b802333f08f6355c31e3313c11767c1610d",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "sub_apply_code",
+    "identity_arguments": "p_org uuid, p_code text, p_plan text, p_months integer",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "04d4f1f82332869603574f3dedbd9aec399f96df42999c0f10773e5c720b3ae8",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "sub_code_create",
+    "identity_arguments": "p_kind text, p_value bigint, p_plan text, p_org uuid, p_max_uses integer, p_days integer, p_note text",
+    "result_type": "text",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "63b70f708f2fbb11c760b099bfde8d90861be8c8476b58f26a98771273cde1fd",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "sub_code_list",
+    "identity_arguments": "",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "4e3e30e50baeb201dd402b0158e7fd35af2face570587e9bf7c2a2b61a134a72",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "sub_code_set_active",
+    "identity_arguments": "p_code text, p_active boolean",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "ae24fcaa3d4e3d9a5447262f055cbee5cf856313f67b82473f663885f5d427e3",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "sub_lock_set",
+    "identity_arguments": "p_on boolean",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "2c80ff45a7edc2a233ea9bd386f3b8e514dd3a0a3d1211905a78070597fb9923",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "sub_org_cancel",
+    "identity_arguments": "p_org uuid",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "ad2895e14689fdc7afd0d895822617ef8536196a0b82f08a2c0c344fedcd1c32",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "sub_org_grant",
+    "identity_arguments": "p_org uuid, p_plan text, p_months integer",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "217e48458d3531bdf7cadfd75a8493f4735c7b09dcc10dcfd8c7b7c790e0bf9f",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "sub_owner_check",
+    "identity_arguments": "",
+    "result_type": "boolean",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "11defd731a4089f3a6b829fe48d4efcf3b16d54def485f139faf0a457958fe47",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "sub_owner_overview",
+    "identity_arguments": "",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "c0d88cd87db91d78e90ed89eb984de3ef714ebd14c8d112574e416172376bba1",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "sub_pay_decide",
+    "identity_arguments": "p_id uuid, p_approve boolean",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "3af49cf6126cc3fea31c62c68fa365474076a05511111808678670f8338a4d2c",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "sub_pay_info_set",
+    "identity_arguments": "p_text text",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "f829acba774456f4ae8415222b6ef48e8865aa061c84c253a82e6a50bb95b434",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "sub_pay_request",
+    "identity_arguments": "p_org uuid, p_plan text, p_months integer, p_code text, p_note text",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "e173d10e48c82b2843c59b848d26a61a851fc86015c37fad63c85354204284ca",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "sub_status",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "541a31db86732431fd8e1228349a13a53ecb339bb9502353fdb5e0d0394c82b1",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "task_add",
+    "identity_arguments": "p_org uuid, p_title text, p_assignee uuid, p_due date, p_section text",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "543b23f28fdde88b99fd1caf2322e5757180b0368754c8ca1a38b402d04c6beb",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "task_assignees",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "1e6ec70dedba8ab7d2f0b421e561d0b3649c88374909632fb46621740077bd8b",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "task_delete",
+    "identity_arguments": "p_id uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "7d6983b8655fab021b93a019eb0e847ce049e21c99e30e43f5e7c282709824d5",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "task_list",
+    "identity_arguments": "p_org uuid",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "c9b0eb9d9b4bc5bbebcf145ea28e3b9ba77ea68c6a7c96242f5c1c1e5c2392a4",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "task_set_done",
+    "identity_arguments": "p_id uuid, p_done boolean",
+    "result_type": "jsonb",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "159c465467731704577a16edba4b802276a2e86fee15e1ac448044e4e4cf5347",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "tasks_supported",
+    "identity_arguments": "",
+    "result_type": "boolean",
+    "language": "sql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "729501fabdc65151fbda7631f8da05bb54d3a78d60c62e31e271acbcd59bcc63",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "temp_branch_sales_supported",
+    "identity_arguments": "",
+    "result_type": "boolean",
+    "language": "sql",
+    "security_definer": false,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog"
+    ],
+    "definition_sha256": "240a9219ca6b9c8a6d11c05a65619bee268a048000894b4c56ece5737bde9e4d",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  },
+  {
+    "schema_name": "public",
+    "proname": "update_org_profile",
+    "identity_arguments": "p_org uuid, p_profile jsonb",
+    "result_type": "boolean",
+    "language": "plpgsql",
+    "security_definer": true,
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, public"
+    ],
+    "definition_sha256": "4841d145afbb8e9220aed0d77591bd62b3c31c3b5507e0c244966f65b559a3eb",
+    "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+  }
+]

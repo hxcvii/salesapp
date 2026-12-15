@@ -10,6 +10,7 @@ on:
   push:
     branches:
       - "integration/v103-clean"
+      - "integration/v103-ci"
 
 permissions:
   contents: read
@@ -23,7 +24,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Check builder syntax
         run: node --check build.js
       - name: Run build safety regression tests

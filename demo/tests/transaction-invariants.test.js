@@ -2,10 +2,11 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 
 const html = fs.readFileSync("demo/index.html", "utf8");
-const match = html.match(/<script>([\s\S]*?)<\/script>/i);
-assert.ok(match, "demo script exists");
-new Function(match[1]);
-const script = match[1];
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(match => match[1]);
+assert.ok(scripts.length > 0, "demo scripts exist");
+for (const source of scripts) new Function(source);
+const script = scripts.find(source => source.includes("map(line=>{const p=line.split"));
+assert.ok(script, "main demo application script exists");
 
 const digits = value => String(value || "")
   .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))

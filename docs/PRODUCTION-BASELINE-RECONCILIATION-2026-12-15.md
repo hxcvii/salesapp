@@ -204,3 +204,30 @@ The live `edit_org_sale_v2` definition fingerprint above is the exact current ba
 ## 11. Evidence handling
 
 The MD5 values above are change-detection fingerprints for the exact current function definitions, not security proofs and not cryptographic release attestations. A proper export must retain full function bodies and SHA-256 checksums in version control. Re-run the fingerprints after any approved staging change and compare before/after snapshots.
+
+## 12. Branch topology reconciliation — follow-up
+
+A fresh GitHub compare confirms the open implementation branches are not simple descendants of the v103 source-sync branch:
+
+| Compare | Relationship | Implication |
+|---|---|---|
+| `main` → `chore/sync-v103-source` | 28 ahead, 0 behind | Source-sync is a clean forward line from main |
+| `chore/sync-v103-source` → `fix/manager-edit-return-integrity` | diverged; fix branch 234 ahead and 28 behind | Do not merge PR #2 directly into the source-sync branch or main |
+| `chore/sync-v103-source` → `fix/build-fail-closed-v1` | diverged; build-safety branch 8 ahead and 28 behind | Reconcile/rebase the small build-safety patch onto source-sync before integration |
+| `chore/sync-v103-source` → `reconcile/production-baseline-2026-12-15` | 4 commits ahead, 0 behind | This branch contains documentation-only baseline evidence |
+
+PR #2's diff against main contains a focused set of candidate workflows, SQL drafts/tests, `wrangler.toml`, and a small `public/index.html` edit, but its branch history contains 234 commits not in source-sync. This is a history/topology risk even if the visible file diff looks reasonable. The safe path is **not** to merge the full PR branch as-is. Instead, create a clean integration branch from the v103 source-sync commit and selectively transplant reviewed files/commits, then rerun the complete CI suite against that clean head.
+
+PR #3's build safeguard is only three files in its compare diff (workflow, `build.js`, and build tests), but its branch also predates the 28 source-sync commits. Port only the reviewed fail-closed implementation and its tests onto a clean v103-based integration branch.
+
+PR #12 is a draft documentation-only PR targeting `chore/sync-v103-source`. It does not merge or deploy anything. Keep it draft until the baseline document is reviewed.
+
+## 13. Revised integration plan
+
+1. Preserve `chore/sync-v103-source@50c990e140b51f7ab7dabfc9f301f5264b667290` as the current v103 source reconstruction checkpoint.
+2. Create a clean integration branch from that SHA (not from main and not from the divergent PR #2/#3 branches).
+3. Port the fail-closed Build change from PR #3 as a focused three-file change; verify the Build output hash remains identical to v103.
+4. Port only the selected CI workflows and tests from PR #2. Keep SQL candidate files in a non-deployable review folder; do not copy them into a migrations directory.
+5. Resolve the live DB discrepancies against the exact Production function/trigger fingerprints captured above. No candidate SQL is applied to Production.
+6. Re-run all CI workflows on the clean integration head. Only after the DB baseline and staging plan are complete should a deployable migration be generated.
+7. Keep PR #2 and PR #3 open/draft until their reviewed changes are represented by clean, source-aligned commits. Do not merge their divergent histories wholesale.

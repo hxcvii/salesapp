@@ -49,9 +49,9 @@ assert.equal(lookup(legacyLine, inventory, digits).length, 2);
 const returnStart = script.indexOf("candidates=sale?.items?.filter(x=>");
 const returnEnd = script.indexOf("||[],line=candidates", returnStart);
 assert.ok(returnStart >= 0 && returnEnd > returnStart, "return selector anchor exists");
-const returnPredicate = script.slice(returnStart + "candidates=sale?.items?.filter(x=>".length, returnEnd);
+const returnExpr = script.slice(returnStart + "candidates=".length, returnEnd);
 const selectReturn = new Function("sale", "itemKey", "itemName", "digits",
-  "return sale.items.filter(x=>" + returnPredicate + ");");
+  "return " + returnExpr + ";");
 const twoSameName = { items: [
   { stockCode: "۴۸۲۱", name: "کاپشن مردانه" },
   { stockCode: "۵۱۰۲", name: "کاپشن مردانه" }

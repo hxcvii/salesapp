@@ -100,7 +100,7 @@ function money(n){return Math.round(n).toLocaleString("fa-IR")+" تومان"}
 function saleNet(s){return Math.max(0,(Number(s.amount)||0)-(Number(s.returnedAmount)||0))}
 function salesSummary(list){const gross=list.reduce((a,s)=>a+(Number(s.gross)||0),0),discount=list.reduce((a,s)=>a+(Number(s.discount)||0),0),returns=list.reduce((a,s)=>a+(Number(s.returnedAmount)||0),0);return{gross,discount,returns,net:list.reduce((a,s)=>a+saleNet(s),0),count:list.length,qty:list.reduce((a,s)=>a+(Number(s.qty)||0),0)}}
 function inventorySummary(){return{units:demoInventory.reduce((a,p)=>a+(Number(p.qty)||0),0),low:demoInventory.filter(p=>p.qty>0&&p.qty<=p.min).length,zero:demoInventory.filter(p=>p.qty===0).length,products:demoInventory.length}}
-function openDemandCount(){return openDemandCount()}
+function openDemandCount(){return demoDemands.filter(d=>d.status!=="تأمین شد"&&d.status!=="دریافت شد").length}
 const data={
  sales:[["فروش امروز","۴۸٬۶۵۰٬۰۰۰ تومان","ثبت‌شده"],["فروش دیروز","۳۹٬۲۰۰٬۰۰۰ تومان","ثبت‌شده"],["میانگین هر فاکتور","۳٬۷۳۰٬۰۰۰ تومان","تحلیلی"]],
  products:[["کاپشن مردانه","۱۲ عدد","موجود"],["شلوار جین","۸ عدد","موجود"],["هودی زنانه","۳ عدد","کم‌موجودی"],["کیف دوشی","۰ عدد","ناموجود"]],

@@ -94,8 +94,8 @@ const demoMovements=[{type:"ورود",item:"کاپشن مردانه",qty:4,reaso
 const demoAuditLog=[{actor:"انباردار نمونه",action:"ثبت ورود اولیه",target:"کاپشن مردانه",detail:"۴ عدد",time:"شروع دمو"}];
 function audit(actor,action,target,detail){demoAuditLog.unshift({actor,action,target,detail,time:new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"})});}
 function digits(s){return String(s||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))}
-function strictInt(s){const v=digits(s).trim();return /^\\d+$/.test(v)?Number(v):NaN}
-function strictDecimal(s){const v=digits(s).trim();return /^\\d+(?:\\.\\d+)?$/.test(v)?Number(v):NaN}
+function strictInt(s){const v=digits(s).trim();return /^\d+$/.test(v)?Number(v):NaN}
+function strictDecimal(s){const v=digits(s).trim();return /^\d+(?:\\.\d+)?$/.test(v)?Number(v):NaN}
 function money(n){return Math.round(n).toLocaleString("fa-IR")+" تومان"}
 const data={
  sales:[["فروش امروز","۴۸٬۶۵۰٬۰۰۰ تومان","ثبت‌شده"],["فروش دیروز","۳۹٬۲۰۰٬۰۰۰ تومان","ثبت‌شده"],["میانگین هر فاکتور","۳٬۷۳۰٬۰۰۰ تومان","تحلیلی"]],

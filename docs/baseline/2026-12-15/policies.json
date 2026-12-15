@@ -1,0 +1,522 @@
+[
+  {
+    "schemaname": "public",
+    "tablename": "branches",
+    "policyname": "branches_select_approved",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "app_private.is_approved_org_member(organization_id)",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "catalog_items",
+    "policyname": "catalog_insert_personal",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "((workspace_type = 'personal'::text) AND (seller_user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM seller_workspaces w\n  WHERE ((w.id = catalog_items.seller_workspace_id) AND (w.user_id = ( SELECT auth.uid() AS uid))))))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "catalog_items",
+    "policyname": "catalog_select_organization",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "((workspace_type = 'organization'::text) AND app_private.is_approved_org_member(organization_id))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "catalog_items",
+    "policyname": "catalog_select_personal",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "((workspace_type = 'personal'::text) AND (seller_user_id = auth.uid()) AND (EXISTS ( SELECT 1\n   FROM seller_workspaces w\n  WHERE ((w.id = catalog_items.seller_workspace_id) AND (w.user_id = auth.uid())))))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "catalog_items",
+    "policyname": "catalog_update_personal",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "UPDATE",
+    "qual": "((workspace_type = 'personal'::text) AND (seller_user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM seller_workspaces w\n  WHERE ((w.id = catalog_items.seller_workspace_id) AND (w.user_id = ( SELECT auth.uid() AS uid))))))",
+    "with_check": "((workspace_type = 'personal'::text) AND (seller_user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM seller_workspaces w\n  WHERE ((w.id = catalog_items.seller_workspace_id) AND (w.user_id = ( SELECT auth.uid() AS uid))))))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_bonuses",
+    "policyname": "bonuses_select",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "(app_private.is_org_admin(organization_id) OR app_private.is_org_accountant(organization_id) OR ((branch_id IS NOT NULL) AND app_private.can_access_org_branch(organization_id, branch_id)) OR (EXISTS ( SELECT 1\n   FROM organization_memberships m\n  WHERE ((m.id = commission_bonuses.created_by_membership_id) AND (m.user_id = auth.uid())))))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_payments",
+    "policyname": "commission_payments_personal_insert",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "((workspace_type = 'personal'::text) AND (seller_user_id = auth.uid()) AND (organization_id IS NULL) AND (membership_id IS NULL) AND (branch_id IS NULL) AND (EXISTS ( SELECT 1\n   FROM seller_workspaces w\n  WHERE ((w.id = commission_payments.seller_workspace_id) AND (w.user_id = auth.uid())))))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_payments",
+    "policyname": "commission_payments_personal_select",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "((workspace_type = 'personal'::text) AND (seller_user_id = auth.uid()) AND (EXISTS ( SELECT 1\n   FROM seller_workspaces w\n  WHERE ((w.id = commission_payments.seller_workspace_id) AND (w.user_id = auth.uid())))))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_payments",
+    "policyname": "commission_select_accountant",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "((workspace_type = 'organization'::text) AND app_private.is_org_accountant(organization_id))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_payments",
+    "policyname": "commission_select_managers",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "((workspace_type = 'organization'::text) AND app_private.can_access_org_branch(organization_id, branch_id))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "commission_payments",
+    "policyname": "commission_select_recipient",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "((workspace_type = 'organization'::text) AND (EXISTS ( SELECT 1\n   FROM organization_memberships m\n  WHERE ((m.id = commission_payments.recipient_membership_id) AND (m.organization_id = commission_payments.organization_id) AND (m.user_id = auth.uid()) AND (m.status = 'approved'::text) AND (m.role = 'seller'::text)))))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "customers",
+    "policyname": "customers_insert",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(((workspace_type = 'personal'::text) AND (seller_user_id = ( SELECT auth.uid() AS uid))) OR ((workspace_type = 'organization'::text) AND (EXISTS ( SELECT 1\n   FROM organization_memberships m\n  WHERE ((m.id = customers.membership_id) AND (m.organization_id = customers.organization_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND (m.status = 'approved'::text))))))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "customers",
+    "policyname": "customers_select",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "(((workspace_type = 'personal'::text) AND (seller_user_id = ( SELECT auth.uid() AS uid))) OR ((workspace_type = 'organization'::text) AND ((EXISTS ( SELECT 1\n   FROM organization_memberships m\n  WHERE ((m.id = customers.membership_id) AND (m.user_id = ( SELECT auth.uid() AS uid))))) OR app_private.is_org_admin(organization_id))))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "customers",
+    "policyname": "customers_update",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "UPDATE",
+    "qual": "(((workspace_type = 'personal'::text) AND (seller_user_id = ( SELECT auth.uid() AS uid))) OR ((workspace_type = 'organization'::text) AND (EXISTS ( SELECT 1\n   FROM organization_memberships m\n  WHERE ((m.id = customers.membership_id) AND (m.organization_id = customers.organization_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND (m.status = 'approved'::text))))))",
+    "with_check": "(((workspace_type = 'personal'::text) AND (seller_user_id = ( SELECT auth.uid() AS uid))) OR ((workspace_type = 'organization'::text) AND (EXISTS ( SELECT 1\n   FROM organization_memberships m\n  WHERE ((m.id = customers.membership_id) AND (m.organization_id = customers.organization_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND (m.status = 'approved'::text))))))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "demand_entries",
+    "policyname": "demand_insert",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "((status = 'new'::text) AND (status_by IS NULL) AND (status_at IS NULL) AND demand_can_insert(organization_id, membership_id, branch_id))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "demand_entries",
+    "policyname": "demand_select",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "(demand_is_mine(membership_id) OR (demand_my_role(organization_id) = ANY (ARRAY['organization_admin'::text, 'area_manager'::text])) OR ((demand_my_role(organization_id) = 'branch_manager'::text) AND (branch_id IS NOT NULL) AND demand_branch_ok(organization_id, branch_id)))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "membership_branches",
+    "policyname": "membership_branches_select_own",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "(EXISTS ( SELECT 1\n   FROM organization_memberships m\n  WHERE ((m.id = membership_branches.membership_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND (m.status = 'approved'::text))))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "org_challenges",
+    "policyname": "org_challenges_delete",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "DELETE",
+    "qual": "app_private.is_org_admin(organization_id)",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "org_challenges",
+    "policyname": "org_challenges_insert",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(app_private.is_org_admin(organization_id) AND (created_by = ( SELECT auth.uid() AS uid)))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "org_challenges",
+    "policyname": "org_challenges_select",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "app_private.is_approved_org_member(organization_id)",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "org_challenges",
+    "policyname": "org_challenges_update",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "UPDATE",
+    "qual": "app_private.is_org_admin(organization_id)",
+    "with_check": "app_private.is_org_admin(organization_id)"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "organization_memberships",
+    "policyname": "memberships_select_own",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "(user_id = ( SELECT auth.uid() AS uid))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "organizations",
+    "policyname": "organizations_select_approved",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "app_private.is_approved_org_member(id)",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "profiles",
+    "policyname": "profiles_insert_own",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(id = ( SELECT auth.uid() AS uid))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "profiles",
+    "policyname": "profiles_select_own",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "(id = ( SELECT auth.uid() AS uid))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "profiles",
+    "policyname": "profiles_update_own",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "UPDATE",
+    "qual": "(id = ( SELECT auth.uid() AS uid))",
+    "with_check": "(id = ( SELECT auth.uid() AS uid))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_items",
+    "policyname": "sale_items_delete_personal_owner",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "DELETE",
+    "qual": "(EXISTS ( SELECT 1\n   FROM sales s\n  WHERE ((s.id = sale_items.sale_id) AND (s.workspace_type = 'personal'::text) AND (s.seller_user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n           FROM seller_workspaces w\n          WHERE ((w.id = s.seller_workspace_id) AND (w.user_id = ( SELECT auth.uid() AS uid))))))))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_items",
+    "policyname": "sale_items_insert_own",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(EXISTS ( SELECT 1\n   FROM sales s\n  WHERE ((s.id = sale_items.sale_id) AND (((s.workspace_type = 'personal'::text) AND (s.seller_user_id = ( SELECT auth.uid() AS uid))) OR ((s.workspace_type = 'organization'::text) AND (EXISTS ( SELECT 1\n           FROM organization_memberships m\n          WHERE ((m.id = s.membership_id) AND (m.organization_id = s.organization_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND (m.status = 'approved'::text)))))))))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_items",
+    "policyname": "sale_items_select_authorized",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "(EXISTS ( SELECT 1\n   FROM sales s\n  WHERE (s.id = sale_items.sale_id)))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_return_items",
+    "policyname": "sale_return_items_insert_authorized",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "((EXISTS ( SELECT 1\n   FROM (sale_returns r\n     JOIN sales s ON ((s.id = r.sale_id)))\n  WHERE ((r.id = sale_return_items.return_id) AND (r.sale_id = sale_return_items.sale_id) AND (r.created_by = auth.uid()) AND (r.status = 'requested'::text) AND (s.id = sale_return_items.sale_id)))) AND (EXISTS ( SELECT 1\n   FROM sale_items si\n  WHERE ((si.id = sale_return_items.sale_item_id) AND (si.sale_id = sale_return_items.sale_id)))))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_return_items",
+    "policyname": "sale_return_items_select_authorized",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "(EXISTS ( SELECT 1\n   FROM (sale_returns r\n     JOIN sales s ON ((s.id = r.sale_id)))\n  WHERE ((r.id = sale_return_items.return_id) AND (r.sale_id = sale_return_items.sale_id) AND (s.id = sale_return_items.sale_id))))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_returns",
+    "policyname": "sale_returns_insert_authorized",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "((created_by = ( SELECT auth.uid() AS uid)) AND (status = 'requested'::text) AND (reviewed_by IS NULL) AND (reviewed_at IS NULL) AND (EXISTS ( SELECT 1\n   FROM sales s\n  WHERE ((s.id = sale_returns.sale_id) AND (((s.workspace_type = 'personal'::text) AND (s.seller_user_id = ( SELECT auth.uid() AS uid))) OR ((s.workspace_type = 'organization'::text) AND ((EXISTS ( SELECT 1\n           FROM organization_memberships m\n          WHERE ((m.id = s.membership_id) AND (m.organization_id = s.organization_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND (m.status = 'approved'::text)))) OR app_private.can_access_org_branch(s.organization_id, s.branch_id))))))))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sale_returns",
+    "policyname": "sale_returns_select_authorized",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "(EXISTS ( SELECT 1\n   FROM sales s\n  WHERE (s.id = sale_returns.sale_id)))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales",
+    "policyname": "sales_delete_personal_owner",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "DELETE",
+    "qual": "((workspace_type = 'personal'::text) AND (seller_user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM seller_workspaces w\n  WHERE ((w.id = sales.seller_workspace_id) AND (w.user_id = ( SELECT auth.uid() AS uid))))))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales",
+    "policyname": "sales_insert_organization",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "((workspace_type = 'organization'::text) AND (seller_user_id IS NULL) AND (seller_workspace_id IS NULL) AND (status = 'completed'::text) AND (invoice_no IS NULL) AND (invoice_issued_at IS NULL) AND (deleted_at IS NULL) AND (deleted_by IS NULL) AND (delete_reason IS NULL) AND (EXISTS ( SELECT 1\n   FROM organization_memberships m\n  WHERE ((m.id = sales.membership_id) AND (m.organization_id = sales.organization_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND (m.status = 'approved'::text) AND ((sales.branch_id IS NULL) OR (EXISTS ( SELECT 1\n           FROM (membership_branches mb\n             JOIN branches b ON (((b.id = mb.branch_id) AND (b.organization_id = m.organization_id))))\n          WHERE ((mb.membership_id = m.id) AND (mb.branch_id = sales.branch_id)))) OR (sales.is_temp_branch AND (EXISTS ( SELECT 1\n           FROM branches b2\n          WHERE ((b2.id = sales.branch_id) AND (b2.organization_id = m.organization_id))))))))))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales",
+    "policyname": "sales_insert_personal",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "((workspace_type = 'personal'::text) AND (seller_user_id = ( SELECT auth.uid() AS uid)) AND (status = 'completed'::text) AND (invoice_no IS NULL) AND (invoice_issued_at IS NULL) AND (deleted_at IS NULL) AND (deleted_by IS NULL) AND (delete_reason IS NULL) AND (EXISTS ( SELECT 1\n   FROM seller_workspaces w\n  WHERE ((w.id = sales.seller_workspace_id) AND (w.user_id = ( SELECT auth.uid() AS uid))))))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales",
+    "policyname": "sales_select_manager_scope",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "((workspace_type = 'organization'::text) AND app_private.can_access_org_branch(organization_id, branch_id))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales",
+    "policyname": "sales_select_organization",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "((workspace_type = 'organization'::text) AND (EXISTS ( SELECT 1\n   FROM organization_memberships m\n  WHERE ((m.id = sales.membership_id) AND (m.organization_id = sales.organization_id) AND (m.user_id = auth.uid()) AND (m.status = 'approved'::text) AND ((sales.branch_id IS NULL) OR sales.is_temp_branch OR (EXISTS ( SELECT 1\n           FROM membership_branches mb\n          WHERE ((mb.membership_id = m.id) AND (mb.branch_id = sales.branch_id)))))))))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales",
+    "policyname": "sales_select_personal",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "((workspace_type = 'personal'::text) AND (seller_user_id = auth.uid()) AND (EXISTS ( SELECT 1\n   FROM seller_workspaces w\n  WHERE ((w.id = sales.seller_workspace_id) AND (w.user_id = auth.uid())))))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales",
+    "policyname": "sales_update_personal_owner",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "UPDATE",
+    "qual": "((workspace_type = 'personal'::text) AND (seller_user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM seller_workspaces w\n  WHERE ((w.id = sales.seller_workspace_id) AND (w.user_id = ( SELECT auth.uid() AS uid))))))",
+    "with_check": "((workspace_type = 'personal'::text) AND (seller_user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM seller_workspaces w\n  WHERE ((w.id = sales.seller_workspace_id) AND (w.user_id = ( SELECT auth.uid() AS uid))))))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales",
+    "policyname": "sales_void_org_own_recent",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "UPDATE",
+    "qual": "((workspace_type = 'organization'::text) AND (status = 'completed'::text) AND (created_at > (now() - '00:10:00'::interval)) AND (EXISTS ( SELECT 1\n   FROM organization_memberships m\n  WHERE ((m.id = sales.membership_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND (m.status = 'approved'::text)))))",
+    "with_check": "((workspace_type = 'organization'::text) AND (status = 'voided'::text) AND (deleted_by = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM organization_memberships m\n  WHERE ((m.id = sales.membership_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND (m.status = 'approved'::text)))))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales_targets",
+    "policyname": "sales_targets_delete_personal_owner",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "DELETE",
+    "qual": "((workspace_type = 'personal'::text) AND (seller_user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM seller_workspaces w\n  WHERE ((w.id = sales_targets.seller_workspace_id) AND (w.user_id = ( SELECT auth.uid() AS uid))))))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales_targets",
+    "policyname": "sales_targets_insert_authorized",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(((workspace_type = 'personal'::text) AND (seller_user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM seller_workspaces w\n  WHERE ((w.id = sales_targets.seller_workspace_id) AND (w.user_id = ( SELECT auth.uid() AS uid)))))) OR ((workspace_type = 'organization'::text) AND (EXISTS ( SELECT 1\n   FROM organization_memberships m\n  WHERE ((m.id = sales_targets.membership_id) AND (m.organization_id = sales_targets.organization_id) AND (m.user_id = ( SELECT auth.uid() AS uid)) AND (m.status = 'approved'::text)))) AND ((branch_id IS NULL) OR (EXISTS ( SELECT 1\n   FROM membership_branches mb\n  WHERE ((mb.membership_id = sales_targets.membership_id) AND (mb.branch_id = sales_targets.branch_id)))))))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales_targets",
+    "policyname": "sales_targets_select_authorized",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "(((workspace_type = 'personal'::text) AND (seller_user_id = auth.uid()) AND (EXISTS ( SELECT 1\n   FROM seller_workspaces w\n  WHERE ((w.id = sales_targets.seller_workspace_id) AND (w.user_id = auth.uid()))))) OR ((workspace_type = 'organization'::text) AND (EXISTS ( SELECT 1\n   FROM organization_memberships m\n  WHERE ((m.id = sales_targets.membership_id) AND (m.organization_id = sales_targets.organization_id) AND (m.user_id = auth.uid()) AND (m.status = 'approved'::text) AND ((sales_targets.branch_id IS NULL) OR (EXISTS ( SELECT 1\n           FROM membership_branches mb\n          WHERE ((mb.membership_id = m.id) AND (mb.branch_id = sales_targets.branch_id))))))))))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales_targets",
+    "policyname": "sales_targets_select_manager_scope",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "((workspace_type = 'organization'::text) AND app_private.can_access_org_branch(organization_id, branch_id))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "sales_targets",
+    "policyname": "sales_targets_update_personal_owner",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "UPDATE",
+    "qual": "((workspace_type = 'personal'::text) AND (seller_user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM seller_workspaces w\n  WHERE ((w.id = sales_targets.seller_workspace_id) AND (w.user_id = ( SELECT auth.uid() AS uid))))))",
+    "with_check": "((workspace_type = 'personal'::text) AND (seller_user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM seller_workspaces w\n  WHERE ((w.id = sales_targets.seller_workspace_id) AND (w.user_id = ( SELECT auth.uid() AS uid))))))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "seller_preferences",
+    "policyname": "seller_preferences_insert_own",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "seller_preferences",
+    "policyname": "seller_preferences_select_own",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "(user_id = ( SELECT auth.uid() AS uid))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "seller_preferences",
+    "policyname": "seller_preferences_update_own",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "UPDATE",
+    "qual": "(user_id = ( SELECT auth.uid() AS uid))",
+    "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "seller_workspaces",
+    "policyname": "workspaces_insert_own",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "seller_workspaces",
+    "policyname": "workspaces_select_own",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "SELECT",
+    "qual": "(user_id = ( SELECT auth.uid() AS uid))",
+    "with_check": null
+  },
+  {
+    "schemaname": "public",
+    "tablename": "seller_workspaces",
+    "policyname": "workspaces_update_own",
+    "permissive": "PERMISSIVE",
+    "roles": "{authenticated}",
+    "cmd": "UPDATE",
+    "qual": "(user_id = ( SELECT auth.uid() AS uid))",
+    "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
+  }
+]

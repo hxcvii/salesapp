@@ -151,4 +151,4 @@ test('--out refuses paths that escape dist through dot segments', () => {
   assert.deepEqual(fs.readFileSync(path.join(dir, 'public/index.html')), before);
 });
 
-console.log(`\\n${passed}/14 tests passed`);
+console.log(`\n${passed}/14 tests passed`);

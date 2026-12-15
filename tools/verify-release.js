@@ -12,6 +12,11 @@ const html = read("public/index.html");
 const sw = read("public/sw.js");
 const manifest = JSON.parse(read("public/manifest-1.webmanifest"));
 const netlify = read("netlify.toml");
+const rootHtml = read("index.html");
+const rootSw = read("sw.js");
+const rootVersion = read("version.json");
+const rootManifest = read("manifest-1.webmanifest");
+
 const appMatch = html.match(/const\s+APP_VER\s*=\s*(\d+)/);
 const swMatch = sw.match(/const\s+V\s*=\s*["']sales-v(\d+)["']/);
 const appVersion = appMatch ? Number(appMatch[1]) : NaN;
@@ -22,6 +27,11 @@ need(Number.isInteger(appVersion), "public/index.html: APP_VER not found");
 need(Number.isInteger(swVersion), "public/sw.js: cache version not found");
 need(version.v === appVersion, "Version mismatch: version.json v" + version.v + " vs APP_VER " + appVersion);
 need(version.v === swVersion, "Version mismatch: version.json v" + version.v + " vs service worker sales-v" + swVersion);
+need(rootHtml === html, "Root index.html is stale; it must match public/index.html");
+need(rootSw === sw, "Root sw.js is stale; it must match public/sw.js");
+need(rootVersion === read("public/version.json"), "Root version.json is stale; it must match public/version.json");
+need(rootManifest === read("public/manifest-1.webmanifest"), "Root PWA manifest is stale; it must match public manifest");
+
 need(html.includes('navigator.serviceWorker.register("sw.js")'), "Main app does not register public/sw.js");
 need(manifest.start_url === "./" && manifest.scope === "./", "PWA manifest start_url/scope must remain rooted at public deployment");
 need(/publish\s*=\s*["']public["']/.test(netlify), "Netlify publish directory is not public");

@@ -12,6 +12,7 @@ const html = read("public/index.html");
 const sw = read("public/sw.js");
 const manifest = JSON.parse(read("public/manifest-1.webmanifest"));
 const netlify = read("netlify.toml");
+const headers = read("public/_headers");
 const rootHtml = read("index.html");
 const rootSw = read("sw.js");
 const rootVersion = read("version.json");
@@ -35,7 +36,7 @@ need(rootManifest === read("public/manifest-1.webmanifest"), "Root PWA manifest 
 need(html.includes('navigator.serviceWorker.register("sw.js")'), "Main app does not register public/sw.js");
 need(manifest.start_url === "./" && manifest.scope === "./", "PWA manifest start_url/scope must remain rooted at public deployment");
 need(/publish\s*=\s*["']public["']/.test(netlify), "Netlify publish directory is not public");
-const required = ["index.html","sw.js","push-sw.js","version.json","manifest-1.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","supabase.min.js","iransansx-400.woff","iransansx-500.woff","iransansx-600.woff","iransansx-700.woff"];
+const required = ["index.html","sw.js","push-sw.js","version.json","manifest-1.webmanifest","_headers","icon-192.png","icon-512.png","icon-maskable-512.png","supabase.min.js","iransansx-400.woff","iransansx-500.woff","iransansx-600.woff","iransansx-700.woff"];
 for (const file of required) {
   need(exists(file), "Missing public deployment asset: " + file);
   const rootFile = path.join(root, file);

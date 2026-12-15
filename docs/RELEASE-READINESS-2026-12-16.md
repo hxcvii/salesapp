@@ -43,8 +43,10 @@ Do not copy the Staging function definitions wholesale. Port only after comparin
 
 - GitHub API reports `main` branch protection disabled. Required reviews and required status checks are not enforced at the branch level.
 - A Cloudflare Pages preview/build failure was reported on an older PR22 head commit; current main's Pages and Worker build checks are successful. Do not treat the old PR failure as current main status.
-- The previously surfaced preview URL `https://9fdec383.tony8-demo.pages.dev` returned HTTP 404 in a direct check on 2026-12-16; do not publish it as an active demo URL.
+- The stable Cloudflare Pages project domain `https://tony8-demo.pages.dev` returned HTTP 200 and served title `TONY8 | نسخه نمایشی`; this is the verified demo URL.
+- The previously surfaced commit preview `https://9fdec383.tony8-demo.pages.dev` returned HTTP 404; do not publish that stale preview URL.
 - The Worker custom URL `https://salesapp.ihosseinamiri75.workers.dev` returned HTTP 200 and served HTML containing title Tony8 and `APP_VER = 103`. Response headers included CSP, HSTS, nosniff, Referrer-Policy and Permissions-Policy. Byte-for-byte parity with the GitHub file and end-to-end UI flows were not established.
+- The Pages demo domain `https://tony8-demo.pages.dev` returned HTTP 200 with title `TONY8 | نسخه نمایشی`; its response CSP sets `connect-src 'none'`, so it is isolated from live backend APIs.
 - No Cloudflare production deploy or Supabase Production migration was performed in this review.
 
 ## PR queue

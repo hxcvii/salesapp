@@ -124,3 +124,46 @@ Before preparing any deployable migration, capture and checksum all of the follo
 
 **HOLD — no Production migration, merge, or deployment is authorized by this report.**
 This document is an inventory/reconciliation checkpoint, not a schema dump and not a deployable migration.
+
+## 8. Additional live platform inventory — 2026-12-15
+
+### Supabase Edge Functions
+
+The project reports 10 ACTIVE Edge Functions. Relevant observed deployment metadata:
+
+| Function | Active version | verify_jwt | Source SHA-256 |
+|---|---:|---|---|
+| `guard-login` | 2 | false | `95677aacbd02060a0de52dd506a91f515838b6a7dc93cfb0b077d4f07b4e1a6a` |
+| `staff-login` | 1 | false | `2dea35e6dbf07ca6ea55359d885b229c30631e8692490fc8ebe918eeb8ce00ca` |
+| `nh-push-api-v2` | 1 | true | `6d9f70e692b95ad0dd9e9645202e67189fb88f7d57069c1b6f01b005fee01a3a` |
+| `nh-push-send` | 2 | false | `30e0d34ecee194e81381e6db2b0164f9ae37fcf9043b906a57e2780369204f0c` |
+| `owner-assistant` | 1 | false | `6b54919647cfaf9ef90b38834d876236d77997c5426c22ccc8c80df5a2866e8f` |
+| `staff-admin` | 1 | false | `687f1dba1cb1d822ec5425a9b39199ff4cb90a0960ba84ed55c19c23e04f836a` |
+| `guard-admin` | 1 | false | `3293c77fd45bb4f9614d09794b4a7cd37e5301f5b70df13a8e72690d2f308d57` |
+| `nh-push-api` | 2 | false | `d4c38af63eeea9bc8cee8e947b3c0629056d42befd35ede58ab4aec814c74069` |
+| `send-push` | 1 | false | `f21cb5df2139edd55b57245e1ed574156c7a0c3b9c7e1351ce45b3f8c4835128` |
+
+A tenth ACTIVE function is present in the list; its row is not repeated here because it was not needed for the initial auth/push reconciliation. Function source bodies can be read from the Supabase connector, but no matching `supabase/functions` source tree was found in the inspected Git branch. Therefore Edge Function source-to-Git provenance is also untracked/unproven. The SHA-256 values above are live deployed source fingerprints, not Git commit hashes.
+
+Several functions have `verify_jwt=false`; this is not automatically a vulnerability if the handler validates its own token or a strong service secret. Each endpoint must be reviewed individually. In particular, do not treat `verify_jwt=false` as evidence that authentication is absent, nor assume it is safe without checking the handler.
+
+### Security advisor snapshot
+
+The live security advisor returned:
+- 4 `SECURITY DEFINER` functions executable by `anon`: `acc_ingest`, `guard_request_submit`, `invite_peek`, and `log_client_error`. These require endpoint-by-endpoint contract review; do not blanket-revoke.
+- 166 `SECURITY DEFINER` functions executable by `authenticated`. This is a review inventory, not proof of 166 vulnerabilities.
+- Leaked-password protection is disabled in Supabase Auth.
+- `pg_net` is installed in `public`; do not move it until dependencies and scheduled jobs are inspected.
+- 45 RLS-enabled tables have no policies; the inventory includes internal/private and service-only tables. No-policy RLS tables deny ordinary role access by default, but effective grants, owners, service-role access, and SECURITY DEFINER call paths still need review.
+
+### Extension-list interpretation
+
+The Supabase `list_extensions` endpoint lists both available and installed extensions. Only rows with a non-null `installed_version` are installed. The live SQL catalog confirms the seven installed extensions listed in section 2. Do not treat every extension in the available catalog as installed.
+
+### Branch and environment state
+
+Supabase branch inventory still returns only the default Production `main` branch. No isolated schema-faithful Staging branch exists. Project status is `ACTIVE_HEALTHY`, Postgres engine 17.11.0.018, region `eu-west-1`.
+
+## 9. Updated release gate
+
+The database inventory is now broader, but it is still **not a schema dump**. It does not contain every column, index, function body, trigger body, effective grant, Auth setting, scheduled job, or data-integrity invariant. The repository has no tracked Edge Function source tree in the inspected branch. A complete baseline must include both Postgres and deployed Edge Function artifacts before claiming that all deployed layers are reproducible from Git.

@@ -9617,7 +9617,9 @@ document.addEventListener("click", async ev => {
   if (a === "gs") {
     const v = store.get(), n = (($$("i7-name") || {}).value || "").trim(); if (!v) return closeModal(); if (n.length < 2) { $$("i7-name").focus(); return; }
     b.disabled = true;
-    try { const r = await rpc("guard_request_submit", { p_token: v.t, p_name: n }); store.clear();
+    try { const r = await rpc("guard_request_submit", { p_token: v.t, p_name: n });
+      if (r && r.error === "rate_limited") { b.disabled = false; const mins = Math.max(1, Number(r.retry_after_minutes) || 60); toast("تعداد درخواست‌ها زیاد شده؛ حدود " + mins + " دقیقه دیگر دوباره تلاش کن."); return; }
+      store.clear();
       modal('<h3>درخواست ارسال شد ✓</h3><p>مدیر «' + E(r.org_name || "سازمان") + '» که تأیید کند، کد شخصی را برایت می‌فرستد. بعد از گرفتن کد، همین‌جا وارد شو.</p><button type="button" class="btn" data-i7="have" data-o="' + E(r.org_code || "") + '">رفتن به ورود حراست</button><button type="button" class="iv-l" data-i7="x">بعداً</button>');
     } catch (e) { b.disabled = false; toast(ERR(e)); }
   }

@@ -6,6 +6,13 @@ on:
     paths:
       - "src/**"
       - "public/index.html"
+      - "public/sw.js"
+      - "public/version.json"
+      - "public/manifest-1.webmanifest"
+      - "index.html"
+      - "sw.js"
+      - "version.json"
+      - "manifest-1.webmanifest"
       - "build.js"
       - "tools/**"
       - ".github/workflows/verify-source.yml"
@@ -13,6 +20,13 @@ on:
     paths:
       - "src/**"
       - "public/index.html"
+      - "public/sw.js"
+      - "public/version.json"
+      - "public/manifest-1.webmanifest"
+      - "index.html"
+      - "sw.js"
+      - "version.json"
+      - "manifest-1.webmanifest"
       - "build.js"
       - ".github/workflows/verify-source.yml"
   workflow_dispatch:

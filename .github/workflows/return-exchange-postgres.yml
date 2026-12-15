@@ -1,0 +1,72 @@
+name: Return-exchange PostgreSQL candidate smoke test
+
+on:
+  pull_request:
+    branches: [main, chore/sync-v103-source, integration/v103-clean]
+    paths:
+      - "sql/candidates/**"
+      - "sql/tests/**"
+      - "sql/patch-manager-edit-return-integrity.sql"
+      - "public/index.html"
+      - ".github/workflows/return-exchange-postgres.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-candidate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: salesapp_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d salesapp_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: salesapp_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Verify active v103 return/edit RPC contract
+        run: node --test sql/tests/return-v103-client-contract.test.js
+      - name: Run cumulative allocation arithmetic tests
+        run: node --test sql/tests/return-allocation-math.test.js
+      - name: Create isolated schema fixture
+        run: psql -v ON_ERROR_STOP=1 -f sql/tests/return-exchange-postgres-fixture.sql
+      - name: Apply return/exchange candidate to disposable PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f sql/candidates/return-exchange-integrity-v2.sql
+      - name: Apply sale-item mutation guard to disposable PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f sql/candidates/sale-item-mutation-guard-v1.sql
+      - name: Run PostgreSQL return, mutation-guard and save_sale assertions
+        run: psql -v ON_ERROR_STOP=1 -f sql/tests/return-exchange-postgres-assertions.sql
+      - name: Extend disposable schema for seller/manager edit RPCs
+        run: psql -v ON_ERROR_STOP=1 -f sql/tests/return-edit-schema-extension.sql
+      - name: Guard edit patch against return/exchange RPC regression
+        run: |
+          if grep -Eq 'CREATE OR REPLACE FUNCTION (public[.](request_return|exchange_sale|review_return)|app_private[.]_allocate_sale_return_items)' sql/patch-manager-edit-return-integrity.sql; then
+            echo "FAIL: edit patch must not redefine return/exchange RPCs or allocator"
+            exit 1
+          fi
+          echo "PASS: edit patch is isolated from return/exchange RPCs"
+      - name: Apply prepared seller/manager edit patch to disposable PostgreSQL only
+        run: psql -v ON_ERROR_STOP=1 -f sql/patch-manager-edit-return-integrity.sql
+      - name: Run seller/manager edit compatibility assertions
+        run: psql -v ON_ERROR_STOP=1 -f sql/tests/return-edit-postgres-assertions.sql
+      - name: Run two-session reservation race
+        run: bash sql/tests/run-return-exchange-concurrency.sh

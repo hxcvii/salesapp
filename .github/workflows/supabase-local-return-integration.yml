@@ -1,0 +1,134 @@
+name: Supabase local Auth and v103 integration
+
+on:
+  pull_request:
+    branches: [main, chore/sync-v103-source, integration/v103-clean]
+    paths:
+      - "sql/candidates/**"
+      - "sql/patch-manager-edit-return-integrity.sql"
+      - "sql/patch-bonus-period-tehran-boundaries.sql"
+      - "sql/tests/**"
+      - "public/**"
+      - ".github/workflows/supabase-local-return-integration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  supabase-local-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.119.0
+      - name: Initialize isolated local Supabase project
+        run: supabase init
+      - name: Start local Supabase Auth and PostgREST stack
+        run: supabase start --exclude studio,storage,analytics,vector,functions,realtime,mail,pooler
+      - name: Export local-only Supabase endpoints and keys
+        shell: bash
+        run: |
+          supabase status -o env > /tmp/supabase-local.env
+          set -a
+          source /tmp/supabase-local.env
+          set +a
+          printf 'API_URL=%s\nDB_URL=%s\nANON_KEY=%s\nSERVICE_ROLE_KEY=%s\n' "$API_URL" "$DB_URL" "$ANON_KEY" "$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
+      - name: Verify sale_delete_own success and rejection paths in isolated local database
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE sale_delete_rpc_test"
+          RPC_TEST_DB_URL="${DB_URL%/postgres}/sale_delete_rpc_test"
+          psql "$RPC_TEST_DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/sale-delete-own-rpc-fixture.sql
+          psql "$RPC_TEST_DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/sale-delete-own-rpc-assertions.sql
+      - name: Regression-test organization direct sale UPDATE policy removal and rollback in isolated local database
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE sales_void_policy_test"
+          POLICY_TEST_DB_URL="${DB_URL%/postgres}/sales_void_policy_test"
+          psql "$POLICY_TEST_DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/sales-void-policy-fixture.sql
+          psql "$POLICY_TEST_DB_URL" -v ON_ERROR_STOP=1 -f sql/candidates/remove-org-direct-sale-void-policy-v1.sql
+          psql "$POLICY_TEST_DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/sales-void-policy-assertions.sql
+          psql "$POLICY_TEST_DB_URL" -v ON_ERROR_STOP=1 -f sql/candidates/rollback-restore-org-direct-sale-void-policy-v1.sql
+          psql "$POLICY_TEST_DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/sales-void-policy-rollback-assertions.sql
+      - name: Verify real pg_net transaction commit and rollback semantics locally
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_net;"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/pg-net-transaction-smoke.sql
+      - name: Verify audit and Tehran period-lock trigger behavior in isolated database
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE audit_period_trigger_test"
+          TRIGGER_TEST_DB_URL="${DB_URL%/postgres}/audit_period_trigger_test"
+          psql "$TRIGGER_TEST_DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/audit-period-lock-trigger-smoke.sql
+      - name: Verify Tehran commission period boundaries under UTC
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/tehran-period-boundary.sql
+      - name: Create isolated local Auth user
+        run: |
+          TEST_EMAIL="tony8-ci@example.test"
+          TEST_PASSWORD="CI-only-Strong-Password-123!"
+          USER_PAYLOAD="$(jq -n --arg email "$TEST_EMAIL" --arg password "$TEST_PASSWORD" '{email:$email,password:$password,email_confirm:true}')"
+          USER_JSON="$(curl -fsS -X POST "$API_URL/auth/v1/admin/users" \
+            -H "apikey: $SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -d "$USER_PAYLOAD")"
+          USER_ID="$(printf '%s' "$USER_JSON" | jq -r '.id')"
+          test -n "$USER_ID" && test "$USER_ID" != "null"
+          printf 'AUTH_TEST_USER_ID=%s\nAUTH_TEST_EMAIL=%s\nAUTH_TEST_PASSWORD=%s\n' "$USER_ID" "$TEST_EMAIL" "$TEST_PASSWORD" >> "$GITHUB_ENV"
+      - name: Apply synthetic fixture and candidate to local Supabase only
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/return-exchange-postgres-fixture.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/candidates/return-exchange-integrity-v2.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/candidates/return-context-preview-v1.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/candidates/sale-item-mutation-guard-v1.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/return-exchange-postgres-assertions.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/return-edit-schema-extension.sql
+          if grep -Eq 'CREATE OR REPLACE FUNCTION (public[.](request_return|exchange_sale|review_return)|app_private[.]_allocate_sale_return_items)' sql/patch-manager-edit-return-integrity.sql; then
+            echo "FAIL: edit patch must not redefine return/exchange RPCs or allocator"
+            exit 1
+          fi
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/patch-manager-edit-return-integrity.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/return-edit-postgres-assertions.sql
+      - name: Verify prepared Tehran bonus patch against local synthetic data
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/bonus-period-patch-fixture.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/patch-bonus-period-tehran-boundaries.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/bonus-period-patch-assertions.sql
+      - name: Verify real PostgREST JWT, RPC, RLS and direct-write denial
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f sql/tests/supabase-postgrest-return-smoke-fixture.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "UPDATE public.sales SET seller_user_id = '$AUTH_TEST_USER_ID' WHERE id = '88000000-0000-0000-0000-000000000001';"
+          node sql/tests/supabase-postgrest-return-smoke.js
+      - name: Run independent-session concurrency scenarios on local Supabase Postgres
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 54322
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: postgres
+        run: bash sql/tests/run-return-exchange-concurrency.sh
+      - name: Install Chromium test runtime
+        run: |
+          npm init -y
+          npm install --no-save playwright@latest
+          npx playwright install --with-deps chromium
+      - name: Smoke-test active v103 in Chromium without touching Production
+        run: |
+          python3 -m http.server 4173 --directory public >/tmp/salesapp-static.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node sql/tests/return-v103-browser-smoke.js
+      - name: Stop local Supabase stack
+        if: always()
+        run: supabase stop --no-backup

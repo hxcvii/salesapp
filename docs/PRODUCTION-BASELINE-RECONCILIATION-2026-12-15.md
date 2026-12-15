@@ -263,3 +263,15 @@ A follow-up read-only function-definition inspection confirmed these live change
 - `public.sale_delete_own(uuid,text)` locks the sale row and blocks deletion when refunds or active/pending return states exist.
 
 These are now confirmed by live function-body read-back, not merely by prior SQL success responses. This does **not** resolve the separate live discrepancies in seller/manager edit RPCs, return-context fields, or return-review lock ordering.
+
+## 17. Live return/exchange RPC read-back — confirmed release blocker
+
+A fresh read-only capture of the live Production definitions confirms the core return-integrity candidate is **not deployed**:
+
+- `public.request_return(uuid,text,jsonb)` reads the parent sale without `FOR UPDATE`, has no advisory parent-sale lock, and persists each line as `round(quantity * unit_refund_minor)`.
+- `public.exchange_sale(uuid,jsonb,jsonb,text)` has the same missing parent-sale serialization and per-unit multiplication behavior for returned lines.
+- `public.review_return(uuid,text)` locks the return row first, then reads the parent sale without `FOR UPDATE`; this is the wrong lock order for serializing all reservations against the same sale.
+- `public.return_context(uuid)` returns `qty`, `remaining`, and rounded `unit_refund`, but does not return `sold_quantity`, `line_total_minor`, `prior_quantity`, or `prior_refund_minor` needed by the v104 cumulative preview.
+- Legacy `check_return_amount` and `check_return_quantity` triggers remain enabled; no canonical `_allocate_sale_return_items` function is present in the live catalog.
+
+The v2 candidate replaces these paths with a cumulative per-item allocator and parent-sale-first serialization, and the isolated PostgreSQL + local Supabase concurrency suites passed on synthetic fixtures. This is strong test evidence, but it is **not** a schema-faithful Production staging rehearsal. Do not release v104 or apply the candidate to Production until the exact live schema dependencies, trigger interactions, grants, and historical-return compatibility have been reviewed in an isolated staging copy.

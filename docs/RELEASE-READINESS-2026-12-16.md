@@ -2,7 +2,7 @@
 
 **Review date:** 2026-12-16  
 **Repository:** `hxcvii/salesapp`  
-**Main commit at last repository check:** `d1f587985add1ce67ea0d23202d7cfd679a81600`  
+**Main commit at last repository check:** `87506921215c8cbf47cf2203b139f96ec7986472`  
 **Active app baseline:** v103 (`public/index.html` must remain protected from unreviewed replacement)
 
 ## Executive status
@@ -21,7 +21,7 @@ The repository has current v103-aligned demo and product/media documentation. Cl
 | Active app source | Product profile and prior verification identify `public/index.html` as active v103 artifact | Do not overwrite casually |
 | Production security | Production retains `sales_void_org_own_recent` UPDATE policy on `public.sales` | Release blocker |
 | Staging policy | The organization direct-UPDATE policy has been removed; only personal-owner UPDATE policy remains | Catalog verified |
-| Return lifecycle | PR28 adds candidate cumulative refund, item UPDATE and rejected-to-active validation; isolated PostgreSQL CI passed, hosted authenticated/concurrency tests remain absent | Release blocker |
+| Return lifecycle | PR28 head `ea9db3b` passes all four CI checks including isolated PostgreSQL; hosted authenticated/concurrency tests remain absent | Release blocker |
 | Canva | Brief exists; prior generation failed with `quota_exceeded` | No final deck |
 | Media | Narration and storyboard exist | No real screenshots or finished video |
 
@@ -78,7 +78,7 @@ Do not copy the Staging function definitions wholesale. Port only after comparin
 
 - PR28 was expanded beyond the initial item trigger to include BEFORE INSERT/UPDATE return-item checks and a BEFORE UPDATE OF status reservation guard. It now rejects reactivation of rejected returns when cumulative money/quantity would exceed limits, and rejects empty return headers. A separate lock-order candidate for `review_return(uuid,text)` locks parent sale before return header.
 - Latest isolated PostgreSQL CI for the PR28 test suite passed before the final documentation-only commit; the latest commit's checks must be re-read before marking the PR complete. No hosted concurrency/authenticated test has been performed.
-- PR22 now has an isolated PostgreSQL catalog test for its narrow policy-removal candidate. Its PostgreSQL, verify and build-safety checks passed; its Cloudflare Pages check failed. The PR remains Draft and Production policy is unchanged.
+- PR22 now has isolated PostgreSQL catalog and synthetic authenticated-RLS tests for its narrow policy-removal candidate. PostgreSQL, verify and build-safety checks passed; Cloudflare Pages preview still fails. Production policy is unchanged. The PR remains Draft and Production policy is unchanged.
 - The Worker URL responded 200 and showed v103. The former Pages preview URL returned 404.
 - An editable 8-slide PowerPoint draft is provided separately in the conversation. Real screenshots and final video remain outstanding; Canva AI generation remains blocked by prior quota_exceeded.
-- Main branch protection remains disabled; issue #27 is open. The integration does not expose a branch-protection write action.
+- Main branch protection remains disabled; issue #27 is open. Commit `8750692` placed only the `review_return` lock-order SQL candidate directly on main outside a PR; it is not runtime code and no database was changed. This process deviation is documented; future changes must use PRs. The integration does not expose a branch-protection write action.

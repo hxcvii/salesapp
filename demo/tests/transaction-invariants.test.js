@@ -36,7 +36,7 @@ const lookupEnd = script.indexOf(";if(matches.length!==1)", lookupStart);
 assert.ok(lookupStart >= 0 && lookupEnd > lookupStart, "inventory lookup anchor exists");
 const lookupExpr = script.slice(lookupStart + "const matches=".length, lookupEnd);
 const lookup = new Function("line", "demoInventory", "digits",
-  "return demoInventory.filter(p=>" + lookupExpr + ");");
+  "return " + lookupExpr + ";");
 const inventory = [
   { code: "۴۸۲۱", name: "کاپشن مردانه", qty: 3 },
   { code: "۹۹۹۹", name: "کاپشن مردانه", qty: 10 },

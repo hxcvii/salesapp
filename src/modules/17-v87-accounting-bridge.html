@@ -1,213 +1,204 @@
-<script id="v77-js">/* ===== v77: راه‌اندازی از راه دور — لینک و QR دعوت با انقضا (فروشنده و حراست)، درخواست حراست، نشان «منتظر تأیید» =====
-   سرور: sql/v77-invites.sql (invite_*، guard_request_*، setup_status). QR: window.QR77 (فایل 86).
-   بخش مدیر: «راه‌اندازی و دعوت» (کلید st-<سازمان>) از v50Render ساخته می‌شود.
-   مهمان: لینک #join=TOKEN (فروشنده) یا #guard=TOKEN (حراست) را می‌گیرد و پنجره‌ی دعوت نشان می‌دهد.
-   کلید localStorage: inv77 = دعوت ذخیره‌شده تا بعد از ورود/ثبت‌نام (۳ روز). */
+<style id="v87-css">/* ===== v87: اتصال حسابداری ===== */
+.acc87 .keybox{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;word-break:break-all;padding:10px 12px;border-radius:14px;background:rgba(53,89,130,.1);user-select:all;margin:8px 0}
+.acc87 .st{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:rgba(53,89,130,.08);margin:8px 0;font-size:.86rem;line-height:1.8}
+.acc87 .st.ok{background:rgba(46,160,90,.14)}
+.acc87 .st.bad{background:rgba(220,90,60,.14)}
+.acc87 .mp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(53,89,130,.12);font-size:.84rem}
+.acc87 .mp b{flex:1 1 100%}
+.acc87 .mp select{flex:1 1 100%;min-height:40px}
+.acc87 .mp.un b{color:#c2542d}
+.acc87 table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:6px}
+.acc87 th,.acc87 td{padding:6px 4px;text-align:right;border-bottom:1px solid rgba(53,89,130,.12)}
+.acc87 .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.acc87 .row-btns button,.acc87 .go{min-height:40px;padding:0 14px;border-radius:99px;border:0;background:var(--blue,#355982);color:#fff;font:inherit;font-size:.84rem;cursor:pointer}
+.acc87 .row-btns button.sec{background:rgba(53,89,130,.14);color:inherit}
+.acc87 label{display:block;font-size:.82rem;margin:8px 0 4px}
+.acc87 input,.acc87 select{width:100%}
+.acc87 ol{padding-inline-start:20px;font-size:.82rem;line-height:2}
+#acc87-note{margin:0 0 8px;padding:9px 14px;border-radius:99px;font-size:.78rem;background:rgba(46,160,90,.14);text-align:center}
+.row.acc87r .dot{background:rgba(46,160,90,.18)!important}
+#acc87-note.warn{background:rgba(220,90,60,.16);border-radius:16px;line-height:1.8}
+</style>
+<script id="v87-js">/* ===== v87: پل حسابداری =====
+   سرور: sql/v87-accounting-bridge.sql  ·  برنامه‌ی صندوق: bridge/
+   مدیر: اتصال را فعال می‌کند و اسم فروشنده‌ی حسابداری را به عضو اپ وصل می‌کند.
+   فروشنده: فاکتورهای خودش خودکار در فهرست و جمع ماه و هدف می‌آید. */
 (function(){
 "use strict";
 const E = s => esc(String(s == null ? "" : s));
-const fa = v => Number(v || 0).toLocaleString("fa-IR");
-const $$ = id => document.getElementById(id);
 const rpc = async (n, a) => { const r = await sb.rpc(n, a || {}); if (r.error) throw r.error; return r.data; };
-const MSGS = [
-  [/Too many invites/, "لینک فعال زیاد داری؛ یکی را باطل کن."], [/Invalid invite/, "این دعوت منقضی یا باطل شده است. از مدیر لینک تازه بخواه."],
-  [/Membership already exists/, "قبلاً عضو این سازمان هستی یا درخواستت در انتظار تأیید است."], [/Too many requests/, "تعداد درخواست‌های منتظر زیاد است؛ به مدیر بگو بررسی کند."],
-  [/Invalid name/, "نام را درست بنویس (۲ تا ۴۰ حرف)."], [/Code already used|Code used/, "این کد قبلاً به کس دیگری داده شده."], [/Subscription required/, "اشتراک سازمان تمام شده است."],
-  [/Not authorized/, "برای این کار دسترسی نداری."], [/Authentication required/, "اول وارد شو."]
-];
-const ERR = e => { const s = String((e && (e.gcode || e.message)) || e || ""); for (const m of MSGS) if (m[0].test(s)) return m[1]; return "انجام نشد؛ اینترنت را چک کن و دوباره امتحان کن."; };
-let tt7 = 0;
-const toast = t => { let e = $$("hz-toast"); if (!e) { e = document.createElement("div"); e.id = "hz-toast"; e.className = "hz-toast"; e.setAttribute("role", "status"); document.body.appendChild(e); } e.textContent = t; e.classList.add("on"); clearTimeout(tt7); tt7 = setTimeout(() => e.classList.remove("on"), 2600); };
-const base = () => location.origin + location.pathname.replace(/[^/]*$/, "");
-const linkOf = (kind, tok) => base() + "install.html" + (kind === "manager" ? "?for=manager" : "") + "#" + (kind === "guard" ? "guard" : "join") + "=" + tok;
-const left = t => { const m = Math.floor((new Date(t) - Date.now()) / 60000); if (m <= 0) return "تمام شده"; if (m < 60) return fa(m) + " دقیقه"; if (m < 2880) return fa(Math.floor(m / 60)) + " ساعت"; return fa(Math.floor(m / 1440)) + " روز"; };
-const orgOf = O => ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).find(m => m.organization_id === O) || {};
-const copy = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok || "کپی شد"); } catch (e) { try { prompt("این متن را کپی کن:", t); } catch (x) {} } };
-const share = async t => { try { if (navigator.share) await navigator.share({ text: t }); else window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener"); } catch (e) {} };
-const DUR = { seller: [[24, "۲۴ ساعت"], [168, "۷ روز"], [720, "۳۰ روز"]], guard: [[1, "۱ ساعت"], [24, "۲۴ ساعت"], [168, "۷ روز"]], manager: [[1, "۱ ساعت"], [24, "۲۴ ساعت"], [72, "۳ روز"], [168, "۷ روز"]] };
-const USES = { seller: [[1, "۱ نفر"], [5, "۵ نفر"], [20, "۲۰ نفر"], [100, "۱۰۰ نفر"]], guard: [[1, "۱ نفر"], [3, "۳ نفر"], [10, "۱۰ نفر"]], manager: [[1, "۱ نفر"], [3, "۳ نفر"], [5, "۵ نفر"]] };
-const DEF = { seller: [168, 20], guard: [24, 3], manager: [24, 1] };
-const MROLES = [["branch_manager", "مدیر بخش"], ["area_manager", "سرپرست"], ["accountant", "حسابدار"]];
-const mrole = r => (MROLES.find(x => x[0] === r) || [0, "مدیر"])[1];
-
-/* ================= بخش مدیر: راه‌اندازی و دعوت ================= */
-function msgOf(kind, O, tok, until, role){
-  const nm = orgOf(O).organization_name || "سازمان", lk = linkOf(kind, tok);
-  if (kind === "manager") return "دعوت «" + mrole(role) + "» در «" + nm + "» (اپ فروش): این لینک را باز کن، اپ را نصب کن (یا با مرورگر ادامه بده)، بعد با حساب خودت وارد شو یا ثبت‌نام کن. مدیر سازمان که تأیید کند، وارد می‌شوی.\n" + lk + "\n(تا " + left(until) + " دیگر معتبر است؛ لینک را به کسی نفرست)";
-  return kind === "guard" ? "حراست «" + nm + "»: این لینک را باز کن و اسمت را بفرست تا مدیر تأییدت کند.\n" + lk + "\n(تا " + left(until) + " دیگر معتبر است)"
-    : "به «" + nm + "» در اپ فروش بپیوند: این لینک را باز کن، اپ را نصب کن (یا با مرورگر ادامه بده)، بعد وارد شو یا ثبت‌نام کن؛ مدیر تأییدت می‌کند.\n" + lk + "\n(تا " + left(until) + " دیگر معتبر است)";
+const fa = n => Number(n).toLocaleString("fa-IR");
+const rl = n => fa(Math.round(Number(n) || 0)) + " ریال";
+const msg = e => String((e && e.message) || e || "خطا");
+function ago(t){
+  if (!t) return "";
+  const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000));
+  if (m < 1) return "همین الان";
+  if (m < 60) return fa(m) + " دقیقه پیش";
+  if (m < 1440) return fa(Math.round(m / 60)) + " ساعت پیش";
+  return fa(Math.round(m / 1440)) + " روز پیش";
 }
-function panel(el, kind, inv){
-  const O = el.dataset.org, T = kind === "guard" ? "حراست" : kind === "manager" ? "مدیران" : "فروشنده";
-  const act = inv.filter(i => i.kind === kind && i.state === "active");
-  const sel = (id, arr, d) => '<select id="' + id + '-' + kind + '" class="iv-sel">' + arr.map(x => '<option value="' + x[0] + '"' + (x[0] === d ? " selected" : "") + '>' + x[1] + '</option>').join("") + '</select>';
-  let h = '<div class="org-sub">لینک و QR دعوت ' + T + '</div><div class="sub">' + (kind === "manager" ? "برای هر مدیر جدا لینک بساز و فقط برای خودش بفرست. لینک کوتاه‌مدت و کم‌ظرفیت است و بعد از ورود، درخواستش پیش تو می‌آید تا تأیید کنی." : kind === "guard" ? "حراست با لینک اسمش را می‌فرستد؛ تو تأیید می‌کنی و کد شخصی خودکار ساخته می‌شود." : "فروشنده با لینک (یا اسکن QR) وارد می‌شود؛ درخواستش پیش تو می‌آید تا تأیید کنی.") + '</div>' +
-    '<div class="iv-ctl"><label>اعتبار' + sel("iv-d", DUR[kind], DEF[kind][0]) + '</label><label>ظرفیت' + sel("iv-u", USES[kind], DEF[kind][1]) + '</label>' + (kind === "manager" ? '<label>نقش<select id="iv-r-manager" class="iv-sel">' + MROLES.map(x => '<option value="' + x[0] + '">' + x[1] + '</option>').join("") + '</select></label>' : "") + '</div>' +
-    '<button type="button" class="btn" data-iv="mk" data-k="' + kind + '">ساخت لینک و QR</button>';
-  const sh = el._show && el._show.kind === kind ? act.find(i => i.token === el._show.token) : null;
-  if (sh) {
-    const lk = linkOf(kind, sh.token);
-    let qr = ""; try { qr = QR77.svg(lk, 210); } catch (e) { qr = '<div class="sub">ساخت QR انجام نشد؛ از لینک استفاده کن.</div>'; }
-    h += '<div class="iv-card"><div class="iv-qr">' + qr + '</div><div class="iv-lk" dir="ltr">' + E(lk) + '</div><div class="sub">معتبر تا ' + E(left(sh.expires_at)) + ' دیگر · ' + fa(sh.used) + ' از ' + fa(sh.max_uses) + ' نفر استفاده کردند</div>' +
-      '<div class="iv-btns"><button type="button" class="mini" data-iv="cl" data-t="' + E(sh.token) + '" data-k="' + kind + '">کپی لینک</button><button type="button" class="mini" data-iv="cm" data-t="' + E(sh.token) + '" data-k="' + kind + '" data-u="' + E(sh.expires_at) + '" data-r="' + E(sh.role || "") + '">کپی پیام</button><button type="button" class="mini" data-iv="sh" data-t="' + E(sh.token) + '" data-k="' + kind + '" data-u="' + E(sh.expires_at) + '" data-r="' + E(sh.role || "") + '">ارسال</button></div></div>';
+function summary(i){
+  const names = (i.items || []).map(x => x && x.n).filter(Boolean);
+  if (!names.length) return "فاکتور شماره " + i.invoice_no;
+  return names.slice(0, 3).join("، ") + (names.length > 3 ? " و " + fa(names.length - 3) + " قلم دیگر" : "");
+}
+
+const _stc = {};
+async function myStatus(O){
+  const c = _stc[O]; if (c && Date.now() - c.t < 60000) return c.v;
+  const v = await rpc("acc_my_status", { p_org: O }); _stc[O] = { t: Date.now(), v }; return v;
+}
+/* ---------- فروشنده: فاکتورهای حسابداری وارد فهرست می‌شوند ---------- */
+async function merge(){
+  if (!sb || !USER || typeof DATA === "undefined") return;
+  let orgs;
+  try { orgs = (await rpc("acc_my_orgs") || []).map(x => x.organization_id); } catch (e) { return; }
+  if (!orgs.length) { window.ACC_ON = false; return; }
+  const from = new Date(Date.now() - 70 * 864e5).toISOString(), to = new Date(Date.now() + 864e5).toISOString();
+  const manual = DATA.filter(s => s._org && !s._pending && orgs.indexOf(s.organization_id) > -1);
+  const used = new Set(), acc = [];
+  for (const O of orgs) {
+    let inv = [];
+    try { inv = await rpc("acc_my_invoices", { p_org: O, p_from: from, p_to: to }) || []; } catch (e) { continue; }
+    const man = manual.filter(s => s.organization_id === O);
+    inv.slice().sort((a, b) => new Date(a.invoiced_at) - new Date(b.invoiced_at)).forEach(i => {
+      let match = null;
+      if (i.kind === "sale") {
+        let best = 1e18;
+        man.forEach(s => {
+          if (used.has(s.id)) return;
+          if (Math.round(Number(s.gross_minor != null ? s.gross_minor : s.amount_minor)) !== Number(i.amount_minor)) return;
+          const d = Math.abs(new Date(s.sold_at) - new Date(i.invoiced_at));
+          if (d <= 36e6 && d < best) { best = d; match = s; }
+        });
+        if (match) used.add(match.id);
+      }
+      const amt = (i.kind === "return" ? -1 : 1) * Number(i.amount_minor);
+      acc.push({ id: "acc:" + i.id, description: (match && match.description) || summary(i),
+        amount_minor: amt, gross_minor: amt, currency_code: "IRR", sold_at: i.invoiced_at, created_at: i.invoiced_at,
+        payment_method: null, customer_id: null, organization_id: O, _acc: true, _no: i.invoice_no, _kind: i.kind });
+    });
   }
-  if (act.length) h += '<div class="iv-list">' + act.map(i => '<div class="iv-r"><span>' + (kind === "manager" ? E(mrole(i.role)) + " · " : "") + E(left(i.expires_at)) + ' مانده · ' + fa(i.used) + '/' + fa(i.max_uses) + '</span><span class="iv-btns"><button type="button" class="mini" data-iv="qr" data-t="' + E(i.token) + '" data-k="' + kind + '">نمایش QR</button><button type="button" class="mini" data-iv="rv" data-id="' + E(i.id) + '">باطل</button></span></div>').join("") + '</div>';
-  return h;
+  DATA = DATA.filter(s => !s._acc && !used.has(s.id));
+  DATA.forEach(s => { s._wait = !!(s._org && !s._pending && orgs.indexOf(s.organization_id) > -1); });
+  DATA = DATA.concat(acc).sort((a, b) => new Date(b.sold_at) - new Date(a.sold_at));
+  window.ACC_ON = true;
+  try {
+    let n = document.getElementById("acc87-note");
+    if (!n) { const l = document.getElementById("list-recent"); if (l && l.parentNode) { n = document.createElement("div"); n.id = "acc87-note"; l.parentNode.insertBefore(n, l); } }
+    if (n) {
+      let bad = null;
+      for (const O of orgs) {
+        let st = null; try { st = await myStatus(O); } catch (e) { st = null; }
+        if (!st) { bad = bad || "نامشخص"; continue; }
+        if (st.active && !st.mapped) bad = "نام";
+        else if (st.active && !st.live && bad !== "نام") bad = "قطع";
+      }
+      window.ACC_ON = !bad;
+      n.className = "acc87n" + (bad ? " warn" : "");
+      n.textContent = !bad ? "✅ فروش‌های تو خودکار از حسابداری می‌آید؛ دستی فقط برای فروشی ثبت کن که فاکتور ندارد."
+        : bad === "نام" ? "⚠️ هنوز کد پرسنلی (یا نام) تو در حسابداری به حسابت وصل نشده؛ فعلاً فروش‌هایت را دستی ثبت کن و به مدیر بگو وصل کند."
+        : bad === "قطع" ? "⚠️ اتصال به حسابداری فعلاً قطع است؛ تا وصل شود فروش‌هایت را دستی ثبت کن (بعداً با فاکتور تطبیق داده می‌شود)."
+        : "⚠️ وضعیت اتصال حسابداری معلوم نشد؛ اگر فاکتورت نیامد، دستی ثبت کن.";
+    }
+  } catch (e) {}
+  try { render(); } catch (e) {}
 }
-function pendingBox(el, mem, grq, doors){
-  const n = mem.length + grq.length; if (!n) return "";
-  const rf = typeof ROLE_FA !== "undefined" ? ROLE_FA : {};
-  let h = '<div class="iv-pend"><b>' + fa(n) + ' نفر منتظر تأیید</b>';
-  mem.forEach(x => { h += '<div class="iv-r"><span>' + E(x.full_name || x.name || "کاربر جدید") + ' <small class="iv-chip">' + E(rf[x.role] || "فروشنده") + '</small></span><span class="iv-btns"><button type="button" class="mini ok" data-iv="mok" data-id="' + E(x.membership_id) + '">تأیید</button><button type="button" class="mini" data-iv="mno" data-id="' + E(x.membership_id) + '">رد</button></span></div>'; });
-  if (grq.length && doors.length) h += '<label class="iv-door">درب حراست جدید<select id="iv-door" class="iv-sel"><option value="">بدون درب (بعداً)</option>' + doors.map(d => '<option value="' + E(d.id) + '">' + E(d.name) + '</option>').join("") + '</select></label>';
-  grq.forEach(x => { h += '<div class="iv-r"><span>' + E(x.name) + ' <small class="iv-chip g">حراست</small></span><span class="iv-btns"><button type="button" class="mini ok" data-iv="gok" data-id="' + E(x.id) + '" data-n="' + E(x.name) + '">تأیید و ساخت کد</button><button type="button" class="mini" data-iv="gno" data-id="' + E(x.id) + '">رد</button></span></div>'; });
-  return h + '</div>';
-}
-function steps(el, st){
-  const O = el.dataset.org, done = [st.branches > 0, st.doors > 0, st.guards > 0, st.members > 0 || st.pending_members > 0 || st.invites > 0, st.sales > 0];
-  const n = done.filter(Boolean).length;
-  let hid = null; try { hid = localStorage.getItem("chk82_" + O); } catch (e) {}
-  if (n === 5 || hid === "1") return '<div class="iv-prog"><b>' + (n === 5 ? "✓ راه‌اندازی کامل است" : "چک‌لیست راه‌اندازی بسته شد") + "</b></div>";
-  const S = (i, t, sub, body) => '<div class="iv-s ' + (done[i] ? "ok" : "") + '"><span class="iv-n">' + (done[i] ? "✓" : fa(i + 1)) + '</span><div><b>' + t + '</b>' + (done[i] ? "" : '<small>' + sub + '</small>' + (body || "")) + '</div></div>';
-  const inp = (cls, ph, a, bt) => '<div class="iv-row"><input class="' + cls + '" maxlength="40" autocomplete="off" placeholder="' + ph + '"><button type="button" class="mini" data-iv="' + a + '">' + bt + '</button></div>';
-  return '<div class="iv-prog"><b>راه‌اندازی: ' + fa(n) + ' از ۵</b><div class="iv-bar"><i style="width:' + (n * 20) + '%"></i></div></div>' +
-    S(0, "بخش (شعبه)", "فروشنده‌ها و پورسانت‌ها به بخش وصل می‌شوند.", inp("iv-br", "نام بخش (مثلاً فروشگاه مرکزی)", "br", "افزودن")) +
-    S(1, "درب حراست", "هر درب که حراست کنارش می‌نشیند، مثلاً «درب اصلی».", inp("iv-dr", "نام درب (مثلاً درب اصلی)", "dr", "افزودن")) +
-    S(2, "افراد حراست", "از «لینک دعوت حراست» پایین استفاده کن یا مستقیم بساز.", '<div class="iv-row"><input class="iv-gn" maxlength="40" autocomplete="off" placeholder="اسم حراست"><button type="button" class="mini" data-iv="gd">ساخت با کد خودکار</button></div>') +
-    S(3, "دعوت فروشنده‌ها", "لینک یا QR دعوت فروشنده را بساز و بفرست.", "") +
-    S(4, "اولین فروش", "از تب «افزودن» یک فروش ثبت کن تا گزارش‌ها پر شوند.", "") + '<button type="button" class="mini" data-d82="hide" data-o="' + O + '">این مرحله‌ها را نمی‌خواهم</button>';
-}
-async function setup(el){
-  const O = el.dataset.org;
-  if (!el._wired) { el._wired = true; el.addEventListener("click", ev => { const b = ev.target.closest("[data-iv]"); if (b) act(el, b); }); }
-  const [st, inv, grq, mem, doors] = await Promise.all([rpc("setup_status", { p_org: O }), rpc("invite_list", { p_org: O }), rpc("guard_request_list", { p_org: O }),
-    rpc("list_organization_members", { p_organization_id: O }).catch(() => []), rpc("gate_door_list", { p_org: O }).catch(() => [])]);
-  const pm = (mem || []).filter(x => x.status === "pending" && x.role !== "organization_admin");
-  let h = pendingBox(el, pm, grq || [], doors || []);
-  if (el._res) h += '<div class="iv-res"><b>' + E(el._res.title) + '</b><pre dir="rtl">' + E(el._res.text) + '</pre><div class="iv-btns"><button type="button" class="mini" data-iv="rc">کپی پیام</button><button type="button" class="mini" data-iv="rs">ارسال</button><button type="button" class="mini" data-iv="rx">بستن</button></div></div>';
-  h += steps(el, st) + panel(el, "seller", inv || []) + panel(el, "guard", inv || []) + panel(el, "manager", inv || []);
-  el.innerHTML = h;
-  setBadge(O, pm.length + (grq || []).length);
-}
-function rnd6(){ const a = new Uint32Array(1); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : (a[0] = Math.floor(Math.random() * 4e9)); return String(100000 + (a[0] % 900000)); }
-async function gadm(body){
-  const r = await sb.functions.invoke("guard-admin", { body: body }); let d = r.data;
-  if (r.error && r.error.context && r.error.context.json) { try { d = await r.error.context.json(); } catch (e) {} }
-  if (!d || !d.ok) { const e = new Error((d && d.error) || "server"); e.gcode = (d && d.error) || "server"; throw e; }
-  return d;
-}
-async function makeGuard(O, name, door){
-  let code, cr, tries = 0;
-  for (;;) { code = rnd6(); try { cr = await gadm({ action: "create", org: O, name: name, code: code, branch: null }); break; } catch (e) { if (/Code already used|Code used/.test(String(e.gcode || e.message)) && ++tries < 4) continue; throw e; } }
-  if (door) { let gid = cr.guard_id || (cr.guard && cr.guard.id) || null;
-    if (!gid) { const l = await rpc("gate_guard_list", { p_org: O }); const m = (l || []).filter(x => x.name === name); gid = m.length ? m[m.length - 1].id : null; }
-    if (gid) await rpc("gate_guard_set_door", { p_org: O, p_guard: gid, p_door: door }); }
-  const o = orgOf(O);
-  return { title: "کد حراست «" + name + "» ساخته شد", code: code, text: "سلام " + name + "\nورود حراست «" + (o.organization_name || "سازمان") + "»:\n۱) اپ را باز کن: " + base() + "\n۲) در صفحه‌ی ورود، تب «حراست» را بزن\n۳) کد سازمان: " + (o.invite_code || "") + "\n۴) کد شخصی: " + code };
-}
-async function act(el, b){
-  const a = b.dataset.iv, O = el.dataset.org, g = (cls) => ((el.querySelector("." + cls) || {}).value || "").trim();
-  const run = async fn => { b.disabled = true; try { await fn(); } catch (e) { toast(ERR(e)); } b.disabled = false; };
-  const refresh = async () => { await setup(el); try { badge(true); } catch (e) {} };
-  if (a === "mk") { const k = b.dataset.k; return run(async () => { const h = +el.querySelector("#iv-d-" + k).value, u = +el.querySelector("#iv-u-" + k).value; const r = k === "manager" ? await rpc("invite_create_mgr", { p_org: O, p_role: el.querySelector("#iv-r-manager").value, p_hours: h, p_max: u }) : await rpc("invite_create", { p_org: O, p_kind: k, p_hours: h, p_max: u }); el._show = { kind: k, token: r.token }; await refresh(); }); }
-  if (a === "qr") { el._show = { kind: b.dataset.k, token: b.dataset.t }; return setup(el); }
-  if (a === "cl") return copy(linkOf(b.dataset.k, b.dataset.t), "لینک کپی شد");
-  if (a === "cm") return copy(msgOf(b.dataset.k, O, b.dataset.t, b.dataset.u, b.dataset.r), "پیام کپی شد");
-  if (a === "sh") return share(msgOf(b.dataset.k, O, b.dataset.t, b.dataset.u, b.dataset.r));
-  if (a === "rv") { if (!await UI.confirm("این لینک باطل شود؟ کسی که لینک را دارد دیگر نمی‌تواند از آن استفاده کند.")) return; return run(async () => { await rpc("invite_revoke", { p_org: O, p_id: b.dataset.id }); el._show = null; await refresh(); }); }
-  if (a === "br") { const n = g("iv-br"); if (n.length < 2) return toast("نام بخش را بنویس."); return run(async () => { await rpc("create_branch", { p_organization_id: O, p_name: n }); await refresh(); }); }
-  if (a === "dr") { const n = g("iv-dr"); if (n.length < 2) return toast("نام درب را بنویس."); return run(async () => { await rpc("gate_door_save", { p_org: O, p_door: null, p_name: n }); await refresh(); }); }
-  if (a === "gd") { const n = g("iv-gn"); if (n.length < 2) return toast("اسم حراست را بنویس."); return run(async () => { el._res = await makeGuard(O, n, ""); await refresh(); }); }
-  if (a === "mok" || a === "mno") { if (a === "mno" && !await UI.confirm("این درخواست رد شود؟")) return; return run(async () => { await rpc("review_organization_membership", { p_membership_id: b.dataset.id, p_decision: a === "mok" ? "approved" : "rejected" }); toast(a === "mok" ? "عضو تأیید شد" : "رد شد"); try { if (typeof ORG_T !== "undefined") ORG_T = 0; } catch (e) {} await refresh(); }); }
-  if (a === "gok") { const n = b.dataset.n, door = (el.querySelector("#iv-door") || {}).value || ""; return run(async () => { el._res = await makeGuard(O, n, door); await rpc("guard_request_decide", { p_org: O, p_id: b.dataset.id, p_approve: true }); await refresh(); }); }
-  if (a === "gno") { if (!await UI.confirm("این درخواست حراست رد شود؟")) return; return run(async () => { await rpc("guard_request_decide", { p_org: O, p_id: b.dataset.id, p_approve: false }); await refresh(); }); }
-  if (a === "rc") return copy(el._res.text, "پیام کپی شد");
-  if (a === "rs") return share(el._res.text);
-  if (a === "rx") { el._res = null; return setup(el); }
-}
+const _ll = window.loadList;
+window.loadList = async function(){ const r = await _ll.apply(this, arguments); try { await merge(); } catch (e) {} return r; };
 
-/* ---- باز کردن بخش از جاهای دیگر (کارت شروع سریع، نشان) ---- */
-function open(O){
-  try { setPage("org"); } catch (e) { const n = $$("n-org"); if (n) n.click(); }
-  const go = () => { const d = document.querySelector('#v50-card details[data-key="st-' + O + '"]'); if (!d) return false; d.open = true; try { ROLES80.openGroupFor("st-" + O); } catch (e) {} setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 250); return true; };
-  if (!go()) { let k = 0; const t = setInterval(() => { if (go() || ++k > 10) clearInterval(t); }, 300); }
-}
+const _re = window.rowEl;
+window.rowEl = function(s){
+  const row = _re(s);
+  try {
+    const sm = row.querySelector(".mid small");
+    if (s && s._acc) {
+      const a = row.querySelector(".row-actions"); if (a) a.remove();
+      if (sm) sm.textContent = fdt(s.sold_at) + " · " + (s._kind === "return" ? "↩ برگشت از فروش" : "✅ سند حسابداری") + " · شماره " + s._no;
+      row.classList.add("acc87r");
+    } else if (s && s._wait && sm) sm.textContent += " · ⏳ منتظر سند حسابداری";
+  } catch (e) {}
+  return row;
+};
 
-/* ================= نشان «N نفر منتظر تأیید» ================= */
-const PEND = {}; let badgeT = 0, bannerEl = null;
-function setBadge(O, n){ PEND[O] = n; paintBadge(); }
-function paintBadge(){
-  const tot = Object.keys(PEND).reduce((a, k) => a + (PEND[k] || 0), 0), nb = $$("n-org");
-  if (nb) { let i = nb.querySelector(".b77"); if (!i) { i = document.createElement("i"); i.className = "b77"; nb.appendChild(i); } i.textContent = fa(tot); i.classList.toggle("hide", !tot); }
-  const home = $$("p-home"); if (!home) return;
-  if (!bannerEl) { bannerEl = document.createElement("div"); bannerEl.id = "pb77"; bannerEl.className = "glass panel hide"; bannerEl.addEventListener("click", () => { const O = bannerEl.dataset.org; if (O) open(O); }); }
-  if (bannerEl.parentNode !== home) home.insertBefore(bannerEl, home.firstChild);
-  const first = Object.keys(PEND).find(k => PEND[k] > 0);
-  bannerEl.dataset.org = first || "";
-  bannerEl.classList.toggle("hide", !tot);
-  bannerEl.innerHTML = tot ? '<b>' + fa(tot) + ' نفر منتظر تأیید</b><span>بزن تا بررسی کنی</span>' : "";
-}
-async function badge(force){
-  if (typeof USER === "undefined" || !USER || typeof sb === "undefined" || !sb) { Object.keys(PEND).forEach(k => delete PEND[k]); paintBadge(); return; }
-  if (document.hidden && !force) return; if (!force && Date.now() - badgeT < 25000) return; badgeT = Date.now();
-  const adm = ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).filter(m => m.status === "approved" && m.role === "organization_admin");
-  const keep = new Set(adm.map(m => m.organization_id)); Object.keys(PEND).forEach(k => { if (!keep.has(k)) delete PEND[k]; });
-  for (const m of adm) { try { const s = await rpc("setup_status", { p_org: m.organization_id }); PEND[m.organization_id] = (+s.pending_members || 0) + (+s.pending_guards || 0); } catch (e) {} }
-  paintBadge();
-}
-setInterval(() => badge(false), 30000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) badge(false); });
-setTimeout(() => badge(false), 2500);
-setInterval(() => { if (!bannerEl || !bannerEl.parentNode) paintBadge(); }, 4000);
-
-/* ================= مهمان: باز کردن لینک دعوت ================= */
-const SK = "inv77";
-const store = { get(){ try { const v = JSON.parse(localStorage.getItem(SK) || "null"); if (v && Date.now() - v.at < 3 * 864e5) return v; } catch (e) {} return null; }, set(v){ try { localStorage.setItem(SK, JSON.stringify(v)); } catch (e) {} }, clear(){ try { localStorage.removeItem(SK); } catch (e) {} } };
-(function grab(){
-  const m = /[#&](join|guard)=([A-Za-z0-9]{8,24})/.exec(location.hash || ""); if (!m) return;
-  store.set({ k: m[1], t: m[2].toUpperCase(), at: Date.now() });
-  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-})();
-let ov = null, shown = "";
-function modal(h){ if (!ov) { ov = document.createElement("div"); ov.id = "inv77"; ov.setAttribute("role", "dialog"); document.body.appendChild(ov); } ov.innerHTML = '<div class="iv-m">' + h + '</div>'; }
-function closeModal(){ if (ov) { ov.remove(); ov = null; } }
-async function flow(){
-  const v = store.get(); if (!v || typeof sb === "undefined" || !sb) return;
-  const key = v.k + v.t + (typeof USER !== "undefined" && USER ? "1" : "0"); if (shown === key) return; shown = key;
-  let pk; try { pk = await rpc("invite_peek", { p_token: v.t }); } catch (e) { shown = ""; return; }
-  if (!pk || !pk.ok) { store.clear(); modal('<h3>دعوت معتبر نیست</h3><p>این لینک منقضی یا باطل شده است. از مدیر یک لینک تازه بخواه.</p><button type="button" class="btn" data-i7="x">باشه</button>'); return; }
-  const org = E(pk.org_name || "سازمان");
-  if (pk.kind === "seller" || pk.kind === "manager") {
-    const mg = pk.kind === "manager", rl = mg ? " (" + E(mrole(pk.role)) + ")" : "";
-    if (typeof USER === "undefined" || !USER) { modal('<h3>دعوت به «' + org + '»</h3><p>برای ادامه وارد شو یا ثبت‌نام کن. بعد از ورود، درخواستت' + (mg ? rl : "") + ' خودکار برای مدیر سازمان ارسال می‌شود.</p><button type="button" class="btn" data-i7="x">ادامه</button>'); return; }
-    try { const r = await rpc("invite_join", { p_token: v.t }); store.clear(); try { if (typeof ORG_T !== "undefined") ORG_T = 0; if (typeof loadOrg === "function") loadOrg(); } catch (e) {}
-      modal('<h3>درخواست ارسال شد ✓</h3><p>درخواست عضویتت در «' + E(r.organization_name || pk.org_name) + '» برای مدیر رفت. وقتی تأیید کند اعلان می‌گیری.</p><button type="button" class="btn" data-i7="x">باشه</button>');
-    } catch (e) { store.clear(); modal('<h3>انجام نشد</h3><p>' + E(ERR(e)) + '</p><button type="button" class="btn" data-i7="x">باشه</button>'); }
+/* ---------- مدیر / حسابدار ---------- */
+async function load(el){
+  const O = el.dataset.org, adm = el.dataset.role === "organization_admin";
+  el.classList.add("acc87");
+  el.innerHTML = '<div class="sub">در حال دریافت…</div>';
+  let st;
+  try { st = await rpc("acc_bridge_state", { p_org: O }); } catch (e) { el.innerHTML = '<div class="sub">' + E(msg(e)) + "</div>"; return; }
+  if (!st.exists) {
+    if (!adm) { el.innerHTML = '<div class="sub">هنوز اتصال حسابداری فعال نشده؛ مدیر سازمان باید فعالش کند.</div>'; return; }
+    el.innerHTML = '<div class="sub">فاکتورهای نرم‌افزار حسابداری خودکار به گوشی هر فروشنده می‌رسد. دیگر لازم نیست فروشنده دستی ثبت کند و بحث «من فروختم» تمام می‌شود. فقط باید موقع صدور فاکتور، کد پرسنلی یا نام فروشنده در فاکتور وارد شود.</div>' +
+      '<label>نام نرم‌افزار حسابداری</label><input id="a87-src" value="شاتوت">' +
+      '<label>مبلغ فاکتورها در آن نرم‌افزار به چه واحدی است؟</label><select id="a87-unit"><option value="1">ریال</option><option value="10">تومان</option></select>' +
+      '<div class="row-btns"><button id="a87-go" type="button">فعال‌سازی اتصال</button></div><div class="sub" id="a87-out"></div>';
+    el.querySelector("#a87-go").onclick = async () => {
+      const b = el.querySelector("#a87-go"); b.disabled = true;
+      try {
+        const r = await rpc("acc_bridge_setup", { p_org: O, p_source: el.querySelector("#a87-src").value, p_unit: Number(el.querySelector("#a87-unit").value), p_rotate: false });
+        showKey(el, O, r.key, el.querySelector("#a87-src").value);
+      } catch (e) { el.querySelector("#a87-out").textContent = "ناموفق: " + msg(e); b.disabled = false; }
+    };
     return;
   }
-  /* حراست */
-  const have = '<button type="button" class="iv-l" data-i7="have" data-o="' + E(pk.org_code || "") + '">کد شخصی دارم؛ وارد شوم</button>';
-  modal('<h3>دعوت حراست «' + org + '»</h3><p>اسمت را بنویس تا برای مدیر برود. مدیر که تأیید کند، کد شخصی را برایت می‌فرستد.</p><input id="i7-name" maxlength="40" autocomplete="off" placeholder="اسم و فامیل"><button type="button" class="btn" data-i7="gs">ارسال درخواست</button>' + have);
+  const live = st.last_seen && (Date.now() - new Date(st.last_seen).getTime()) < 20 * 60000;
+  let h = '<div class="st ' + (live ? "ok" : "bad") + '">' + (st.last_seen ? (live ? "🟢 وصل است" : "🔴 قطع است") + " · آخرین ارتباط " + ago(st.last_seen) : "⏳ هنوز برنامه‌ی صندوق وصل نشده") + "</div>";
+  h += '<div class="sub">' + E(st.source) + " · " + fa(st.total) + " فاکتور دریافت شده</div>";
+  if (st.last) h += '<div class="sub">آخرین فاکتور: شماره ' + E(st.last.no) + " · " + rl(st.last.amount_minor) + " (معادل " + fa(Math.round(st.last.amount_minor / 10)) + " تومان) · " + E(st.last.seller || "") + " · " + ago(st.last.at) + "<br>اگر این مبلغ با فاکتور واقعی نمی‌خواند، واحد را پایین عوض کن.</div>";
+  const un = (st.map || []).filter(m => !m.membership_id);
+  if (un.length) h += '<div class="st bad">⚠️ ' + fa(un.length) + " نام/کد فروشنده هنوز به کسی وصل نشده؛ تا وصل نشود فروشش به هیچ گوشی‌ای نمی‌رسد.</div>";
+  h += '<b class="sub-h">کد پرسنلی یا اسم در حسابداری ← عضو اپ</b>';
+  (st.map || []).forEach(m => {
+    h += '<div class="mp' + (m.membership_id ? "" : " un") + '"><b>' + E(m.label) + " · " + fa(m.n) + " فاکتور</b><select data-k=\"" + E(m.key) + '"><option value="">— وصل نشده —</option>' +
+      (st.members || []).map(x => '<option value="' + E(x.membership_id) + '"' + (x.membership_id === m.membership_id ? " selected" : "") + ">" + E(x.name) + "</option>").join("") + "</select></div>";
+  });
+  if (!(st.map || []).length) h += '<div class="sub">هنوز نام یا کدی نیامده؛ بعد از اولین فاکتور اینجا پر می‌شود.</div>';
+  if (adm) h += '<label>واحد مبلغ در نرم‌افزار حسابداری</label><select id="a87-unit2"><option value="1"' + (st.unit === 1 ? " selected" : "") + '>ریال</option><option value="10"' + (st.unit === 10 ? " selected" : "") + ">تومان</option></select>";
+  h += '<div class="row-btns"><button id="a87-rep" type="button">گزارش این ماه: حسابداری یا ثبت دستی</button>' +
+    (adm ? '<button id="a87-save" class="sec" type="button">ذخیره‌ی واحد</button><button id="a87-rot" class="sec" type="button">ساخت کلید جدید</button>' : "") + '</div><div class="sub" id="a87-out"></div><div id="a87-rp"></div>';
+  el.innerHTML = h;
+  const out = el.querySelector("#a87-out");
+  el.querySelectorAll(".mp select").forEach(s => s.onchange = async () => {
+    try { await rpc("acc_map_set", { p_org: O, p_key: s.dataset.k, p_membership: s.value || null }); if (window.ACC89) ACC89.refresh(); out.textContent = "ذخیره شد."; s.parentNode.classList.toggle("un", !s.value); }
+    catch (e) { out.textContent = "ذخیره نشد: " + msg(e); }
+  });
+  el.querySelector("#a87-rep").onclick = () => report(el, O);
+  const sv = el.querySelector("#a87-save");
+  if (sv) sv.onclick = async () => { try { await rpc("acc_bridge_setup", { p_org: O, p_source: st.source, p_unit: Number(el.querySelector("#a87-unit2").value), p_rotate: false }); out.textContent = "ذخیره شد؛ از فاکتورهای بعدی اعمال می‌شود (برنامه‌ی صندوق ۳ روز اخیر را دوباره می‌فرستد و درست می‌شوند)."; } catch (e) { out.textContent = "ذخیره نشد: " + msg(e); } };
+  const rt = el.querySelector("#a87-rot");
+  if (rt) rt.onclick = async () => {
+    if (!await UI.confirm("کلید جدید ساخته شود؟ کلید قبلی از کار می‌افتد و باید فایل تنظیمات تازه را روی کامپیوتر صندوق بگذاری.")) return;
+    try { const r = await rpc("acc_bridge_setup", { p_org: O, p_source: st.source, p_unit: Number(el.querySelector("#a87-unit2").value), p_rotate: true }); showKey(el, O, r.key, st.source); } catch (e) { out.textContent = "ناموفق: " + msg(e); }
+  };
 }
-document.addEventListener("click", async ev => {
-  const b = ev.target.closest("[data-i7]"); if (!b) return; const a = b.dataset.i7;
-  if (a === "x") { closeModal(); return; }
-  if (a === "have") { store.clear(); goGuard(b.dataset.o); closeModal(); return; }
-  if (a === "gs") {
-    const v = store.get(), n = (($$("i7-name") || {}).value || "").trim(); if (!v) return closeModal(); if (n.length < 2) { $$("i7-name").focus(); return; }
-    b.disabled = true;
-    try { const r = await rpc("guard_request_submit", { p_token: v.t, p_name: n }); store.clear();
-      modal('<h3>درخواست ارسال شد ✓</h3><p>مدیر «' + E(r.org_name || "سازمان") + '» که تأیید کند، کد شخصی را برایت می‌فرستد. بعد از گرفتن کد، همین‌جا وارد شو.</p><button type="button" class="btn" data-i7="have" data-o="' + E(r.org_code || "") + '">رفتن به ورود حراست</button><button type="button" class="iv-l" data-i7="x">بعداً</button>');
-    } catch (e) { b.disabled = false; toast(ERR(e)); }
-  }
-});
-function goGuard(code){
-  try { if (code) localStorage.setItem("hz_guard_org", code); } catch (e) {}
-  if (typeof USER !== "undefined" && USER) { toast("اول از حساب فعلی خارج شو؛ بعد از تب «حراست» وارد شو."); return; }
-  const t = $$("t-guard"); if (t) t.click(); const o = $$("gl-org"); if (o && code) o.value = code;
+function showKey(el, O, key, source){
+  const cfg = JSON.stringify({ url: "https://hdblioqfcudgkgdfwnlh.supabase.co", anon: "sb_publishable_utooTW20Fux-zUDQW9UZPQ_uw3NZgRV", org: O, key: key, source: source || "", mode: "csv", folder: "C:\\ExportShatoot", intervalSeconds: 60 }, null, 2);
+  el.innerHTML = '<div class="st ok">✅ اتصال ساخته شد</div><div class="sub">این کلید فقط همین‌جا و همین یک‌بار نشان داده می‌شود. فایل تنظیمات را دانلود کن و کنار برنامه‌ی صندوق (پوشه‌ی bridge) بگذار.</div><div class="keybox">' + E(key) + "</div>" +
+    '<div class="row-btns"><button id="a87-dl" type="button">دانلود فایل تنظیمات (config.json)</button></div><ol><li>پوشه‌ی bridge را روی کامپیوتر صندوق بگذار.</li><li>config.json را داخل همان پوشه بگذار.</li><li>اول test.bat را بزن؛ باید چند فاکتور نمونه نشان بدهد. بعد روی install.bat دوبار کلیک کن. تمام.</li></ol>';
+  el.querySelector("#a87-dl").onclick = () => {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([cfg], { type: "application/json" })); a.download = "config.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
 }
-setInterval(flow, 1500); setTimeout(flow, 500);
-
-window.INV = { setup, open, badge };
+async function report(el, O){
+  const box = el.querySelector("#a87-rp"); box.innerHTML = '<div class="sub">در حال دریافت…</div>';
+  try {
+    const ji = jalaliInfo(), from = new Date(ji.start), to = new Date(ji.start); to.setDate(to.getDate() + ji.len);
+    const r = await rpc("acc_org_report", { p_org: O, p_from: from.toISOString(), p_to: to.toISOString() });
+    let h = "<b class=\"sub-h\">" + E(ji.name) + "</b><table><tr><th>فروشنده</th><th>حسابداری</th><th>ثبت دستی</th><th>اختلاف</th></tr>";
+    (r.sellers || []).forEach(s => { const d = (Number(s.man_total) || 0) - (Number(s.acc_total) || 0); h += "<tr><td>" + E(s.name) + "</td><td>" + fa(Math.round((Number(s.acc_total) || 0) / 10)) + "</td><td>" + fa(Math.round((Number(s.man_total) || 0) / 10)) + "</td><td>" + (d ? fa(Math.round(d / 10)) : "—") + "</td></tr>"; });
+    h += "</table><div class=\"sub\">همه‌ی مبلغ‌ها به تومان. «اختلاف» = ثبت دستی منهای حسابداری؛ مثبت یعنی فروشنده بیشتر از حسابداری ثبت کرده.</div>";
+    if ((r.unmapped || []).length) h += '<div class="st bad">⚠️ فاکتور بدون عضو اپ: ' + r.unmapped.map(u => E(u.label) + " (" + fa(u.n) + " فاکتور، " + fa(Math.round(u.total / 10)) + " تومان)").join("، ") + "</div>";
+    if ((r.unproven || []).length) {
+      h += '<b class="sub-h">فروش‌های دستی بدون سند در حسابداری</b><table><tr><th>فروشنده</th><th>مبلغ (تومان)</th><th>توضیح</th></tr>';
+      r.unproven.forEach(u => { h += "<tr><td>" + E(u.name || "؟") + "<br><small>" + E(fdt(u.at)) + "</small></td><td>" + fa(Math.round(u.amount_minor / 10)) + "</td><td>" + E(u.desc || "") + "</td></tr>"; });
+      h += "</table>";
+    } else h += '<div class="st ok">✅ همه‌ی ثبت‌های دستی سند حسابداری دارند.</div>';
+    box.innerHTML = h;
+  } catch (e) { box.innerHTML = '<div class="sub">' + E(msg(e)) + "</div>"; }
+}
+window.ACC87 = { load, merge };
 })();
 </script>

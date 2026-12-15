@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171411">
+<title>دموی تعاملی Tony8</title>
+<style>
+:root{--bg:#f4f0e9;--paper:#fffdfa;--ink:#211c17;--muted:#887d70;--line:#e9e1d6;--dark:#191613;--dark2:#29231d;--gold:#c8a66a;--gold2:#e8d2a4;--green:#287653;--red:#a84b42;--shadow:0 12px 35px #21170d12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Vazirmatn",sans-serif;font-size:14px;line-height:1.8}
+button,input,select{font:inherit}button{cursor:pointer}
+.shell{max-width:1180px;margin:auto;min-height:100vh;display:grid;grid-template-columns:245px 1fr}
+aside{background:var(--dark);color:#f7f1e7;padding:24px 16px;min-height:100vh;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 26px;border-bottom:1px solid #ffffff1b}
+.mark{width:42px;height:42px;border:1px solid var(--gold);border-radius:14px;display:grid;place-items:center;color:var(--gold2);font-weight:900;font-size:22px}
+.brand b{font-size:19px;letter-spacing:1px}.brand small{display:block;color:#b9aa96;font-size:10px}
+.rolebox{margin:20px 0;padding:12px;border:1px solid #ffffff20;border-radius:16px;background:#ffffff09}
+.rolebox small{color:#c7b9a5}.rolebuttons{display:flex;gap:6px;margin-top:8px}
+.rolebuttons button{flex:1;border:1px solid #ffffff26;background:transparent;color:#e8dfd1;border-radius:10px;padding:8px;font-size:12px}
+.rolebuttons button.active{background:var(--gold);color:#211a12;border-color:var(--gold);font-weight:bold}
+nav{display:grid;gap:6px}nav button{border:0;background:transparent;color:#d4cabc;text-align:right;padding:12px 14px;border-radius:12px}
+nav button.active,nav button:hover{background:#ffffff12;color:#fff}nav button span{display:inline-block;width:28px;color:var(--gold2)}
+.asidefoot{position:absolute;bottom:18px;right:20px;left:20px;color:#998d7d;font-size:11px}
+main{padding:28px clamp(16px,4vw,48px) 48px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:26px}
+.eyebrow{font-size:11px;color:var(--muted);letter-spacing:.3px}.top h1{font-size:25px;margin:2px 0;font-weight:800}
+.avatar{width:40px;height:40px;border-radius:50%;background:#e8dcc8;color:#59452a;display:grid;place-items:center;font-weight:bold}
+.demo-tag{display:inline-flex;align-items:center;gap:7px;background:#fff2d7;color:#75551f;border:1px solid #ead8b4;border-radius:99px;padding:5px 11px;font-size:11px;font-weight:bold}
+.demo-tag:before{content:"";width:6px;height:6px;background:#b8893e;border-radius:50%}
+.hero{background:linear-gradient(120deg,#211b16,#3a2f23);color:#fff7eb;border-radius:22px;padding:24px;display:flex;justify-content:space-between;gap:18px;align-items:center;box-shadow:var(--shadow);margin-bottom:20px}
+.hero small{color:#c8b99f}.hero h2{margin:5px 0;font-size:20px}.hero p{margin:0;color:#d4c7b5;font-size:12px}
+.hero .big{font-size:27px;font-weight:800;color:var(--gold2);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);min-width:0}
+.metric small{color:var(--muted);display:block}.metric strong{display:block;font-size:22px;margin-top:7px}.metric em{font-style:normal;color:var(--green);font-size:11px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0 12px}.sectionhead h3{margin:0;font-size:16px}
+.btn{border:1px solid var(--line);background:#fffdfa;color:var(--ink);padding:9px 13px;border-radius:11px;font-weight:bold;font-size:12px}
+.btn.primary{background:var(--dark);border-color:var(--dark);color:#fff4e2}.btn.gold{background:var(--gold);border-color:var(--gold);color:#211a12}
+.table{width:100%;border-collapse:collapse;font-size:12px}.table th{text-align:right;color:var(--muted);font-weight:normal;padding:10px 8px;border-bottom:1px solid var(--line)}.table td{padding:12px 8px;border-bottom:1px solid #eee8df}.table tr:last-child td{border-bottom:0}
+.status{padding:3px 8px;border-radius:99px;font-size:10px;background:#edf4ee;color:#32694c;white-space:nowrap}.status.warn{background:#fff2dc;color:#8a6227}.status.gray{background:#f0ede8;color:#71695f}
+.progress{height:8px;background:#eee7dd;border-radius:99px;overflow:hidden;margin-top:10px}.progress i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.split{display:grid;grid-template-columns:1.3fr .7fr;gap:14px}
+.list{display:grid;gap:0}.listrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.listrow:last-child{border:0}
+.person{display:flex;align-items:center;gap:10px}.personicon{width:34px;height:34px;border-radius:12px;background:#eee4d6;display:grid;place-items:center;color:#6b5639;font-weight:bold}
+.muted{color:var(--muted);font-size:11px}.amount{font-weight:bold;white-space:nowrap}
+.panel{display:none}.panel.active{display:block}
+.formrow{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.formrow input,.formrow select{min-width:0;flex:1;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px;color:var(--ink)}
+.notice{padding:12px 14px;background:#f8f2e7;border:1px solid #e8dcc8;border-radius:13px;color:#6e5736;font-size:11px;margin:12px 0}
+@media(max-width:780px){.shell{display:block}aside{position:relative;height:auto;min-height:0;padding:14px}.brand{padding-bottom:12px}.rolebox{margin:12px 0}.asidefoot{display:none}nav{display:flex;overflow:auto;gap:5px;padding-bottom:4px}nav button{white-space:nowrap;padding:9px 11px;font-size:12px}.top{margin:18px 0}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}main{padding:12px 14px 32px}.hero{padding:18px}.hero .big{font-size:22px}}
+@media(max-width:390px){.hero{align-items:flex-start;flex-direction:column}.table{font-size:11px}.table th,.table td{padding:9px 5px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+ <div class="brand"><div class="mark">8</div><div><b>TONY8</b><small>SALES & STORE OPERATIONS</small></div></div>
+ <div class="rolebox"><small>نمایش محیط کاربری</small><div class="rolebuttons"><button id="managerRole" class="active" onclick="setRole('manager')">مدیر</button><button id="sellerRole" onclick="setRole('seller')">فروشنده</button></div></div>
+ <nav id="nav">
+  <button class="active" data-page="home" onclick="go('home')"><span>⌂</span>خانه</button>
+  <button data-page="sales" onclick="go('sales')"><span>▤</span>فروش‌ها</button>
+  <button data-page="demand" onclick="go('demand')"><span>＋</span>تقاضای ناموجود</button>
+  <button data-page="inventory" onclick="go('inventory')"><span>▦</span>انبار</button>
+  <button data-page="team" onclick="go('team')"><span>♙</span>کارکنان</button>
+ </nav>
+ <div class="asidefoot">نسخه نمایشی مستقل · اطلاعات کاملاً ساختگی</div>
+</aside>
+<main>
+ <div class="top"><div><div class="eyebrow">فضای کاری / <span id="roleLabel">مدیریت سازمان</span></div><h1 id="pageTitle">خانه</h1></div><div style="display:flex;align-items:center;gap:10px"><span class="demo-tag">دموی تعاملی</span><div class="avatar" id="avatar">م</div></div></div>
+ <div class="hero"><div><small id="heroKicker">نمای کلی فروشگاه</small><h2 id="heroTitle">کنترل روشن‌تر، تصمیم سریع‌تر.</h2><p id="heroText">فروش، عملکرد تیم و درخواست‌های مشتریان را یک‌جا دنبال کنید.</p></div><div class="big" id="heroAmount">۸٬۴۲۰٬۰۰۰ <small style="font-size:11px">تومان</small></div></div>
+
+ <section id="home" class="panel active">
+  <div class="grid" id="metrics"></div>
+  <div class="split">
+   <div class="card"><div class="sectionhead" style="margin-top:0"><h3 id="activityTitle">آخرین فروش‌ها</h3><button class="btn" onclick="go('sales')">مشاهده همه</button></div><div id="recentSales"></div></div>
+   <div class="card"><div class="sectionhead" style="margin-top:0"><h3 id="sideTitle">عملیات نیازمند پیگیری</h3></div><div class="list" id="sideList"></div></div>
+  </div>
+ </section>
+ <section id="sales" class="panel">
+  <div class="sectionhead"><h3>فهرست فروش‌های اخیر</h3><button class="btn primary" onclick="addSale()">＋ ثبت فروش نمایشی</button></div>
+  <div class="card"><div id="salesTable"></div></div>
+  <div class="notice">ثبت فروش در این دمو فقط در حافظه همین صفحه انجام می‌شود و هیچ اطلاعاتی به سرور یا حساب واقعی ارسال نمی‌کند.</div>
+ </section>
+ <section id="demand" class="panel">
+  <div class="sectionhead"><h3>درخواست‌های کالای ناموجود</h3><button class="btn gold" onclick="addDemand()">＋ ثبت درخواست آزمایشی</button></div>
+  <div class="notice">این صفحه پیش‌نمایش مفهومی قابلیت در دست طراحی است؛ هنوز نباید آن را قابلیت منتشرشده نسخه v103 تلقی کرد.</div>
+  <div class="card"><div id="demandTable"></div></div>
+ </section>
+ <section id="inventory" class="panel">
+  <div class="sectionhead"><h3>نمای کلی موجودی</h3><span class="status warn">پیش‌نمایش مفهومی</span></div>
+  <div class="grid">
+   <div class="card metric"><small>اقلام نمونه</small><strong>۲۴۸</strong><em>داده ساختگی</em></div>
+   <div class="card metric"><small>نیازمند بررسی</small><strong>۱۲</strong><em>داده ساختگی</em></div>
+   <div class="card metric"><small>گروه کالا</small><strong>۶</strong><em>داده ساختگی</em></div>
+   <div class="card metric"><small>حرکت امروز</small><strong>۳۱</strong><em>داده ساختگی</em></div>
+  </div>
+  <div class="card"><div class="list">
+   <div class="listrow"><div><b>تی‌شرت ساده</b><div class="muted">کد ۱۰۲۴ · مردانه</div></div><b>۳۸ عدد</b></div>
+   <div class="listrow"><div><b>لگ ورزشی</b><div class="muted">کد ۲۱۸۰ · زنانه</div></div><b>۹ عدد</b></div>
+   <div class="listrow"><div><b>هودی دورس</b><div class="muted">کد ۳۳۰۸ · بچگانه</div></div><b>۴ عدد</b></div>
+  </div></div>
+ </section>
+ <section id="team" class="panel">
+  <div class="sectionhead"><h3>تیم فروش</h3><span class="status">نمایش مدیر</span></div>
+  <div class="card"><div class="list">
+   <div class="listrow"><div class="person"><div class="personicon">س</div><div><b>سارا محمدی</b><div class="muted">فروشنده · زنانه</div></div></div><b>۳٬۲۸۰٬۰۰۰ تومان</b></div>
+   <div class="listrow"><div class="person"><div class="personicon">ع</div><div><b>علی رضایی</b><div class="muted">فروشنده · مردانه</div></div></div><b>۲٬۹۴۰٬۰۰۰ تومان</b></div>
+   <div class="listrow"><div class="person"><div class="personicon">ن</div><div><b>نگار کریمی</b><div class="muted">فروشنده · کیف و کفش</div></div></div><b>۲٬۲۰۰٬۰۰۰ تومان</b></div>
+  </div></div>
+  <div class="notice">فهرست و ارقام بالا صرفاً داده نمایشی هستند؛ هیچ کارمند یا سازمان واقعی در این دمو وجود ندارد.</div>
+ </section>
+</main>
+</div>
+<script>
+const sales=[
+ {who:"سارا محمدی",item:"مانتو کتان",time:"امروز · ۱۲:۴۰",amount:"۱٬۲۸۰٬۰۰۰"},
+ {who:"علی رضایی",item:"پیراهن مردانه",time:"امروز · ۱۲:۱۸",amount:"۹۸۰٬۰۰۰"},
+ {who:"نگار کریمی",item:"کیف دوشی",time:"امروز · ۱۱:۵۲",amount:"۱٬۷۵۰٬۰۰۰"},
+ {who:"سارا محمدی",item:"شلوار پارچه‌ای",time:"امروز · ۱۱:۲۱",amount:"۸۶۰٬۰۰۰"}
+];
+let demands=[
+ {name:"کت جین کوتاه",section:"زنانه",code:"W-204",status:"جدید"},
+ {name:"هودی طوسی سایز XL",section:"مردانه",code:"M-118",status:"در حال پیگیری"},
+ {name:"کفش بچگانه سایز ۳۲",section:"بچگانه",code:"K-032",status:"تهیه شد"}
+];
+let role="manager",page="home";
+function setRole(next){role=next;document.getElementById("managerRole").classList.toggle("active",role==="manager");document.getElementById("sellerRole").classList.toggle("active",role==="seller");document.getElementById("roleLabel").textContent=role==="manager"?"مدیریت سازمان":"فضای شخصی فروشنده";document.getElementById("avatar").textContent=role==="manager"?"م":"ف";document.querySelector('[data-page="team"]').style.display=role==="manager"?"block":"none";document.getElementById("heroKicker").textContent=role==="manager"?"نمای کلی فروشگاه":"عملکرد شخصی امروز";document.getElementById("heroTitle").textContent=role==="manager"?"کنترل روشن‌تر، تصمیم سریع‌تر.":"فروش امروزت را شفاف دنبال کن.";document.getElementById("heroText").textContent=role==="manager"?"فروش، عملکرد تیم و درخواست‌های مشتریان را یک‌جا دنبال کنید.":"ثبت فروش‌ها و هدف روزانه‌ات در یک نگاه.";document.getElementById("heroAmount").innerHTML=role==="manager"?"۸٬۴۲۰٬۰۰۰ <small style='font-size:11px'>تومان</small>":"۱٬۲۸۰٬۰۰۰ <small style='font-size:11px'>تومان</small>";renderHome();if(role==="seller"&&page==="team")go("home")}
+function go(next){page=next;document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===next));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===next));const titles={home:"خانه",sales:"فروش‌ها",demand:"تقاضای ناموجود",inventory:"انبار",team:"کارکنان"};document.getElementById("pageTitle").textContent=titles[next];if(next==="sales")renderSales();if(next==="demand")renderDemand()}
+function renderHome(){const items=role==="manager"?[["فروش امروز","۸٬۴۲۰٬۰۰۰","تومان · داده نمایشی"],["تعداد فروش","۳۴","تراکنش"],["اعضای فعال","۴","نفر"],["درخواست باز","۱۲","مورد"]]:[["فروش امروز","۱٬۲۸۰٬۰۰۰","تومان"],["تعداد فروش","۷","تراکنش"],["هدف روزانه","۷۰٪","پیشرفت"],["نیازمند پیگیری","۲","مورد"]];document.getElementById("metrics").innerHTML=items.map(x=>'<div class="card metric"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><em>'+x[2]+'</em></div>').join("");document.getElementById("activityTitle").textContent=role==="manager"?"آخرین فروش‌های تیم":"آخرین فروش‌های من";document.getElementById("sideTitle").textContent=role==="manager"?"عملیات نیازمند پیگیری":"هدف و پیگیری من";document.getElementById("recentSales").innerHTML=tableSales(sales.slice(0,3));const side=role==="manager"?[["تقاضای ناموجود","۱۲ مورد","warn"],["در انتظار بررسی","۳ مورد","warn"],["هدف تیم","۸۴٪",""]]:[["هدف روزانه","۷۰٪ تکمیل",""],["پیگیری مشتری","۲ مورد","warn"],["وضعیت فروش","به‌روز",""]];document.getElementById("sideList").innerHTML=side.map(x=>'<div class="listrow"><div><b>'+x[0]+'</b><div class="muted">'+x[1]+'</div></div><span class="status '+x[2]+'">نمایشی</span></div>').join("")}
+function tableSales(rows){return '<table class="table"><thead><tr><th>کالا</th><th>ثبت‌کننده</th><th>مبلغ (تومان)</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+x.item+'</td><td>'+x.who+'</td><td class="amount">'+x.amount+'</td></tr>').join("")+'</tbody></table>'}
+function renderSales(){document.getElementById("salesTable").innerHTML=tableSales(sales)}
+function renderDemand(){document.getElementById("demandTable").innerHTML='<table class="table"><thead><tr><th>کالا</th><th>بخش</th><th>کد</th><th>وضعیت</th></tr></thead><tbody>'+demands.map(x=>'<tr><td>'+x.name+'</td><td>'+x.section+'</td><td>'+x.code+'</td><td><span class="status '+(x.status==="جدید"?"warn":"")+'">'+x.status+'</span></td></tr>').join("")+'</tbody></table>'}
+function addSale(){sales.unshift({who:role==="manager"?"مدیر نمایشی":"فروشنده نمایشی",item:"فروش آزمایشی",time:"همین حالا",amount:"۴۵۰٬۰۰۰"});renderSales();renderHome();alert("فروش نمایشی فقط به داده‌های همین صفحه اضافه شد؛ هیچ سروری فراخوانی نشد.")}
+function addDemand(){demands.unshift({name:"کالای نمونه جدید",section:"زنانه",code:"DEMO-01",status:"جدید"});renderDemand();alert("درخواست نمایشی اضافه شد؛ هیچ اطلاعاتی ذخیره یا ارسال نشد.")}
+renderHome();
+</script>
+</body>
+</html>

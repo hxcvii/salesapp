@@ -116,10 +116,6 @@ function assertSafeOutput(target) {
   if (target === srcRoot || target.startsWith(srcRoot + path.sep)) {
     fail('مسیر خروجی نباید داخل src باشد.');
   }
-  if (target !== previewRoot && !target.startsWith(previewRoot + path.sep)) {
-    fail('مسیر خروجی فقط باید داخل پوشه dist باشد.');
-  }
-
   // Reject symlinked path components so an apparently safe output path cannot
   // resolve back to the active app or into the source tree.
   const parsed = path.parse(target);
@@ -144,8 +140,10 @@ function assertSafeOutput(target) {
       fail('مسیر خروجی به همان فایل فعال اشاره می‌کند و پذیرفته نمی‌شود.');
     }
   } catch (error) {
-    if (error && error.code === 'ENOENT') return;
-    throw error;
+    if (!(error && error.code === 'ENOENT')) throw error;
+  }
+  if (target !== previewRoot && !target.startsWith(previewRoot + path.sep)) {
+    fail('مسیر خروجی فقط باید داخل پوشه dist باشد.');
   }
 }
 

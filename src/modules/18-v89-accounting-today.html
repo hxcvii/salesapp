@@ -1,23 +1,159 @@
-<style id="v78-css">
-/* ===== v78: راهنمای کوتاه + کارت سلامت ===== */
-#g78-fab{position:fixed;inset-inline-start:12px;bottom:96px;z-index:10040;width:38px;height:38px;border-radius:50%;border:1px solid var(--line,#cfdff0);background:var(--glass,#fff);color:var(--ink,#223A5E);font:inherit;font-weight:700;font-size:1.05rem;box-shadow:0 6px 16px rgba(34,58,94,.22);cursor:pointer}
-#g78-fab.hide{display:none}#g78-fab.pulse{background:var(--blue,#355982);color:#fff;animation:g78p 1.8s ease-in-out infinite}
-@keyframes g78p{0%,100%{box-shadow:0 0 0 0 rgba(53,89,130,.5)}50%{box-shadow:0 0 0 10px rgba(53,89,130,0)}}
-@media (prefers-reduced-motion:reduce){#g78-fab.pulse{animation:none}}
-#g78{position:fixed;inset:0;z-index:10050;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,20,35,.5)}
-.g78-m{width:100%;max-width:460px;max-height:86vh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:18px 16px max(18px,env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--bg,#f4f7fb);color:var(--ink,#223A5E)}
-html[data-theme=dark] .g78-m{background:#0d1522;color:#e8eef8}
-.g78-h{display:flex;justify-content:space-between;align-items:center}.g78-h b{font-size:1.05rem}.g78-x{border:0;background:none;color:inherit;font-size:1.1rem;cursor:pointer;padding:6px}
-.g78-tabs{display:flex;gap:6px}.g78-tabs button{flex:1;min-height:38px;border-radius:99px;border:1px solid var(--line,#cfdff0);background:none;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
-.g78-tabs button.on{background:var(--blue,#355982);color:#fff;border-color:transparent}
-.g78-m ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.g78-m li{display:flex;gap:10px;padding:10px 12px;border-radius:16px;border:1px solid var(--line,#cfdff0)}
-.g78-n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:var(--glass,#fff);border:1px solid var(--line,#cfdff0)}
-.g78-m li b{display:block;font-size:.9rem}.g78-m li small{display:block;font-size:.8rem;opacity:.8;line-height:1.8}
-/* کارت سلامت مالک */
-.hl-chips{display:flex;flex-wrap:wrap;gap:6px}.hl-c{padding:5px 12px;border-radius:99px;background:var(--drv-soft,rgba(0,0,0,.05));font-size:.8rem}.hl-c.bad{background:rgba(239,68,68,.15);color:#b91c1c}.hl-c.warn{background:rgba(245,158,11,.18);color:#92400e}.hl-c.ok{background:rgba(22,163,74,.15);color:#166534}
-html[data-theme=dark] .hl-c.bad{color:#fca5a5}html[data-theme=dark] .hl-c.warn{color:#fcd34d}html[data-theme=dark] .hl-c.ok{color:#86efac}
-.hl-w{display:flex;flex-direction:column;gap:4px;font-size:.84rem;margin:6px 0}.hl-w div::before{content:"⚠";margin-inline-end:6px}
-.hl-t{display:flex;flex-direction:column}.hl-r{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.82rem}.hl-r:last-child{border-bottom:0}.hl-r small{opacity:.7}
-.hl-e{font-size:.78rem;direction:ltr;text-align:left;word-break:break-word}
+<style id="v89-css">/* ===== v89: کارت امروز طبق حسابداری ===== */
+#acc89 .a89{padding:16px;margin:0 0 14px;border-top:4px solid #8aa0bd}
+#acc89 .a89.ok{border-top-color:#2ea05a}
+#acc89 .a89.bad{border-top-color:#dc4b3e}
+.a89-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.a89-hd b{font-size:1.02rem}
+.a89-lamp{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:.78rem;font-weight:600;background:rgba(110,130,160,.16)}
+.a89-lamp i{width:10px;height:10px;border-radius:50%;background:#8aa0bd}
+.a89-lamp.ok{background:#e3f4e8;color:#1d6b35}.a89-lamp.ok i{background:#2ea05a}
+.a89-lamp.bad{background:#fdeceb;color:#b3261e}.a89-lamp.bad i{background:#dc4b3e}
+.a89-org{display:block;color:var(--mute);font-size:.78rem;margin-top:4px}
+.a89-big{font-size:1.9rem;font-weight:700;color:var(--blue);line-height:1.5;margin-top:4px}
+.a89-big small{font-size:.9rem;font-weight:500}
+.a89-sub,.a89-note,.a89-foot{color:var(--mute);font-size:.8rem;line-height:1.8}
+.a89-note{margin-top:8px}
+.a89-foot{font-size:.75rem;margin-top:6px}
+.a89-warn{margin-top:8px;padding:10px 12px;border-radius:12px;background:#fdeceb;color:#8f1d17;font-size:.82rem;line-height:1.8}
+.a89-warn.soft{background:#fff4dc;color:#7a4b00}
+.a89-acc{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.a89-acc>div:first-child{display:flex;align-items:center;gap:12px}
+.a89-acc b{font-size:1.7rem;line-height:1.3}
+.a89-acc b.ok{color:#1d6b35}.a89-acc b.mid{color:#8a5a00}.a89-acc b.bad{color:#b3261e}
+.a89-acc span{font-size:.84rem;line-height:1.8}
+.a89-acc small{color:var(--mute);font-size:.78rem}
+.a89-bar{height:8px;border-radius:99px;background:rgba(53,89,130,.14);overflow:hidden;margin-top:6px}
+.a89-bar i{display:block;height:100%;border-radius:99px}
+.a89-bar i.ok{background:#2ea05a}.a89-bar i.mid{background:#d99a1b}.a89-bar i.bad{background:#dc4b3e}
+.a89-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.a89-btns button{flex:1;margin:0;width:auto;min-height:44px;padding:0 14px;border-radius:14px;border:0;background:var(--blue);color:#fff;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer}
+.a89-btns button.sec{background:rgba(53,89,130,.14);color:var(--ink)}
+html[data-theme=dark] .a89-big{color:#A9C8EE}
+html[data-theme=dark] .a89-lamp.ok{background:#112C19;color:#BCEDCB}
+html[data-theme=dark] .a89-lamp.bad{background:#2A0E0C;color:#E69F9B}
+html[data-theme=dark] .a89-warn{background:#2A0E0C;color:#E69F9B}
+html[data-theme=dark] .a89-warn.soft{background:#2b2108;color:#f0d08a}
+html[data-theme=dark] .a89-acc b.ok{color:#7ed39b}
+html[data-theme=dark] .a89-acc b.mid{color:#f0c060}
+html[data-theme=dark] .a89-acc b.bad{color:#E69F9B}
+html[data-theme=dark] .a89-btns button{background:#355982;color:#fff}
+html[data-theme=dark] .a89-btns button.sec{background:#0D1C2D;color:#E6EDF7}
 </style>
+<script id="v89-js">/* ===== v89: کارت «امروز طبق حسابداری» روی صفحه‌ی اصلی (مدیر سازمان و حسابدار) =====
+   سرور: sql/v89-accuracy-card.sql + sql/v89b-accuracy-card-fix.sql (acc_today_card).
+   فقط وقتی اتصال حسابداری سازمان فعال باشد دیده می‌شود. */
+(function(){
+"use strict";
+const E = s => esc(String(s == null ? "" : s));
+const fa = n => Number(n || 0).toLocaleString("fa-IR");
+const rpc = async (n, a) => { const r = await sb.rpc(n, a || {}); if (r.error) throw r.error; return r.data; };
+const LIVE_MS = 30 * 60000;
+let C = {}, uid = null, T = 0, busy = false, sig = "", sub = null;
+const orgs = () => ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).filter(m => m.status === "approved" && (m.role === "organization_admin" || m.role === "accountant"));
+const hm = t => new Date(t).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+const tehranHour = () => Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Tehran" }).format(new Date()));
+const dayKey = t => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran" }).format(new Date(t));
+function ago(t){
+  const m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000));
+  if (m < 1) return "همین الان";
+  if (m < 60) return fa(m) + " دقیقه پیش";
+  if (m < 1440) return fa(Math.round(m / 60)) + " ساعت پیش";
+  return fa(Math.round(m / 1440)) + " روز پیش";
+}
+function light(d){
+  const seen = d.last_seen ? new Date(d.last_seen).getTime() : 0;
+  if (seen && Date.now() - seen < LIVE_MS) return ["ok", "صندوق وصل است"];
+  if (!seen) return d.health.state === "never" ? ["bad", "صندوق وصل نشده"] : ["off", "منتظر اولین اتصال"];
+  const h = tehranHour();
+  return h >= 8 && h <= 22 ? ["bad", "صندوق قطع است"] : ["off", "صندوق خاموش (خارج از ساعت کاری)"];
+}
+function cardHtml(m, c, multi){
+  const O = m.organization_id;
+  if (!c.d || dayKey(c.at) !== dayKey(Date.now())) return '<div class="glass a89"><div class="a89-hd"><b>امروز طبق حسابداری</b></div><div class="a89-note">' + (c.err ? "وضعیت حسابداری دریافت نشد؛ اینترنت را چک کن." : "در حال دریافت…") + '</div></div>';
+  const d = c.d, h = d.health, L = c.err ? ["off", "وضعیت به‌روز نیست"] : light(d), toman = Math.round((Number(d.acc_total) || 0) / 10);
+  let x = '<div class="glass a89 ' + L[0] + '"><div class="a89-hd"><b>امروز طبق حسابداری</b><span class="a89-lamp ' + L[0] + '"><i aria-hidden="true"></i>' + L[1] + '</span></div>';
+  if (multi) x += '<small class="a89-org">' + E(m.organization_name) + '</small>';
+  x += '<div class="a89-big">' + fa(toman) + ' <small>تومان</small></div><div class="a89-sub">' + fa(d.acc_n) + ' فاکتور فروش' + (c.last ? " · آخرین فاکتور " + ago(c.last) : "") + '</div>';
+  if (L[0] === "bad") x += '<div class="a89-warn">⚠️ ' + (d.last_seen ? "آخرین ارتباط " + ago(d.last_seen) + ". " : "") + "عدد امروز ممکن است ناقص باشد؛ کامپیوتر صندوق را چک کن (روشن بودن و اینترنت).</div>";
+  if (d.man_n > 0) {
+    const p = Number(d.accuracy) || 0, cls = p >= 95 ? "ok" : p >= 80 ? "mid" : "bad";
+    x += '<div class="a89-acc"><div><b class="' + cls + '">' + fa(p) + '٪</b><span>ثبت‌های دستی امروز سند دارند<br><small>' + fa(d.proven_n) + " از " + fa(d.man_n) + (d.unproven_n ? " · " + fa(d.unproven_n) + " فروش بدون سند" : "") + '</small></span></div><div class="a89-bar" aria-hidden="true"><i class="' + cls + '" style="width:' + Math.min(100, Math.max(0, p)) + '%"></i></div></div>';
+  } else x += '<div class="a89-note">امروز هنوز ثبت دستیِ قابل‌سنجشی نیست.</div>';
+  if (d.unchecked_n > 0) x += '<div class="a89-note">' + fa(d.unchecked_n) + " ثبت دستی از فروشنده‌هایی که به حسابداری وصل نشده‌اند سنجیده نشده است.</div>";
+  const un = [];
+  if (h.unmapped > 0) un.push(fa(h.unmapped) + " نام/کد فروشنده وصل نشده");
+  if (h.no_seller > 0) un.push(fa(h.no_seller) + " فاکتور بدون فروشنده (۷ روز اخیر)");
+  if (un.length) x += '<div class="a89-warn soft">🔗 ' + un.join(" · ") + "</div>";
+  x += '<div class="a89-btns"><button type="button" data-a89="rep" data-o="' + E(O) + '">' + (d.unproven_n ? "دیدن فروش‌های بدون سند" : "گزارش حسابداری") + "</button>" +
+    (sub === false ? '<button type="button" class="sec" data-a89="push">🔔 روشن‌کردن اعلان این گوشی</button>' : "") + "</div>";
+  x += '<div class="a89-foot">' + (c.err ? "به‌روز نشد · " : "") + "عدد ساعت " + hm(c.at) + "</div></div>";
+  return x;
+}
+function paint(){
+  document.querySelectorAll("[data-a89-man]").forEach(e => { const s = C[e.dataset.a89Man] && C[e.dataset.a89Man].on ? "block" : "none"; if (e.style.display !== s) e.style.display = s; });
+  const ph = $("p-home"); if (!ph) return;
+  const list = orgs().filter(m => { const c = C[m.organization_id]; return c && c.on; });
+  let box = $("acc89");
+  if (!list.length) { if (box) box.remove(); sig = ""; return; }
+  if (!box) { box = document.createElement("div"); box.id = "acc89"; sig = ""; }
+  if (ph.firstElementChild !== box) ph.insertBefore(box, ph.firstElementChild);
+  const html = list.map(m => cardHtml(m, C[m.organization_id], list.length > 1)).join("");
+  if (html !== sig) { sig = html; box.innerHTML = html; }
+}
+async function pushState(){
+  try {
+    if (!pushOK()) { sub = null; return; }
+    const r = await navigator.serviceWorker.getRegistration(PUSH_SCOPE);
+    sub = !!(r && await r.pushManager.getSubscription() && Notification.permission === "granted");
+  } catch (e) { sub = null; }
+}
+async function load(){
+  if (busy) return; busy = true; T = Date.now();
+  const me = uid;
+  try {
+    await pushState();
+    await Promise.all(orgs().map(async m => {
+      const O = m.organization_id;
+      try {
+        const d = await rpc("acc_today_card", { p_org: O });
+        if (me !== uid) return;
+        if (!d || !d.health) { C[O] = { on: false }; return; }
+        let last = C[O] && C[O].last;
+        try { const s = await rpc("acc_bridge_state", { p_org: O }); last = s && s.last ? s.last.at : null; } catch (e) {}
+        if (me === uid) C[O] = { on: true, d, last, at: Date.now(), err: false };
+      } catch (e) { if (me === uid && C[O] && C[O].on) C[O].err = true; }
+    }));
+  } finally { busy = false; paint(); }
+}
+function openReport(O){
+  const n = $("n-org"); if (n) n.click();
+  let tries = 0;
+  const t = setInterval(() => {
+    const d = document.querySelector('#v50-card details[data-key="ac-' + O + '"]');
+    if (d) {
+      if (!d.dataset.a89) { d.dataset.a89 = "1"; try { ROLES80.openGroupFor("ac-" + O); } catch (e) {} d.open = true; setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 250); }
+      const b = d.querySelector("#a87-rep");
+      if (b) { clearInterval(t); delete d.dataset.a89; b.click(); return; }
+    }
+    if (++tries > 40) { clearInterval(t); if (d) delete d.dataset.a89; }
+  }, 250);
+}
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-a89]"); if (!b) return;
+  if (b.dataset.a89 === "rep") return openReport(b.dataset.o);
+  b.disabled = true;
+  try { await pushOn(); } catch (e) { say("فعال‌سازی اعلان ناموفق بود."); }
+  await pushState(); b.disabled = false; paint();
+});
+function tick(){
+  if (typeof sb === "undefined" || !sb || typeof USER === "undefined" || !USER) { if (uid) { uid = null; C = {}; paint(); } return; }
+  if (uid !== USER.id) { uid = USER.id; C = {}; T = 0; paint(); }
+  const ph = $("p-home");
+  if (orgs().length && !document.hidden && ph && Date.now() - T > (ph.classList.contains("hide") ? 180000 : 60000)) load();
+  else paint();
+}
+setInterval(tick, 1500); tick();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - T > 15000) T = 0; });
+window.ACC89 = { has: O => !!(C[O] && C[O].on), refresh(){ T = 0; tick(); } };
+})();
+</script>

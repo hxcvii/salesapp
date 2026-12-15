@@ -1,0 +1,2686 @@
+<script>
+let sb = null;
+try {
+  if (!window.supabase) throw new Error("کتابخانه Supabase در دسترس نیست.");
+  sb = window.supabase.createClient(
+    "https://hdblioqfcudgkgdfwnlh.supabase.co",
+    "sb_publishable_utooTW20Fux-zUDQW9UZPQ_uw3NZgRV"
+  );
+} catch (e) {
+  window.__dbg("ساخت اتصال Supabase ناموفق بود: " + e.message);
+}
+const $ = id => document.getElementById(id);
+let UNIT = "IRR", mode = "login", smode = "quick", USER = null, WS = null, DATA = [], curSet = false, EDITING = null, EDIT_ORIG = null;
+let SETTINGS = { commissionRate: 0 }, TARGETS = {}, TARGET_IDS = {}, MY_ORGS = [], MY_BR = {}, NAMING = false;
+const DEC = { IRT: 0, IRR: 0, USD: 2, EUR: 2 };
+const CUR_FA = { IRT: "تومان", IRR: "ریال", USD: "دلار", EUR: "یورو" };
+
+function show(v){
+  ["v-land","v-auth","v-recover","v-home"].forEach(x => $(x).classList.toggle("hide", x !== v));
+  say("");
+}
+let _sayT = null;
+function say(t, type){
+  const m = $("msg");
+  clearTimeout(_sayT);
+  m.textContent = t || "";
+  m.className = "msg" + (t ? (type === "ok" ? " ok" : " err") : "");
+  if (t) _sayT = setTimeout(() => { m.className = "msg"; m.textContent = ""; }, type === "ok" ? 3500 : 7000);
+}
+$("msg").onclick = () => say("");
+function noSb(){
+  /* v94: کتابخانه‌ی اتصال روی اینترنت ضعیف لود نشده؛ خودکار دوباره می‌گیریم و صفحه را تازه می‌کنیم */
+  say("اینترنت ضعیف است؛ دارم دوباره وصل می‌شوم…");
+  try {
+    const last = Number(sessionStorage.getItem("sb_retry") || 0);
+    if (Date.now() - last < 20000) { say("اینترنت وصل نیست. اتصال را چک کن و چند ثانیه بعد دوباره امتحان کن."); return true; }
+    sessionStorage.setItem("sb_retry", String(Date.now()));
+    const s = document.createElement("script");
+    s.src = "supabase.min.js?r=" + Date.now();
+    s.onload = () => location.reload();
+    s.onerror = () => say("اینترنت وصل نیست. اتصال را چک کن و چند ثانیه بعد دوباره امتحان کن.");
+    document.head.appendChild(s);
+  } catch (e) {}
+  return true;
+}
+function fa(e){
+  const s = (e && e.message) || "";
+  if (s.includes("Invalid login")) return "ایمیل یا رمز عبور اشتباه است.";
+  if (s.includes("already registered")) return "این ایمیل قبلاً ثبت‌نام کرده است.";
+  if (/at least \d+/.test(s) || s.includes("weak")) return "رمز عبور باید حداقل ۸ کاراکتر باشد.";
+  if (s.includes("rate limit")) return "تعداد درخواست‌ها زیاد بود. چند دقیقه بعد دوباره تلاش کنید.";
+  if (s.includes("not confirmed")) return "ابتدا ایمیل خود را تأیید کنید.";
+  return "خطا: " + s;
+}
+function num(s){
+  if (s == null) return NaN;
+  s = String(s)
+    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[,٬،\s]/g, "")
+    .replace("٫", ".");
+  return s === "" ? NaN : Number(s);
+}
+function fmt(m, c){
+  const d = DEC[c] || 0;
+  return (m / Math.pow(10, d)).toLocaleString("fa-IR", { maximumFractionDigits: d });
+}
+function todayStr(){ return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+function store(fn){ try { return fn(); } catch (e) { return null; } }
+
+/* ===== ریال و تومان ===== */
+/* همه‌ی حساب‌ها و حسابرسی‌ها به ریال ذخیره می‌شوند؛ کاربر فقط واحد «نوشتن» مبلغ را انتخاب می‌کند. */
+/* v54: واحد سوم «هزار تومان» (KT): نوشتن ۱٬۴۵۰ یعنی ۱٬۴۵۰٬۰۰۰ تومان = ۱۴٬۵۰۰٬۰۰۰ ریال */
+function unitFactor(u){ return u === "KT" ? 10000 : u === "IRT" ? 10 : 1; }
+function unitName(u){ return u === "KT" ? "هزار تومان" : u === "IRT" ? "تومان" : "ریال"; }
+function unitF(){ return unitFactor(UNIT); }
+function toMinor(v){ return Math.round(v * unitF()); }
+function rial(minor, code){
+  if (!code || code === "IRR") return Number(minor);
+  if (code === "IRT") return Number(minor) * 10;
+  return null; // ارز قدیمی (دلار/یورو)
+}
+function money(minor, code){
+  const r = rial(minor, code);
+  return r === null ? fmt(Number(minor), code) + " " + (CUR_FA[code] || code) + " (ارز قدیمی)" : fmt(r, "IRR") + " ریال";
+}
+function mergeSum(rows){
+  const out = [], idx = {};
+  (rows || []).forEach(x => {
+    const r = rial(x.total_minor, x.currency_code);
+    if (r === null) { out.push(x); return; }
+    const { total_minor, sales_count, currency_code, ...rest } = x;
+    const k = JSON.stringify(rest);
+    if (idx[k] === undefined) { idx[k] = out.length; out.push({ ...rest, total_minor: 0, sales_count: 0, currency_code: "IRR" }); }
+    const o = out[idx[k]];
+    o.total_minor += r; o.sales_count = Number(o.sales_count || 0) + Number(sales_count || 0);
+  });
+  return out;
+}
+/* v44: جداکننده‌ی هزارگان هنگام تایپ مبلغ (۵۶۹۸۰۰۰ ← 5,698,000) */
+function groupNum(v){
+  return String(Math.round(Number(v) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+function gv(v){ return v > 0 ? (Number.isInteger(v) ? groupNum(v) : String(v)) : ""; }
+function fmtAmountInput(el){
+  const raw = el.value, caret = el.selectionStart == null ? raw.length : el.selectionStart;
+  let clean = "", before = 0;
+  for (let i = 0; i < raw.length; i++) {
+    let ch = raw[i];
+    const a = "۰۱۲۳۴۵۶۷۸۹".indexOf(ch), b = "٠١٢٣٤٥٦٧٨٩".indexOf(ch);
+    if (a > -1) ch = String(a); else if (b > -1) ch = String(b);
+    if (!/\d/.test(ch)) continue;   /* کاما، نقطه، فاصله و حرف نادیده گرفته می‌شود */
+    clean += ch;
+    if (i < caret) before++;
+  }
+  clean = clean.replace(/^0+(?=\d)/, "");
+  const out = clean === "" ? "" : groupNum(clean);
+  if (out === raw) return;
+  el.value = out;
+  let n = 0, pos = 0;
+  while (pos < out.length && n < before) { if (/\d/.test(out[pos])) n++; pos++; }
+  try { el.setSelectionRange(pos, pos); } catch (e) {}
+}
+function eq(){
+  const v = num($("s-amount").value), el = $("s-eq");
+  el.textContent = (UNIT !== "IRR" && v > 0) ? "معادل " + (UNIT === "KT" ? fmt(toMinor(v) / 10, "IRR") + " تومان = " : "") + fmt(toMinor(v), "IRR") + " ریال" : "";
+}
+function unitLabel(){ const t = "(" + unitName(UNIT) + ")"; const e = $("s-amt-u"); if (e) e.textContent = t; document.querySelectorAll(".i-u").forEach(x => x.textContent = t); }
+function setUnit(u, persist){
+  UNIT = u === "KT" ? "KT" : u === "IRT" ? "IRT" : "IRR";
+  $("s-unit").value = UNIT; $("tg-unit").value = UNIT;
+  if (persist) store(() => localStorage.setItem("unit_pref", UNIT));
+  fmtAmountInput($("s-amount")); unitLabel(); recalc(); eq();
+}
+
+/* ===== تقویم شمسی ===== */
+const JM = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+const _div = (a, b) => Math.trunc(a / b), _mod = (a, b) => a - Math.trunc(a / b) * b;
+function _jalCal(jy){
+  const br = [-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+  const gy = jy + 621; let leapJ = -14, jp = br[0], jm, jump = 0, i;
+  for (i = 1; i < br.length; i++) {
+    jm = br[i]; jump = jm - jp;
+    if (jy < jm) break;
+    leapJ += _div(jump, 33) * 8 + _div(_mod(jump, 33), 4); jp = jm;
+  }
+  let n = jy - jp;
+  leapJ += _div(n, 33) * 8 + _div(_mod(n, 33) + 3, 4);
+  if (_mod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+  const leapG = _div(gy, 4) - _div((_div(gy, 100) + 1) * 3, 4) - 150;
+  const march = 20 + leapJ - leapG;
+  if (jump - n < 6) n = n - jump + _div(jump + 4, 33) * 33;
+  let leap = _mod(_mod(n + 1, 33) - 1, 4); if (leap === -1) leap = 4;
+  return { leap, gy, march };
+}
+function _g2d(gy, gm, gd){
+  let d = _div((gy + _div(gm - 8, 6) + 100100) * 1461, 4) + _div(153 * _mod(gm + 9, 12) + 2, 5) + gd - 34840408;
+  return d - _div(_div(gy + 100100 + _div(gm - 8, 6), 100) * 3, 4) + 752;
+}
+function _d2g(jdn){
+  let j = 4 * jdn + 139361631;
+  j = j + _div(_div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+  const i = _div(_mod(j, 1461), 4) * 5 + 308;
+  const gd = _div(_mod(i, 153), 5) + 1, gm = _mod(_div(i, 153), 12) + 1;
+  return { gy: _div(j, 1461) - 100100 + _div(8 - gm, 6), gm, gd };
+}
+function _j2d(jy, jm, jd){ const r = _jalCal(jy); return _g2d(r.gy, 3, r.march) + (jm - 1) * 31 - _div(jm, 7) * (jm - 7) + jd - 1; }
+function _d2j(jdn){
+  const gy = _d2g(jdn).gy; let jy = gy - 621; const r = _jalCal(jy);
+  let k = jdn - _g2d(gy, 3, r.march);
+  if (k >= 0) {
+    if (k <= 185) return { jy, jm: 1 + _div(k, 31), jd: _mod(k, 31) + 1 };
+    k -= 186;
+  } else { jy -= 1; k += 179; if (r.leap === 1) k += 1; }
+  return { jy, jm: 7 + _div(k, 30), jd: _mod(k, 30) + 1 };
+}
+function toJal(gy, gm, gd){ return _d2j(_g2d(gy, gm, gd)); }
+function toGreg(jy, jm, jd){ return _d2g(_j2d(jy, jm, jd)); }
+function jMonthLen(jy, jm){ return jm <= 6 ? 31 : jm <= 11 ? 30 : (_jalCal(jy).leap === 0 ? 30 : 29); }
+function jalaliInfo(){
+  const now = new Date(), j = toJal(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (j.jd - 1));
+  return { name: JM[j.jm - 1], start, day: j.jd, len: jMonthLen(j.jy, j.jm), jy: j.jy, jm: j.jm };
+}
+/* انتخاب‌گر تاریخ شمسی (روز / ماه / سال)؛ خاصیت value همان تاریخ میلادی YYYY-MM-DD را می‌دهد */
+function initJD(el, g){
+  if (!el || el._jd) return;
+  el._jd = true;
+  const p2 = n => String(n).padStart(2, "0");
+  const now = new Date(), cy = toJal(now.getFullYear(), now.getMonth() + 1, now.getDate()).jy;
+  const sd = document.createElement("select"), sm = document.createElement("select"), sy = document.createElement("select");
+  sd.setAttribute("aria-label", "روز"); sm.setAttribute("aria-label", "ماه"); sy.setAttribute("aria-label", "سال");
+  sm.innerHTML = JM.map((n, i) => '<option value="' + (i + 1) + '">' + n + '</option>').join("");
+  const fillYears = y => {
+    const lo = Math.min(cy - 6, y), hi = Math.max(cy + 1, y); let h = "";
+    for (let k = hi; k >= lo; k--) h += '<option value="' + k + '">' + k.toLocaleString("fa-IR", { useGrouping: false }) + '</option>';
+    sy.innerHTML = h;
+  };
+  const fillDays = (len, keep) => {
+    let h = "";
+    for (let k = 1; k <= len; k++) h += '<option value="' + k + '">' + k.toLocaleString("fa-IR") + '</option>';
+    sd.innerHTML = h; sd.value = String(Math.min(keep, len));
+  };
+  const setJ = j => { fillYears(j.jy); sy.value = String(j.jy); sm.value = String(j.jm); fillDays(jMonthLen(j.jy, j.jm), j.jd); };
+  const onYM = () => fillDays(jMonthLen(+sy.value, +sm.value), +sd.value);
+  sy.onchange = onYM; sm.onchange = onYM;
+  el.append(sd, sm, sy);
+  Object.defineProperty(el, "value", {
+    configurable: true,
+    get(){ const x = toGreg(+sy.value, +sm.value, +sd.value); return x.gy + "-" + p2(x.gm) + "-" + p2(x.gd); },
+    set(v){ const a = String(v || todayStr()).slice(0, 10).split("-").map(Number); setJ(toJal(a[0], a[1], a[2])); }
+  });
+  el.value = g || el.dataset.val || todayStr();
+}
+
+/* ورود و ثبت‌نام */
+function setMode(m){
+  if (window.hzAuthOff) window.hzAuthOff();
+  mode = m;
+  $("t-login").classList.toggle("on", m === "login");
+  $("t-signup").classList.toggle("on", m === "signup");
+  $("f-name-wrap").classList.toggle("hide", m === "login");
+  $("go").textContent = m === "login" ? "ورود" : "ثبت‌نام";
+  $("f-pass").autocomplete = m === "login" ? "current-password" : "new-password";
+  say("");
+}
+$("t-login").onclick = () => setMode("login");
+$("t-signup").onclick = () => setMode("signup");
+
+$("go").onclick = async () => {
+  if (!sb) return noSb();
+  const email = $("f-email").value.trim();
+  const password = $("f-pass").value;
+  if (!email || !password) return say("ایمیل و رمز عبور را وارد کنید.");
+  if (mode === "signup" && password.length < 8) return say("رمز عبور باید حداقل ۸ کاراکتر باشد.");
+  $("go").disabled = true;
+  say("");
+  try {
+    if (mode === "login") {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) say(fa(error));
+    } else {
+      const full_name = $("f-name").value.trim();
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name } } });
+      if (error) say(fa(error));
+      else if (!data.session) say("ثبت‌نام انجام شد. ایمیل خود را برای تأیید بررسی کنید.", "ok");
+    }
+  } catch (e) { say(fa(e)); }
+  $("go").disabled = false;
+};
+
+$("forgot").onclick = async () => {
+  if (!sb) return noSb();
+  const email = $("f-email").value.trim();
+  if (!email) return say("ابتدا ایمیل خود را بنویسید.");
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
+  if (error) say(fa(error));
+  else say("اگر این ایمیل ثبت شده باشد، لینک بازیابی برایش ارسال شد.", "ok");
+};
+
+$("r-go").onclick = async () => {
+  if (!sb) return noSb();
+  if ($("r-pass").value.length < 8) return say("رمز عبور باید حداقل ۸ کاراکتر باشد.");
+  const { error } = await sb.auth.updateUser({ password: $("r-pass").value });
+  if (error) say(fa(error));
+  else { say("رمز جدید ذخیره شد.", "ok"); setTimeout(() => loadHome(), 800); }
+};
+$("out").onclick = async () => { if (USER) store(() => localStorage.removeItem("sales_cache_" + USER.id)); if (sb) await sb.auth.signOut(); };
+
+/* صفحه‌ها */
+function setPage(p){
+  ["home","add","list","org"].forEach(x => {
+    $("p-" + x).classList.toggle("hide", x !== p);
+    $("n-" + x).classList.toggle("on", x === p);
+  });
+  try { $("p-gap").classList.add("hide"); } catch (e) {}
+  say("");
+  window.scrollTo({ top: 0 });
+  if (p === "add") { try { renderFreq(); } catch (e) {} }
+}
+$("n-home").onclick = () => setPage("home");
+$("n-add").onclick = () => setPage("add");
+$("n-list").onclick = () => setPage("list");
+$("n-org").onclick = () => { setPage("org"); loadOrgSoft(); };
+$("see-all").onclick = () => setPage("list");
+
+/* ثبت فروش */
+function setSmode(m){
+  smode = m;
+  $("m-quick").classList.toggle("on", m === "quick");
+  $("m-detail").classList.toggle("on", m === "detail");
+  $("q-box").classList.toggle("hide", m !== "quick");
+  $("d-box").classList.toggle("hide", m !== "detail");
+  if (m === "detail" && !document.querySelector("#items .item")) addItem();
+  say("");
+}
+$("m-quick").onclick = () => setSmode("quick");
+$("m-detail").onclick = () => setSmode("detail");
+$("add-item").onclick = () => {
+  const bad = [...document.querySelectorAll("#items .item")].find(r => !rowValid(r));
+  if (bad) { activateItem(bad); bad.classList.remove("done"); bad.querySelector(".i-price").focus(); return say("اول قیمت قلم جاری را وارد کن."); }
+  addItem(true);
+};
+const ICON_PEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4Z"/></svg>';
+const ICON_OK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+function rowValid(r){ return num(r.querySelector(".i-price").value) > 0; }
+function activateItem(row){
+  document.querySelectorAll("#items .item").forEach(r => r.classList.toggle("done", r !== row && rowValid(r)));
+}
+function codePh(){ try { return window.CF58 ? CF58.ph() : "کد کالا"; } catch (e) { return "کد کالا"; } }
+async function codeFill(row){
+  try {
+    const c = row.querySelector(".i-code").value.trim(); if (!c) return;
+    const nm = row.querySelector(".i-name"), pr = row.querySelector(".i-price");
+    if (nm.value.trim() && pr.value.trim()) return;
+    let p = scanCacheGet(c);
+    if (!p && sb) {
+      const { data, error } = await sb.from("catalog_items").select("name,description,default_price_minor").eq("sku", c).eq("is_active", true).limit(1);
+      if (!error && data && data[0]) { const d = data[0]; p = { name: d.name, desc: d.description || "", price: d.default_price_minor || null }; scanCacheSet(c, p); }
+    }
+    if (!p) return;
+    if (!nm.value.trim() && p.name) nm.value = p.name;
+    if (!pr.value.trim() && p.price) { pr.value = gv(p.price / unitF()); }
+    recalc();
+  } catch (e) {}
+}
+function addItem(focus){
+  const d = document.createElement("div");
+  d.className = "item";
+  d.innerHTML =
+    '<div class="it-sum"><span class="it-ok">' + ICON_OK + '</span><div class="it-sm"><b class="it-sn"></b><small class="it-sq"></small></div><span class="it-st"></span>' +
+    '<button type="button" class="it-edit" aria-label="ویرایش این قلم">' + ICON_PEN + '</button></div>' +
+    '<div class="it-body"><div class="it-h"><b class="it-n"></b><span class="it-t"></span>' +
+    '<button type="button" class="del rm" aria-label="حذف این قلم"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>' +
+    '<div class="g2"><div><label>کد کالا</label><input class="i-code ltr" inputmode="text" placeholder="' + codePh() + '" autocomplete="off"><button type="button" class="code-sug hide"></button></div>' +
+    '<div><label>نام کالا</label><input class="i-name" placeholder="مثلاً کفش" autocomplete="off"></div></div>' +
+    '<div class="g2"><div><label>قیمت واحد <span class="i-u"></span></label><input class="i-price ltr" inputmode="numeric" placeholder="0" autocomplete="off"></div>' +
+    '<div><label>تعداد</label><div class="qty-w"><button type="button" class="qm" aria-label="کم">−</button><input class="i-qty ltr" inputmode="decimal" value="1"><button type="button" class="qp" aria-label="زیاد">+</button></div></div></div>' +
+    '<details class="it-more"><summary>+ تخفیف، مالیات، نوع</summary>' +
+    '<div class="g2"><div><label>تخفیف (مبلغ)</label><input class="i-disc ltr" inputmode="numeric" placeholder="0" autocomplete="off"></div>' +
+    '<div><label>مالیات (مبلغ)</label><input class="i-tax ltr" inputmode="numeric" placeholder="0" autocomplete="off"></div></div>' +
+    '<label>نوع</label><select class="i-type"><option value="product">کالا</option><option value="service">خدمت</option></select></details></div>';
+  d.querySelector(".rm").onclick = () => {
+    const rows = document.querySelectorAll("#items .item");
+    if (rows.length <= 1) { d.querySelectorAll("input").forEach(i => { if (!i.classList.contains("i-qty")) i.value = ""; }); d.querySelector(".i-qty").value = "1"; }
+    else { d.remove(); const l = $("items").lastElementChild; if (l && !l.querySelector(".it-body").offsetParent) activateItem(l); }
+    recalc();
+  };
+  const q = d.querySelector(".i-qty");
+  d.querySelector(".qm").onclick = () => { q.value = String(Math.max(1, (num(q.value) || 1) - 1)); recalc(); };
+  d.querySelector(".qp").onclick = () => { q.value = String((num(q.value) || 0) + 1); recalc(); };
+  d.querySelector(".it-edit").onclick = () => { activateItem(d); d.classList.remove("done"); try { d.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} };
+  d.oninput = e => { if (e.target.matches(".i-price,.i-disc,.i-tax")) fmtAmountInput(e.target); recalc(); };
+  d.querySelector(".i-code").addEventListener("change", () => codeFill(d));
+  $("items").appendChild(d);
+  activateItem(d);
+  unitLabel(); recalc();
+  if (focus) { try { d.scrollIntoView({ behavior: "smooth", block: "center" }); d.querySelector(".i-code").focus({ preventScroll: true }); } catch (e) {} }
+}
+setSmode("detail");
+/* ===== پرتکرارها: با یک لمس نام و قیمت قلم پر می‌شود ===== */
+let FREQ_ALL = false;
+function freqKey(){ return "freq_items_" + (USER ? USER.id : ""); }
+function freqGet(){ return store(() => JSON.parse(localStorage.getItem(freqKey()) || "[]")) || []; }
+function freqSave(items){
+  const a = freqGet();
+  (items || []).forEach(it => {
+    const n = String(it.item_name || "").trim(); if (!n) return;
+    const x = a.find(y => y.n === n && y.p === it.unit_price_minor);
+    if (x) { x.c++; x.t = Date.now(); } else a.push({ n, p: it.unit_price_minor, c: 1, t: Date.now() });
+  });
+  a.sort((x, y) => y.c - x.c || y.t - x.t);
+  store(() => localStorage.setItem(freqKey(), JSON.stringify(a.slice(0, 30))));
+}
+function useFreq(f){
+  let row = [...document.querySelectorAll("#items .item")].find(r => !r.querySelector(".i-name").value.trim() && !r.querySelector(".i-price").value.trim());
+  if (!row) { addItem(); row = $("items").lastElementChild; }
+  row.querySelector(".i-name").value = f.n;
+  row.querySelector(".i-price").value = gv(f.p / unitF());
+  recalc();
+}
+/* v49: کاشی‌های یک‌لمسی؛ هر لمس یک عدد اضافه می‌کند و دکمه‌ی قرمز یکی کم می‌کند */
+function tileRow(f){ return [...document.querySelectorAll("#items .item")].find(r => r.querySelector(".i-name").value.trim() === f.n && Math.round(toMinor(num(r.querySelector(".i-price").value) || 0)) === f.p); }
+function tileAdd(f){
+  const r = tileRow(f);
+  if (r) { const q = r.querySelector(".i-qty"); q.value = String((num(q.value) || 0) + 1); recalc(); }
+  else useFreq(f);
+  if (navigator.vibrate) navigator.vibrate(10);
+}
+function tileSub(f){
+  const r = tileRow(f); if (!r) return;
+  const q = r.querySelector(".i-qty"), n = num(q.value) || 1;
+  if (n > 1) { q.value = String(n - 1); recalc(); } else r.querySelector(".rm").click();
+}
+function tileCounts(){
+  document.querySelectorAll("#freq .tile").forEach(t => {
+    const f = t._f, r = f && tileRow(f), n = r ? (num(r.querySelector(".i-qty").value) || 0) : 0;
+    t.classList.toggle("has", n > 0); const i = t.querySelector(".tq i"); if (i) i.textContent = n.toLocaleString("fa-IR");
+  });
+}
+function renderFreq(){
+  const box = $("freq"); if (!box) return;
+  const a = freqGet(); box.innerHTML = "";
+  const fb = $("freq-box"); if (fb) fb.classList.toggle("hide", !a.length);
+  const fn = $("fq-n"); if (fn) fn.textContent = a.length ? "(" + Math.min(a.length, 30).toLocaleString("fa-IR") + ")" : "";
+  if (!a.length) return;
+  const t = document.createElement("div"); t.className = "fq-t"; t.textContent = "با لمس هر کدام، یک عدد به فاکتور اضافه می‌شود"; box.appendChild(t);
+  a.slice(0, FREQ_ALL ? 30 : 6).forEach(f => {
+    const b = document.createElement("div"); b.className = "tile"; b.setAttribute("role", "button"); b._f = f;
+    const n = document.createElement("b"); n.textContent = f.n;
+    const p = document.createElement("span"); p.textContent = fmt(f.p, "IRR") + " ریال";
+    const q = document.createElement("div"); q.className = "tq";
+    const i = document.createElement("i"); i.textContent = "۰";
+    const u = document.createElement("u"); u.textContent = "−"; u.onclick = e => { e.stopPropagation(); tileSub(f); };
+    q.append(u, i); b.append(n, p, q); b.onclick = () => tileAdd(f); box.appendChild(b);
+  });
+  if (a.length > 6) {
+    const m = document.createElement("button"); m.type = "button"; m.className = "fq-more";
+    m.textContent = FREQ_ALL ? "▲ کمتر" : "▼ محصولات بیشتر (" + (Math.min(a.length, 30) - 6).toLocaleString("fa-IR") + ")";
+    m.onclick = () => { FREQ_ALL = !FREQ_ALL; renderFreq(); }; box.appendChild(m);
+  }
+  tileCounts();
+}
+
+function readItems(cur){
+  const rows = [...document.querySelectorAll("#items .item")];
+  if (!rows.length) return { err: "حداقل یک قلم اضافه کنید." };
+  const items = [];
+  let total = 0;
+  for (let n = 0; n < rows.length; n++) {
+    const r = rows[n], q = s => r.querySelector(s).value;
+    const p = "قلم " + (n + 1) + ": ";
+    const name = q(".i-name").trim();
+    const qty = num(q(".i-qty")), price = num(q(".i-price"));
+    const disc = q(".i-disc").trim() === "" ? 0 : num(q(".i-disc"));
+    const tax = q(".i-tax").trim() === "" ? 0 : num(q(".i-tax"));
+    const code = (r.querySelector(".i-code").value || "").trim();
+    const iname = name && code ? name + " (" + code + ")" : (name || code || "کالا " + (n + 1).toLocaleString("fa-IR"));
+    if (!name && !code) return { err: p + "کد کالا یا نام کالا را وارد کنید." };
+    if (q(".i-price").trim() === "" || !(price >= 0)) return { err: p + "قیمت را وارد کنید (برای کالای هدیه ۰ بنویس)." };
+    if (!(qty > 0)) return { err: p + "تعداد درست نیست." };
+    if (!(disc >= 0) || !(tax >= 0)) return { err: p + "تخفیف یا مالیات درست نیست." };
+    const u = toMinor(price, cur), dm = toMinor(disc, cur), tm = toMinor(tax, cur);
+    if (dm > Math.floor(qty * u)) return { err: p + "تخفیف از مبلغ قلم بیشتر است." };
+    const line = Math.round(qty * u) - dm + tm;
+    total += line;
+    items.push({ item_name: iname, item_type: q(".i-type"), quantity: qty, unit_price_minor: u, discount_minor: dm, tax_minor: tm, line_total_minor: line });
+  }
+  if (!(total > 0)) return { err: "جمع کل فاکتور باید بیشتر از صفر باشد." };
+  return { items, total };
+}
+function recalc(){
+  const rows = [...document.querySelectorAll("#items .item")];
+  let sum = 0;
+  rows.forEach((r, i) => {
+    const v = s => r.querySelector(s).value;
+    r.querySelector(".it-n").textContent = "قلم " + (i + 1).toLocaleString("fa-IR");
+    const q = num(v(".i-qty")), p = num(v(".i-price")) || 0, dc = num(v(".i-disc")) || 0, tx = num(v(".i-tax")) || 0;
+    const t = q > 0 ? Math.round(q * toMinor(p)) - toMinor(dc) + toMinor(tx) : NaN;
+    const ts = (isFinite(t) && t > 0) ? fmt(t, "IRR") + " ریال" : "";
+    r.querySelector(".it-t").textContent = ts; r.querySelector(".it-st").textContent = ts;
+    const nm = r.querySelector(".i-name").value.trim(), cd = r.querySelector(".i-code").value.trim();
+    r.querySelector(".it-sn").textContent = nm || cd || "قلم " + (i + 1).toLocaleString("fa-IR");
+    r.querySelector(".it-sq").textContent = (q > 0 ? q.toLocaleString("fa-IR") : "؟") + " × " + fmt(toMinor(p), "IRR");
+    if (isFinite(t) && t > 0) sum += t;
+  });
+  $("d-total").textContent = sum > 0 ? fmt(sum, "IRR") + " ریال" : "—";
+  try { tileCounts(); } catch (e) {}
+  $("d-cnt").textContent = rows.length > 1 ? "(" + rows.length.toLocaleString("fa-IR") + " قلم)" : "";
+}
+
+/* v59: هشدار مبلغ غیرعادی (صفر اضافه یا واحد اشتباه) قبل از ثبت */
+async function amountSane(rial){
+  const rs = (DATA || []).filter(s => (s.currency_code === "IRR" || !s.currency_code) && Number(s.amount_minor) > 0).slice(0, 60).map(s => Number(s.amount_minor));
+  const avg = rs.length >= 5 ? rs.reduce((a, b) => a + b, 0) / rs.length : 0;
+  const big = rial >= 500000000 || (avg > 0 && rial > avg * 8 && rial >= 20000000), tiny = rial < 10000;
+  if (!big && !tiny) return true;
+  const msg = (big ? "مبلغ این فروش خیلی بالاست:" : "مبلغ این فروش خیلی کم است:") + "\n" + fmt(rial, "IRR") + " ریال  (= " + fmt(rial / 10, "IRR") + " تومان)\n\nدرست نوشته‌ای؟ واحد انتخاب‌شده «" + unitName(UNIT) + "» است.";
+  return UI.confirm(msg, { title: "یک بار دیگر نگاه کن", ok: "بله، درست است", cancel: "اصلاح می‌کنم", danger: false });
+}
+$("save").onclick = async () => {
+  say("");
+  if (!sb) return noSb();
+  if (!USER || !WS) return say("فضای کاری شخصی پیدا نشد. صفحه را دوباره باز کنید.");
+  const cur = "IRR";
+  const EO = EDITING ? (EDIT_ORIG || {}) : {};
+  const sold = (EDITING && EO.sold_at) ? new Date(EO.sold_at) : new Date(); /* v44: ثبت جدید همیشه با تاریخ و ساعت همین لحظه */
+  let amount, items = [], desc = $("s-desc").value.trim();
+  if (smode === "quick") {
+    const v = num($("s-amount").value);
+    if (!(v > 0)) return say("مبلغ را درست وارد کنید.");
+    if (!desc) return say("توضیحات را بنویسید.");
+    amount = toMinor(v, cur);
+  } else {
+    const r = readItems(cur);
+    if (r.err) return say(r.err);
+    items = r.items; amount = r.total;
+    if (!desc) desc = items.map(i => i.item_name).join("، ").slice(0, 120);
+  }
+  if (!EDITING && !(await amountSane(amount))) return;
+  if (EDITING && EO._org && typeof eo65Save === "function") return eo65Save(EO, amount, items, desc, cur);   /* v65 */
+  $("save").disabled = true;
+  const id = EDITING || crypto.randomUUID();
+  const salePayload = {
+    description: desc, amount_minor: amount, currency_code: cur,
+    base_currency_code: cur, exchange_rate_to_base: 1, sold_at: sold.toISOString()
+  };
+  const where = EDITING ? "personal" : pickTarget();
+  const orgM = where !== "personal" ? (MY_ORGS || []).find(m => m.membership_id === where) : null;
+  if (where !== "personal" && !orgM) { $("save").disabled = false; return say("سازمان انتخاب‌شده پیدا نشد. صفحه را دوباره باز کنید."); }
+  const row = EDITING ? { id, ...salePayload }
+    : orgM ? { id, workspace_type: "organization", seller_user_id: null, seller_workspace_id: null,
+        organization_id: orgM.organization_id, membership_id: orgM.membership_id,
+        branch_id: ((MY_BR[where] || []).length ? $("s-branch").value : null), ...salePayload }
+    : { id, workspace_type: "personal", seller_user_id: USER.id, seller_workspace_id: WS.id, ...salePayload };
+  row.payment_method = EO.payment_method || null; row.customer_id = EO.customer_id || null; /* v44: پرداخت را مشاور وارد نمی‌کند؛ مشتری فقط اگر خودش شماره را بزند (v53) */
+  try { if (window.TB56 && orgM && !EDITING) TB56.apply(row); } catch (e) {}
+  let custObj = null; try { const rc = custPick(orgM); if (rc) { row.customer_id = rc.id; custObj = rc.obj; } } catch (e) {}
+  $("save").textContent = "در حال ثبت…";
+  let res;
+  try { res = qAdd(row, items.map(i => ({ ...i, sale_id: id, currency_code: cur })), custObj); }   /* v48: اول روی گوشی ذخیره می‌شود (فوری)، ارسال در پس‌زمینه */
+  catch (e) { res = { error: e }; }
+  $("save").disabled = false;
+  if (res.error) { $("save").textContent = EDITING ? "ذخیره تغییرات" : "ثبت فروش"; return say((EDITING ? "ویرایش" : "ثبت") + " فروش ناموفق بود: " + res.error.message); }
+  try { if (window.TB56) TB56.done(); } catch (e) {}
+  const queued = !navigator.onLine, wasEdit = !!EDITING;
+  /* v46: فروش همان لحظه در لیست محلی می‌آید؛ همگام‌سازی با سرور در پس‌زمینه */
+  const local = { id, description: salePayload.description, amount_minor: amount, gross_minor: amount, currency_code: cur, sold_at: salePayload.sold_at, payment_method: row.payment_method, customer_id: row.customer_id };
+  if (wasEdit) { const k = DATA.findIndex(x => x.id === id); if (k > -1) DATA[k] = { ...DATA[k], ...local }; else DATA.unshift(local); }
+  else DATA.unshift(orgM ? { ...local, _org: true } : local);
+  if (!wasEdit) freqSave(items);
+  try { if (window.CF58 && !wasEdit) CF58.learn(); } catch (e) {}   /* v58: فرمت کد کالای سازمان از کدهای واقعی یاد گرفته می‌شود */
+  $("s-amount").value = ""; $("s-desc").value = ""; $("s-cph").value = ""; $("s-cust").value = ""; $("cu-hint").textContent = ""; $("items").innerHTML = ""; EDIT_ORIG = null;
+  if (smode === "detail") addItem();
+  recalc();
+  EDITING = null;
+  $("save").textContent = "ثبت فروش"; $("save").classList.remove("cancel-edit");
+  $("h-cur").value = cur;
+  try { render(); } catch (e) {}
+  setPage(wasEdit ? "list" : "home");
+  say(queued ? "📴 آفلاین ذخیره شد و با اتصال اینترنت خودکار ارسال می‌شود."
+    : wasEdit ? "✅ تغییرات فروش ذخیره شد."
+    : orgM ? ((window.TB56 && TB56.msg()) || ("✅ فروش در سازمان «" + orgM.organization_name + "» ثبت شد.")) : "✅ فروش ثبت شد.", "ok");
+  if (!wasEdit) { HOLD[id] = Date.now() + 10500; showUndo(id); }
+  flushQueue();
+};
+/* v49: لغو سریع تا ۱۰ ثانیه */
+let UNDO_T = null;
+function showUndo(id){
+  let b = $("undo-bar"); if (!b) { b = document.createElement("div"); b.id = "undo-bar"; document.body.appendChild(b); }
+  clearInterval(UNDO_T); let left = 10;
+  b.innerHTML = '<span>✅ فروش ثبت شد</span><button type="button" id="undo-btn"></button>';
+  const btn = b.querySelector("#undo-btn"); btn.onclick = () => undoSale(id);
+  const paint = () => { btn.textContent = "↩ برگردان (" + left.toLocaleString("fa-IR") + ")"; }; paint();
+  b.classList.add("on");
+  UNDO_T = setInterval(() => { left--; if (left <= 0) { clearInterval(UNDO_T); b.classList.remove("on"); delete HOLD[id]; flushQueue(); } else paint(); }, 1000);
+}
+async function undoSale(id){
+  clearInterval(UNDO_T); const b = $("undo-bar"); if (b) b.classList.remove("on");
+  delete HOLD[id];
+  const q = qGet(), inQ = q.some(x => x.row.id === id);
+  if (inQ) qSet(q.filter(x => x.row.id !== id));
+  else if (sb) {
+    const r = await sb.rpc("delete_sale", { p_id: id, p_reason: "لغو سریع توسط مشاور" });
+    if (r.error || !r.data) return say("لغو انجام نشد. از «همه فروش‌ها» ابطال کنید.");
+  }
+  DATA = DATA.filter(x => x.id !== id);
+  try { render(); } catch (e) {}
+  say("↩ فروش برگردانده شد.", "ok");
+  if (!inQ) loadList().catch(() => {});
+}
+
+
+/* لیست و آمار */
+const ICON_SALE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 11H7z"/><path d="M9 8a3 3 0 016 0"/></svg>';
+function rowEl(s){
+  const row = document.createElement("div");
+  row.className = "row glass";
+  const dot = document.createElement("div");
+  dot.className = "dot"; dot.innerHTML = ICON_SALE;
+  const mid = document.createElement("div");
+  mid.className = "mid";
+  const t = document.createElement("span");
+  t.textContent = s.description;
+  const sm = document.createElement("small");
+  sm.textContent = fdt(s.sold_at)
+    + (REF[s.id] && REF[s.id].r ? " · مرجوعی " + fmt(REF[s.id].r, "IRR") : "") + (REF[s.id] && REF[s.id].p ? " · مرجوعی در انتظار" : "") + (s.payment_method ? " · " + (PAY_FA[s.payment_method] || "") : "") + (CUST_MAP[s.customer_id] ? " · " + CUST_MAP[s.customer_id].name : "") + (typeof eo65Tag === "function" ? eo65Tag(s) : "");
+  mid.append(t, sm);
+  const r = document.createElement("b");
+  r.textContent = fmt(s.amount_minor, s.currency_code);
+  const u = document.createElement("em");
+  u.textContent = CUR_FA[s.currency_code] || s.currency_code;
+  r.appendChild(u);
+  const actions = document.createElement("div"); actions.className = "row-actions";
+  const edit = document.createElement("button"); edit.className = "edit-sale"; edit.type = "button"; edit.setAttribute("aria-label", "ویرایش فروش");
+  edit.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4Z"/></svg>';
+  edit.onclick = () => editSale(s);
+  const del = document.createElement("button");
+  del.className = "del"; del.type = "button"; del.setAttribute("aria-label", "حذف");
+  del.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+  del.onclick = () => delSale(s);
+  const ret = document.createElement("button"); ret.className = "edit-sale"; ret.type = "button"; ret.setAttribute("aria-label", "مرجوعی"); ret.textContent = "↩"; ret.onclick = () => openReturn({ id: s.id });
+  /* فروش سازمانی: مرجوعی؛ و تا ۱۰ دقیقه بعد از ثبت، ابطال توسط خود ثبت‌کننده (قانون سمت دیتابیس هم همین است) */
+  const _fresh = s._org && !s._pending && s.created_at && (Date.now() - new Date(s.created_at).getTime()) < ((typeof DELPOL !== "undefined" && DELPOL.ms(s.organization_id)) || 600000);
+  const _ed = s._org && !s._pending && s.created_at && (Date.now() - new Date(s.created_at).getTime()) < 86400000 && !s.invoice_no && !(REF[s.id] && (REF[s.id].r || REF[s.id].p));   /* v65: ویرایش فروش سازمانی تا ۲۴ ساعت */
+  if (s._org) { actions.append(ret); if (_ed) actions.append(edit); if (_fresh) actions.append(del); if (!s._pending && typeof v69More === "function") actions.append(v69More(s)); }   /* v69: تعویض / افزودن قلم / درخواست اصلاح */ else actions.append(ret, edit, del);
+  row.append(dot, mid, r, actions);
+  return row;
+}
+function fillList(box, arr, emptyText){
+  box.innerHTML = "";
+  if (!arr.length) { box.innerHTML = '<div class="empty glass" style="padding:22px">' + emptyText + '</div>'; return; }
+  arr.forEach(s => box.appendChild(rowEl(s)));
+}
+
+function tgKey(cur){ return "target_" + (USER ? USER.id : "") + "_" + cur; }
+function getTarget(cur){ return Number(TARGETS[cur] || 0); }
+function getComm(){ return Number(SETTINGS.commissionRate || 0); }
+function dateKey(d){
+  return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
+}
+function currentTargetRange(){
+  const ji = jalaliInfo();
+  const end = new Date(ji.start);
+  end.setDate(end.getDate() + ji.len - 1);
+  return { start: dateKey(ji.start), end: dateKey(end) };
+}
+async function loadSettings(cur){
+  if (!sb || !USER || !WS) return;
+  const { data: pref, error: prefError } = await sb.from("seller_preferences")
+    .select("commission_rate").eq("user_id", USER.id).maybeSingle();
+  if (prefError) { say("خواندن تنظیمات پورسانت ناموفق بود: " + prefError.message); return; }
+  if (pref) SETTINGS.commissionRate = Number(pref.commission_rate || 0);
+  else {
+    // انتقال خودکار تنظیم قدیمی از حافظه همین دستگاه به حساب کاربر
+    const oldRate = store(() => localStorage.getItem("comm_" + USER.id));
+    const legacyRate = oldRate === null ? 0 : Number(oldRate);
+    if (legacyRate >= 0 && legacyRate <= 100 && oldRate !== null) {
+      const migrated = await sb.from("seller_preferences").upsert(
+        { user_id: USER.id, commission_rate: legacyRate }, { onConflict: "user_id" }
+      );
+      if (migrated.error) { say("انتقال تنظیم پورسانت ناموفق بود: " + migrated.error.message); return; }
+      SETTINGS.commissionRate = legacyRate;
+    } else SETTINGS.commissionRate = 0;
+  }
+
+  const range = currentTargetRange();
+  const { data: target, error: targetError } = await sb.from("sales_targets")
+    .select("id,target_amount_minor,currency_code")
+    .eq("workspace_type", "personal").eq("seller_user_id", USER.id)
+    .eq("seller_workspace_id", WS.id).eq("period_type", "monthly")
+    .in("currency_code", ["IRR", "IRT"]).eq("start_date", range.start)
+    .order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (targetError) { say("خواندن هدف فروش ناموفق بود: " + targetError.message); return; }
+  if (target) {
+    TARGETS[cur] = Number(target.target_amount_minor || 0) * (target.currency_code === "IRT" ? 10 : 1);
+    TARGET_IDS[cur] = target.id;
+  } else {
+    TARGETS[cur] = 0; TARGET_IDS[cur] = null;
+    const legacyTarget = store(() => localStorage.getItem(tgKey(cur)));
+    const legacyMinor = legacyTarget === null ? 0 : Number(legacyTarget);
+    if (legacyMinor > 0) {
+      const migrated = await sb.from("sales_targets").insert({
+        workspace_type: "personal", seller_user_id: USER.id, seller_workspace_id: WS.id,
+        target_name: "هدف ماهانه", target_amount_minor: Math.round(legacyMinor),
+        currency_code: cur, period_type: "monthly", start_date: range.start, end_date: range.end
+      }).select("id").single();
+      if (migrated.error) { say("انتقال هدف قدیمی ناموفق بود: " + migrated.error.message); return; }
+      TARGETS[cur] = Math.round(legacyMinor); TARGET_IDS[cur] = migrated.data.id;
+    }
+  }
+}
+function drawChart(month, ji, cur){
+  const n = ji.len, vals = new Array(n).fill(0), W = 320, H = 120, bw = W / n;
+  month.forEach(s => {
+    const d = new Date(s.sold_at); d.setHours(0, 0, 0, 0);
+    const i = Math.round((d - ji.start) / 864e5);
+    if (i >= 0 && i < n) vals[i] += s.amount_minor;
+  });
+  const max = Math.max(...vals);
+  let g = '<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E9ECC"/><stop offset="1" stop-color="#355982"/></linearGradient></defs>';
+  g += '<line x1="0" x2="' + W + '" y1="' + H + '" y2="' + H + '" stroke="#CFDFF0"/>';
+  vals.forEach((v, i) => {
+    if (!v) return;
+    const h = Math.max(4, v / max * (H - 8)), w = bw * .64, x = W - (i + 1) * bw + bw * .18;
+    g += '<rect x="' + x.toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + Math.min(4, w / 2).toFixed(1) + '" fill="' + (i === ji.day - 1 ? "url(#cg)" : "#B7CFEA") + '"/>';
+  });
+  [1, 10, 20, n].forEach(d => {
+    g += '<text x="' + (W - (d - 1) * bw - bw / 2).toFixed(1) + '" y="' + (H + 15) + '" text-anchor="middle" font-size="9" fill="#3A5F8E" font-family="IRANSansX,Tahoma">' + d.toLocaleString("fa-IR") + '</text>';
+  });
+  $("chart").innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (H + 22) + '" width="100%" style="direction:ltr">' + g + '</svg>';
+  $("ch-sub").textContent = max ? "بیشترین روز: " + fmt(max, cur) : "هنوز فروشی ثبت نشده";
+}
+function filteredSales(){
+  const q = ($("sale-search")?.value || "").trim().toLocaleLowerCase("fa-IR");
+  const c = $("sale-currency")?.value || "all", period = $("sale-period")?.value || "all";
+  const now = new Date(), ji = jalaliInfo();
+  const start30 = new Date(now); start30.setDate(start30.getDate() - 29); start30.setHours(0,0,0,0);
+  const _yg = toGreg(ji.jy, 1, 1), yearStart = new Date(_yg.gy, _yg.gm - 1, _yg.gd);
+  return DATA.filter(s => {
+    if (c !== "all" && s.currency_code !== c) return false;
+    const d = new Date(s.sold_at);
+    if (period === "today" && d.toDateString() !== now.toDateString()) return false;
+    if (period === "month" && d < ji.start) return false;
+    if (period === "30" && d < start30) return false;
+    if (period === "year" && d < yearStart) return false;
+    if (q) { const cu = CUST_MAP[s.customer_id] || {}; const hay = ((s.description || "") + " " + (cu.name || "") + " " + (cu.phone || "") + " " + (PAY_FA[s.payment_method] || "")).toLocaleLowerCase("fa-IR"); if (!hay.includes(q)) return false; }
+    return true;
+  });
+}
+(function(){ const t = $("t-today"), pk = t && t.closest(".pk"); if (!pk) return; pk.style.cursor = "pointer"; pk.setAttribute("role", "button");
+  pk.addEventListener("click", () => { try { setPage("list"); const sp = $("sale-period"); if (sp) { sp.value = "today"; renderListOnly(); } window.scrollTo(0, 0); } catch (e) {} }); })();
+["sale-search","sale-currency","sale-period"].forEach(id => {
+  const el = $(id); if (el) el.addEventListener(id === "sale-search" ? "input" : "change", () => renderListOnly());
+});
+function renderListOnly(){
+  const arr = filteredSales();
+  const _old = DATA.filter(s => s.currency_code !== "IRR").length;
+  $("filter-count").textContent = ($("sale-period")?.value === "today" ? "فروش امروز: " : "") + arr.length.toLocaleString("fa-IR") + " فروش از " + DATA.length.toLocaleString("fa-IR") + (_old ? " · " + _old.toLocaleString("fa-IR") + " فروش با ارز قدیمی (دلار/یورو) در جمع‌ها نیامده؛ دوباره به ریال ثبت و این را حذف کنید." : "");
+  fillList($("list"), arr, "فروشی با این فیلتر پیدا نشد.");
+}
+async function editSale(s){
+  if (!sb) return noSb();
+  if (s.currency_code !== "IRR") return say("این فروش با ارز قدیمی (دلار/یورو) ثبت شده است. مبلغش را به ریال دوباره ثبت کنید و این مورد را حذف کنید.");
+  if (REF[s.id] && (REF[s.id].r || REF[s.id].p)) return say("این فروش مرجوعی دارد و قابل ویرایش نیست.");
+  EDITING = s.id;
+  EDIT_ORIG = s;
+  $("s-desc").value = s.description || "";
+  { const g = (s.gross_minor != null ? s.gross_minor : s.amount_minor); if (UNIT !== "IRR" && Number(g) % unitF() !== 0) setUnit(Number(g) % 10 === 0 ? "IRT" : "IRR", false); /* مبلغ ریالیِ غیر مضرب ۱۰ را درست نشان بده */
+    $("s-amount").value = groupNum(Number(g) / unitF()); }
+  $("items").innerHTML = "";
+  const { data: oldItems, error } = s._items ? { data: s._items, error: null } : await sb.from("sale_items").select("item_name,item_type,quantity,unit_price_minor,discount_minor,tax_minor").eq("sale_id", s.id);   /* v67: حسابدار اقلام را از org_sale_edit_data می‌گیرد */
+  if (error) { EDITING = null; return say("خواندن اقلام این فروش ناموفق بود: " + error.message); }
+  if (oldItems && oldItems.length) {
+    setSmode("detail"); $("items").innerHTML = "";   /* v65: ردیف خالیِ خودکار حذف می‌شود تا ذخیره رد نشود */
+    oldItems.forEach(it => {
+      addItem(); const row = $("items").lastElementChild;
+      row.querySelector(".i-name").value = it.item_name || "";
+      row.querySelector(".i-type").value = it.item_type || "product";
+      row.querySelector(".i-qty").value = it.quantity;
+      row.querySelector(".i-price").value = gv(Number(it.unit_price_minor) * (s._f || 1) / unitF());
+      row.querySelector(".i-disc").value = gv(Number(it.discount_minor || 0) * (s._f || 1) / unitF());
+      row.querySelector(".i-tax").value = gv(Number(it.tax_minor || 0) * (s._f || 1) / unitF());
+    });
+    recalc();
+  } else {
+    setSmode("detail");
+    const r0 = $("items").lastElementChild, g0 = Number(s.gross_minor != null ? s.gross_minor : s.amount_minor);
+    if (r0) { r0.querySelector(".i-name").value = s.description || ""; r0.querySelector(".i-price").value = gv(g0 / unitF()); recalc(); }
+  }
+  $("save").textContent = "ذخیره تغییرات"; $("save").classList.add("cancel-edit");
+  setPage("add"); say("در حال ویرایش فروش انتخاب‌شده هستی.", "ok");
+}
+
+/* v31: صف آفلاین + ذخیره اتمیک + حذف نرم + خروجی CSV */
+/* v33: مرجوعی + فاکتور سازمانی */
+let REF = {};
+async function loadRefunds(){
+  REF = {}; if (!sb || !USER) return;
+  const r = await sb.rpc("my_sale_refunds"); if (r.error) return;
+  (r.data || []).forEach(x => REF[x.sale_id] = { r: Number(x.refunded_minor), p: Number(x.pending_minor) });
+}
+const RT_ST = { requested: "در انتظار تأیید", approved: "تأییدشده", rejected: "ردشده", completed: "انجام‌شده" };
+function rtErr(e){
+  const m = (e && e.message) || "";
+  if (/exceeds/i.test(m)) return "مقدار مرجوعی بیشتر از مقدار فروش است.";
+  if (/Not authorized/i.test(m)) return "دسترسی لازم را ندارید.";
+  if (/No items/i.test(m)) return "هیچ موردی انتخاب نشده است.";
+  return m;
+}
+async function openReturn(sale){
+  if (!sb) return noSb();
+  const r = await sb.rpc("return_context", { p_sale_id: sale.id });
+  if (r.error) return say("مرجوعی: " + rtErr(r.error));
+  const c = r.data, items = c.items || [], hasItems = items.length > 0;
+  const ov = document.createElement("div"); ov.className = "ov2";
+  const body = hasItems ? items.map((it, i) => '<div class="rt-row"><div><b>' + esc(it.name) + '</b><small>قابل مرجوع: ' + Number(it.remaining).toLocaleString("fa-IR") + ' از ' + Number(it.qty).toLocaleString("fa-IR") + ' · هر واحد ' + fmt(it.unit_refund, "IRR") + ' ریال</small></div><input class="ltr rt-q" type="number" inputmode="decimal" min="0" max="' + Number(it.remaining) + '" step="any" data-i="' + i + '" value="0"></div>').join("")
+    : '<div class="rt-row"><div><b>مبلغ مرجوعی (ریال)</b><small>حداکثر ' + fmt(c.remaining_amount, "IRR") + '</small></div><input id="rt-amt" class="ltr" inputmode="decimal"></div>';
+  ov.innerHTML = '<div class="sheet"><h2>ثبت مرجوعی</h2><div class="sub">' + esc(c.description) + '</div>' + body +
+    '<label>دلیل مرجوعی</label><input id="rt-reason" maxlength="200"><div class="rt-tot">جمع مرجوعی: <b id="rt-tot">۰</b> ریال</div>' +
+    '<div class="row2"><button id="rt-ok" class="btn" type="button">ثبت مرجوعی</button><button id="rt-x" class="mini" type="button">انصراف</button></div></div>';
+  document.body.appendChild(ov);
+  const calc = () => {
+    if (!hasItems) return Math.round(num(ov.querySelector("#rt-amt").value) || 0);
+    let t = 0; ov.querySelectorAll(".rt-q").forEach(q => { const it = items[+q.dataset.i]; t += Math.round((Number(q.value) || 0) * Number(it.unit_refund)); }); return t;
+  };
+  ov.addEventListener("input", () => { ov.querySelector("#rt-tot").textContent = fmt(calc(), "IRR"); });
+  ov.querySelector("#rt-x").onclick = () => ov.remove();
+  ov.addEventListener("click", e => { if (e.target === ov) ov.remove(); });
+  ov.querySelector("#rt-ok").onclick = async () => {
+    let list = [];
+    if (hasItems) {
+      for (const q of ov.querySelectorAll(".rt-q")) {
+        const it = items[+q.dataset.i], v = Number(q.value) || 0;
+        if (v > Number(it.remaining) + 1e-9) return say("مقدار «" + it.name + "» بیشتر از قابل مرجوع است.");
+        if (v > 0) list.push({ sale_item_id: it.id, quantity: v, unit_refund_minor: Number(it.unit_refund) });
+      }
+    } else {
+      const a = calc(); if (a > 0) list.push({ sale_item_id: null, quantity: 1, unit_refund_minor: a });
+      if (a > Number(c.remaining_amount)) return say("مبلغ بیشتر از مبلغ قابل مرجوع است.");
+    }
+    if (!list.length) return say("مقدار مرجوعی را وارد کنید.");
+    const btn = ov.querySelector("#rt-ok"); btn.disabled = true;
+    const res = await sb.rpc("request_return", { p_sale_id: sale.id, p_reason: ov.querySelector("#rt-reason").value, p_items: list });
+    if (res.error) { btn.disabled = false; return say("ثبت مرجوعی ناموفق بود: " + rtErr(res.error)); }
+    const st = await sb.from("sale_returns").select("status").eq("id", res.data).limit(1);
+    ov.remove();
+    const s0 = st.data && st.data[0] && st.data[0].status;
+    say(s0 === "requested" ? "✅ مرجوعی ثبت شد و برای تأیید مدیر ارسال شد." : "✅ مرجوعی ثبت و اعمال شد.", "ok");
+    await loadList(); if (MY_ORGS.length) loadOrg();
+  };
+}
+const OPS = {};
+function amtHtml(m){ const t = String(m), ri = / ریال$/.test(t); return esc(ri ? t.replace(/ ریال$/, "") : t) + (ri ? "<em>ریال</em>" : ""); }
+function slCard(title, amount, chips, actions){
+  return '<div class="sl"><div class="sl-h"><b class="sl-t">' + esc(title) + '</b><b class="sl-a">' + amtHtml(amount) + '</b></div>' +
+    '<div class="sl-m">' + chips.filter(c => c && c.t).map(c => '<span' + (c.c ? ' class="' + c.c + '"' : '') + '>' + esc(c.t) + '</span>').join("") + '</div>' +
+    (actions ? '<div class="sl-x">' + actions + '</div>' : '') + '</div>';
+}
+async function loadOps(m){
+  const O = m.organization_id, el = $("ops-" + O); if (!el) return;
+  const isAdmin = m.role === "organization_admin", canRv = m.role !== "accountant", canEd = isAdmin || m.role === "accountant";   /* v66: ویرایش فروش توسط مدیریت */
+  const [sl, rt, og, fx] = await Promise.all([
+    sb.rpc("org_sales_list", { p_organization_id: O, p_limit: 40 }),
+    sb.rpc("list_returns", { p_organization_id: O }),
+    isAdmin ? sb.from("organizations").select("legal_name,economic_code,national_id,phone,address").eq("id", O).limit(1) : Promise.resolve({ data: null }),
+    sb.rpc("list_sale_fixes", { p_org: O })   /* v69 */
+  ]);
+  let html = "";
+  const rts = rt.data || [], pend = rts.filter(x => x.status === "requested").length;
+  const RT_C = { requested: "wt", approved: "ok", completed: "ok", rejected: "r" };
+  const rBody = rt.error ? '<div class="sub">خطا در خواندن مرجوعی‌ها</div>' : rts.length ? rts.map(x =>
+    slCard(x.sale_description, money(x.refund_minor, "IRR"), [
+      { t: RT_ST[x.status] || x.status, c: RT_C[x.status] || "" }, { t: x.seller_name || "", c: "d" }, { t: x.branch_name || "" }, { t: x.reason || "" }
+    ], (x.status === "requested" && canRv) ? '<button type="button" class="mini" data-rvw="' + esc(x.return_id) + '" data-d="approve"' + (/^تعویض/.test(x.reason || "") ? ' data-ex="1"' : "") + '>تأیید</button><button type="button" class="mini" data-rvw="' + esc(x.return_id) + '" data-d="reject">رد</button>' : "")).join("")
+    : '<div class="sub">مرجوعی ثبت نشده است.</div>';
+  html += acc("rt-" + O, "مرجوعی‌ها", rBody, { count: pend, hot: pend > 0, open: pend > 0 });
+  if (!fx.error && typeof v69FixHtml === "function") html += v69FixHtml(O, fx.data || [], canEd);   /* v69: درخواست‌های اصلاح */
+  const ss = sl.data || [];
+  ss.forEach(x => OPS[x.sale_id] = x);
+  const sBody = sl.error ? '<div class="sub">خطا در خواندن فروش‌ها</div>' : ss.length ? ss.map(x =>
+    slCard(x.description, money(Number(x.amount_minor) - Number(x.refunded_minor || 0), "IRR"), [
+      { t: fdt(x.sold_at), c: "d" }, { t: x.seller_name || "" }, { t: x.branch_name || "" },
+      { t: x.payment_method ? (PAY_FA[x.payment_method] || "") : "" }, { t: x.customer_name || "" },
+      Number(x.refunded_minor) > 0 ? { t: "مرجوعی " + fmt(x.refunded_minor, "IRR"), c: "r" } : null,
+      x.invoice_no ? { t: "فاکتور " + Number(x.invoice_no).toLocaleString("fa-IR"), c: "i" } : null,
+      x.edited_at ? { t: "ویرایش‌شده", c: "d" } : null,
+      Number(x.invoice_rev) > 0 ? { t: "اصلاحیه " + Number(x.invoice_rev).toLocaleString("fa-IR"), c: "i" } : null,
+      (x.edited_at && x.edit_reason) ? { t: "دلیل ویرایش: " + String(x.edit_reason).slice(0, 60), c: "d" } : null
+    ], '<button type="button" class="mini" data-inv="' + esc(x.sale_id) + '">فاکتور</button><button type="button" class="mini" data-ret="' + esc(x.sale_id) + '">مرجوعی</button>' + (canEd ? '<button type="button" class="mini" data-mge="' + esc(x.sale_id) + '">' + (x.invoice_no ? "فاکتور اصلاحی" : "ویرایش") + '</button>' : '<button type="button" class="mini" data-fxq="' + esc(x.sale_id) + '">درخواست اصلاح</button>') + (canRv ? '<button type="button" class="mini" data-xch="' + esc(x.sale_id) + '">تعویض</button>' : ""))).join("")
+    : '<div class="sub">هنوز فروشی ثبت نشده است.</div>';
+  html += acc("ops-" + O, "فروش‌های سازمان و فاکتور", sBody, { count: ss.length });
+  if (isAdmin) {
+    const p = (og.data && og.data[0]) || {};
+    const f = (k, ph) => '<input id="op-' + k + '-' + esc(O) + '" placeholder="' + ph + '" maxlength="120" value="' + esc(p[k] || "") + '">';
+    html += acc("prof-" + O, "مشخصات روی فاکتور", '<div class="sub">این اطلاعات بالای فاکتورهای سازمان چاپ می‌شود.</div>' + f("legal_name", "نام حقوقی / نام فروشگاه") + f("economic_code", "کد اقتصادی") + f("national_id", "شناسه ملی / کد ملی") + f("phone", "تلفن") + f("address", "آدرس") + '<button type="button" class="mini" data-prof="' + esc(O) + '" style="margin-top:8px">ذخیره</button>');
+  }
+  el.innerHTML = html;
+}
+async function openInvoice(saleId){
+  if (!sb) return noSb();
+  const r = await sb.rpc("issue_invoice", { p_sale_id: saleId });
+  if (r.error) return say("صدور فاکتور ناموفق بود: " + rtErr(r.error));
+  const d = r.data, o = d.org || {}, n = v => Number(v || 0).toLocaleString("fa-IR");
+  const rows = (d.items && d.items.length) ? d.items.map((it, i) => '<tr><td>' + n(i + 1) + '</td><td>' + esc(it.name) + '</td><td>' + n(it.qty) + '</td><td>' + n(it.unit_price) + '</td><td>' + n(it.discount) + '</td><td>' + n(it.tax) + '</td><td>' + n(it.total) + '</td></tr>').join("")
+    : '<tr><td>' + n(1) + '</td><td>' + esc(d.description) + '</td><td>' + n(1) + '</td><td>' + n(d.amount_minor) + '</td><td>' + n(0) + '</td><td>' + n(0) + '</td><td>' + n(d.amount_minor) + '</td></tr>';
+  const dt = new Date(d.sold_at).toLocaleDateString("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric" });
+  const ref = Number(d.refunded_minor || 0);
+  const ov = document.createElement("div"); ov.id = "inv-ov";
+  ov.innerHTML = '<div class="noprint inv-bar"><button id="inv-print" class="btn" type="button">چاپ / ذخیره PDF</button><button id="inv-close" class="mini" type="button">بستن</button></div>' +
+    '<div class="inv"><h1>' + (Number(d.revision) > 0 ? "فاکتور اصلاحی" : "فاکتور فروش") + '</h1>' + (Number(d.revision) > 0 ? '<div class="inv-rev">اصلاحیه شماره ' + n(d.revision) + ' از فاکتور شماره ' + n(d.invoice_no) + (d.edited_at ? ' · ' + esc(new Date(d.edited_at).toLocaleDateString("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric" })) : '') + (d.edit_reason ? '<br>دلیل اصلاح: ' + esc(d.edit_reason) : '') + '<br>شماره‌ی فاکتور تغییر نمی‌کند؛ نسخه‌های قبلی در سابقه‌ی حسابرسی سازمان می‌ماند.</div>' : '') + '<div class="hd"><div><b>' + esc(o.legal_name || o.name) + '</b><br>' + (o.economic_code ? 'کد اقتصادی: ' + esc(o.economic_code) + '<br>' : '') + (o.national_id ? 'شناسه ملی: ' + esc(o.national_id) + '<br>' : '') + (o.phone ? 'تلفن: ' + esc(o.phone) + '<br>' : '') + (o.address ? esc(o.address) : '') + '</div>' +
+    '<div>شماره فاکتور: <b>' + n(d.invoice_no) + '</b><br>تاریخ: ' + esc(dt) + (d.branch ? '<br>بخش: ' + esc(d.branch) : '') + (d.seller ? '<br>مشاور فروش: ' + esc(d.seller) : '') + '</div></div>' +
+    '<div class="hd"><div>خریدار: <b>' + esc(d.customer_name || "مشتری گذری") + '</b>' + (d.customer_phone ? ' · ' + esc(d.customer_phone) : '') + '</div><div>روش پرداخت: ' + esc(PAY_FA[d.payment_method] || "—") + '</div></div>' +
+    '<table><tr><th>#</th><th>شرح</th><th>تعداد</th><th>فی (ریال)</th><th>تخفیف</th><th>مالیات</th><th>جمع (ریال)</th></tr>' + rows + '</table>' +
+    '<table class="tot"><tr><td>جمع کل</td><td>' + n(d.amount_minor) + ' ریال</td></tr>' + (ref > 0 ? '<tr><td>مرجوعی</td><td>' + n(ref) + ' ریال</td></tr><tr><td><b>مبلغ نهایی</b></td><td><b>' + n(Number(d.amount_minor) - ref) + ' ریال</b></td></tr>' : '') + '</table>' +
+    '<div class="sg"><span>مهر و امضای مشاور فروش</span><span>امضای خریدار</span></div>' +
+    '<div class="ft">این سند صورت‌حساب داخلی سازمان است و جایگزین صورت‌حساب الکترونیکی سامانه مودیان مالیاتی نیست.</div></div>';
+  document.body.appendChild(ov);
+  ov.querySelector("#inv-close").onclick = () => { ov.remove(); loadOrg(); };
+  ov.querySelector("#inv-print").onclick = () => window.print();
+}
+$("org-list").addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-ret],[data-inv],[data-rvw],[data-prof]"); if (!b) return;
+  if (b.dataset.ret) return openReturn({ id: b.dataset.ret });
+  if (b.dataset.inv) return openInvoice(b.dataset.inv);
+  if (b.dataset.rvw) {
+    if (b.dataset.d === "reject" && !await UI.confirm("این مرجوعی رد شود؟")) return;
+    b.disabled = true;
+    const r = await sb.rpc("review_return", { p_return_id: b.dataset.rvw, p_decision: b.dataset.d });
+    if (r.error) { b.disabled = false; return say("خطا: " + rtErr(r.error)); }
+    say(b.dataset.d === "approve" ? (b.dataset.ex ? "تعویض تأیید شد و فروش جدید ثبت شد." : "مرجوعی تأیید شد.") : (b.dataset.ex ? "تعویض رد شد." : "مرجوعی رد شد."), "ok"); return loadOrg();
+  }
+  if (b.dataset.prof) {
+    const O = b.dataset.prof, g = k => ($("op-" + k + "-" + O).value || "");
+    const r = await sb.rpc("update_org_profile", { p_org: O, p_profile: { legal_name: g("legal_name"), economic_code: g("economic_code"), national_id: g("national_id"), phone: g("phone"), address: g("address") } });
+    say(r.error ? "ذخیره ناموفق بود: " + rtErr(r.error) : "✅ مشخصات فاکتور ذخیره شد.", r.error ? undefined : "ok");
+  }
+});
+/* v32: روش پرداخت + مشتری */
+const PAY_FA = { cash: "نقد", pos: "کارت‌خوان", card_transfer: "کارت به کارت", transfer: "حواله/شبا", online: "درگاه اینترنتی", cheque: "چک", credit: "نسیه", snapppay: "اسنپ‌پی", digipay: "دیجی‌پی", tara: "تارا", greenpay: "گرین‌پی", torobpay: "ترب‌پی", azki: "ازکی", other: "سایر" };
+let CUSTS = [], CUST_MAP = {};
+function digitsEn(v){ return String(v || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d+]/g, ""); }
+async function loadCustomers(){
+  if (!sb || !USER) return;
+  const r = await sb.from("customers").select("id,name,phone,workspace_type,seller_user_id,seller_workspace_id,organization_id,membership_id").order("name").limit(1000);
+  if (r.error) return;
+  CUSTS = r.data || []; CUST_MAP = {}; CUSTS.forEach(c => CUST_MAP[c.id] = c);
+  const dl = $("cust-dl"); if (!dl) return; dl.innerHTML = ""; const seen = new Set();
+  CUSTS.forEach(c => { if (seen.has(c.name)) return; seen.add(c.name); const o = document.createElement("option"); o.value = c.name; if (c.phone) o.label = c.phone; dl.appendChild(o); });
+}
+function resolveCustomer(orgM){
+  const name = ($("s-cust").value || "").trim(); if (!name) return null;
+  const phone = digitsEn($("s-cph").value) || null;
+  const mine = c => orgM ? (c.workspace_type === "organization" && c.membership_id === orgM.membership_id) : c.workspace_type === "personal";
+  const hit = CUSTS.find(c => mine(c) && c.name === name && (!phone || !c.phone || c.phone === phone));
+  if (hit) { if (phone && hit.phone !== phone) { hit.phone = phone; return { id: hit.id, obj: { ...hit } }; } return { id: hit.id, obj: null }; }
+  const id = crypto.randomUUID();
+  const obj = orgM ? { id, workspace_type: "organization", organization_id: orgM.organization_id, membership_id: orgM.membership_id, name, phone }
+                   : { id, workspace_type: "personal", seller_user_id: USER.id, seller_workspace_id: WS.id, name, phone };
+  CUSTS.push(obj); CUST_MAP[id] = obj; return { id, obj };
+}
+const SQ = "sale_queue_v1";
+function qGet(){ return store(() => JSON.parse(localStorage.getItem(SQ) || "[]")) || []; }
+function qSet(a){ store(() => localStorage.setItem(SQ, JSON.stringify(a))); try { qPill(); } catch (e) {} }
+function isNet(e){ return !!e && /fetch|network|load failed|timeout/i.test(e.message || String(e)); }
+/* v59: ویرایشِ فروشی که هنوز ارسال نشده، ردیف اصلی را کامل نگه می‌دارد (قبلاً فیلدهای سازمان/فروشنده گم می‌شد و فروش رد می‌شد) */
+function qAdd(row, items, cust){
+  const all = qGet(), old = all.find(x => x.row.id === row.id);
+  const q = all.filter(x => x.row.id !== row.id);
+  q.push({ t: Date.now(), u: (old && old.u) || (USER && USER.id), row: old ? { ...old.row, ...row } : row, items, cust: cust || (old && old.cust) || null, tries: 0 });
+  qSet(q); return { queued: true };
+}
+/* v59: فروش ردشده‌ی واقعی (خطای دیتابیس) هرگز بی‌صدا پاک نمی‌شود؛ در «ردشده‌ها» می‌ماند تا کاربر ببیند */
+const SRJ = "sale_rejected_v1";
+function rjGet(){ return store(() => JSON.parse(localStorage.getItem(SRJ) || "[]")) || []; }
+function rjSet(a){ store(() => localStorage.setItem(SRJ, JSON.stringify(a.slice(-50)))); try { rjPill(); } catch (e) {} }
+function isAuthErr(e){ const m = (e && (e.message || "")) + " " + ((e && e.code) || ""); return /jwt|token|expired|authentication required|not authenticated|401|PGRST30/i.test(m); }
+/* فقط خطای قطعیِ دیتابیس/قانون (کلاس ۲۲، ۲۳، ۴۲، P0) دائمی است؛ شبکه، ۵xx، احراز هویت و ناشناخته دوباره امتحان می‌شود */
+const TRY59 = {};
+function isPermanent(e, id){
+  if (!e || isNet(e) || isAuthErr(e)) return false;
+  if (/^(22|23|42|P0)/.test(String(e.code || ""))) return true;
+  /* خطای ناشناخته (نه شبکه): بعد از ۸ بار تلاش دیگر صف را گیر نمی‌اندازد و به «ردشده‌ها» می‌رود */
+  return !!id && (TRY59[id] = (TRY59[id] || 0) + 1) >= 8;
+}
+function rjPill(){
+  const n = rjGet().filter(x => !USER || x.u === USER.id).length; let e = $("rj-pill");
+  if (!n) { if (e) e.remove(); return; }
+  if (!e) { e = document.createElement("button"); e.id = "rj-pill"; e.type = "button"; e.onclick = rjShow; document.body.appendChild(e); }
+  e.textContent = "⚠️ " + n.toLocaleString("fa-IR") + " فروش ردشده؛ بررسی کن";
+}
+async function rjShow(){
+  const list = rjGet().filter(x => !USER || x.u === USER.id);
+  if (!list.length) return rjPill();
+  const lines = list.map(x => "• " + (x.row.description || "—") + " — " + fmt(x.row.amount_minor || 0, "IRR") + " ریال\n   علت: " + (x.err || "نامشخص")).join("\n");
+  const r = await UI.choose("فروش‌های ردشده", lines + "\n\nاین فروش‌ها به سرور نرسیدند. می‌توانی متن‌شان را کپی کنی و به مدیر بدهی.", [{ k: "copy", t: "کپی اطلاعات" }, { k: "del", t: "حذف از فهرست", d: 1 }, { k: "x", t: "بستن", g: 1 }]);
+  if (r === "copy") { try { await navigator.clipboard.writeText(JSON.stringify(list.map(x => ({ ...x.row, items: x.items, error: x.err })), null, 1)); say("کپی شد.", "ok"); } catch (e) { say("کپی نشد."); } }
+  else if (r === "del") { rjSet(rjGet().filter(x => USER && x.u !== USER.id)); say("از فهرست پاک شد.", "ok"); }
+}
+/* v84: اگر فروش قبلاً به سرور رسیده (جواب اولین ارسال گم شده)، ارسال دوباره خطا می‌دهد ولی فروش سالم است؛ ردش نکن */
+async function onServer(id){
+  try { const r = await withTO(sb.from("sales").select("id").eq("id", id).maybeSingle(), 15000); return !!(r && r.data && r.data.id); } catch (e) { return false; }
+}
+let RJCLEAN = false;
+async function rjClean(){
+  if (RJCLEAN || !USER) return; RJCLEAN = true;
+  const all = rjGet(), mine = all.filter(x => x.u === USER.id); if (!mine.length) return;
+  const gone = new Set();
+  for (const x of mine) { if (x.row && x.row.id && await onServer(x.row.id)) gone.add(x.row.id); }
+  if (gone.size) rjSet(rjGet().filter(x => !(x.u === USER.id && x.row && gone.has(x.row.id))));
+}
+async function saveSaleRemote(row, items, cust){
+  if (!navigator.onLine) return qAdd(row, items, cust);
+  try {
+    const r = await sb.rpc("save_sale", { p_sale: row, p_items: items, p_customer: cust || null });
+    if (r.error && isNet(r.error)) return qAdd(row, items, cust);
+    return r;
+  } catch (e) { return qAdd(row, items, cust); }
+}
+const HOLD = {};
+let FLUSHING = false, FLUSH_T = null;
+const withTO = (p, ms) => Promise.race([Promise.resolve(p), new Promise((_, rj) => setTimeout(() => rj(new Error("timeout")), ms))]);
+function qPill(){
+  let n = 0; try { n = qGet().filter(x => (!USER || x.u === USER.id) && !(HOLD[x.row.id] > Date.now())).length; } catch (e) {}
+  let e = $("q-pill");
+  if (!n) { if (e) e.remove(); return; }
+  if (!e) {
+    e = document.createElement("div"); e.id = "q-pill";
+    e.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:9999;background:#1f3a8a;color:#fff;font:600 12px/1 IRANSansX,sans-serif;padding:8px 14px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer";
+    e.onclick = () => { flushQueue(); };
+    document.body.appendChild(e);
+  }
+  e.textContent = "⏳ " + n.toLocaleString("fa-IR") + " فروش در انتظار ارسال (لمس کن)";
+}
+async function flushQueue(){
+  if (FLUSHING || !sb || !USER || !navigator.onLine) return;
+  FLUSHING = true; rjClean();
+  let sent = 0, dropped = 0, netFail = false;
+  try {
+    const done = new Map();
+    for (const x of qGet()) {
+      if (x.u !== USER.id || HOLD[x.row.id] > Date.now()) continue;
+      try {
+        const r = await withTO(sb.rpc("save_sale", { p_sale: x.row, p_items: x.items, p_customer: x.cust || null }), 20000);
+        if (r.error && !isPermanent(r.error, x.row.id)) { netFail = true; if (isAuthErr(r.error)) say("نشست ورود منقضی شده؛ دوباره وارد شو. فروش‌هایت روی گوشی محفوظ است."); break; }
+        done.set(x.row.id, x.t);
+        if (r.error && await onServer(x.row.id)) { sent++; continue; }
+        if (r.error) { dropped++; rjSet(rjGet().concat([{ ...x, err: r.error.message }])); say("یک فروش رد شد و در «ردشده‌ها» نگه داشته شد: " + r.error.message); } else sent++;
+      } catch (e) { netFail = true; break; }
+    }
+    /* فقط همان نسخه‌ای که فرستاده شد حذف می‌شود؛ فروش‌های تازه‌ثبت‌شده در حین ارسال می‌مانند */
+    if (done.size) qSet(qGet().filter(x => !(done.has(x.row.id) && done.get(x.row.id) === x.t)));
+    if (sent || dropped) { await loadList(); if (sent && !dropped) say("✅ " + sent + " فروش به سرور ارسال شد.", "ok"); }
+  } finally { FLUSHING = false; }
+  clearTimeout(FLUSH_T);
+  const left = qGet().some(x => USER && x.u === USER.id);
+  if (left) FLUSH_T = setTimeout(flushQueue, netFail ? 30000 : (qGet().some(x => HOLD[x.row.id] > Date.now()) ? 1500 : 300));
+}
+window.addEventListener("online", flushQueue);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) flushQueue(); });
+try { qPill(); } catch (e) {}
+function exportCsv(){
+  const rows = (filteredSales() || []).map(s => [new Date(s.sold_at).toLocaleDateString("fa-IR-u-nu-latn"), PAY_FA[s.payment_method] || "", (CUST_MAP[s.customer_id] || {}).name || "", (CUST_MAP[s.customer_id] || {}).phone || "", '"' + String(s.description || "").replace(/"/g, '""') + '"', s.amount_minor]);
+  const csv = "\ufeffتاریخ,روش پرداخت,مشتری,موبایل,توضیحات,مبلغ (ریال)\n" + rows.map(r => r.join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "sales-" + todayStr() + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function delSale(s){
+  if (!sb || !await UI.confirm("این فروش ابطال شود؟\n" + s.description)) return;
+  const rk = await UI.choose("دلیل ابطال", "", [{ k: "مبلغ اشتباه ثبت شد", t: "مبلغ اشتباه" }, { k: "کالا یا توضیح اشتباه ثبت شد", t: "کالا/توضیح اشتباه" }, { k: "انصراف مشتری", t: "انصراف مشتری" }, { k: "other", t: "دلیل دیگر…" }, { k: "none", t: "بدون دلیل", g: 1 }]);
+  if (rk === null) return;
+  const reason = rk === "none" ? "" : rk === "other" ? ((await UI.prompt("دلیل ابطال را بنویس:", "")) || "") : rk;
+  const old = s._org && s.created_at && (Date.now() - new Date(s.created_at).getTime()) > 10 * 60 * 1000;
+  if (old && reason.trim().length < 3) return say("برای حذف این فروش باید دلیل بنویسی.");
+  const r = s._org ? await sb.rpc("sale_delete_own", { p_id: s.id, p_reason: reason }) : await sb.rpc("delete_sale", { p_id: s.id, p_reason: reason });
+  if (r.error) {
+    const m = String(r.error.message || "");
+    if (/Window closed/.test(m)) return say("زمان حذف این فروش تمام شده است. اگر لازم است، از «درخواست اصلاح» یا مرجوعی استفاده کن.");
+    if (/Has returns/.test(m)) return say("این فروش مرجوعی دارد و حذف نمی‌شود.");
+    if (/Period is closed/.test(m)) return say("ماه این فروش بسته شده است؛ حذفش ممکن نیست.");
+    if (/Reason required/.test(m)) return say("برای حذف این فروش باید دلیل بنویسی.");
+    if (/Not authorized|Sale not found/.test(m)) return say("این فروش را فقط خودِ ثبت‌کننده می‌تواند حذف کند.");
+    return say("ابطال ناموفق بود؛ دوباره امتحان کن.");
+  }
+  if (!r.data) return say("ابطال انجام نشد؛ دسترسی لازم وجود ندارد.");
+  await loadList(); say("فروش ابطال شد (در سوابق باقی می‌ماند).", "ok");
+}
+function render(){
+  const cur = $("h-cur").value;
+  const ji = jalaliInfo();
+  $("h-month").textContent = ji.name;
+  const mine = DATA.filter(s => s.currency_code === cur);
+  const month = mine.filter(s => new Date(s.sold_at) >= ji.start);
+  const total = month.reduce((a, s) => a + s.amount_minor, 0);
+  const tstr = new Date().toDateString();
+  const today = mine.filter(s => new Date(s.sold_at).toDateString() === tstr).reduce((a, s) => a + s.amount_minor, 0);
+  $("h-total").textContent = fmt(total, cur);
+  $("h-unit").textContent = CUR_FA[cur];
+  $("t-today").textContent = fmt(today, cur);
+  $("t-count").textContent = month.length.toLocaleString("fa-IR");
+  $("t-avg").textContent = month.length ? fmt(Math.round(total / month.length), cur) : "۰";
+
+  const tg = getTarget(cur);
+  if (tg > 0) {
+    const pct = Math.min(100, Math.round(total / tg * 100));
+    $("tg-bar").style.width = pct + "%";
+    $("tg-txt").textContent = total >= tg
+      ? "🎉 به هدف رسیدی!"
+      : pct.toLocaleString("fa-IR") + "٪ از هدف رسیده‌ای، " + fmt(tg - total, cur) + " " + CUR_FA[cur] + " مانده است.";
+    $("tg-btn").textContent = "هدف و پورسانت";
+  } else {
+    $("tg-bar").style.width = "0%";
+    $("tg-txt").textContent = "هدفی تعیین نشده است.";
+    $("tg-btn").textContent = "هدف و پورسانت";
+  }
+  const rate = getComm();
+  $("cm-val").textContent = rate > 0 ? fmt(Math.round(total * rate / 100), cur) + " " + CUR_FA[cur] : "—";
+  $("cm-txt").textContent = rate > 0 ? "با نرخ " + rate.toLocaleString("fa-IR") + "٪ از فروش ماه" : "نرخ را از «هدف و پورسانت» وارد کن.";
+  const left = Math.max(1, ji.len - ji.day + 1), pc = $("pace");
+  if (tg > 0 && total < tg) {
+    /* v53: هدف روزانه = باقی‌مانده‌ی هدف ماه (بدون امروز) تقسیم بر روزهای مانده؛ یک عدد و یک نوار */
+    const dayGoal = Math.max(1, Math.ceil((tg - (total - today)) / left)), dp = Math.min(100, Math.round(today / dayGoal * 100)), fan = n => Number(n).toLocaleString("fa-IR");
+    pc.classList.remove("hide");
+    pc.innerHTML = '<div class="dg-row"><span>هدف امروز</span><b>' + fmt(dayGoal, cur) + ' ' + CUR_FA[cur] + '</b></div><div class="dg-bar' + (dp >= 100 ? ' done' : '') + '"><i style="width:' + dp + '%"></i></div>' +
+      '<small>' + (dp >= 100 ? "🎉 هدف امروز را زدی!" : fan(dp) + '٪ انجام شد؛ ' + fmt(dayGoal - today, cur) + ' ' + CUR_FA[cur] + ' مانده') + ' · ' + fan(left) + ' روز تا پایان ماه</small>';
+  } else pc.classList.add("hide");
+  drawChart(month, ji, cur, mine);
+  try { renderCompanion(); } catch (e) {}
+  try { richBoxes(month, mine, cur, ji); } catch (e) {}
+  fillList($("list-recent"), DATA.slice(0, 5), "هنوز فروشی ثبت نشده است.");
+  renderListOnly();
+}
+$("h-cur").onchange = async () => {
+  const cur = $("h-cur").value;
+  await loadSettings(cur);
+  render();
+};
+
+$("tg-btn").onclick = () => {
+  const cur = $("h-cur").value;
+  const tg = getTarget(cur);
+  $("tg-in").value = tg ? String(tg / unitF()) : "";
+  $("tg-edit").classList.toggle("hide");
+  $("cm-in").value = getComm() ? String(getComm()) : "";
+  $("tg-in").focus();
+};
+$("tg-save").onclick = async () => {
+  if (!sb || !USER || !WS) return noSb();
+  const cur = $("h-cur").value;
+  const raw = $("tg-in").value.trim();
+  const cr = $("cm-in").value.trim();
+  const rate = cr === "" ? 0 : num(cr);
+  if (!(rate >= 0 && rate <= 100)) return say("درصد پورسانت باید بین ۰ تا ۱۰۰ باشد.");
+  let targetMinor = 0;
+  if (raw !== "") {
+    const v = num(raw);
+    if (!(v > 0)) return say("مبلغ هدف را درست وارد کنید.");
+    targetMinor = toMinor(v, cur);
+  }
+  $("tg-save").disabled = true;
+  const prefSave = await sb.from("seller_preferences").upsert(
+    { user_id: USER.id, commission_rate: rate, updated_at: new Date().toISOString() },
+    { onConflict: "user_id" }
+  );
+  if (prefSave.error) { $("tg-save").disabled = false; return say("ذخیره پورسانت ناموفق بود: " + prefSave.error.message); }
+
+  const range = currentTargetRange();
+  let targetSave;
+  if (targetMinor > 0 && TARGET_IDS[cur]) {
+    targetSave = await sb.from("sales_targets").update({
+      target_amount_minor: targetMinor, target_name: "هدف ماهانه", end_date: range.end, currency_code: cur
+    }).eq("id", TARGET_IDS[cur]).select("id").single();
+  } else if (targetMinor > 0) {
+    targetSave = await sb.from("sales_targets").insert({
+      workspace_type: "personal", seller_user_id: USER.id, seller_workspace_id: WS.id,
+      target_name: "هدف ماهانه", target_amount_minor: targetMinor,
+      currency_code: cur, period_type: "monthly", start_date: range.start, end_date: range.end
+    }).select("id").single();
+  } else if (TARGET_IDS[cur]) {
+    targetSave = await sb.from("sales_targets").delete().eq("id", TARGET_IDS[cur]).select("id").single();
+  }
+  if (targetSave && targetSave.error) {
+    $("tg-save").disabled = false;
+    return say("پورسانت ذخیره شد، اما ذخیره هدف ناموفق بود: " + targetSave.error.message);
+  }
+  SETTINGS.commissionRate = rate;
+  TARGETS[cur] = targetMinor;
+  if (targetMinor > 0 && targetSave && targetSave.data) TARGET_IDS[cur] = targetSave.data.id;
+  else if (!targetMinor) TARGET_IDS[cur] = null;
+  $("tg-save").disabled = false;
+  $("tg-edit").classList.add("hide");
+  render();
+  say("تنظیمات در حساب شما ذخیره شد.", "ok");
+};
+
+async function loadList(){
+  const cols = "id,description,amount_minor,currency_code,sold_at,created_at,payment_method,customer_id,organization_id,membership_id,branch_id,is_temp_branch,home_branch_id,invoice_no,edited_at";
+  const mids = (MY_ORGS || []).map(m => m.membership_id);
+  const [pr, orr] = await Promise.all([
+    sb.from("sales").select(cols).eq("workspace_type", "personal")
+      .is("deleted_at", null).order("sold_at", { ascending: false }).limit(300),
+    mids.length ? sb.from("sales").select(cols).eq("workspace_type", "organization").in("membership_id", mids)
+      .is("deleted_at", null).order("sold_at", { ascending: false }).limit(300) : Promise.resolve({ data: [], error: null }),
+    loadRefunds()
+  ]);
+  if (pr.error) {
+    $("list-recent").innerHTML = '<div class="empty glass">خطا در خواندن فروش‌ها</div>';
+    $("list").innerHTML = '<div class="empty glass">خطا در خواندن فروش‌ها</div>';
+    return;
+  }
+  const toR = s => { const r = rial(s.amount_minor, s.currency_code); return r === null ? s : { ...s, _f: s.currency_code === "IRT" ? 10 : 1, amount_minor: r, currency_code: "IRR" }; };
+  DATA = (pr.data || []).map(toR);
+  ORG_XP = [];   /* v45: فروش سازمانی مستقیم داخل DATA می‌آید؛ XP از همان حساب می‌شود */
+  if (!orr.error && (orr.data || []).length) DATA = DATA.concat(orr.data.map(x => ({ ...toR(x), _org: true })))
+    .sort((x, y) => new Date(y.sold_at) - new Date(x.sold_at));
+  try {   /* v48: فروش‌های هنوز ارسال‌نشده از لیست ناپدید نمی‌شوند */
+    (USER ? qGet().filter(x => x.u === USER.id) : []).forEach(x => {
+      const r = x.row, loc = { id: r.id, description: r.description, amount_minor: r.amount_minor, currency_code: r.currency_code, sold_at: r.sold_at, payment_method: r.payment_method || null, customer_id: r.customer_id || null, _pending: true };
+      if (r.workspace_type === "organization") loc._org = true;
+      const k = DATA.findIndex(d => d.id === r.id);
+      if (k > -1) DATA[k] = { ...DATA[k], ...loc }; else DATA.unshift(loc);
+    });
+    DATA.sort((a, b) => new Date(b.sold_at) - new Date(a.sold_at));
+  } catch (e) {}
+  DATA.forEach(s => { const f = REF[s.id]; s.gross_minor = s.amount_minor; if (f && f.r) s.amount_minor = Math.max(0, s.amount_minor - f.r); });
+  if (USER) store(() => localStorage.setItem("sales_cache_" + USER.id, JSON.stringify(DATA.slice(0, 80))));
+  curSet = true;
+  render();   /* نخستین نمایش بلافاصله؛ بقیه در پس‌زمینه */
+  Promise.all([
+    (USER && WS) ? loadSettings($("h-cur").value).catch(() => {}) : null,
+    loadCompChallenges().catch(() => { COMP_CH = []; })
+  ]).then(() => { try { render(); } catch (e) {} });
+}
+
+
+/* ===== همراه فروش: XP و زنجیره از روی خود فروش‌ها حساب می‌شود، نه عدد جدا ===== */
+const COMP_KINDS = { fox: "روباه", hawk: "شاهین", merchant: "بازرگان‌کوچولو", lion: "شیر", elephant: "فیل" };
+const COMP_IMG = { fox: 1, hawk: 1, merchant: 1, lion: 1, elephant: 1 }; // تصاویر در فایل‌های comp-<نوع>-<مرحله>.webp کنار این فایل هستند
+const COMP_STAGES = [
+  { name: "شاگرد بازار", xp: 0 }, { name: "دلال تازه‌کار", xp: 100 }, { name: "تاجر", xp: 400 },
+  { name: "کاروان‌سالار", xp: 1000 }, { name: "سلطان بازار", xp: 2500 }
+];
+function compCamel(st){
+  const gold = "#f5b82e", B = "#dfae6e", D = "#b9854a", L = "#efcb97";
+  let b = "";
+  if (st >= 5) b += '<circle cx="100" cy="100" r="92" fill="#f5b82e" opacity=".22"/>';
+  b += '<path d="M46 112Q28 116 32 138" stroke="' + D + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
+  b += '<path d="M64 138V176M84 138V176M118 138V176M138 138V176" stroke="' + D + '" stroke-width="11" stroke-linecap="round"/>';
+  b += '<ellipse cx="100" cy="120" rx="54" ry="34" fill="' + B + '"/><ellipse cx="100" cy="136" rx="32" ry="12" fill="' + L + '"/>';
+  b += '<ellipse cx="86" cy="84" rx="24" ry="26" fill="' + B + '"/>';
+  if (st >= 3) {
+    b += '<path d="M56 100Q100 86 134 106L130 134Q100 124 58 134Z" fill="' + (st >= 5 ? "#c0392b" : "#355982") + '"/>';
+    b += '<path d="M60 118Q100 106 132 122" stroke="' + gold + '" stroke-width="4" fill="none"/>';
+  }
+  if (st >= 5) b += '<path d="M60 134v7M72 132v7M84 130v7M96 129v7M108 129v7M120 131v7" stroke="' + gold + '" stroke-width="3" stroke-linecap="round"/>';
+  if (st >= 4) b += '<path d="M60 124h18v26q-9 7-18 0z M122 124h18v26q-9 7-18 0z" fill="#c0762b"/>';
+  b += '<path d="M132 112Q158 96 150 56L172 54Q184 104 150 134Z" fill="' + B + '"/>';
+  if (st >= 4) b += '<path d="M140 96Q152 108 162 90" stroke="#c0392b" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="152" cy="106" r="7" fill="' + gold + '"/>';
+  b += '<ellipse cx="164" cy="46" rx="25" ry="19" fill="' + B + '"/><ellipse cx="182" cy="52" rx="14" ry="11" fill="' + L + '"/>';
+  b += '<ellipse cx="150" cy="30" rx="5" ry="9" fill="' + D + '" transform="rotate(-20 150 30)"/>';
+  b += '<circle cx="166" cy="42" r="3.5" fill="#1b2a4a"/><circle cx="167" cy="41" r="1.1" fill="#fff"/><circle cx="188" cy="50" r="1.6" fill="#8a5a2b"/>';
+  b += '<path d="M176 58Q182 62 188 58" stroke="#8a5a2b" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  if (st >= 5) b += '<path d="M142 36L146 14L155 26L164 8L173 26L182 14L186 36Z" fill="' + gold + '"/><circle cx="164" cy="26" r="3.2" fill="#e8433a"/>';
+  else if (st >= 2) b += '<path d="M142 36Q162 6 186 34Z" fill="#355982"/><rect x="142" y="32" width="44" height="6" rx="3" fill="#223A5E"/>';
+  return '<svg viewBox="0 0 200 190" role="img" aria-label="' + COMP_KINDS.camel + '" xmlns="http://www.w3.org/2000/svg">' + b + '</svg>';
+}
+function compSVG(kind, st, noImg){
+  if (!noImg && Object.prototype.hasOwnProperty.call(COMP_IMG, kind)) {
+    const n = Math.min(5, Math.max(1, Number(st) || 1));
+    return '<img src="comp-' + kind + '-' + n + '.webp" alt="' + COMP_KINDS[kind] + '" draggable="false" decoding="async" onerror="this.onerror=null;this.outerHTML=compSVG(\'' + kind + '\',' + n + ',true)">';
+  }
+  const gold = "#f5b82e", ink = "#1b2a4a";
+  let b = "";
+  if (st >= 5) b += '<circle cx="60" cy="62" r="56" fill="#f5b82e" opacity=".22"/>';
+  if (st >= 5) b += '<path d="M34 64Q16 100 28 114H92Q104 100 86 64Z" fill="#c0392b"/>';
+  if (kind === "fox") {
+    b += '<path d="M82 98Q114 92 106 60Q102 88 80 86Z" fill="#f08a3c"/><circle cx="105" cy="64" r="5" fill="#fff3e3"/>';
+    b += '<ellipse cx="60" cy="96" rx="24" ry="20" fill="#f08a3c"/><ellipse cx="60" cy="100" rx="13" ry="14" fill="#fff3e3"/>';
+    b += '<path d="M35 42L39 12L57 31Z M85 42L81 12L63 31Z" fill="#f08a3c"/><path d="M41 32L42 21L50 30Z M79 32L78 21L70 30Z" fill="#c9621d"/>';
+    b += '<ellipse cx="60" cy="52" rx="27" ry="23" fill="#f08a3c"/><path d="M33 56Q60 86 87 56Q60 62 33 56Z" fill="#fff3e3"/>';
+    b += '<circle cx="60" cy="63" r="3.6" fill="#2b1b12"/>';
+  } else if (kind === "hawk") {
+    b += '<ellipse cx="60" cy="96" rx="25" ry="20" fill="#8b5e3c"/><ellipse cx="60" cy="100" rx="14" ry="13" fill="#f3e3cc"/>';
+    b += '<path d="M34 86Q24 100 34 112Q42 100 40 88Z M86 86Q96 100 86 112Q78 100 80 88Z" fill="#6b4529"/>';
+    b += '<path d="M52 28L58 14L63 28Z" fill="#6b4529"/><circle cx="60" cy="50" r="26" fill="#8b5e3c"/><ellipse cx="60" cy="56" rx="19" ry="15" fill="#f6ecdc"/>';
+    b += '<path d="M53 57L67 57L60 72Z" fill="#f4b400"/>';
+  } else {
+    b += '<path d="M30 114Q32 78 60 76Q88 78 90 114Z" fill="#355982"/><path d="M60 78V114" stroke="#6E9ECC" stroke-width="3"/>';
+    b += '<circle cx="60" cy="52" r="23" fill="#f2c9a0"/><path d="M38 58Q60 100 82 58Q60 70 38 58Z" fill="#3b2a20"/>';
+    b += '<path d="M50 63Q60 68 70 63" stroke="#f2c9a0" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    if (st < 2) b += '<path d="M37 46Q60 22 83 46Q60 36 37 46Z" fill="#3b2a20"/>';
+  }
+  const ey = kind === "hawk" ? 50 : 52, ex = kind === "hawk" ? 8 : 11;
+  b += '<circle cx="' + (60 - ex) + '" cy="' + ey + '" r="3.4" fill="' + ink + '"/><circle cx="' + (60 + ex) + '" cy="' + ey + '" r="3.4" fill="' + ink + '"/>';
+  b += '<circle cx="' + (61 - ex) + '" cy="' + (ey - 1) + '" r="1" fill="#fff"/><circle cx="' + (61 + ex) + '" cy="' + (ey - 1) + '" r="1" fill="#fff"/>';
+  if (kind === "hawk") b += '<path d="M44 42L55 47M76 42L65 47" stroke="#4a2f18" stroke-width="3" stroke-linecap="round"/>';
+  if (st >= 3) b += kind === "merchant"
+    ? '<path d="M32 102Q60 112 88 102V108Q60 118 32 108Z" fill="' + gold + '"/>'
+    : '<path d="M37 78Q60 92 83 78V86Q60 100 37 86Z" fill="#e8433a"/>';
+  if (st >= 5) b += '<path d="M40 30L43 12L52 24L60 8L68 24L77 12L80 30Z" fill="' + gold + '"/><circle cx="60" cy="22" r="3" fill="#e8433a"/>';
+  else if (st >= 2) b += kind === "merchant"
+    ? '<ellipse cx="60" cy="30" rx="26" ry="12" fill="#f6e7c1"/><path d="M42 30Q60 20 78 30" stroke="#d9c48f" stroke-width="3" fill="none"/>'
+    : '<path d="M38 32Q60 4 82 32Z" fill="#355982"/><rect x="38" y="30" width="44" height="5" rx="2.5" fill="#223A5E"/>';
+  if (st >= 4) b += '<path d="M102 112V42" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/><circle cx="102" cy="38" r="6" fill="' + (st >= 5 ? "#e8433a" : gold) + '"/>';
+  return '<svg viewBox="0 0 120 120" role="img" aria-label="' + COMP_KINDS[kind] + '" xmlns="http://www.w3.org/2000/svg">' + b + '</svg>';
+}
+
+/* ===== رده‌بندی و چالش تیمی ===== */
+let COMP_CH = [];
+const RK_M = {};
+const chPct = c => Math.min(100, Math.round(Number(c.current_minor) / Number(c.target_amount_minor) * 100));
+function chStageName(xp){ let k = 0; COMP_STAGES.forEach((x, i) => { if (xp >= x.xp) k = i; }); return COMP_STAGES[k].name; }
+function chEnded(c){ return !c.is_active || c.end_date < todayStr(); }
+function chRow(c, admin){
+  const pct = chPct(c), done = pct >= 100, fa = n => Number(n).toLocaleString("fa-IR"), cur = $("h-cur").value;
+  return '<div class="rk-ch"><div class="top"><b>' + esc(c.title) + (c.branch_name ? ' <small class="sub">(' + esc(c.branch_name) + ')</small>' : '') + '</b>' +
+    '<span class="rolechip">' + (done ? "🎉 رسیدید" : chEnded(c) ? "تمام شد" : fa(pct) + "٪") + '</span></div>' +
+    '<div class="rk-bar' + (done ? " done" : "") + '"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="sub">' + fmt(Number(c.current_minor), cur) + ' از ' + fmt(Number(c.target_amount_minor), cur) + ' ' + CUR_FA[cur] + ' · تا ' + esc(fdate(c.end_date + "T12:00:00")) + ' · ' + fa(c.participants) + ' نفر</div>' +
+    (c.reward_text ? '<div class="sub">🎁 ' + esc(c.reward_text) + '</div>' : '') +
+    (admin && !chEnded(c) ? '<button type="button" class="mini" data-ch="end" data-id="' + esc(c.challenge_id) + '" data-org="' + esc(c.org) + '">پایان چالش</button>' : '') + '</div>';
+}
+async function loadRank(m){
+  const O = m.organization_id, el = $("rk-" + O); if (!el || !sb) return;
+  RK_M[O] = m;
+  const admin = m.role === "organization_admin", key = "rk-" + O;
+  const vis = await sb.rpc("org_leaderboard_visible", { p_organization_id: O });
+  const visible = !vis.error && vis.data === true, canSee = admin || visible;
+  const [lb, ch, mg] = await Promise.all([
+    canSee ? sb.rpc("org_leaderboard", { p_organization_id: O, p_from: jalaliInfo().start.toISOString() }) : Promise.resolve({ data: [], error: null }),
+    sb.rpc("org_challenge_progress", { p_organization_id: O }),
+    admin ? sb.rpc("list_leaderboard_managers", { p_organization_id: O }) : Promise.resolve({ data: [] })
+  ]);
+  if (lb.error && ch.error) { el.innerHTML = acc(key, "رده‌بندی و چالش تیمی", '<div class="sub">خطا در خواندن اطلاعات</div>'); return; }
+  const fa = n => Number(n).toLocaleString("fa-IR");
+  const medal = ["🥇", "🥈", "🥉"];
+  const rows = (lb.data || []).map((r, i) => '<div class="rk-row' + (r.membership_id === m.membership_id ? " me" : "") + '"><div class="rk-pos">' + (medal[i] || fa(i + 1)) + '</div>' +
+    '<div class="rk-name">' + esc(r.full_name || "—") + (r.membership_id === m.membership_id ? " (شما)" : "") + '<small>' + esc(chStageName(r.xp_total)) + ' · ' + fa(r.sales_count) + ' فروش این ماه</small></div><div class="rk-xp">' + fa(r.xp_period) + ' امتیاز</div></div>').join("");
+  const list = (ch.data || []).map(c => ({ ...c, org: O }));
+  const live = list.filter(c => !chEnded(c)), old = list.filter(c => chEnded(c)).slice(0, 3);
+  let form = "";
+  if (admin) {
+    const mgrs = (mg.data || []).map(x => '<div class="rk-row"><div class="rk-name">' + esc(x.full_name || "—") + '<small>' + esc(ROLE_FA[x.role] || x.role) + ' · ' + (x.leaderboard_access ? "دسترسی دارد" : "بدون دسترسی") + '</small></div>' +
+      '<button type="button" class="mini" data-ch="mgr" data-id="' + esc(x.membership_id) + '" data-v="' + (x.leaderboard_access ? "0" : "1") + '" data-org="' + esc(O) + '">' + (x.leaderboard_access ? "لغو دسترسی" : "تأیید") + '</button></div>').join("");
+    const mgrHtml = '<div class="rk-sec">دسترسی مدیران بخش و سرپرست‌ها</div>' +
+      '<div class="sub">هر کدام فقط با تأیید شما رده‌بندی را می‌بینند. اگر «نمایش برای همهٔ اعضا» روشن باشد، همه می‌بینند.</div>' +
+      (mgrs || '<div class="sub">مدیر بخش یا سرپرستی در این سازمان نیست.</div>');
+    const br = await sb.from("branches").select("id,name").eq("organization_id", O);
+    form = mgrHtml + '<div class="rk-sec">چالش تازه</div><div class="rk-form">' +
+      '<input id="chn-t-' + esc(O) + '" placeholder="عنوان؛ مثلاً هدف تیمی آبان" maxlength="120">' +
+      '<input id="chn-a-' + esc(O) + '" class="ltr" inputmode="decimal" placeholder="مبلغ هدف تیم (' + unitName(UNIT) + ')">' +
+      '<input id="chn-e-' + esc(O) + '" type="date" min="' + todayStr() + '">' +
+      '<select id="chn-b-' + esc(O) + '"><option value="">کل سازمان</option>' + ((br.data || []).map(b => '<option value="' + esc(b.id) + '">' + esc(b.name) + '</option>').join("")) + '</select>' +
+      '<input id="chn-r-' + esc(O) + '" placeholder="جایزه (اختیاری)؛ مثلاً شام تیمی" maxlength="80">' +
+      '<button type="button" class="btn" data-ch="add" data-org="' + esc(O) + '">ثبت چالش</button></div>';
+  }
+  const body = '<div class="rk-sec" style="margin-top:0">چالش تیمی</div>' +
+    (live.length ? live.map(c => chRow(c, admin)).join("") : '<div class="sub">' + (admin ? "چالشی فعال نیست. یکی تعریف کن." : "فعلاً چالشی فعال نیست.") + '</div>') +
+    (old.length ? '<div class="rk-sec">چالش‌های قبلی</div>' + old.map(c => chRow(c, false)).join("") : "") +
+    '<div class="rk-sec">رده‌بندی این ماه</div>' +
+    (admin ? '<div class="sub">' + (visible ? "✅ رده‌بندی برای همهٔ اعضا نمایش داده می‌شود." : "🔒 فعلاً فقط شما رده‌بندی را می‌بینید.") + '</div>' +
+      '<button type="button" class="mini" style="margin:6px 0" data-ch="vis" data-v="' + (visible ? "0" : "1") + '" data-org="' + esc(O) + '">' + (visible ? "پنهان کردن از اعضا" : "نمایش برای همهٔ اعضا") + '</button>' : "") +
+    (canSee ? (rows || '<div class="sub">هنوز فروشی ثبت نشده است.</div>') +
+      '<div class="sub" style="margin-top:8px">امتیاز از فروش‌های ثبت‌شده در همین سازمان حساب می‌شود؛ مبلغ‌های بزرگ سقف دارند تا مشاور کم‌فروش هم برنده شود.</div>'
+      : '<div class="sub">' + (m.role === "branch_manager" || m.role === "area_manager" ? "مدیر سازمان هنوز دسترسی رده‌بندی را برای شما تأیید نکرده است." : "مدیر سازمان هنوز رده‌بندی را برای اعضا فعال نکرده است.") + '</div>') + form;
+  el.innerHTML = acc(key, "رده‌بندی و چالش تیمی", body, { count: live.length });
+}
+$("org-list").addEventListener("click", async ev => {
+  const b = ev.target.closest("button[data-ch]"); if (!b || !sb) return;
+  const O = b.dataset.org, m = RK_M[O];
+  if (b.dataset.ch === "add") {
+    const t = $("chn-t-" + O).value.trim(), a = num($("chn-a-" + O).value), e = $("chn-e-" + O).value, br = $("chn-b-" + O).value || null, rw = $("chn-r-" + O).value.trim();
+    if (!t || !(a > 0) || !e) return say("عنوان، مبلغ هدف و تاریخ پایان را وارد کن.");
+    if (e < todayStr()) return say("تاریخ پایان نباید گذشته باشد.");
+    b.disabled = true;
+    const { error } = await sb.from("org_challenges").insert({ organization_id: O, branch_id: br, title: t, target_amount_minor: toMinor(a), start_date: todayStr(), end_date: e, reward_text: rw || null });
+    b.disabled = false;
+    if (error) return say("ثبت نشد: " + error.message);
+    say("چالش ثبت شد.", "ok");
+  } else if (b.dataset.ch === "vis") {
+    b.disabled = true;
+    const on = b.dataset.v === "1";
+    const { error } = await sb.rpc("set_leaderboard_visibility", { p_organization_id: O, p_visible: on });
+    if (error) { b.disabled = false; return say("انجام نشد: " + error.message); }
+    say(on ? "رده‌بندی برای همهٔ اعضا نمایش داده می‌شود." : "رده‌بندی فقط برای شما نمایش داده می‌شود.", "ok");
+  } else if (b.dataset.ch === "mgr") {
+    b.disabled = true;
+    const on = b.dataset.v === "1";
+    const { error } = await sb.rpc("set_member_leaderboard_access", { p_membership_id: b.dataset.id, p_allowed: on });
+    if (error) { b.disabled = false; return say("انجام نشد: " + error.message); }
+    say(on ? "دسترسی تأیید شد." : "دسترسی لغو شد.", "ok");
+  } else if (b.dataset.ch === "end") {
+    b.disabled = true;
+    const { error } = await sb.from("org_challenges").update({ is_active: false }).eq("id", b.dataset.id);
+    if (error) { b.disabled = false; return say("انجام نشد: " + error.message); }
+    say("چالش بسته شد.", "ok");
+  } else return;
+  if (m) { await loadRank(m); loadList(); }
+});
+async function loadCompChallenges(){
+  COMP_CH = [];
+  const ms = (MY_ORGS || []).filter(x => x.role !== "accountant").slice(0, 2);
+  const rs = await Promise.all(ms.map(m => sb.rpc("org_challenge_progress", { p_organization_id: m.organization_id })));
+  rs.forEach((r, i) => { if (!r.error) (r.data || []).filter(c => !chEnded(c)).forEach(c => COMP_CH.push({ ...c, org_name: ms[i].organization_name })); });
+}
+
+let ORG_XP = [];
+function compStats(){
+  let xp = 0; const days = new Set();
+  const key = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  const num = k => Date.UTC(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100) / 864e5;
+  DATA.concat(ORG_XP).forEach(s => {
+    xp += 10 + Math.min(15, Math.floor(Math.max(0, s.amount_minor) / 5e6));
+    days.add(num(key(new Date(s.sold_at))));
+  });
+  const arr = [...days].sort((a, b) => a - b);
+  let best = 0, run = 0, prev = null;
+  arr.forEach(d => { run = prev !== null && d === prev + 1 ? run + 1 : 1; prev = d; if (run > best) best = run; });
+  const today = num(key(new Date()));
+  let cur = 0, d = days.has(today) ? today : today - 1;
+  while (days.has(d)) { cur++; d--; }
+  let st = 0; COMP_STAGES.forEach((x, i) => { if (xp >= x.xp) st = i; });
+  return { xp, st, cur, best };
+}
+function compCelebrate(name, msg){
+  const m = document.createElement("div");
+  m.className = "cf-msg"; m.textContent = msg || ("🎉 به مرحلهٔ «" + name + "» رسیدی!");
+  document.body.appendChild(m); setTimeout(() => m.remove(), 3300);
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const w = document.createElement("div"); w.className = "cf-wrap";
+  const cols = ["#355982", "#6E9ECC", "#f5b82e", "#e8433a", "#3cc58b"];
+  for (let i = 0; i < 44; i++) {
+    const e = document.createElement("i");
+    e.style.left = Math.random() * 100 + "%"; e.style.background = cols[i % cols.length];
+    e.style.animationDelay = Math.random() * .6 + "s"; e.style.animationDuration = 1.6 + Math.random() * 1.4 + "s";
+    w.appendChild(e);
+  }
+  document.body.appendChild(w); setTimeout(() => w.remove(), 3500);
+}
+function renderCompanion(){
+  const box = $("comp"); if (!box || !USER) return;
+  const fa = n => n.toLocaleString("fa-IR");
+  const kk = "companion_" + USER.id, sk = "comp_stage_" + USER.id;
+  let kind = store(() => localStorage.getItem(kk));
+  box.classList.remove("hide");
+  if (!COMP_KINDS[kind]) {
+    box.innerHTML = '<div class="comp-title">همراه فروشت را انتخاب کن</div><div class="comp-sub">با هر فروش رشد می‌کند و شکلش عوض می‌شود.</div><div class="comp-pick">' +
+      Object.keys(COMP_KINDS).map(k => '<button type="button" data-k="' + k + '">' + compSVG(k, 1) + '<span>' + COMP_KINDS[k] + '</span></button>').join("") + '</div>';
+    box.querySelectorAll("button[data-k]").forEach(b => b.onclick = () => { store(() => localStorage.setItem(kk, b.dataset.k)); renderCompanion(); });
+    return;
+  }
+  const t = compStats(), cur = COMP_STAGES[t.st], nx = COMP_STAGES[t.st + 1];
+  const pct = nx ? Math.round((t.xp - cur.xp) / (nx.xp - cur.xp) * 100) : 100;
+  const medal = (n, label) => '<span class="comp-chip ' + (t.best >= n ? "on" : "off") + '">🏅 ' + label + '</span>';
+  box.innerHTML = '<div class="comp-row"><div class="comp-art">' + compSVG(kind, t.st + 1) + '</div><div class="comp-info">' +
+    '<div class="comp-stage">' + cur.name + '</div><div class="comp-sub">' + COMP_KINDS[kind] + " · " + fa(t.xp) + ' امتیاز</div>' +
+    '<div class="comp-bar"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="comp-sub">' + (nx ? fa(nx.xp - t.xp) + " امتیاز تا «" + nx.name + "»" : "به بالاترین مرحله رسیدی") + '</div></div></div>' +
+    '<div class="comp-chips"><span class="comp-chip on">🔥 ' + fa(t.cur) + ' روز پشت‌سرهم</span>' + medal(7, "۷ روز") + medal(30, "۳۰ روز") +
+    '<button class="comp-chg" type="button" id="comp-chg">عوض کردن همراه</button></div>';
+  const chBox = COMP_CH.slice(0, 2).map(c => '<div class="comp-sub" style="margin-top:8px">🏆 ' + esc(c.title) + ' · ' + chPct(c).toLocaleString("fa-IR") + '٪ <span class="comp-bar" style="display:block"><i style="width:' + chPct(c) + '%"></i></span></div>').join("");
+  if (chBox) box.insertAdjacentHTML("beforeend", chBox);
+  COMP_CH.forEach(c => {
+    const k = "chal_done_" + (USER ? USER.id : "x") + "_" + c.challenge_id;
+    if (chPct(c) >= 100 && !store(() => localStorage.getItem(k))) { store(() => localStorage.setItem(k, "1")); compCelebrate("", "🎉 چالش تیمی «" + c.title + "» کامل شد!"); }
+  });
+  $("comp-chg").onclick = () => { store(() => localStorage.removeItem(kk)); renderCompanion(); };
+  const prev = store(() => localStorage.getItem(sk));
+  if (prev !== null && Number(prev) < t.st) compCelebrate(cur.name);
+  store(() => localStorage.setItem(sk, String(t.st)));
+}
+
+
+/* ===== اسکن کد محصول: بارکد را می‌خواند و نام، توضیح و قیمت را پر می‌کند ===== */
+const SCAN_ALL = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "itf", "qr_code"];
+function scanClean(c){
+  return String(c || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^0-9A-Za-z\-]/g, "").trim();
+}
+const scanKey = () => "prod_cache_" + (USER ? USER.id : "x");
+function scanRow(code, p){
+  return { workspace_type: "personal", seller_user_id: USER.id, seller_workspace_id: WS.id, item_type: "product", name: p.name, description: p.desc || null, sku: code, default_price_minor: p.price == null ? null : p.price, currency_code: "IRR", is_active: true };
+}
+function scanCacheGet(code){ const m = store(() => JSON.parse(localStorage.getItem(scanKey()) || "{}")) || {}; return m[code] || null; }
+function scanCacheSet(code, p){ const m = store(() => JSON.parse(localStorage.getItem(scanKey()) || "{}")) || {}; m[code] = p; store(() => localStorage.setItem(scanKey(), JSON.stringify(m))); }
+async function scanFetchJson(url){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 4500);
+  try { const r = await fetch(url, { signal: c.signal }); return r.ok ? await r.json() : null; } catch (e) { return null; } finally { clearTimeout(t); }
+}
+async function scanLookup(code){
+  const hit = scanCacheGet(code); if (hit) return hit;
+  try {
+    const { data, error } = await sb.from("catalog_items").select("name,description,default_price_minor").eq("sku", code).eq("is_active", true).limit(1);
+    if (!error && data && data[0]) { const d = data[0], p = { name: d.name, desc: d.description || "", price: d.default_price_minor || null }; scanCacheSet(code, p); return p; }
+  } catch (e) {}
+  for (const host of ["world.openfoodfacts.org", "world.openbeautyfacts.org", "world.openproductsfacts.org"]) {
+    const j = await scanFetchJson("https://" + host + "/api/v2/product/" + encodeURIComponent(code) + ".json?fields=product_name,product_name_fa,generic_name,brands,quantity,categories");
+    const q = j && j.status === 1 && j.product;
+    if (q) {
+      const name = (q.product_name_fa || q.product_name || q.generic_name || "").trim();
+      if (!name) continue;
+      const desc = [q.brands, q.quantity, q.generic_name && q.generic_name !== name ? q.generic_name : "", q.categories].filter(Boolean).join("، ").slice(0, 160);
+      const p = { name, desc, price: null }; scanCacheSet(code, p); return p;
+    }
+  }
+  return null;
+}
+function scanApply(code, p){
+  if (smode !== "detail") setSmode("detail");
+  const rows = [...document.querySelectorAll("#items .item")];
+  let row = rows.find(r => r.dataset.code === code);
+  if (row) {
+    const q = row.querySelector(".i-qty"); q.value = String((num(q.value) || 0) + 1);
+  } else {
+    row = rows.find(r => !r.querySelector(".i-name").value.trim());
+    if (!row) { addItem(); row = $("items").lastElementChild; }
+    row.dataset.code = code;
+    row.querySelector(".i-name").value = p.name;
+    row.querySelector(".i-type").value = "product";
+    if (p.price) row.querySelector(".i-price").value = String(Math.round(p.price / unitF()));
+  }
+  row.dispatchEvent(new Event("input", { bubbles: true }));
+  const d = $("s-desc"); if (!d.value.trim() && p.desc) d.value = p.desc;
+  say("«" + p.name + "» اضافه شد. برای محصول بعدی دوباره اسکن کن.", "ok");
+}
+async function scanDecodeImage(file){
+  if ("BarcodeDetector" in window) {
+    try {
+      const sup = await BarcodeDetector.getSupportedFormats();
+      const det = new BarcodeDetector({ formats: SCAN_ALL.filter(f => sup.includes(f)) });
+      const r = await det.detect(await createImageBitmap(file));
+      if (r.length) return r[0].rawValue;
+    } catch (e) {}
+  }
+  try {
+    if (!window.ZXing) await new Promise((ok, no) => { const el = document.createElement("script"); el.src = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+    const url = URL.createObjectURL(file);
+    const res = await new ZXing.BrowserMultiFormatReader().decodeFromImageUrl(url);
+    URL.revokeObjectURL(url); return res.getText();
+  } catch (e) { return null; }
+}
+function scanClose(){ const o = $("scan-ov"); if (o) { if (o._stop) o._stop(); o.remove(); } }
+async function scanHandle(raw){
+  const code = scanClean(raw); if (!code) { say("کد خوانده نشد. کد را دستی بنویس.", "err"); return; }
+  scanClose(); say("در حال جست‌وجوی محصول…", "ok");
+  const p = await scanLookup(code);
+  if (p) { scanApply(code, p); return; }
+  scanNew(code);
+}
+function scanNew(code){
+  scanClose();
+  const o = document.createElement("div"); o.id = "scan-ov"; o.className = "scan-ov";
+  o.innerHTML = '<div class="card"><b>محصول تازه</b><div class="sub" style="font-size:.8rem;color:var(--mute);margin-top:4px">این کد ' + esc(code) + ' جایی پیدا نشد. یک بار وارد کن؛ دفعهٔ بعد خودکار پر می‌شود.</div>' +
+    '<input id="sn-name" placeholder="نام محصول"><input id="sn-desc" placeholder="توضیح یا تعریف کوتاه"><input id="sn-price" class="ltr" inputmode="decimal" placeholder="قیمت واحد (اختیاری)">' +
+    '<div class="row"><button id="sn-ok" class="btn" type="button">ذخیره و افزودن</button><button id="sn-no" class="mini" type="button">انصراف</button></div></div>';
+  document.body.appendChild(o);
+  $("sn-no").onclick = scanClose;
+  $("sn-ok").onclick = async () => {
+    const name = $("sn-name").value.trim(); if (!name) { $("sn-name").focus(); return; }
+    const pr = $("sn-price").value.trim() === "" ? null : toMinor(num($("sn-price").value));
+    const p = { name, desc: $("sn-desc").value.trim(), price: pr };
+    scanCacheSet(code, p); scanClose(); scanApply(code, p);
+    try { if (WS) await sb.from("catalog_items").upsert(scanRow(code, p), { onConflict: "seller_workspace_id,sku" }); } catch (e) {}
+  };
+}
+async function openScanner(){
+  scanClose();
+  const o = document.createElement("div"); o.id = "scan-ov"; o.className = "scan-ov";
+  const live = window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && "BarcodeDetector" in window;
+  o.innerHTML = (live ? '<div class="vbox"><video id="scan-v" playsinline muted></video><div class="frame"></div></div>' : '<div class="card"><b>اسکن با عکس</b><div style="font-size:.82rem;color:var(--mute);margin-top:4px">دوربین زنده در این حالت باز نمی‌شود. از بارکد عکس بگیر.</div></div>') +
+    '<div class="card"><button id="sc-photo" class="btn" type="button">📷 عکس گرفتن از بارکد</button><input id="sc-code" class="ltr" inputmode="numeric" placeholder="یا کد را اینجا بنویس"><div class="row"><button id="sc-go" class="mini" type="button">جست‌وجو</button></div></div>' +
+    '<button class="scan-x" id="sc-x" type="button">بستن</button>';
+  document.body.appendChild(o);
+  $("sc-x").onclick = scanClose;
+  $("sc-photo").onclick = () => $("scan-file").click();
+  $("sc-go").onclick = () => scanHandle($("sc-code").value);
+  if (!live) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    const v = $("scan-v"); v.srcObject = stream; await v.play();
+    const sup = await BarcodeDetector.getSupportedFormats();
+    const det = new BarcodeDetector({ formats: SCAN_ALL.filter(f => sup.includes(f)) });
+    let on = true; o._stop = () => { on = false; stream.getTracks().forEach(t => t.stop()); };
+    const tick = async () => {
+      if (!on) return;
+      try { const r = await det.detect(v); if (r.length) { scanHandle(r[0].rawValue); return; } } catch (e) {}
+      setTimeout(tick, 220);
+    };
+    tick();
+  } catch (e) { const v = o.querySelector(".vbox"); if (v) v.remove(); }
+}
+$("scan-btn").onclick = openScanner;
+$("scan-file").onchange = async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+  say("در حال خواندن بارکد…", "ok");
+  const code = await scanDecodeImage(f);
+  if (code) scanHandle(code); else { say("بارکد در عکس پیدا نشد. نزدیک‌تر و واضح‌تر عکس بگیر یا کد را بنویس.", "err"); }
+};
+
+
+/* ===== وارد کردن لیست محصولات از اکسل یا CSV ===== */
+const XL_COLS = {
+  code: ["barcode", "code", "sku", "کد", "بارکد", "کدمحصول", "کدکالا", "کدکالا"],
+  name: ["name", "product", "title", "نام", "نامکالا", "ناممحصول", "عنوان", "کالا", "محصول"],
+  desc: ["description", "desc", "توضیح", "توضیحات", "مشخصات", "تعریف", "شرح"],
+  price: ["price", "قیمت", "قیمتواحد", "فی", "مبلغ"]
+};
+const xlNorm = v => String(v == null ? "" : v).replace(/[\s\u200c_\-]/g, "").toLowerCase();
+async function xlLoad(){
+  if (window.XLSX) return;
+  await new Promise((ok, no) => { const el = document.createElement("script"); el.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+}
+function xlParse(rows){
+  rows = rows.filter(r => r && r.some(c => String(c == null ? "" : c).trim() !== ""));
+  if (!rows.length) return [];
+  const head = rows[0].map(xlNorm), at = {};
+  Object.keys(XL_COLS).forEach(k => { const i = head.findIndex(h => XL_COLS[k].some(w => h === w || (h && h.includes(w)))); if (i >= 0) at[k] = i; });
+  let body = rows;
+  if (at.code != null && at.name != null) body = rows.slice(1); else { at.code = 0; at.name = 1; at.desc = 2; at.price = 3; }
+  const out = [], seen = new Set();
+  body.slice(0, 5000).forEach(r => {
+    const code = scanClean(r[at.code]), name = String(r[at.name] == null ? "" : r[at.name]).trim();
+    if (!code || !name || seen.has(code)) return;
+    seen.add(code);
+    const pv = at.price != null && r[at.price] !== "" && r[at.price] != null ? num(String(r[at.price]).replace(/[,٬،\s]/g, "")) : NaN;
+    out.push({ code, name: name.slice(0, 200), desc: String(at.desc != null && r[at.desc] != null ? r[at.desc] : "").trim().slice(0, 300), price: pv >= 0 ? toMinor(pv) : null });
+  });
+  return out;
+}
+function xlConfirm(list){
+  scanClose();
+  const o = document.createElement("div"); o.id = "scan-ov"; o.className = "scan-ov";
+  const fa = n => n.toLocaleString("fa-IR");
+  const unitNm = unitName(UNIT);
+  o.innerHTML = '<div class="card"><b>' + fa(list.length) + ' محصول خوانده شد</b>' +
+    '<div style="font-size:.8rem;color:var(--mute);margin-top:6px">نمونه: ' + list.slice(0, 3).map(x => x.name).join("، ") + '</div>' +
+    '<div style="font-size:.8rem;color:var(--mute);margin-top:6px">قیمت‌ها به‌عنوان «' + unitNm + '» (واحد فرم فروش) خوانده شدند. کد تکراری یک‌بار حساب می‌شود.</div>' +
+    '<div class="row"><button id="xl-ok" class="btn" type="button">ذخیره در کاتالوگ</button><button id="xl-no" class="mini" type="button">انصراف</button></div></div>';
+  document.body.appendChild(o);
+  $("xl-no").onclick = scanClose;
+  $("xl-ok").onclick = async () => {
+    $("xl-ok").disabled = true; $("xl-ok").textContent = "در حال ذخیره…";
+    const m = store(() => JSON.parse(localStorage.getItem(scanKey()) || "{}")) || {};
+    list.forEach(x => { m[x.code] = { name: x.name, desc: x.desc, price: x.price }; });
+    store(() => localStorage.setItem(scanKey(), JSON.stringify(m)));
+    let cloud = true;
+    for (let i = 0; i < list.length; i += 200) {
+      try {
+        if (!WS) { cloud = false; break; }
+        const { error } = await sb.from("catalog_items").upsert(list.slice(i, i + 200).map(x => scanRow(x.code, x)), { onConflict: "seller_workspace_id,sku" });
+        if (error) { cloud = false; break; }
+      } catch (e) { cloud = false; break; }
+    }
+    scanClose();
+    say(fa(list.length) + " محصول ذخیره شد" + (cloud ? "." : " (فقط روی این گوشی؛ ذخیره در سرور انجام نشد)."), "ok");
+  };
+}
+$("xl-btn").onclick = () => $("xl-file").click();
+$("xl-file").onchange = async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+  say("در حال خواندن فایل…", "ok");
+  try {
+    await xlLoad();
+    const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: "" });
+    const list = xlParse(rows);
+    if (!list.length) { say("محصولی پیدا نشد. ستون‌های «کد» و «نام» لازم‌اند.", "err"); return; }
+    say("");
+    xlConfirm(list);
+  } catch (err) { say("فایل خوانده نشد. اینترنت و فرمت (xlsx یا csv) را چک کن.", "err"); }
+};
+
+async function accSummary(list){
+  const box = $("acc-sum"); if (!box) return;
+  box.classList.add("hide"); box.innerHTML = "";
+  const accs = (list || []).filter(m => m.status === "approved" && m.role === "accountant");
+  if (!accs.length) return;
+  let bonus = 0, conf = 0;
+  try {
+    for (const m of accs) {
+      const [b, p] = await Promise.all([
+        fetchBonuses(m.organization_id),
+        sb.from("commission_payments").select("id", { count: "exact", head: true }).eq("organization_id", m.organization_id).eq("workspace_type", "organization").eq("payment_status", "pending")
+      ]);
+      bonus += (b.data || []).filter(x => x.status === "awaiting_accountant").length; conf += p.count || 0;
+    }
+  } catch (e) { return; }
+  box.innerHTML = '<div class="glass accs"><h3>خلاصه‌ی حسابدار</h3><div class="g"><div><b>' + bonus.toLocaleString("fa-IR") + '</b><span>پاداش در انتظار محاسبه</span></div><div><b>' + conf.toLocaleString("fa-IR") + '</b><span>پرداخت منتظر تأیید دریافت</span></div></div><button type="button" class="btn" id="acc-go">رفتن به پنل حسابدار</button></div>';
+  box.classList.remove("hide");
+  $("acc-go").onclick = () => { setPage("org"); loadOrg(); };
+}
+/* ===== v49: ثبت صوتی ===== */
+/* v49: تجزیه‌ی جمله‌ی صوتی به نام، تعداد و قیمت */
+const VN = { "صفر":0,"یک":1,"دو":2,"سه":3,"چهار":4,"پنج":5,"شش":6,"شیش":6,"هفت":7,"هشت":8,"نه":9,"ده":10,"یازده":11,"دوازده":12,"سیزده":13,"چهارده":14,"پانزده":15,"شانزده":16,"هفده":17,"هجده":18,"نوزده":19,"بیست":20,"سی":30,"چهل":40,"پنجاه":50,"شصت":60,"هفتاد":70,"هشتاد":80,"نود":90,"صد":100,"یکصد":100,"دویست":200,"سیصد":300,"چهارصد":400,"پانصد":500,"ششصد":600,"هفتصد":700,"هشتصد":800,"نهصد":900 };
+const VS = { "هزار":1e3, "میلیون":1e6, "ملیون":1e6, "میلیارد":1e9 };
+const V_QTY = ["تا","عدد","دانه","جفت","بسته","کیلو","متر"];
+const V_STOP = new Set(["تا","عدد","دانه","جفت","بسته","قیمت","به","مبلغ","تومان","تومن","ریال","هر","کدوم","کدام","هرکدام","هرکدوم","از","برای","فروختم","فروش","ثبت","کن","کردم","با","یه","رو","را"]);
+function voiceNorm(t){
+  return String(t || "").replace(/ي/g, "ی").replace(/ك/g, "ک")
+    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/(\d)[,٬،](?=\d{3})/g, "$1").replace(/٫/g, ".").replace(/[،؟?!:;"«»()]/g, " ").replace(/\.(?!\d)/g, " ")
+    .replace(/\u200c/g, " ").replace(/\s+/g, " ").trim();
+}
+const vIsNum = t => /^\d+(\.\d+)?$/.test(t) || (t in VN) || (t in VS);
+function voiceGroups(tok){
+  const gs = []; let i = 0;
+  while (i < tok.length) {
+    if (!vIsNum(tok[i])) { i++; continue; }
+    let j = i, total = 0, cur = 0, scaled = false, last = 0;
+    while (j < tok.length) {
+      const t = tok[j];
+      if (/^\d+(\.\d+)?$/.test(t)) { const v = parseFloat(t); if (v >= 1000) { total += cur + v; cur = 0; } else cur += v; }
+      else if (t in VN) cur += VN[t];
+      else if (t in VS) { total += (cur || 1) * VS[t]; cur = 0; scaled = true; last = VS[t]; }
+      else if (t === "نیم" && last) { total += last / 2; last = 0; }
+      else if (t === "و" && j + 1 < tok.length && (vIsNum(tok[j + 1]) || tok[j + 1] === "نیم")) { j++; continue; }
+      else break;
+      j++;
+    }
+    gs.push({ val: total + cur, start: i, end: j, scaled });
+    i = j;
+  }
+  return gs;
+}
+function voiceParse(text){
+  const tok = voiceNorm(text).split(" ").filter(Boolean);
+  const gs = voiceGroups(tok);
+  const said = tok.includes("ریال") ? "rial" : "toman";
+  let qg = null, pg = null;
+  gs.forEach(g => { g.qtyWord = V_QTY.includes(tok[g.end]); });
+  qg = gs.find(g => g.qtyWord && g.val < 1000 && !g.scaled) || null;
+  const rest = gs.filter(g => g !== qg);
+  pg = rest.filter(g => g.scaled || g.val >= 1000).sort((a, b) => b.val - a.val)[0] || null;
+  if (!pg) {
+    const kw = Math.max(tok.indexOf("قیمت"), tok.indexOf("مبلغ"));
+    if (kw > -1) pg = rest.find(g => g.start > kw) || null;
+    else if (rest.length === 1 && rest[0].val >= 100) pg = rest[0];
+    else if (rest.length > 1) pg = rest.slice().sort((a, b) => b.val - a.val)[0];
+  }
+  if (!qg) qg = rest.find(g => g !== pg && g.val > 0 && g.val < 1000) || null;
+  const used = new Set();
+  [qg, pg].forEach(g => { if (g) for (let k = g.start; k < g.end; k++) used.add(k); });
+  gs.forEach(g => { if (g === qg || g === pg) return; for (let k = g.start; k < g.end; k++) used.add(k); });
+  const name = tok.filter((t, k) => !used.has(k) && !V_STOP.has(t)).join(" ").replace(/^و\s+|\s+و$/g, "").trim();
+  let toman = pg ? (said === "rial" ? pg.val / 10 : pg.val) : null;
+  return { name, qty: qg ? qg.val : 1, toman, said };
+}
+
+const MIC_IDLE = "🎙 ثبت صوتی";
+let VREC = null;
+function micReset(btn){ btn.classList.remove("rec"); btn.textContent = MIC_IDLE; const t = $("mic-tip"); if (t) t.classList.add("hide"); VREC = null; }
+function voiceStart(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, btn = $("mic-btn");
+  if (VREC) { try { VREC.stop(); } catch (e) { micReset(btn); } return; }   /* لمس دوباره = توقف */
+  if (!SR) return say("این مرورگر ثبت صوتی را پشتیبانی نمی‌کند. با کروم اندروید امتحان کن.");
+  if (!navigator.onLine) return say("ثبت صوتی به اینترنت نیاز دارد.");
+  const r = new SR(); r.lang = "fa-IR"; r.interimResults = false; r.maxAlternatives = 1;
+  VREC = r; btn.classList.add("rec"); btn.textContent = "🎙 در حال شنیدن…";
+  const tip = $("mic-tip"); if (tip) tip.classList.remove("hide");   /* مثال گفتار فقط وقتی ضبط شروع شد نشان داده می‌شود */
+  r.onresult = e => { try { voiceApply(e.results[0][0].transcript); } catch (x) { say("ثبت صوتی انجام نشد."); } };
+  r.onerror = e => say(e.error === "not-allowed" ? "اجازه‌ی میکروفون داده نشده؛ از تنظیمات مرورگر فعالش کن." : e.error === "no-speech" ? "صدایی شنیده نشد." : "ثبت صوتی انجام نشد.");
+  r.onend = () => micReset(btn);
+  try { r.start(); } catch (e) { r.onend(); }
+}
+function voiceApply(txt){
+  const p = voiceParse(txt);
+  if (!p.name && !p.toman) return say("متوجه نشدم: «" + txt + "». دوباره بگو.");
+  let row = [...document.querySelectorAll("#items .item")].find(x => !x.querySelector(".i-name").value.trim() && !x.querySelector(".i-price").value.trim());
+  if (!row) { addItem(); row = $("items").lastElementChild; }
+  row.querySelector(".i-name").value = p.name || "";
+  if (p.toman) row.querySelector(".i-price").value = gv(p.toman * 10 / unitF());
+  row.querySelector(".i-qty").value = String(p.qty || 1);
+  recalc();
+  say("🎙 «" + txt + "» ← " + (p.name || "؟") + "، " + (p.qty || 1).toLocaleString("fa-IR") + " عدد، " + (p.toman ? p.toman.toLocaleString("fa-IR") + " تومان" : "قیمت را وارد کن") + ". اگر درست نیست، همین‌جا اصلاحش کن.", "ok");
+}
+$("mic-btn").onclick = voiceStart;
+
+/* ===== v49: نشان‌ها و جایزه‌ها (از روی همان فروش‌ها حساب می‌شود) ===== */
+const BADGES = [
+  { k: "first", e: "🥇", t: "اولین فروش", f: S => S.n >= 1 },
+  { k: "n10", e: "🎯", t: "۱۰ فروش", f: S => S.n >= 10 },
+  { k: "n50", e: "🏅", t: "۵۰ فروش", f: S => S.n >= 50 },
+  { k: "n100", e: "👑", t: "۱۰۰ فروش", f: S => S.n >= 100 },
+  { k: "n500", e: "💎", t: "۵۰۰ فروش", f: S => S.n >= 500 },
+  { k: "st3", e: "🔥", t: "۳ روز پیاپی", f: S => S.streak >= 3 },
+  { k: "st7", e: "⚡", t: "۷ روز پیاپی", f: S => S.streak >= 7 },
+  { k: "st14", e: "🚀", t: "۱۴ روز پیاپی", f: S => S.streak >= 14 },
+  { k: "day5", e: "🌟", t: "۵ فروش در یک روز", f: S => S.maxDay >= 5 },
+  { k: "tg", e: "🎉", t: "هدف ماه را زدی", f: S => S.target > 0 && S.month >= S.target },
+  { k: "rec", e: "📈", t: "رکورد فروش روزانه", f: S => S.days >= 7 && S.today > 0 && S.today >= S.bestPrev }
+];
+function badgeStats(){
+  const dk = d => { const x = new Date(d); return x.getFullYear() + "-" + (x.getMonth() + 1) + "-" + x.getDate(); };
+  const byDay = {}; (DATA || []).forEach(s => { const k = dk(s.sold_at); (byDay[k] = byDay[k] || { c: 0, t: 0 }); byDay[k].c++; byDay[k].t += s.amount_minor || 0; });
+  const keys = Object.keys(byDay), tk = dk(new Date());
+  let streak = 0, run = 0, prev = null;
+  keys.map(k => { const a = k.split("-"); return new Date(+a[0], +a[1] - 1, +a[2]).getTime(); }).sort((a, b) => a - b).forEach(t => {
+    run = (prev !== null && Math.round((t - prev) / 864e5) === 1) ? run + 1 : 1; prev = t; if (run > streak) streak = run;
+  });
+  const ji = jalaliInfo(), mt = (DATA || []).filter(s => new Date(s.sold_at) >= ji.start).reduce((a, s) => a + (s.amount_minor || 0), 0);
+  const today = byDay[tk] ? byDay[tk].t : 0;
+  const bestPrev = Math.max(0, ...keys.filter(k => k !== tk).map(k => byDay[k].t));
+  return { n: (DATA || []).length, streak, maxDay: Math.max(0, ...keys.map(k => byDay[k].c)), days: keys.length, today, bestPrev, month: mt, target: getTarget("IRR") };
+}
+function badgesRender(){
+  const box = $("badges"); if (!box || !USER) return;
+  const S = badgeStats(), key = "bdg_" + USER.id;
+  const had = store(() => JSON.parse(localStorage.getItem(key) || "null"));
+  const now = BADGES.filter(b => b.f(S)).map(b => b.k);
+  box.innerHTML = BADGES.map(b => '<div class="bd' + (now.includes(b.k) ? "" : " off") + '"><i>' + b.e + '</i><b>' + esc(b.t) + '</b></div>').join("");
+  if (had === null) { if (DATA && DATA.length) store(() => localStorage.setItem(key, JSON.stringify(now))); return; }
+  const fresh = now.filter(k => !had.includes(k));
+  if (fresh.length) { store(() => localStorage.setItem(key, JSON.stringify(now))); const b = BADGES.find(x => x.k === fresh[0]); say("🏆 نشان تازه: " + b.e + " " + b.t, "ok"); }
+}
+const _render0 = render;
+render = function(){ _render0.apply(this, arguments); try { badgesRender(); } catch (e) {} };
+
+/* ===== v49: راهنمای اولین ورود ===== */
+const ONB = [
+  { e: "🛒", t: "ثبت فروش در چند ثانیه", p: "محصولات پرتکرارت به‌صورت دکمه می‌آیند. هر لمس یک عدد اضافه می‌کند." },
+  { e: "🎙", t: "ثبت با صدا", p: "دکمه‌ی میکروفون را بزن و بگو: «دو تا کفش، یک میلیون و دویست هزار». اپ خودش پر می‌کند." },
+  { e: "↩", t: "اشتباه شد؟ برگردان", p: "بعد از هر ثبت، ۱۰ ثانیه فرصت داری فروش را با یک لمس لغو کنی." },
+  { e: "📴", t: "بدون اینترنت هم کار می‌کند", p: "فروش روی گوشی ذخیره می‌شود و با وصل شدن اینترنت خودکار می‌رود." },
+  { e: "🏆", t: "نشان و جایزه", p: "با هر رکورد و هر روز پیاپی فروش، نشان تازه می‌گیری." }
+];
+function onbShow(){
+  let i = 0, o = $("onb"); if (o) o.remove();
+  o = document.createElement("div"); o.id = "onb"; document.body.appendChild(o);
+  const done = () => { o.remove(); if (USER) store(() => localStorage.setItem("onb_v49_" + USER.id, "1")); };
+  const paint = () => {
+    const x = ONB[i], last = i === ONB.length - 1;
+    o.innerHTML = '<div class="card"><div class="em">' + x.e + '</div><h3>' + esc(x.t) + '</h3><p>' + esc(x.p) + '</p><div class="dots">' + ONB.map((_, k) => '<i class="' + (k === i ? "on" : "") + '"></i>').join("") + '</div><div class="row">' + (last ? "" : '<button class="skip" type="button" id="onb-s">رد کردن</button>') + '<button type="button" id="onb-n">' + (last ? "شروع" : "بعدی") + '</button></div></div>';
+    o.querySelector("#onb-n").onclick = () => { if (last) done(); else { i++; paint(); } };
+    const sk = o.querySelector("#onb-s"); if (sk) sk.onclick = done;
+  };
+  paint();
+}
+function onbMaybe(){ if (USER && !store(() => localStorage.getItem("onb_v49_" + USER.id))) onbShow(); }
+
+let HOME_LOADING = false;
+/* v48: my_memberships فقط یک‌بار در چند ثانیه صدا زده می‌شود (قبلاً ۳ بار هنگام شروع) */
+let _MM = null, _MM_T = 0;
+function myMem(force){
+  if (!force && _MM && Date.now() - _MM_T < 15000) return _MM;
+  const p = Promise.resolve(sb.rpc("my_memberships")).then(r => { if (r && r.error && _MM === p) _MM = null; return r; }, e => { if (_MM === p) _MM = null; throw e; });
+  _MM = p; _MM_T = Date.now(); return p;
+}
+async function loadHome(){
+  if (HOME_LOADING) return;
+  HOME_LOADING = true;
+  try {
+    const { data: { session } } = await sb.auth.getSession();   /* از حافظه‌ی محلی؛ بدون رفت‌وبرگشت شبکه */
+    const user = session && session.user;
+    if (!user) return show("v-land");
+    const first = !USER || USER.id !== user.id || $("v-home").classList.contains("hide");
+    USER = user;
+    if ($("v-home").classList.contains("hide")) show("v-home");
+    const nm = (user.user_metadata && user.user_metadata.full_name) || "";
+    $("h-hello").textContent = nm ? "سلام، " + nm : "سلام 👋";
+    $("h-av").textContent = (nm || user.email || "؟").trim().charAt(0).toUpperCase();
+    if (first) {
+      $("org-list").innerHTML = ""; $("org-list").dataset.sig = ""; ORG_T = 0; _MM = null;
+      MY_ORGS = [];
+      setPage("home");
+      /* نمایش فوری آخرین داده‌ی ذخیره‌شده تا صفحه خالی نماند */
+      const c = store(() => JSON.parse(localStorage.getItem("sales_cache_" + user.id) || "null"));
+      if (c && c.length && !DATA.length) { DATA = c; try { render(); } catch (e) {} }
+    }
+    /* v48: اگر شناسه‌ی فضای کاری و سازمان‌ها از قبل ذخیره باشد، لیست فروش هم‌زمان با بقیه گرفته می‌شود (یک رفت‌وبرگشت کمتر) */
+    const wsC = store(() => JSON.parse(localStorage.getItem("ws_" + user.id) || "null"));
+    const orgC = store(() => JSON.parse(localStorage.getItem("my_orgs_" + user.id) || "null"));
+    let early = null;
+    if (first && !WS && wsC && wsC.id && orgC) {
+      WS = { id: wsC.id }; MY_ORGS = orgC.filter(m => m.status === "approved");
+      early = loadList().catch(() => {});
+    }
+    const [w, mm] = await Promise.all([
+      sb.from("seller_workspaces").select("id").limit(1),
+      myMem()
+    ]);
+    WS = (w.data && w.data[0]) || null;
+    if (WS) store(() => localStorage.setItem("ws_" + user.id, JSON.stringify({ id: WS.id })));
+    if (!WS) say("فضای کاری شخصی پیدا نشد.");
+    document.body.classList.toggle("staff", !!(user.user_metadata && user.user_metadata.staff));
+    if (!mm.error) { store(() => localStorage.setItem("my_orgs_" + user.id, JSON.stringify(mm.data || []))); refreshWhere(mm.data || []); accSummary(mm.data || []); }
+    else { const c2 = store(() => JSON.parse(localStorage.getItem("my_orgs_" + user.id) || "null")); if (c2) refreshWhere(c2); }
+    const cu = loadCustomers();           /* هم‌زمان با لیست فروش */
+    const ids = a => JSON.stringify((a || []).filter(m => m.status === "approved").map(m => m.membership_id).sort());
+    if (early && WS && wsC && WS.id === wsC.id && !mm.error && ids(mm.data) === ids(orgC)) await early;
+    else await loadList();
+    cu.then(() => { try { render(); } catch (e) {} });
+    flushQueue();
+    loadNotifs();
+    setTimeout(onbMaybe, 1200);
+  } finally { HOME_LOADING = false; }
+}
+
+/* ===== سازمان و عضویت ===== */
+const ROLE_FA = { seller: "مشاور فروش", branch_manager: "مدیر بخش", area_manager: "سرپرست", organization_admin: "مدیر سازمان", accountant: "حسابدار" };
+const ST_FA = { pending: "در انتظار تأیید", approved: "تأییدشده", rejected: "ردشده", suspended: "معلق" };
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function orgErr(e){
+  const s = (e && e.message) || "";
+  if (s.includes("Invalid code")) return "کد دعوت درست نیست.";
+  if (s.includes("already exists")) return "قبلاً درخواست داده‌اید یا عضو این سازمان هستید.";
+  if (s.includes("Not authorized")) return "این کار فقط برای مدیر سازمان است.";
+  if (s.includes("Invalid organization name")) return "نام سازمان باید بین ۲ تا ۱۰۰ حرف باشد.";
+  if (s.includes("Invalid branch name")) return "نام بخش باید بین ۲ تا ۱۰۰ حرف باشد.";
+  if (s.includes("Branch name already exists")) return "بخشی با این نام قبلاً ساخته شده است.";
+  if (s.includes("Branch has sales history")) return "این بخش فروش، پورسانت یا هدف ثبت‌شده دارد و حذف نمی‌شود. به جای حذف، نامش را تغییر دهید.";
+  if (s.includes("Branch not found")) return "بخش پیدا نشد؛ شاید قبلاً حذف شده است.";
+  if (s.includes("Recipient must be an approved seller")) return "گیرنده باید مشاور فروش تأییدشده باشد.";
+  if (s.includes("not assigned to this branch")) return "این مشاور فروش به بخش انتخاب‌شده وصل نیست.";
+  if (s.includes("Branch assignment required") || s.includes("Branch access denied")) return "دسترسی به این بخش برای ثبت پورسانت ندارید.";
+  if (s.includes("Invalid amount or currency")) return "مبلغ یا ارز درست نیست.";
+  if (s.includes("confirmation not allowed")) return "این پرداخت پیدا نشد یا قبلاً تأیید شده است.";
+  if (s.includes("Only accountant can pay")) return "پرداخت فقط توسط حسابدار سازمان انجام می‌شود.";
+  if (s.includes("Bonus already processed")) return "این پاداش قبلاً رسیدگی شده است.";
+  if (s.includes("No sales in bonus period")) return "در بازه‌ی این پاداش فروشی ثبت نشده است.";
+  if (s.includes("Period is closed")) return "این ماه بسته شده و فروش‌هایش قابل تغییر نیست. مدیر سازمان می‌تواند ماه را دوباره باز کند.";
+  if (s.includes("Invalid percent")) return "درصد باید بین ۰ تا ۱۰۰ باشد.";
+  if (s.includes("Invalid payment period")) return "بازه‌ی تاریخ درست نیست.";
+  if (s.includes("Not authorized to grant bonus")) return "فقط مدیر سازمان یا مدیر بخش می‌تواند پاداش ثبت کند.";
+  return "خطا: " + s;
+}
+
+/* v45: مشاور فروش عضو سازمان، همه‌ی فروش‌هایش خودکار برای همان سازمان ثبت می‌شود؛ «ثبت در» حذف شد */
+function sellOrgs(){ return (MY_ORGS || []).filter(m => m.role !== "accountant"); }
+function pickTarget(){
+  const so = sellOrgs();
+  if (!so.length) return "personal";
+  const pref = USER ? store(() => localStorage.getItem("sell_to_" + USER.id)) : null;
+  if (so.length > 1 && pref === "personal") return "personal";
+  const hit = so.find(m => m.membership_id === pref);
+  return (hit || so[0]).membership_id;
+}
+function refreshWhere(list){
+  MY_ORGS = (list || []).filter(m => m.status === "approved");
+  loadMyBranches();
+}
+async function loadMyBranches(){
+  const ck = "my_br_" + (USER ? USER.id : "");
+  const old = store(() => JSON.parse(localStorage.getItem(ck) || "null"));
+  const nb = {}; let failed = false;
+  await Promise.all(MY_ORGS.slice().map(async m => {
+    const [a, b] = await Promise.all([
+      sb.from("membership_branches").select("branch_id").eq("membership_id", m.membership_id),
+      sb.from("branches").select("id,name").eq("organization_id", m.organization_id)
+    ]);
+    if (a.error || b.error) failed = true;
+    const nm = {}; (b.data || []).forEach(x => nm[x.id] = x.name);
+    nb[m.membership_id] = (a.data || []).map(x => ({ id: x.branch_id, name: nm[x.branch_id] || "بخش" }));
+  }));
+  MY_BR = (failed && old) ? old : nb;
+  if (!failed) store(() => localStorage.setItem(ck, JSON.stringify(nb)));
+  updateBranchSel();
+}
+function updateBranchSel(){
+  const list = MY_BR[pickTarget()] || [];
+  $("s-branch").innerHTML = list.map(b => '<option value="' + esc(b.id) + '">' + esc(b.name) + '</option>').join("");
+  $("s-branch-wrap").classList.toggle("hide", list.length < 2);   /* با یک بخش، خودکار همان انتخاب می‌شود */
+}
+function fdt(d){
+  const dt = new Date(d);
+  if (isNaN(dt)) return "";
+  return fdate(dt) + " · " + dt.toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+}
+function fdate(d){
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(d));
+  const dt = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(d);
+  return dt.toLocaleDateString("fa-IR-u-ca-persian");
+}
+
+/* ===== بخش‌های جمع‌شونده ===== */
+const OPEN = new Set(), OPEN_SEEN = new Set();
+const ACC_IC = {mem:["c1",'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.5 2.4 3.5 5"/></svg>'],brs:["c2",'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>'],bon:["c3",'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="5" rx="1.5"/><path d="M12 8v13M5 13v8h14v-8"/><path d="M12 8C9 8 7.5 7 7.5 5.5S10 3 12 8zM12 8c3 0 4.5-1 4.5-2.5S14 3 12 8z"/></svg>'],pay:["c4",'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/></svg>'],sum:["c5",'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'],mine:["c1",'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>'], bsum:["c5",'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>']};
+function accIc(key){ const a = ACC_IC[String(key).split("-")[0]] || ["c1", '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>']; return '<i class="ai ' + a[0] + '">' + a[1] + '</i>'; }
+function orgHero(list){
+  const ok = list.filter(x => x.status === "approved"), pen = list.filter(x => x.status === "pending").length;
+  const ord = ["organization_admin", "area_manager", "branch_manager", "accountant", "seller"];
+  const top = ord.find(r => ok.some(x => x.role === r));
+  $("og-n").textContent = list.length.toLocaleString("fa-IR");
+  $("og-a").textContent = ok.length.toLocaleString("fa-IR");
+  $("og-p").textContent = pen.toLocaleString("fa-IR");
+  $("og-r").textContent = top ? ROLE_FA[top] : "—";
+}
+function acc(key, title, body, o){
+  o = o || {};
+  if (!OPEN_SEEN.has(key)) { OPEN_SEEN.add(key); if (o.open) OPEN.add(key); }
+  const cnt = o.count ? '<span class="cnt' + (o.hot ? ' hot' : '') + '">' + Number(o.count).toLocaleString("fa-IR") + '</span>' : '';
+  return '<details class="acc" data-key="' + esc(key) + '"' + (OPEN.has(key) ? ' open' : '') + '><summary>' + accIc(key) + '<span>' + esc(title) + '</span>' + cnt + '</summary><div class="acc-b">' + body + '</div></details>';
+}
+$("org-list").addEventListener("toggle", ev => {
+  const d = ev.target, k = d && d.dataset && d.dataset.key;
+  if (!k) return;
+  if (d.open) OPEN.add(k); else OPEN.delete(k);
+}, true);
+
+async function loadMine(m){
+  const el = $("mine-" + m.membership_id);
+  if (!el) return;
+  const key = "mine-" + m.membership_id;
+  const { data, error } = await sb.from("sales")
+    .select("id,description,amount_minor,currency_code,sold_at")
+    .eq("workspace_type", "organization").eq("membership_id", m.membership_id)
+    .order("sold_at", { ascending: false }).limit(10);
+  if (error) { el.innerHTML = acc(key, "فروش‌های من", '<div class="sub">خطا در خواندن فروش‌های سازمانی</div>'); return; }
+  const body = (data && data.length) ? data.map(x => slCard(x.description, money(x.amount_minor, x.currency_code), [{ t: fdt(x.sold_at), c: "d" }],
+      '<button type="button" class="mini" data-ret="' + esc(x.id) + '">مرجوعی</button>')).join("")
+    : '<div class="sub">هنوز فروشی در این سازمان ثبت نکرده‌اید. از دکمه + استفاده کنید.</div>';
+  el.innerHTML = acc(key, "فروش‌های من در این سازمان", body, { count: data ? data.length : 0 });
+}
+
+async function loadBranchSum(orgId){
+  const el = $("bsum-" + orgId);
+  if (!el) return;
+  const key = "bsum-" + orgId;
+  const _r = await sb.rpc("branch_sales_summary", { p_organization_id: orgId, p_from: jalaliInfo().start.toISOString() });
+  const data = _r.error ? null : mergeSum(_r.data), error = _r.error;
+  if (error) { el.innerHTML = acc(key, "فروش بخش‌های من", '<div class="sub">خطا در خواندن گزارش بخش</div>'); return; }
+  const body = (data && data.length) ? data.map(x => '<div class="mem"><span>' + esc(x.full_name || "بدون نام") + '<br><small class="sub">' + esc(x.branch_name) + ' · ' + Number(x.sales_count).toLocaleString("fa-IR") + ' فروش</small></span><b>' + esc(fmt(Number(x.total_minor), x.currency_code)) + ' ' + esc(CUR_FA[x.currency_code] || x.currency_code) + '</b></div>').join("")
+    : '<div class="sub">در این ماه هنوز فروشی در بخش‌های شما ثبت نشده است.</div>';
+  el.innerHTML = acc(key, "فروش بخش‌های من در " + jalaliInfo().name + " ماه", body, { open: true });
+}
+
+async function loadSum(orgId){
+  const el = $("sum-" + orgId);
+  if (!el) return;
+  const key = "sum-" + orgId;
+  const _r = await sb.rpc("org_sales_summary", { p_organization_id: orgId, p_from: jalaliInfo().start.toISOString() });
+  const data = _r.error ? null : mergeSum(_r.data), error = _r.error;
+  if (error) { el.innerHTML = acc(key, "گزارش فروش اعضا", '<div class="sub">خطا در خواندن گزارش</div>'); return; }
+  const body = (data && data.length) ? data.map(x => '<div class="mem"><span>' + esc(x.full_name || "بدون نام") + '<br><small class="sub">' + Number(x.sales_count).toLocaleString("fa-IR") + ' فروش</small></span><b>' + esc(fmt(Number(x.total_minor), x.currency_code)) + ' ' + esc(CUR_FA[x.currency_code] || x.currency_code) + '</b></div>').join("")
+    : '<div class="sub">در این ماه هنوز فروشی ثبت نشده است.</div>';
+  let fc = "";
+  try {
+    const ji = jalaliInfo(), tot = (data || []).filter(x => x.currency_code === "IRR").reduce((a, x) => a + Number(x.total_minor || 0), 0);
+    const el_d = Math.max(1, Math.ceil((Date.now() - ji.start.getTime()) / 864e5));
+    if (tot > 0 && el_d >= 3) fc = '<div class="fcast">📈 با این روند، پایان ماه حدود <b>' + esc(fmt(Math.round(tot / el_d * ji.len), "IRR")) + '</b> ریال فروش خواهید داشت.</div>';
+  } catch (e) {}
+  el.innerHTML = acc(key, "فروش اعضا در " + jalaliInfo().name + " ماه", body + fc);
+}
+
+/* ===== پرداخت‌ها (فقط حسابدار ثبت می‌کند) ===== */
+const CP_COLS = "id,amount_minor,currency_code,payment_status,payment_date,payment_method,notes,recipient_membership_id,branch_id";
+function cpRow(x, names, brn, confirmInfo){
+  const paid = x.payment_status === "paid";
+  const who = names ? '<b style="font-weight:500">' + esc(names[x.recipient_membership_id] || "مشاور فروش") + '</b><br>' : '';
+  const meta = [x.payment_date ? fdate(x.payment_date) : "", (x.branch_id && brn && brn[x.branch_id]) || "", x.payment_method || ""].filter(Boolean).map(esc).join(" · ");
+  return '<div class="mem"><span>' + who + '<small class="sub">' + meta + '</small>' +
+    (x.notes ? '<br><small class="sub">' + esc(x.notes) + '</small>' : '') + '</span>' +
+    '<span style="text-align:left;flex:none"><b>' + esc(money(x.amount_minor, x.currency_code)) + '</b><br>' +
+    '<span class="badge ' + (paid ? 'approved' : 'pending') + '" style="margin:4px 0 0">' + (paid ? 'دریافت شد' : 'در انتظار تأیید دریافت') + '</span>' +
+    ((confirmInfo && !paid) ? '<br><span class="acts"><button type="button" data-act="confirmcp" data-id="' + esc(x.id) + '" data-mid="' + esc(confirmInfo.membership_id) + '" data-org="' + esc(confirmInfo.organization_id) + '" style="margin-top:6px;padding:7px 12px;border:0;border-radius:999px;font:inherit;font-size:.76rem;cursor:pointer;background:#E6EFF9;color:var(--blue)">تأیید دریافت</button></span>' : '') +
+    '</span></div>';
+}
+async function loadCpMine(m){
+  const el = $("cpm-" + m.membership_id);
+  if (!el) return;
+  const key = "cpm-" + m.membership_id;
+  const { data, error } = await sb.from("commission_payments").select(CP_COLS)
+    .eq("workspace_type", "organization").eq("organization_id", m.organization_id)
+    .eq("recipient_membership_id", m.membership_id)
+    .order("created_at", { ascending: false }).limit(20);
+  if (error) { el.innerHTML = acc(key, "پرداخت‌های دریافتی من", '<div class="sub">خطا در خواندن پرداخت‌ها</div>'); return; }
+  const waiting = (data || []).filter(x => x.payment_status !== "paid").length;
+  const body = (data && data.length) ? data.map(x => cpRow(x, null, null, { membership_id: m.membership_id, organization_id: m.organization_id })).join("")
+    : '<div class="sub">هنوز پرداختی برای شما ثبت نشده است.</div>';
+  el.innerHTML = acc(key, "پرداخت‌های دریافتی من", body, { open: waiting > 0, count: waiting, hot: waiting > 0 });
+}
+
+/* ===== پاداش: مدیر ثبت می‌کند، حسابدار درصد را حساب و پرداخت می‌کند ===== */
+const BN_CTX = {};
+const BN_ST = { awaiting_accountant: "در انتظار حسابدار", paid: "پرداخت‌شده", cancelled: "لغوشده" };
+const BN_CLS = { awaiting_accountant: "pending", paid: "approved", cancelled: "suspended" };
+
+async function loadBonusCtx(orgId, admin){
+  const r = await sb.rpc("list_payable_sellers", { p_organization_id: orgId });
+  const map = {};
+  (r.data || []).forEach(x => {
+    const s = map[x.membership_id] || (map[x.membership_id] = { membership_id: x.membership_id, full_name: x.full_name || "بدون نام", branches: [] });
+    if (x.branch_id) s.branches.push({ id: x.branch_id, name: x.branch_name });
+  });
+  BN_CTX[orgId] = { sellers: Object.values(map), admin: !!admin };
+  return BN_CTX[orgId];
+}
+function fetchBonuses(orgId){
+  return sb.from("commission_bonuses")
+    .select("id,recipient_membership_id,branch_id,period_start,period_end,notes,status,percent,created_at")
+    .eq("organization_id", orgId).order("created_at", { ascending: false }).limit(30);
+}
+function bonusForm(orgId){
+  const c = BN_CTX[orgId] || { sellers: [] }, O = esc(orgId);
+  if (!c.sellers.length) return '<div class="sub">برای ثبت پاداش، اول یک مشاور فروش تأییدشده لازم است.</div>';
+  return '<div class="cp-form">' +
+    '<select id="bn-rec-' + O + '" data-bn-rec="' + O + '">' + c.sellers.map(s => '<option value="' + esc(s.membership_id) + '">' + esc(s.full_name) + '</option>').join("") + '</select>' +
+    '<select id="bn-br-' + O + '"></select>' +
+    '<small class="sub">از تاریخ (شمسی)</small><div id="bn-from-' + O + '" class="jd" data-val="' + dateKey(jalaliInfo().start) + '"></div><small class="sub">تا تاریخ (شمسی)</small><div id="bn-to-' + O + '" class="jd" data-val="' + todayStr() + '"></div>' +
+    '<small class="sub">بازه‌ی فروشی که پاداش از آن حساب می‌شود (از تاریخ و تا تاریخ)</small>' +
+    '<input id="bn-note-' + O + '" placeholder="توضیحات (اختیاری)" maxlength="200">' +
+    '<button type="button" class="btn" data-act="addbonus" data-org="' + O + '">ثبت پاداش و ارسال به حسابدار</button></div>';
+}
+function fillBonusBranches(orgId){
+  document.querySelectorAll("#org-list .jd").forEach(e => initJD(e));
+  const c = BN_CTX[orgId], rec = $("bn-rec-" + orgId), sel = $("bn-br-" + orgId);
+  if (!c || !rec || !sel) return;
+  const s = c.sellers.find(x => x.membership_id === rec.value);
+  const brs = s ? s.branches : [];
+  sel.innerHTML = (c.admin ? '<option value="">همه‌ی بخش‌ها</option>' : '') + brs.map(b => '<option value="' + esc(b.id) + '">' + esc(b.name) + '</option>').join("");
+}
+function bnRow(b, c, mode, orgId){
+  const s = (c.sellers || []).find(x => x.membership_id === b.recipient_membership_id);
+  const br = (b.branch_id && s) ? ((s.branches.find(x => x.id === b.branch_id) || {}).name || "") : "";
+  const meta = [fdate(b.period_start) + " تا " + fdate(b.period_end), br].filter(Boolean).map(esc).join(" · ");
+  const pct = (b.status === "paid" && b.percent) ? " (" + Number(b.percent).toLocaleString("fa-IR") + "٪)" : "";
+  const I = esc(b.id), O = esc(orgId);
+  let h = '<div class="bn"><div class="bn-top"><span><b style="font-weight:500">' + esc(s ? s.full_name : "مشاور فروش") + '</b><br><small class="sub">' + meta + '</small>' +
+    (b.notes ? '<br><small class="sub">' + esc(b.notes) + '</small>' : '') + '</span>' +
+    '<span class="badge ' + (BN_CLS[b.status] || "") + '" style="margin:0;flex:none">' + esc((BN_ST[b.status] || b.status) + pct) + '</span></div>';
+  if (b.status === "awaiting_accountant") {
+    if (mode === "accountant") {
+      h += '<div class="bp"><div class="g2"><input id="bp-pct-' + I + '" class="ltr" inputmode="decimal" placeholder="درصد پاداش"><input id="bp-meth-' + I + '" placeholder="روش پرداخت"></div>' +
+        '<div id="bp-res-' + I + '"></div>' +
+        '<div class="g2"><button type="button" class="mini" data-act="bpreview" data-id="' + I + '">محاسبه</button><button type="button" class="mini" data-act="bppay" data-id="' + I + '" data-org="' + O + '">پرداخت</button></div>' +
+        '<button type="button" class="mini" style="margin-top:6px" data-act="bptier" data-id="' + I + '">پیشنهاد پلکانی</button>' +
+        '<button type="button" class="link" style="margin-top:0" data-act="bpcancel" data-id="' + I + '" data-org="' + O + '">لغو این پاداش</button></div>';
+    } else {
+      h += '<div class="bp"><button type="button" class="mini" data-act="bpcancel" data-id="' + I + '" data-org="' + O + '">لغو پاداش</button></div>';
+    }
+  }
+  return h + '</div>';
+}
+
+/* حسابدار */
+async function loadAccountant(orgId){
+  const el = $("acc-" + orgId);
+  if (!el) return;
+  const [c, bn, cp] = await Promise.all([
+    loadBonusCtx(orgId, false),
+    fetchBonuses(orgId),
+    sb.from("commission_payments").select(CP_COLS).eq("workspace_type", "organization").eq("organization_id", orgId)
+      .order("created_at", { ascending: false }).limit(20)
+  ]);
+  const names = {}, brn = {};
+  c.sellers.forEach(s => { names[s.membership_id] = s.full_name; s.branches.forEach(b => brn[b.id] = b.name); });
+  const list = bn.data || [];
+  const wait = list.filter(b => b.status === "awaiting_accountant");
+  const done = list.filter(b => b.status !== "awaiting_accountant");
+  const w = bn.error ? '<div class="sub">خطا در خواندن پاداش‌ها</div>' : (wait.length ? wait.map(b => bnRow(b, c, "accountant", orgId)).join("")
+    : '<div class="sub">پاداش در انتظاری نیست. وقتی مدیر پاداشی ثبت کند، اینجا می‌آید و شما درصد را وارد و پرداخت می‌کنید.</div>');
+  const d = done.length ? done.map(b => bnRow(b, c, "view", orgId)).join("") : '<div class="sub">هنوز موردی رسیدگی نشده است.</div>';
+  const p = (cp.data && cp.data.length) ? cp.data.map(x => cpRow(x, names, brn, null)).join("") : '<div class="sub">هنوز پرداختی ثبت نشده است.</div>';
+  el.innerHTML = acc("bnw-" + orgId, "پاداش‌های در انتظار محاسبه", w, { open: true, count: wait.length, hot: wait.length > 0 }) +
+    acc("bnd-" + orgId, "پاداش‌های رسیدگی‌شده", d) +
+    acc("cph-" + orgId, "پرداخت‌های ثبت‌شده", p);
+}
+
+/* مدیر بخش / سرپرست */
+async function loadManager(orgId){
+  const el = $("mgr-" + orgId);
+  if (!el) return;
+  const [c, bn] = await Promise.all([loadBonusCtx(orgId, false), fetchBonuses(orgId)]);
+  const list = bn.data || [], wait = list.filter(b => b.status === "awaiting_accountant").length;
+  const body = '<div class="sub">پاداش را شما ثبت می‌کنید؛ درصد را حسابدار حساب و پرداخت می‌کند.</div>' + bonusForm(orgId) +
+    '<div class="org-sub">پاداش‌های ثبت‌شده</div>' + (list.length ? list.map(b => bnRow(b, c, "view", orgId)).join("") : '<div class="sub">هنوز پاداشی ثبت نشده است.</div>');
+  el.innerHTML = acc("mgr-" + orgId, "پاداش دادن به مشاوران فروش", body, { count: wait });
+  fillBonusBranches(orgId);
+}
+
+function orgCardsHtml(data){
+  const isMgr = r => r === "branch_manager" || r === "area_manager";
+  return data.map(m => {
+    const ok = m.status === "approved", r = m.role, O = esc(m.organization_id), M = esc(m.membership_id);
+    let inner = "";
+    if (m.status === "pending") inner = '<div class="sub" style="margin-top:8px">درخواست شما ارسال شده؛ منتظر تأیید مدیر سازمان باشید.</div>';
+    if (ok && r === "organization_admin") {
+      inner = '<div class="org-sub">کد دعوت (به مشاوران فروش بدهید)</div><div class="code-row"><div class="code-box">' + esc(m.invite_code) + '</div><button type="button" class="mini" data-act="copycode" data-code="' + esc(m.invite_code) + '">کپی</button></div>' +
+        '<div id="adm-' + O + '"></div><div id="sum-' + O + '"></div><div id="rep-' + O + '"></div><div id="ops-' + O + '"></div><div id="mine-' + M + '"></div>';
+    } else if (ok && r === "accountant") {
+      inner = '<div id="rep-' + O + '"></div><div id="acc-' + O + '"></div><div id="ops-' + O + '"></div>';
+    } else if (ok) {
+      inner = (r === "seller" ? '<div id="cpm-' + M + '"></div>' : '') +
+        (isMgr(r) ? '<div id="bsum-' + O + '"></div><div id="mgr-' + O + '"></div><div id="ops-' + O + '"></div>' : '') +
+        '<div id="mine-' + M + '"></div>';
+    }
+    if (ok && r !== "accountant") inner += '<div id="rk-' + O + '"></div>';
+    return '<div class="glass panel org-card"><div class="oh"><div class="oh-av">' + esc((m.organization_name || "؟").trim().charAt(0)) + '</div>' +
+      '<div class="oh-b"><h2>' + esc(m.organization_name) + '</h2><span class="rolechip">' + esc(ROLE_FA[r] || r) + '</span><span class="badge">ارز: ریال</span></div>' +
+      '<span class="badge ' + esc(m.status) + '" style="margin:0">' + esc(ST_FA[m.status] || m.status) + '</span></div>' + inner + '</div>';
+  }).join("");
+}
+let ORG_T = 0;
+function loadOrgSoft(){ if (ORG_T && Date.now() - ORG_T < 45000 && $("org-list").children.length) return; return loadOrg(); }
+async function loadOrg(){
+  if (!sb) return noSb();
+  const box = $("org-list");
+  if (!$("nm-in").value && USER) $("nm-in").value = (USER.user_metadata && USER.user_metadata.full_name) || "";
+  if (!box.children.length && USER) {   /* نمایش فوری از حافظه‌ی گوشی تا جواب سرور برسد */
+    const c = store(() => JSON.parse(localStorage.getItem("my_orgs_" + USER.id) || "null"));
+    if (c && c.length) { try { box.innerHTML = orgCardsHtml(c); box.dataset.sig = JSON.stringify(c); } catch (e) {} }
+  }
+  const { data, error } = await myMem(true);
+  if (error) { if (!box.children.length) box.innerHTML = '<div class="empty glass">خطا در خواندن سازمان‌ها</div>'; return; }
+  store(() => localStorage.setItem("my_orgs_" + USER.id, JSON.stringify(data || [])));
+  try { orgHero(data || []); } catch (e) {}
+  if (!data || !data.length) { box.innerHTML = '<div class="empty glass">هنوز عضو هیچ سازمانی نیستید.</div>'; $("org-more").open = true; return; }
+  const isMgr = r => r === "branch_manager" || r === "area_manager";
+  const sig = JSON.stringify(data);
+  if (box.dataset.sig !== sig) { box.innerHTML = orgCardsHtml(data); box.dataset.sig = sig; }   /* بدون تغییر: صفحه پاک نمی‌شود */
+  ORG_T = Date.now();
+  refreshWhere(data);
+  window.HZ_ROLES = data.filter(m => m.status === "approved").map(m => m.role); try { hzRender(); } catch (e) {}
+  await Promise.all(data.filter(m => m.status === "approved").map(m => {
+    const r = m.role, t = [];
+    if (r !== "accountant") { t.push(loadMine(m)); t.push(loadRank(m)); }
+    if (r === "seller") t.push(loadCpMine(m));
+    if (r === "organization_admin" || r === "accountant" || isMgr(r)) t.push(loadOps(m));
+    if (isMgr(r)) { t.push(loadBranchSum(m.organization_id)); t.push(loadManager(m.organization_id)); }
+    if (r === "organization_admin" || r === "accountant") t.push(loadReport(m));
+    if (r === "accountant") t.push(loadAccountant(m.organization_id));
+    if (r === "organization_admin") { t.push(loadSum(m.organization_id)); t.push(loadAdmin(m.organization_id)); }
+    return Promise.all(t);
+  }));
+}
+
+function refreshOrgSection(orgId){
+  if ($("adm-" + orgId)) return loadAdmin(orgId);
+  if ($("acc-" + orgId)) return loadAccountant(orgId);
+  if ($("mgr-" + orgId)) return loadManager(orgId);
+}
+
+/* ===== گزارش مالی برای حسابدار و مدیر سازمان (v36) ===== */
+const REP = {};
+const REP_LIMIT = 5000, REP_PAY_LIMIT = 1000;
+const REP_H_SUM = ["مشاور فروش", "تعداد فروش", "فروش ناخالص (ریال)", "مرجوعی (ریال)", "خالص (ریال)", "پرداخت‌ها (ریال)"];
+const REP_H_SALES = ["تاریخ", "ساعت", "مشاور فروش", "بخش", "مشتری", "روش پرداخت", "شماره فاکتور", "توضیحات", "مبلغ (ریال)", "مرجوعی (ریال)", "خالص (ریال)"];
+const REP_H_PAY = ["تاریخ پرداخت", "گیرنده", "بخش", "نوع", "مبلغ (ریال)", "روش پرداخت", "وضعیت", "شماره پیگیری", "توضیحات"];
+const rp2 = n => String(n).padStart(2, "0");
+function repJ(t){ const j = toJal(t.getFullYear(), t.getMonth() + 1, t.getDate()); return j.jy + "/" + rp2(j.jm) + "/" + rp2(j.jd); }
+function repT(t){ return rp2(t.getHours()) + ":" + rp2(t.getMinutes()); }
+function repPeriod(jy, jm){
+  const g1 = toGreg(jy, jm, 1), ny = jm === 12 ? jy + 1 : jy, nm = jm === 12 ? 1 : jm + 1, g2 = toGreg(ny, nm, 1);
+  const from = new Date(g1.gy, g1.gm - 1, g1.gd), to = new Date(g2.gy, g2.gm - 1, g2.gd), last = new Date(g2.gy, g2.gm - 1, g2.gd - 1);
+  return { from, to, last, fromD: g1.gy + "-" + rp2(g1.gm) + "-" + rp2(g1.gd), toD: g2.gy + "-" + rp2(g2.gm) + "-" + rp2(g2.gd), jy, jm, label: JM[jm - 1] + " " + jy };
+}
+function repAggregate(sales, pays, names){
+  const by = {}; let legacy = 0;
+  const get = id => by[id] || (by[id] = { id, name: names[id] || "مشاور فروش", n: 0, gross: 0, ref: 0, pay: 0 });
+  sales.forEach(s => {
+    const g = rial(s.amount_minor, s.currency_code), r = rial(s.refunded_minor, s.currency_code);
+    if (g === null) { legacy++; return; }
+    const x = get(s.membership_id); x.n++; x.gross += g; x.ref += r || 0;
+  });
+  pays.forEach(p => {
+    const a = rial(p.amount_minor, p.currency_code);
+    if (a === null) { legacy++; return; }
+    get(p.recipient_membership_id).pay += a;
+  });
+  const list = Object.values(by).sort((a, b) => (b.gross - b.ref) - (a.gross - a.ref));
+  const tot = list.reduce((t, x) => ({ n: t.n + x.n, gross: t.gross + x.gross, ref: t.ref + x.ref, pay: t.pay + x.pay }), { n: 0, gross: 0, ref: 0, pay: 0 });
+  return { list, tot, legacy };
+}
+function repSaleRow(s){
+  const g = rial(s.amount_minor, s.currency_code), r = rial(s.refunded_minor, s.currency_code), t = new Date(s.sold_at);
+  return [repJ(t), repT(t), s.seller_name || "", s.branch_name || "", s.customer_name || "", PAY_FA[s.payment_method] || s.payment_method || "",
+    s.invoice_no == null ? "" : s.invoice_no,
+    (s.description || "") + (g === null ? " [ارز قدیمی: " + s.amount_minor + " " + s.currency_code + "]" : ""),
+    g === null ? "" : g, g === null ? "" : (r || 0), g === null ? "" : g - (r || 0)];
+}
+function repPayRow(R, p){
+  const a = rial(p.amount_minor, p.currency_code), isB = String(p.notes || "").trim().startsWith("پاداش");
+  return [repJ(new Date(p.payment_date + "T00:00:00")), R.names[p.recipient_membership_id] || "مشاور فروش", (p.branch_id && R.brn[p.branch_id]) || "",
+    isB ? "پاداش" : "پورسانت", a === null ? "" : a, PAY_FA[p.payment_method] || p.payment_method || "",
+    p.payment_status === "paid" ? "دریافت شد" : "در انتظار تأیید دریافت", p.reference || "", p.notes || ""];
+}
+function repSumRows(R){
+  return R.agg.list.map(x => [x.name, x.n, x.gross, x.ref, x.gross - x.ref, x.pay]);
+}
+function repWarns(R){
+  const w = [];
+  if (R.trunc) w.push("این ماه بیش از " + REP_LIMIT.toLocaleString("fa-IR") + " فروش دارد؛ فقط " + REP_LIMIT.toLocaleString("fa-IR") + " فروش اول در گزارش آمده و جمع‌ها ناقص است.");
+  if (R.payTrunc) w.push("تعداد پرداخت‌ها از " + REP_PAY_LIMIT.toLocaleString("fa-IR") + " بیشتر است؛ فقط بخشی از پرداخت‌ها در گزارش آمده.");
+  if (R.agg.legacy) w.push(R.agg.legacy.toLocaleString("fa-IR") + " مورد با ارز قدیمی (دلار/یورو) در جمع‌ها نیامده؛ در ریز فروش با مبلغ اصلی نوشته شده.");
+  return w;
+}
+
+function repMonthOpts(sel){ return JM.map((n, i) => '<option value="' + (i + 1) + '"' + (i + 1 === sel ? " selected" : "") + ">" + n + "</option>").join(""); }
+function repYearOpts(sel){ let o = ""; for (let y = sel - 3; y <= sel; y++) o += '<option value="' + y + '"' + (y === sel ? " selected" : "") + ">" + y.toLocaleString("fa-IR", { useGrouping: false }) + "</option>"; return o; }
+function loadReport(m){
+  const el = $("rep-" + m.organization_id);
+  if (!el) return;
+  const O = esc(m.organization_id), j = jalaliInfo();
+  (REP[m.organization_id] = REP[m.organization_id] || {}).name = m.organization_name || "";
+  const body = '<div class="sub">فروش، مرجوعی و پرداخت‌های یک ماه شمسی، با خروجی اکسل و PDF.</div>' +
+    '<div class="rep-ctl"><select id="rpm-' + O + '" aria-label="ماه">' + repMonthOpts(j.jm) + '</select>' +
+    '<select id="rpy-' + O + '" aria-label="سال">' + repYearOpts(j.jy) + '</select>' +
+    '<button type="button" class="btn" data-rep="show" data-org="' + O + '">نمایش گزارش</button></div>' +
+    '<div id="rpo-' + O + '"></div>';
+  el.innerHTML = acc("rep-" + m.organization_id, "گزارش مالی", body);
+}
+
+async function repLoad(orgId){
+  const selM = $("rpm-" + orgId), selY = $("rpy-" + orgId), out = $("rpo-" + orgId);
+  if (!selM || !selY || !out) return;
+  const per = repPeriod(+selY.value, +selM.value);
+  out.innerHTML = '<div class="sub">در حال دریافت گزارش…</div>';
+  let sr, pr, cr;
+  try {
+    [sr, pr, cr] = await Promise.all([
+      sb.rpc("org_sales_report", { p_organization_id: orgId, p_from: per.from.toISOString(), p_to: per.to.toISOString() }),
+      sb.from("commission_payments").select(CP_COLS + ",reference").eq("workspace_type", "organization").eq("organization_id", orgId)
+        .gte("payment_date", per.fromD).lt("payment_date", per.toD).order("payment_date", { ascending: true }).limit(REP_PAY_LIMIT),
+      sb.rpc("list_payable_sellers", { p_organization_id: orgId })
+    ]);
+  } catch (e) { out.innerHTML = '<div class="rep-warn">اینترنت قطع است یا سرور جواب نداد. دوباره امتحان کن.</div>'; return; }
+  if (sr.error) {
+    const s = String(sr.error.message || "");
+    out.innerHTML = '<div class="rep-warn">' + (s.includes("Not authorized") ? "این گزارش فقط برای مدیر سازمان و حسابدار است." : "خطا در دریافت فروش‌ها. دوباره امتحان کن.") + "</div>";
+    return;
+  }
+  if (pr.error) { out.innerHTML = '<div class="rep-warn">خطا در دریافت پرداخت‌ها. دوباره امتحان کن.</div>'; return; }
+  const all = sr.data || [], pays = pr.data || [], names = {}, brn = {};
+  (cr.data || []).forEach(x => { if (x.full_name) names[x.membership_id] = x.full_name; if (x.branch_id) brn[x.branch_id] = x.branch_name; });
+  all.forEach(s => { if (s.seller_name && !names[s.membership_id]) names[s.membership_id] = s.seller_name; });
+  const trunc = all.length > REP_LIMIT, rows = trunc ? all.slice(0, REP_LIMIT) : all;
+  const R = REP[orgId] = Object.assign(REP[orgId] || {}, { per, rows, pays, names, brn, trunc, payTrunc: pays.length >= REP_PAY_LIMIT, ready: true });
+  R.agg = repAggregate(rows, pays, names);
+  const t = R.agg.tot, net = t.gross - t.ref, F = v => fmt(v, "IRR");
+  if (!rows.length && !pays.length) { out.innerHTML = '<div class="sub" style="margin-top:10px">در ' + esc(per.label) + " فروش یا پرداختی ثبت نشده است.</div>"; return; }
+  out.innerHTML = repWarns(R).map(w => '<div class="rep-warn">' + esc(w) + "</div>").join("") +
+    '<div class="rep-tot"><div><small>فروش ناخالص</small><b>' + F(t.gross) + '</b></div><div><small>مرجوعی</small><b>' + F(t.ref) + "</b></div>" +
+    "<div><small>خالص فروش (" + t.n.toLocaleString("fa-IR") + " فروش)</small><b>" + F(net) + "</b></div><div><small>پرداخت‌ها</small><b>" + F(t.pay) + "</b></div></div>" +
+    '<div class="rep-wrap"><table class="rep-t"><thead><tr><th>مشاور فروش</th><th>فروش</th><th>ناخالص</th><th>مرجوعی</th><th>خالص</th><th>پرداخت‌ها</th></tr></thead><tbody>' +
+    R.agg.list.map(x => "<tr><td>" + esc(x.name) + "</td><td>" + x.n.toLocaleString("fa-IR") + "</td><td>" + F(x.gross) + "</td><td>" + F(x.ref) + "</td><td>" + F(x.gross - x.ref) + "</td><td>" + F(x.pay) + "</td></tr>").join("") +
+    "</tbody><tfoot><tr><td>جمع</td><td>" + t.n.toLocaleString("fa-IR") + "</td><td>" + F(t.gross) + "</td><td>" + F(t.ref) + "</td><td>" + F(net) + "</td><td>" + F(t.pay) + "</td></tr></tfoot></table></div>" +
+    '<div class="rep-acts"><button type="button" class="btn" data-rep="xlsx" data-org="' + esc(orgId) + '">📊 خروجی اکسل</button>' +
+    '<button type="button" class="btn" data-rep="pdf" data-org="' + esc(orgId) + '">📄 خروجی PDF</button></div>' +
+    '<div class="sub" style="margin-top:6px">مبلغ‌ها به ریال است. «پرداخت‌ها» شامل پورسانت و پاداش با تاریخ پرداخت در همین ماه است.</div>';
+}
+
+/* اکسل */
+async function repXlsx(orgId){
+  const R = REP[orgId];
+  if (!R || !R.ready) return say("اول گزارش را نمایش بده.");
+  try { await xlLoad(); } catch (e) { say("کتابخانه‌ی اکسل بارگذاری نشد؛ فایل CSV ساخته شد."); return repCsv(orgId); }
+  const X = window.XLSX, t = R.agg.tot, per = R.per;
+  const head = [["گزارش مالی " + R.name], ["بازه", per.label + "  (" + repJ(per.from) + " تا " + repJ(per.last) + ")"], ["تاریخ تهیه", repJ(new Date()) + " " + repT(new Date())], []];
+  const sum = head.concat([REP_H_SUM], repSumRows(R), [["جمع", t.n, t.gross, t.ref, t.gross - t.ref, t.pay]]);
+  const warns = repWarns(R);
+  if (warns.length) { sum.push([]); warns.forEach(w => sum.push(["هشدار: " + w])); }
+  const ws1 = X.utils.aoa_to_sheet(sum), ws2 = X.utils.aoa_to_sheet([REP_H_SALES].concat(R.rows.map(repSaleRow))), ws3 = X.utils.aoa_to_sheet([REP_H_PAY].concat(R.pays.map(p => repPayRow(R, p))));
+  const numFmt = (ws, cols, r0) => { const rg = X.utils.decode_range(ws["!ref"]); for (let r = r0; r <= rg.e.r; r++) cols.forEach(c => { const cell = ws[X.utils.encode_cell({ r, c })]; if (cell && cell.t === "n") cell.z = "#,##0"; }); };
+  numFmt(ws1, [1, 2, 3, 4, 5], head.length + 1); numFmt(ws2, [6, 8, 9, 10], 1); numFmt(ws3, [4], 1);
+  ws1["!cols"] = [{ wch: 26 }, { wch: 12 }, { wch: 20 }, { wch: 16 }, { wch: 20 }, { wch: 20 }];
+  ws2["!cols"] = [{ wch: 11 }, { wch: 7 }, { wch: 20 }, { wch: 16 }, { wch: 20 }, { wch: 14 }, { wch: 12 }, { wch: 30 }, { wch: 16 }, { wch: 14 }, { wch: 16 }];
+  ws3["!cols"] = [{ wch: 12 }, { wch: 20 }, { wch: 16 }, { wch: 9 }, { wch: 16 }, { wch: 14 }, { wch: 20 }, { wch: 16 }, { wch: 30 }];
+  const wb = X.utils.book_new();
+  X.utils.book_append_sheet(wb, ws1, "خلاصه"); X.utils.book_append_sheet(wb, ws2, "ریز فروش"); X.utils.book_append_sheet(wb, ws3, "پرداخت ها");
+  wb.Workbook = { Views: [{ RTL: true }] };
+  try { X.writeFile(wb, "report-" + per.jy + "-" + rp2(per.jm) + ".xlsx"); say("فایل اکسل آماده شد.", "ok"); }
+  catch (e) { say("ساخت فایل اکسل ناموفق بود؛ فایل CSV ساخته شد."); repCsv(orgId); }
+}
+
+/* CSV (جایگزین وقتی کتابخانه‌ی اکسل نیست) */
+function repCsvCell(v){ let s = String(v == null ? "" : v); if (typeof v === "string" && /^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+function repCsv(orgId){
+  const R = REP[orgId]; if (!R || !R.ready) return;
+  const out = [], row = a => out.push(a.map(repCsvCell).join(","));
+  row(["گزارش مالی " + R.name + " - " + R.per.label]); out.push("");
+  row(["خلاصه"]); row(REP_H_SUM); repSumRows(R).forEach(row); out.push("");
+  row(["ریز فروش"]); row(REP_H_SALES); R.rows.forEach(s => row(repSaleRow(s))); out.push("");
+  row(["پرداخت‌ها"]); row(REP_H_PAY); R.pays.forEach(p => row(repPayRow(R, p)));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + out.join("\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = "report-" + R.per.jy + "-" + rp2(R.per.jm) + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/* PDF: صفحه‌ی چاپی؛ در پنجره‌ی چاپ «Save as PDF» را انتخاب کن */
+function repPTable(head, rows, numCols){
+  return '<table><thead><tr>' + head.map(h => "<th>" + esc(h) + "</th>").join("") + "</tr></thead><tbody>" +
+    rows.map(r => "<tr>" + r.map((c, i) => "<td>" + (typeof c === "number" && numCols.includes(i) ? fmt(c, "IRR") : esc(c)) + "</td>").join("") + "</tr>").join("") + "</tbody></table>";
+}
+function repPrint(orgId){
+  const R = REP[orgId];
+  if (!R || !R.ready) return say("اول گزارش را نمایش بده.");
+  const t = R.agg.tot, per = R.per, old = document.getElementById("rep-print");
+  if (old) old.remove();
+  const el = document.createElement("div");
+  el.id = "rep-print";
+  el.innerHTML = "<h1>گزارش مالی " + esc(R.name) + "</h1>" +
+    "<div>بازه: " + esc(per.label) + " (" + esc(repJ(per.from)) + " تا " + esc(repJ(per.last)) + ")  |  تاریخ تهیه: " + esc(repJ(new Date())) + "</div>" +
+    repWarns(R).map(w => '<div class="pw">' + esc(w) + "</div>").join("") +
+    "<h2>خلاصه‌ی مشاوران فروش (ریال)</h2>" + repPTable(REP_H_SUM, repSumRows(R).concat([["جمع", t.n, t.gross, t.ref, t.gross - t.ref, t.pay]]), [2, 3, 4, 5]) +
+    "<h2>پرداخت‌های پورسانت و پاداش (ریال)</h2>" + (R.pays.length ? repPTable(REP_H_PAY, R.pays.map(p => repPayRow(R, p)), [4]) : "<div>پرداختی ثبت نشده است.</div>") +
+    "<h2>ریز فروش‌ها (ریال)</h2>" + (R.rows.length ? repPTable(REP_H_SALES, R.rows.map(repSaleRow), [8, 9, 10]) : "<div>فروشی ثبت نشده است.</div>");
+  document.body.appendChild(el);
+  setTimeout(() => { try { window.print(); } catch (e) { say("چاپ در این مرورگر پشتیبانی نمی‌شود؛ خروجی اکسل را بگیر."); } }, 200);
+}
+window.addEventListener("afterprint", () => { const e = document.getElementById("rep-print"); if (e) e.remove(); });
+
+$("org-list").addEventListener("click", async ev => {
+  const b = ev.target.closest("button[data-rep]");
+  if (!b || !sb) return;
+  const k = b.dataset.rep, O = b.dataset.org;
+  if (k === "pdf") return repPrint(O);
+  b.disabled = true;
+  try { if (k === "show") await repLoad(O); else if (k === "xlsx") await repXlsx(O); }
+  finally { b.disabled = false; }
+});
+
+async function loadAdmin(orgId){
+  const el = $("adm-" + orgId);
+  if (!el) return;
+  const [mem, br, mb, cp, bn, ctx, stf] = await Promise.all([
+    sb.rpc("list_organization_members", { p_organization_id: orgId }),
+    sb.from("branches").select("id,name").eq("organization_id", orgId).order("created_at"),
+    sb.rpc("list_member_branches", { p_organization_id: orgId }),
+    sb.from("commission_payments").select(CP_COLS).eq("workspace_type", "organization").eq("organization_id", orgId)
+      .order("created_at", { ascending: false }).limit(20),
+    fetchBonuses(orgId),
+    loadBonusCtx(orgId, true),
+    sb.rpc("staff_list", { p_org: orgId })
+  ]);
+  const brs = br.data || [], mbs = mb.data || [], members = mem.data || [];
+  const O = esc(orgId);
+
+  /* اعضا */
+  const rows = members.filter(r => r.role !== "organization_admin");
+  const pending = rows.filter(r => r.status === "pending").length;
+  let hm = rows.length ? rows.map(r => {
+    const id = esc(r.membership_id);
+    let acts = "";
+    if (r.status === "pending") acts = '<button type="button" data-act="approved" data-id="' + id + '" data-org="' + O + '">تأیید</button><button type="button" class="no" data-act="rejected" data-id="' + id + '" data-org="' + O + '">رد</button>';
+    else if (r.status === "approved") acts = '<button type="button" class="no" data-act="suspend" data-id="' + id + '" data-org="' + O + '">تعلیق</button>';
+    else if (r.status === "suspended") acts = '<button type="button" data-act="resume" data-id="' + id + '" data-org="' + O + '">فعال‌سازی</button>';
+    let sub = "";
+    if (r.status === "approved") {
+      const mine = mbs.filter(x => x.membership_id === r.membership_id);
+      const free = brs.filter(b => !mine.some(x => x.branch_id === b.id));
+      sub = '<div class="mem-sub"><select data-role-for="' + id + '" data-org="' + O + '">' +
+        ["seller", "branch_manager", "area_manager", "accountant"].map(k => '<option value="' + k + '"' + (r.role === k ? " selected" : "") + '>' + ROLE_FA[k] + '</option>').join("") + '</select>' +
+        mine.map(x => '<span class="chip">' + esc(x.branch_name) + '<button type="button" data-act="rmbranch" data-id="' + id + '" data-branch="' + esc(x.branch_id) + '" data-org="' + O + '">✕</button></span>').join("") +
+        (free.length ? '<select id="addbr-' + id + '">' + free.map(b => '<option value="' + esc(b.id) + '">' + esc(b.name) + '</option>').join("") + '</select><button type="button" class="addb" data-act="addtobranch" data-id="' + id + '" data-org="' + O + '">افزودن به بخش</button>' : '') +
+        '</div>';
+    }
+    return '<div class="mem-wrap"><div class="mem"><span>' + esc(r.full_name || "بدون نام") + '<span class="badge ' + esc(r.status) + '">' + esc(ST_FA[r.status] || r.status) + '</span></span><span class="acts">' + acts + '</span></div>' + sub + '</div>';
+  }).join("") : '<div class="sub">هنوز عضو یا درخواستی نیست.</div>';
+  const hasAcc = members.some(r => r.role === "accountant" && r.status === "approved");
+  if (!hasAcc) hm += '<div class="pace" style="margin-top:10px">هنوز حسابدار ندارید. از فهرست بالا نقش «حسابدار» را به یکی از اعضای تأییدشده بدهید تا پاداش‌ها را حساب و پرداخت کند.</div>';
+
+  /* بخش‌ها */
+  let hb = brs.length ? brs.map(b => '<div class="mem"><span>' + esc(b.name) + '</span><span class="acts">' +
+    '<button type="button" data-act="renamebranch" data-branch="' + esc(b.id) + '" data-name="' + esc(b.name) + '" data-org="' + O + '">تغییر نام</button>' +
+    '<button type="button" class="no" data-act="delbranch" data-branch="' + esc(b.id) + '" data-name="' + esc(b.name) + '" data-org="' + O + '">حذف</button>' +
+    '</span></div>').join("") : '<div class="sub">هنوز بخشی نساخته‌اید.</div>';
+  hb += '<div class="row2"><input id="br-in-' + O + '" placeholder="نام بخش جدید" maxlength="100"><button type="button" data-act="addbranch" data-org="' + O + '">افزودن</button></div>';
+
+  /* پاداش */
+  const bl = bn.data || [], wait = bl.filter(b => b.status === "awaiting_accountant").length;
+  const hp = '<div class="sub">پاداش را شما ثبت می‌کنید؛ درصد را حسابدار حساب و پرداخت می‌کند.</div>' + bonusForm(orgId) +
+    '<div class="org-sub">پاداش‌های ثبت‌شده</div>' + (bl.length ? bl.map(b => bnRow(b, ctx, "view", orgId)).join("") : '<div class="sub">هنوز پاداشی ثبت نشده است.</div>');
+
+  /* پرداخت‌ها (فقط مشاهده) */
+  const names = {}; members.forEach(r => names[r.membership_id] = r.full_name || "بدون نام");
+  const brn = {}; brs.forEach(b => brn[b.id] = b.name);
+  const hc = (cp.data && cp.data.length) ? cp.data.map(x => cpRow(x, names, brn, null)).join("") : '<div class="sub">هنوز پرداختی ثبت نشده است.</div>';
+
+  /* پرسنل با کد ورود */
+  const stl = stf.data || [];
+  let hs = '<div class="sub">برای هر مشاور فروش یک نام و کد ۴ تا ۸ رقمی بساز. مشاور فروش با «کد سازمان» و «کد شخصی» از تب «پرسنل» وارد می‌شود و فقط پنل فروش خودش را می‌بیند.</div>';
+  hs += stl.length ? stl.map(x => '<div class="mem"><span>' + esc(x.display_name) + '<span class="badge ' + (x.is_active ? "approved" : "suspended") + '">' + (x.is_active ? "فعال" : "غیرفعال") + '</span></span><span class="acts">' +
+    '<button type="button" data-act="staffcode" data-id="' + esc(x.membership_id) + '" data-org="' + O + '">تغییر کد</button>' +
+    '<button type="button" class="' + (x.is_active ? "no" : "") + '" data-act="staffactive" data-on="' + (x.is_active ? "0" : "1") + '" data-id="' + esc(x.membership_id) + '" data-org="' + O + '">' + (x.is_active ? "غیرفعال" : "فعال‌سازی") + '</button></span></div>').join("") : '<div class="sub">هنوز پرسنلی با کد نساخته‌ای.</div>';
+  hs += '<div class="row2"><input id="stf-n-' + O + '" placeholder="نام پرسنل" maxlength="40"><input id="stf-c-' + O + '" class="ltr" inputmode="numeric" placeholder="کد ۴ تا ۸ رقمی" maxlength="8"><button type="button" data-act="addstaff" data-org="' + O + '">ساخت</button></div>';
+
+  el.innerHTML =
+    acc("stf-" + orgId, "پرسنل با کد ورود", hs, { count: stl.length }) +
+    acc("mem-" + orgId, "اعضا و درخواست‌ها", hm, { open: pending > 0, count: pending || rows.length, hot: pending > 0 }) +
+    acc("brs-" + orgId, "بخش‌ها", hb, { count: brs.length }) +
+    acc("bon-" + orgId, "پاداش دادن", hp, { count: wait, hot: wait > 0 }) +
+    acc("pay-" + orgId, "پرداخت‌های حسابدار (فقط مشاهده)", hc);
+  fillBonusBranches(orgId);
+}
+
+$("org-list").onclick = async ev => {
+  const b = ev.target.closest("button[data-act]");
+  if (!b || !sb) return;
+  const act = b.dataset.act, orgId = b.dataset.org;
+  if (act === "copycode") {
+    try { await navigator.clipboard.writeText(b.dataset.code); say("کد دعوت کپی شد.", "ok"); }
+    catch (e) { say("کپی نشد؛ کد را با انگشت نگه دارید و کپی کنید."); }
+    return;
+  }
+  if (act === "addstaff" || act === "staffcode" || act === "staffactive") {
+    const dg = v => String(v || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim();
+    const SE = e => { const t = (e && e.message) || String(e || ""); if (t.includes("Code already used") || t.includes("code_used")) return "این کد برای نفر دیگری استفاده شده؛ کد دیگری بزن."; if (t.includes("Invalid code") || t.includes("bad_code")) return "کد باید ۴ تا ۸ رقم و فقط عدد باشد."; if (t.includes("Not authorized") || t.includes("forbidden")) return "این کار فقط برای مدیر سازمان است."; if (t.includes("too_many") || t.includes("Too many")) return "حداکثر ۱۰۰ نفر پرسنل مجاز است."; return "انجام نشد؛ دوباره امتحان کن."; };
+    b.disabled = true;
+    try {
+      if (act === "addstaff") {
+        const name = $("stf-n-" + orgId).value.trim(), code = dg($("stf-c-" + orgId).value);
+        if (name.length < 2) { say("نام پرسنل را بنویس."); b.disabled = false; return; }
+        if (!/^[0-9]{4,8}$/.test(code)) { say("کد باید ۴ تا ۸ رقم و فقط عدد باشد."); b.disabled = false; return; }
+        const r = await sb.functions.invoke("staff-admin", { body: { org: orgId, name: name, code: code } });
+        let d = r.data; if (r.error && r.error.context && r.error.context.json) { try { d = await r.error.context.json(); } catch (e) {} }
+        if (!d || !d.ok) { say(SE({ message: (d && d.error) || "" })); b.disabled = false; return; }
+        say("پرسنل ساخته شد. کد را به خودش بده.", "ok");
+      } else if (act === "staffcode") {
+        const c = dg(await UI.prompt("کد جدید (۴ تا ۸ رقم):") || "");
+        if (!c) { b.disabled = false; return; }
+        const r = await sb.rpc("staff_set_code", { p_org: orgId, p_membership: b.dataset.id, p_code: c });
+        if (r.error) { say(SE(r.error)); b.disabled = false; return; }
+        say("کد جدید ذخیره شد.", "ok");
+      } else {
+        const r = await sb.rpc("staff_set_active", { p_org: orgId, p_membership: b.dataset.id, p_active: b.dataset.on === "1" });
+        if (r.error) { say(SE(r.error)); b.disabled = false; return; }
+        say(b.dataset.on === "1" ? "فعال شد." : "غیرفعال شد و دیگر نمی‌تواند وارد شود.", "ok");
+      }
+    } catch (e) { say("انجام نشد؛ اینترنت را چک کن."); }
+    b.disabled = false; refreshOrgSection(orgId);
+    return;
+  }
+  if (act === "addbonus") {
+    const g = k => $("bn-" + k + "-" + orgId);
+    if (!g("rec").value) return say("مشاور فروش را انتخاب کنید.");
+    if (!g("from").value || !g("to").value) return say("بازه‌ی تاریخ را کامل وارد کنید.");
+    b.disabled = true;
+    const res = await sb.rpc("create_bonus", {
+      p_organization_id: orgId, p_recipient_membership_id: g("rec").value, p_branch_id: g("br").value || null,
+      p_period_start: g("from").value, p_period_end: g("to").value, p_notes: g("note").value.trim() || null
+    });
+    b.disabled = false;
+    if (res.error) return say(orgErr(res.error));
+    say("پاداش ثبت شد و برای محاسبه به حسابدار رفت.", "ok");
+    refreshOrgSection(orgId);
+    return;
+  }
+  if (act === "bpreview" || act === "bppay") {
+    const id = b.dataset.id, pct = num($("bp-pct-" + id).value), box = $("bp-res-" + id);
+    if (!(pct > 0 && pct <= 100)) return say("درصد را بین ۰ تا ۱۰۰ وارد کنید.");
+    if (act === "bpreview") {
+      b.disabled = true;
+      const res = await sb.rpc("bonus_preview", { p_bonus_id: id, p_percent: pct });
+      b.disabled = false;
+      if (res.error) return say(orgErr(res.error));
+      const rows = res.data || [];
+      box.innerHTML = rows.length ? '<div class="pv">' + rows.map(x => 'فروش خالص ' + esc(money(x.sales_minor, x.currency_code)) + ' ← پاداش ' + esc(money(x.bonus_minor, x.currency_code))).join("<br>") + '</div>'
+        : '<div class="pv">در این بازه فروشی ثبت نشده است.</div>';
+      return;
+    }
+    if (!await UI.confirm("پاداش با درصد " + pct.toLocaleString("fa-IR") + " پرداخت شود؟")) return;
+    b.disabled = true;
+    const res = await sb.rpc("pay_bonus", {
+      p_bonus_id: id, p_percent: pct, p_payment_date: todayStr(),
+      p_payment_method: ($("bp-meth-" + id).value || "").trim() || null, p_notes: null
+    });
+    b.disabled = false;
+    if (res.error) return say(orgErr(res.error));
+    say("پرداخت ثبت شد؛ بعد از تأیید مشاور فروش «دریافت شد» می‌شود.", "ok");
+    refreshOrgSection(orgId);
+    return;
+  }
+  if (act === "bpcancel") {
+    if (!await UI.confirm("این پاداش لغو شود؟")) return;
+    b.disabled = true;
+    const res = await sb.rpc("cancel_bonus", { p_bonus_id: b.dataset.id });
+    b.disabled = false;
+    if (res.error) return say(orgErr(res.error));
+    say("پاداش لغو شد.", "ok");
+    refreshOrgSection(orgId);
+    return;
+  }
+  if (act === "confirmcp") {
+    b.disabled = true;
+    const res = await sb.rpc("confirm_commission_receipt", { p_payment_id: b.dataset.id });
+    b.disabled = false;
+    if (res.error) return say(orgErr(res.error));
+    say("دریافت پرداخت تأیید شد.", "ok");
+    loadCpMine({ membership_id: b.dataset.mid, organization_id: b.dataset.org });
+    return;
+  }
+  if (act === "renamebranch" || act === "delbranch") {
+    const bn = b.dataset.name || "";
+    let call;
+    if (act === "renamebranch") {
+      const nn = await UI.prompt("نام جدید بخش:", bn);
+      if (nn === null) return;
+      if (nn.trim() === bn.trim()) return;
+      call = () => sb.rpc("rename_branch", { p_branch_id: b.dataset.branch, p_name: nn.trim() });
+    } else {
+      if (!await UI.confirm("بخش «" + bn + "» حذف شود؟\nاعضای وصل‌شده از این بخش خارج می‌شوند و مدیر بخشی که بخش دیگری ندارد به مشاور فروش تبدیل می‌شود.")) return;
+      call = () => sb.rpc("delete_branch", { p_branch_id: b.dataset.branch });
+    }
+    b.disabled = true;
+    const res = await call();
+    b.disabled = false;
+    if (res.error) return say(orgErr(res.error));
+    say(act === "renamebranch" ? "نام بخش تغییر کرد." : "بخش حذف شد.", "ok");
+    await loadAdmin(orgId);
+    loadMyBranches();
+    return;
+  }
+  b.disabled = true;
+  let r;
+  if (act === "addbranch") {
+    const name = ($("br-in-" + orgId).value || "").trim();
+    r = await sb.rpc("create_branch", { p_organization_id: orgId, p_name: name });
+  } else if (act === "approved" || act === "rejected") {
+    r = await sb.rpc("review_organization_membership", { p_membership_id: b.dataset.id, p_decision: act });
+  } else if (act === "suspend" || act === "resume") {
+    r = await sb.rpc("set_member_suspended", { p_membership_id: b.dataset.id, p_suspend: act === "suspend" });
+  } else if (act === "addtobranch") {
+    r = await sb.rpc("assign_member_to_branch", { p_membership_id: b.dataset.id, p_branch_id: $("addbr-" + b.dataset.id).value });
+  } else if (act === "rmbranch") {
+    r = await sb.rpc("remove_member_from_branch", { p_membership_id: b.dataset.id, p_branch_id: b.dataset.branch });
+  }
+  b.disabled = false;
+  if (r && r.error) return say(orgErr(r.error));
+  say("انجام شد.", "ok");
+  loadAdmin(orgId);
+};
+
+$("org-list").onchange = async ev => {
+  const bs = ev.target.closest("select[data-bn-rec]");
+  if (bs) { fillBonusBranches(bs.dataset.bnRec); return; }
+  const sel = ev.target.closest("select[data-role-for]");
+  if (!sel || !sb) return;
+  const { error } = await sb.rpc("set_organization_member_role", { p_membership_id: sel.dataset.roleFor, p_new_role: sel.value });
+  if (error) {
+    say(/branch before/.test(error.message) ? "برای مدیر بخش کردن، اول عضو را به یک بخش اضافه کنید." : orgErr(error));
+  } else say("نقش تغییر کرد.", "ok");
+  loadAdmin(sel.dataset.org);
+};
+
+$("nm-save").onclick = async () => {
+  if (!sb || !USER) return noSb();
+  const name = $("nm-in").value.trim();
+  if (name.length < 2) return say("نام را بنویسید.");
+  $("nm-save").disabled = true;
+  NAMING = true;
+  const p = await sb.from("profiles").upsert({ id: USER.id, full_name: name }).select("id");
+  if (p.error) { NAMING = false; $("nm-save").disabled = false; const cd = /NAME_COOLDOWN:(\d+)/.exec(String(p.error.message || "")); return say(cd ? "نامت را تازه عوض کرده‌ای. " + Number(cd[1]).toLocaleString("fa-IR") + " روز دیگر می‌توانی دوباره عوض کنی." : "ذخیره نام ناموفق بود: " + p.error.message); }
+  await sb.auth.updateUser({ data: { full_name: name } });
+  setTimeout(() => { NAMING = false; }, 1500);
+  if (USER.user_metadata) USER.user_metadata.full_name = name;
+  $("h-hello").textContent = "سلام، " + name;
+  $("h-av").textContent = name.charAt(0).toUpperCase();
+  $("nm-save").disabled = false;
+  say("نام شما ذخیره شد.", "ok");
+  loadOrg();
+};
+
+$("org-join").onclick = async () => {
+  if (!sb) return noSb();
+  const code = $("org-code").value.trim();
+  if (!code) return say("کد دعوت را بنویسید.");
+  $("org-join").disabled = true;
+  const { data, error } = await sb.rpc("request_membership_by_code", { p_code: code });
+  $("org-join").disabled = false;
+  if (error) return say(orgErr(error));
+  $("org-code").value = "";
+  say("درخواست شما برای «" + ((data && data.organization_name) || "سازمان") + "» ارسال شد. منتظر تأیید مدیر باشید.", "ok");
+  loadOrg();
+};
+
+$("org-create").onclick = async () => {
+  if (!sb) return noSb();
+  const name = $("org-name").value.trim();
+  if (name.length < 2) return say("نام سازمان را بنویسید.");
+  $("org-create").disabled = true;
+  const { error } = await sb.rpc("create_organization", { p_name: name, p_base_currency: "IRR" });
+  $("org-create").disabled = false;
+  if (error) return say(orgErr(error));
+  $("org-name").value = "";
+  say("سازمان ساخته شد.", "ok");
+  loadOrg();
+};
+
+/* ارزها */
+$("h-cur").innerHTML = '<option value="IRR">ریال</option>';
+UNIT = (function(u){ return u === "KT" || u === "IRT" ? u : "IRR"; })(store(() => localStorage.getItem("unit_pref")));
+$("s-unit").value = UNIT; $("tg-unit").value = UNIT;
+unitLabel();
+$("s-unit").onchange = () => setUnit($("s-unit").value, true);
+
+/* v45: پروفایل و تنظیمات (آواتار یا نام بالای صفحه) */
+function pfRender(){
+  const nm = (USER && USER.user_metadata && USER.user_metadata.full_name) || "";
+  $("pf-av").textContent = (nm || (USER && USER.email) || "؟").trim().charAt(0).toUpperCase();
+  $("pf-name").textContent = nm || "نام ثبت نشده";
+  $("pf-sub").textContent = (USER && USER.email) || "";
+  const so = sellOrgs(), one = $("pf-org-one"), sel = $("pf-org");
+  $("pf-org-row").classList.toggle("hide", !so.length);
+  one.classList.toggle("hide", so.length !== 1);
+  sel.classList.toggle("hide", so.length < 2);
+  if (so.length === 1) one.textContent = "سازمان: " + (so[0].organization_name || "");
+  if (so.length > 1) {
+    sel.innerHTML = so.map(m => '<option value="' + esc(m.membership_id) + '">سازمان: ' + esc(m.organization_name) + '</option>').join("") + '<option value="personal">فروش شخصی من</option>';
+    sel.value = pickTarget();
+  }
+}
+function pfToggle(on){ ["pf-bg", "pf-panel"].forEach(i => $(i).classList.toggle("hide", !on)); if (on) pfRender(); }
+$("h-av").onclick = $("h-who").onclick = () => pfToggle(true);
+$("pf-bg").onclick = $("pf-close").onclick = () => pfToggle(false);
+$("pf-org").onchange = () => { if (USER) store(() => localStorage.setItem("sell_to_" + USER.id, $("pf-org").value)); updateBranchSel(); };
+$("xl-file").addEventListener("change", () => pfToggle(false));
+$("tg-unit").onchange = () => {
+  const old = UNIT, v = num($("tg-in").value);
+  setUnit($("tg-unit").value, true);
+  if (v > 0) $("tg-in").value = String(v * unitFactor(old) / unitF());
+};
+$("s-amount").addEventListener("input", () => { fmtAmountInput($("s-amount")); eq(); });
+
+if (sb) {
+  sb.auth.onAuthStateChange((event, session) => {
+    setTimeout(() => {
+      if (event === "TOKEN_REFRESHED" || (event === "USER_UPDATED" && NAMING)) return;
+      if (event === "PASSWORD_RECOVERY") show("v-recover");
+      else if (session) {
+        /* برگشت به اپ / تازه‌شدن نشست، همان کاربر است: صفحه و فرمِ نیمه‌پر را نپران */
+        if (USER && session.user && USER.id === session.user.id && !$("v-home").classList.contains("hide")) { USER = session.user; return; }
+        loadHome();
+      }
+      else { USER = null; WS = null; _MM = null; ORG_T = 0; DATA = []; ORG_XP = []; COMP_CH = []; EDITING = null; curSet = false; SETTINGS = { commissionRate: 0 }; TARGETS = {}; TARGET_IDS = {}; show("v-land"); try { NOTIFS = []; ntRender(); } catch (x) {} }
+    }, 0);
+  });
+}
+</script>

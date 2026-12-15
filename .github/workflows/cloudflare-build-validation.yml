@@ -23,10 +23,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify the active v103 asset exists
+      - name: Verify the v104 release candidate assets
         run: |
           test -s public/index.html
-          grep -Eq 'const APP_VER = 103[[:space:]]*;' public/index.html
+          grep -Eq 'const APP_VER = 104[[:space:]]*;' public/index.html
+          grep -Eq '"v"[[:space:]]*:[[:space:]]*104' public/version.json
+          grep -q 'sales-v104' public/sw.js
           test -s public/manifest-1.webmanifest
       - name: Validate Wrangler static-assets bundle (no deployment)
         run: npx --yes wrangler@4.148.0 deploy --assets=public --name=salesapp --compatibility-date=2026-11-01 --dry-run --outdir /tmp/salesapp-wrangler-dry-run

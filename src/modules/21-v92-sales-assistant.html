@@ -1,138 +1,201 @@
-<script id="v79-js">/* ===== v79: کارهای امروز، پشتیبان، ورود مشتری از اکسل، پیام قفل اشتراک، تست جداسازی (مالک) ===== */
-/* سرور: sql/v79-ops.sql */
+<style id="v92-css">/* ===== v92: دستیار فروش (مرحله‌ی ۱، بدون سرور تازه). رنگ‌ها از متغیرهای اپ؛ تم روشن پیش‌فرض ===== */
+.ai92-sg{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ai92-sg button{padding:8px 13px;border-radius:99px;font:inherit;font-size:.82rem;color:var(--ink);cursor:pointer;border:0}
+.ai92-chat{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.ai92-m{max-width:90%;padding:11px 14px;border-radius:20px;font-size:.88rem;box-shadow:var(--shadow);overflow-wrap:anywhere}
+.ai92-m.u{align-self:flex-start;background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border-end-start-radius:6px}
+.ai92-m.a{align-self:flex-end;background:#fff;color:var(--ink);border-end-end-radius:6px}
+.ai92-m .r{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:.78rem}
+.ai92-m .r>span:first-child{width:84px;flex:none;color:var(--mute)}
+.ai92-m .r>span:last-child{flex:none;min-width:54px;text-align:end}
+.ai92-m .r .bar{flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.ai92-m .r .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--blue2),var(--blue))}
+.ai92-m .r .bar i.bad{background:linear-gradient(90deg,#ff9a8f,#ef4444)}
+.ai92-m small{color:var(--mute)}
+.ai92-act{margin-top:9px;padding:10px 12px;border-radius:16px;background:#E6EFF9;font-size:.82rem}
+.ai92-act button{margin-top:8px;padding:7px 14px;border-radius:14px;color:#fff;font:inherit;font-size:.8rem;cursor:pointer;border:0;background:linear-gradient(135deg,#ff7a6b,#ef4444)}
+.ai92-act button:disabled{background:var(--line);color:var(--mute);cursor:default}
+.ai92-ask{display:flex;gap:8px;margin-top:14px}
+.ai92-ask input{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:18px;padding:12px 14px;font:inherit;color:var(--ink)}
+.ai92-ask button{padding:0 18px;border-radius:18px;color:#fff;font:inherit;font-weight:600;cursor:pointer;border:0;background:linear-gradient(135deg,var(--blue2),var(--blue));box-shadow:0 8px 16px rgba(53,89,130,.25)}
+.ai92-dot{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--blue2);animation:ai92b 1s infinite}
+.ai92-dot:nth-child(2){animation-delay:.15s}.ai92-dot:nth-child(3){animation-delay:.3s}
+@keyframes ai92b{50%{transform:translateY(-4px);opacity:.5}}
+@media(prefers-reduced-motion:reduce){.ai92-dot{animation:none}}
+#ai92-home{margin-bottom:14px;padding:14px 16px}
+#ai92-home b{font-size:.95rem}
+#ai92-home .sub{margin-top:4px}
+#p-ai,#p-tasks{padding-bottom:100px}
+html[data-theme=dark] .ai92-m.a{background:#16253B;color:#E6EDF7}
+html[data-theme=dark] .ai92-act{background:#1F3453}
+html[data-theme=dark] .ai92-ask input{background:#121C32;border-color:#2B3C5C;color:#E6EDF7}
+html[data-theme=dark] .ai92-sg button{color:#E6EDF7}
+</style>
+<script id="v92-js">/* ===== v92: دستیار فروش — مرحله‌ی ۱ (بدون سرور تازه و بدون مدل هوش مصنوعی) =====
+   پرسش‌های آماده + متن آزاد با تطبیق کلیدواژه. جواب را از داده‌ها و گزارش‌هایی می‌سازد که خود کاربر اجازه‌ی دیدنشان را دارد:
+   فروش‌های خودش (DATA)، داشبورد و گزارش سازمان (فقط مدیر/حسابدار، همان RPCهای قبلی)، دفتر تقاضا، کارها.
+   دستیار فقط «پیشنهاد» می‌دهد؛ هیچ کاری بدون لمس کاربر انجام نمی‌شود (مثلاً «ساخت کار»). */
 (function(){
 "use strict";
-const $$ = id => document.getElementById(id);
+const g = id => document.getElementById(id);
+const fa = n => Number(n || 0).toLocaleString("fa-IR");
 const E = s => esc(String(s == null ? "" : s));
-const fa = v => Number(v || 0).toLocaleString("fa-IR");
 const rpc = async (n, a) => { const r = await sb.rpc(n, a || {}); if (r.error) throw r.error; return r.data; };
-const toast = t => { let e = $$("hz-toast"); if (!e) { e = document.createElement("div"); e.id = "hz-toast"; e.className = "hz-toast"; e.setAttribute("role", "status"); document.body.appendChild(e); } e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2600); };
-const NEED = e => /Could not find the function|does not exist|schema cache/i.test(String(e && e.message));
-const myOrgs = () => ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []);
-const adminOrg = () => { const m = myOrgs().find(x => x.status === "approved" && x.role === "organization_admin"); return m ? m.organization_id : null; };
-const goSection = (key, O) => {
-  try { setPage("org"); } catch (e) { const n = $$("n-org"); if (n) n.click(); }
-  let tries = 0; const t = setInterval(() => { const d = document.querySelector('#v50-card details[data-key="' + key + "-" + O + '"]'); if (d) { clearInterval(t); d.open = true; try { ROLES80.openGroupFor(key + "-" + O); } catch (e) {} setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 250); } else if (++tries > 20) clearInterval(t); }, 250);
-};
-const download = (name, text, type) => { const b = new Blob(["﻿", text], { type: type || "application/json" }), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); };
-const csvCell = v => { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-const today = () => new Date().toISOString().slice(0, 10);
+const TZ = "Asia/Tehran";
+const norm = s => String(s == null ? "" : s).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[‌‎‏]/g, " ").toLowerCase();
+const dayKey = t => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(t));
+const dayMs = k => Date.parse(k + "T00:00:00Z");
+const age = t => Math.round((dayMs(dayKey(Date.now())) - dayMs(dayKey(t))) / 864e5);
+const tod = t => { const p = new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "numeric", hourCycle: "h23", timeZone: TZ }).formatToParts(new Date(t)); const v = k => +(p.find(x => x.type === k) || {}).value || 0; return v("hour") * 60 + v("minute"); };
+const tm = rial => fa(Math.round((Number(rial) || 0) / 10)) + " تومان";   /* ریال ← تومان */
+const pct = (a, b) => b > 0 ? Math.round((a - b) * 100 / b) : null;
+const org = () => (window.TK91 && TK91.org && TK91.org()) || ((MY_ORGS || []).filter(m => m.status === "approved")[0] || null);
+const isAdm = m => !!m && ["organization_admin", "accountant"].includes(m.role);
+const isMgr = m => !!m && ["organization_admin", "area_manager", "branch_manager"].includes(m.role);
+const net = s => { const a = typeof rial === "function" ? rial(s.amount_minor, s.currency_code) : (s.currency_code === "IRR" ? Number(s.amount_minor) : null); if (a === null) return null; let r = 0; try { r = (typeof REF !== "undefined" && REF[s.id] && REF[s.id].r) || 0; } catch (e) {} return a - (s.refunded_minor ? (typeof rial === "function" ? rial(s.refunded_minor, s.currency_code) || 0 : Number(s.refunded_minor)) : r); };
+const secName = id => { const m = org(); const br = (m && MY_BR && MY_BR[m.membership_id]) || []; const h = br.find(b => b.id === id); return h ? h.name : "بدون بخش"; };
+const bars = L => { const mx = Math.max.apply(null, [1].concat(L.map(x => x.v))); return L.map(x => '<div class="r"><span>' + E(x.l) + '</span><div class="bar"><i class="' + (x.bad ? "bad" : "") + '" style="width:' + Math.max(3, Math.round(x.v * 100 / mx)) + '%"></i></div><span>' + E(x.t) + "</span></div>").join(""); };
+const act = (text, title) => '<div class="ai92-act">' + E(text) + '<br><button type="button" data-mk="' + E(title) + '">ساخت کار</button></div>';
 
-/* ---------- بخش «کارهای امروز، پشتیبان و مشتری‌ها» ---------- */
-function todoItems(t, O) {
-  const L = [];
-  if (t.pending_members > 0) L.push(["🙋", fa(t.pending_members) + " نفر منتظر تأیید عضویت", "st", O]);
-  if (t.pending_guards > 0) L.push(["💂", fa(t.pending_guards) + " درخواست حراست منتظر تأیید", "st", O]);
-  if (t.unconfirmed_payments > 0) L.push(["💳", fa(t.unconfirmed_payments) + " پرداخت پورسانت هنوز تأیید دریافت نشده", "", O]);
-  if (t.awaiting_bonuses > 0) L.push(["🎁", fa(t.awaiting_bonuses) + " پاداش منتظر حسابدار", "", O]);
-  if (t.open_incidents > 0) L.push(["🚨", fa(t.open_incidents) + " حادثه‌ی بازِ حراست", "gt", O]);
-  if (t.late_deletes > 0) L.push(["🗑️", fa(t.late_deletes) + " فروش در ۲۴ ساعت اخیر توسط فروشنده حذف شد", "au", O]);
-  if ((t.idle_sellers || []).length) L.push(["😴", "فروشنده‌های بدون فروش در ۳ روز اخیر: " + t.idle_sellers.join("، "), "", O]);
-  if (t.sub_state === "trial" || t.sub_state === "grace" || t.sub_state === "expired" || (t.sub_days_left != null && t.sub_days_left <= 7 && t.sub_state !== "none")) L.push(["⏳", t.sub_state === "expired" ? "اشتراک تمام شده است" : t.sub_state === "grace" ? "اشتراک در مهلت است؛ تمدید کن" : "اشتراک تا " + fa(t.sub_days_left) + " روز دیگر تمام می‌شود", "sb", O]);
-  const A = t.acc;
-  if (A && A.state === "silent") L.push(["🔌", "پل حسابداری " + fa(A.silent_minutes) + " دقیقه است ساکت است؛ کامپیوتر صندوق را چک کن (روشن بودن، اینترنت)", "ac", O]);
-  if (A && A.state === "never") L.push(["🔌", "برنامه‌ی صندوق هنوز وصل نشده؛ مرحله‌ی نصب روی کامپیوتر صندوق را کامل کن", "ac", O]);
-  if (A && A.no_seller > 0) L.push(["🧾", fa(A.no_seller) + " فاکتور در ۷ روز اخیر بدون فروشنده آمد؛ موقع صدور فاکتور باید کد پرسنلی فروشنده وارد شود", "ac", O]);
-  if (A && A.unmapped > 0) L.push(["🔗", "نام/کد این فروشنده‌ها هنوز به کسی وصل نشده: " + (A.unmapped_names || []).join("، "), "ac", O]);
-  if (t.branches === 0) L.push(["🏬", "هنوز بخشی نساخته‌ای", "st", O]);
-  if (t.guards === 0) L.push(["🛂", "هنوز حراستی تعریف نشده", "st", O]);
-  return L;
+/* ---------- جواب‌ها ---------- */
+async function aSales(){
+  const m = org();
+  if (isMgr(m)) {
+    try {
+      const d = await rpc("org_live_dashboard", { p_org: m.organization_id });
+      const t = +d.t_total || 0, ys = +d.y_sofar || 0, p = pct(t, ys), br = (d.branches || []).filter(x => +x.total > 0);
+      let h = "فروش خالص امروز " + (m.organization_name ? "«" + E(m.organization_name) + "» " : "") + "تا الان <b>" + tm(t) + "</b> است" + (p == null ? "." : (p >= 0 ? "؛ " + fa(p) + "٪ بیشتر" : "؛ " + fa(-p) + "٪ کمتر") + " از دیروز تا همین ساعت.");
+      if (br.length > 1) { const tot = br.reduce((a, x) => a + +x.total, 0) || 1; h += "<br>سهم بخش‌ها:" + bars(br.map(x => ({ l: x.name, v: +x.total, t: fa(Math.round(+x.total * 100 / tot)) + "٪" }))); }
+      return h;
+    } catch (e) { /* اگر داشبورد در دسترس نبود، از فروش‌های خود کاربر جواب می‌دهیم */ }
+  }
+  const own = (DATA || []).filter(s => !s._pending);
+  const now = tod(Date.now());
+  const T = own.filter(s => age(s.sold_at) === 0), Y = own.filter(s => age(s.sold_at) === 1 && tod(s.sold_at) <= now);
+  const sum = a => a.reduce((x, s) => x + (net(s) || 0), 0), t = sum(T), y = sum(Y), p = pct(t, y);
+  if (!T.length) return "امروز هنوز فروشی ثبت نکرده‌ای." + (y > 0 ? " دیروز تا همین ساعت " + tm(y) + " فروخته بودی." : "");
+  let h = "امروز تا الان <b>" + tm(t) + "</b> فروخته‌ای (" + fa(T.length) + " فروش)" + (p == null ? "." : (p >= 0 ? "؛ " + fa(p) + "٪ بیشتر" : "؛ " + fa(-p) + "٪ کمتر") + " از دیروز تا همین ساعت.");
+  const by = {}; T.forEach(s => { const k = s.branch_id || "none"; by[k] = (by[k] || 0) + (net(s) || 0); });
+  const ks = Object.keys(by);
+  if (ks.length > 1) { const tot = t || 1; h += "<br>سهم بخش‌ها:" + bars(ks.map(k => ({ l: k === "none" ? "بدون بخش" : secName(k), v: by[k], t: fa(Math.round(by[k] * 100 / tot)) + "٪" })).sort((a, b) => b.v - a.v)); }
+  return h + (isMgr(m) ? "<br><small>این عدد فقط فروش‌های خودِ توست؛ داشبورد سازمان در دسترس نبود.</small>" : "");
 }
-function lastBackup(O) { try { return localStorage.getItem("bk79_" + O) || ""; } catch (e) { return ""; } }
-async function ops(el) {
-  const O = el.dataset.org;
-  el.innerHTML = '<div class="sub">در حال بارگذاری…</div>';
-  let t = null, err = null;
-  try { t = await rpc("org_todo", { p_org: O }); } catch (e) { err = e; }
-  if (err && NEED(err)) { el.innerHTML = '<div class="sub">این بخش بعد از اجرای SQL نسخه‌ی ۷۹ فعال می‌شود.</div>'; return; }
-  const items = t ? todoItems(t, O) : [];
-  const lb = lastBackup(O);
-  el.innerHTML =
-    '<div class="drv-sec"><b class="sub-h">امروز چه کار کنم؟</b>' +
-    (items.length ? '<div class="td79">' + items.map(i => '<button type="button" class="td79-i" data-v79="go" data-k="' + i[2] + '" data-o="' + i[3] + '"><span>' + i[0] + '</span><span>' + E(i[1]) + '</span></button>').join("") + "</div>" : '<div class="sub">کار فوری نداری. ✓</div>') + "</div>" +
-    '<div class="drv-sec"><b class="sub-h">پشتیبان‌گیری</b><div class="sub">یک نسخه از فروش‌ها، مشتری‌ها و ورود و خروج‌ها روی گوشی خودت ذخیره می‌شود. هفته‌ای یک‌بار بگیر و در جای امن (مثلاً فضای ابری) نگه دار.' + (lb ? " آخرین پشتیبانِ این گوشی: " + E(lb) : " هنوز پشتیبانی نگرفته‌ای.") + '</div>' +
-    '<div class="row79"><button type="button" class="btn" data-v79="bk" data-o="' + O + '">دانلود پشتیبان کامل</button><button type="button" class="btn ghost" data-v79="csv" data-o="' + O + '">دانلود فروش‌ها (اکسل)</button></div></div>' +
-    '<div class="drv-sec"><b class="sub-h">ورود مشتری‌ها از اکسل</b><div class="sub">در اکسل دو ستون نام و تلفن را انتخاب و کپی کن، بعد اینجا بچسبان. یا فایل CSV بده. تکراری‌ها خودکار حذف می‌شوند.</div>' +
-    '<textarea class="im79" id="im79-' + O + '" rows="5" placeholder="علی رضایی&#9;09121234567"></textarea>' +
-    '<div class="row79"><label class="btn ghost fl79">فایل CSV<input type="file" accept=".csv,text/csv,text/plain" data-v79="file" data-o="' + O + '" hidden></label><button type="button" class="btn" data-v79="imp" data-o="' + O + '">وارد کن</button></div><div class="sub" id="imr79-' + O + '"></div></div>';
+async function report(days){
+  const m = org(); if (!isAdm(m)) return null;
+  const r = await sb.rpc("org_sales_report", { p_organization_id: m.organization_id, p_from: new Date(Date.now() - days * 864e5).toISOString(), p_to: new Date(Date.now() + 36e5).toISOString() });
+  if (r.error) throw r.error; return r.data || [];
 }
-function parseRows(txt) {
-  const rows = []; let first = true;
-  String(txt || "").split(/\r?\n/).forEach(line => {
-    line = line.trim(); if (!line) return;
-    const c = line.split(/\t|;|,|،/).map(x => x.trim().replace(/^"|"$/g, ""));
-    if (first) { first = false; if (/^(نام|name|مشتری)/i.test(c[0])) return; }
-    let n = c[0] || "", p = c[1] || "";
-    if (/^[\d۰-۹+\s-]{6,}$/.test(n) && p && !/^[\d۰-۹+\s-]{6,}$/.test(p)) { const x = n; n = p; p = x; }
-    if (n) rows.push({ name: n, phone: p });
+async function aDrop(){
+  const m = org(); let rows = null, own = false;
+  try { rows = await report(14); } catch (e) { rows = null; }
+  if (!rows) { own = true; rows = (DATA || []).filter(s => !s._pending).map(s => ({ sold_at: s.sold_at, branch_name: s.branch_id ? secName(s.branch_id) : "بدون بخش", amount_minor: s.amount_minor, currency_code: s.currency_code, refunded_minor: 0, id: s.id })); }
+  const cur = {}, prev = {};
+  rows.forEach(s => { const a = age(s.sold_at), v = net(s); if (v === null) return; const k = s.branch_name || "بدون بخش"; if (a >= 0 && a < 7) cur[k] = (cur[k] || 0) + v; else if (a >= 7 && a < 14) prev[k] = (prev[k] || 0) + v; });
+  const L = Object.keys(prev).filter(k => prev[k] > 0).map(k => ({ k, c: cur[k] || 0, p: prev[k], d: pct(cur[k] || 0, prev[k]) })).sort((a, b) => a.d - b.d);
+  if (!L.length) return "برای مقایسه‌ی دو هفته هنوز فروش کافی ثبت نشده است.";
+  const down = L.filter(x => x.d <= -10);
+  let h = down.length ? "این بخش‌ها نسبت به هفته‌ی قبل افت دارند:" + bars(down.map(x => ({ l: x.k, v: Math.abs(x.d), t: "▼ " + fa(-x.d) + "٪", bad: true }))) : "هیچ بخشی نسبت به هفته‌ی قبل افت قابل‌توجه (بیش از ۱۰٪) ندارد. 👍";
+  if (own) h += "<br><small>فقط فروش‌های خودت حساب شد.</small>";
+  if (down.length) h += act("پیشنهاد: افت بخش «" + down[0].k + "» را با مسئول بخش بررسی کن.", "بررسی افت فروش بخش " + down[0].k);
+  return h;
+}
+async function aFollow(){
+  const m = org(); let list = [];
+  try {
+    const rows = await report(90);
+    if (rows) {
+      const by = {}; rows.forEach(s => { const n = (s.customer_name || "").trim(); if (!n) return; const o = by[n] || (by[n] = { n: 0, last: 0 }); o.n++; o.last = Math.max(o.last, +new Date(s.sold_at)); });
+      list = Object.keys(by).map(k => ({ name: k, n: by[k].n, d: age(by[k].last) })).filter(x => x.d >= 30 && x.n >= 2);
+    }
+  } catch (e) { list = []; }
+  if (!list.length && !isAdm(m)) {
+    const by = {}; (DATA || []).forEach(s => { const c = CUST_MAP && CUST_MAP[s.customer_id]; if (!c) return; const o = by[c.id] || (by[c.id] = { name: c.name, n: 0, last: 0 }); o.n++; o.last = Math.max(o.last, +new Date(s.sold_at)); });
+    list = Object.keys(by).map(k => ({ name: by[k].name, n: by[k].n, d: age(by[k].last) })).filter(x => x.d >= 30);
+  }
+  list.sort((a, b) => b.n - a.n || b.d - a.d);
+  if (!list.length) return "الان مشتری‌ای نیست که بیشتر از ۳۰ روز خرید نکرده باشد (یا هنوز مشتری ثابتی ثبت نشده است).";
+  const top = list.slice(0, 5);
+  return fa(list.length) + " مشتری بیشتر از ۳۰ روز است خرید نکرده‌اند:<br>" + top.map(x => E(x.name) + " <small>(" + fa(x.n) + " خرید · " + fa(x.d) + " روز پیش)</small>").join("<br>") +
+    act("پیشنهاد: یک کار برای تماس با این مشتری‌ها ساخته شود.", "تماس با " + top.slice(0, 3).map(x => x.name).join("، ") + " برای پیگیری");
+}
+async function aGap(){
+  const m = org(); if (!m || !sb) return "دفتر تقاضا مخصوص اعضای سازمان است.";
+  const cols = "item_name,qty,branch_id,created_at";
+  let q = sb.from("demand_entries").select(cols).gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(1000);
+  q = isMgr(m) ? q.eq("organization_id", m.organization_id) : q.eq("membership_id", m.membership_id);
+  const r = await q; if (r.error) return "دفتر تقاضا در دسترس نیست یا هنوز فعال نشده است.";
+  const by = {}; (r.data || []).forEach(x => { const k = String(x.item_name || "").trim(); if (!k) return; by[k] = (by[k] || 0) + (+x.qty || 1); });
+  const L = Object.keys(by).map(k => ({ l: k, v: by[k], t: fa(by[k]) + " بار" })).sort((a, b) => b.v - a.v).slice(0, 4);
+  if (!L.length) return "در ۳۰ روز اخیر کسری یا درخواست ردشده‌ای ثبت نشده است.";
+  return "بیشترین درخواستِ ردشده در ۳۰ روز اخیر" + (isMgr(m) ? "" : " (ثبت‌های خودت)") + ":" + bars(L) + act("پیشنهاد: موجودی «" + L[0].l + "» را با مسئول خرید یا بخش بررسی کن.", "بررسی کسری " + L[0].l);
+}
+async function aTasks(){
+  if (!window.TK91 || !TK91.supported()) return "بخش کارها برای تو فعال نیست (فقط اعضای سازمان).";
+  try { await TK91.reload(); } catch (e) {}
+  const T = TK91.all(), td = TK91.today(), open = T.filter(t => t.status !== "done"), today = open.filter(t => t.due_on && t.due_on <= td);
+  if (!open.length) return "همه‌ی کارها انجام شده است. 🎉";
+  const first = (today[0] || open[0]);
+  return "الان " + fa(open.length) + " کار باز داری که " + fa(today.length) + " تا برای امروز (یا عقب‌افتاده) است. اولین مورد: «" + E(first.title) + "».";
+}
+const INTENTS = [
+  { k: ["کسری", "تقاضا", "نبود", "نداریم", "موجود نیست"], f: aGap },
+  { k: ["پیگیری", "مشتری", "تماس", "نخریده", "خرید نکرده"], f: aFollow },
+  { k: ["افت", "کم شده", "بخش", "کاهش", "ضعیف"], f: aDrop },
+  { k: ["فروش", "امروز", "درآمد", "فروختم", "فروختی"], f: aSales },
+  { k: ["کار", "وظیفه", "تسک", "مونده"], f: aTasks }
+];
+function pick(q){
+  const n = norm(q); let best = null, bs = 0;
+  INTENTS.forEach(it => { const s = it.k.filter(w => n.includes(norm(w))).length; if (s > bs) { bs = s; best = it; } });
+  return best;
+}
+
+/* ---------- صفحه ---------- */
+const HELP = "در این نسخه درباره‌ی فروش امروز، افت بخش‌ها، مشتری‌های وقت پیگیری، کسری‌ها و کارها جواب می‌دهم. یکی از پرسش‌های بالا را بزن.";
+function say(t){
+  const c = g("ai92-chat");
+  c.insertAdjacentHTML("beforeend", '<div class="ai92-m u">' + E(t) + '</div><div class="ai92-m a" id="ai92-ty"><i class="ai92-dot"></i><i class="ai92-dot"></i><i class="ai92-dot"></i></div>');
+  const it = pick(t), ty = g("ai92-ty");
+  window.scrollTo(0, document.body.scrollHeight);
+  (async () => {
+    let h; try { h = it ? await it.f() : HELP; } catch (e) { h = "الان نتوانستم جواب را بسازم؛ اینترنت را چک کن و دوباره بپرس."; }
+    ty.removeAttribute("id"); ty.innerHTML = h;
+    window.scrollTo(0, document.body.scrollHeight);
+  })();
+}
+function mount(){
+  if (g("p-ai")) return;
+  const d = document.createElement("div"); d.id = "p-ai"; d.className = "hide";
+  d.innerHTML = '<div class="xp-h"><button type="button" class="xp-back glass" data-a="back" aria-label="برگشت">→</button><h2>دستیار فروش</h2></div>' +
+    '<div class="sub">جواب‌ها از روی داده‌های خودت ساخته می‌شود. دستیار فقط پیشنهاد می‌دهد و بدون لمس تو کاری انجام نمی‌دهد.</div>' +
+    '<div class="ai92-sg"><button type="button" class="glass" data-q="فروش امروز چطور بود؟">فروش امروز</button><button type="button" class="glass" data-q="کدام بخش افت کرده؟">افت بخش‌ها</button><button type="button" class="glass" data-q="کی باید پیگیری بشه؟">پیگیری مشتری</button><button type="button" class="glass" data-q="کسری‌های این ماه چیست؟">کسری‌ها</button><button type="button" class="glass" data-q="کارهای امروز چی مونده؟">کارها</button></div>' +
+    '<div class="ai92-chat" id="ai92-chat" aria-live="polite"><div class="ai92-m a">سلام! من دستیار فروش‌ام. یکی از پرسش‌های بالا را بزن یا خودت بنویس.</div></div>' +
+    '<div class="ai92-ask"><input id="ai92-in" placeholder="سؤالت را بنویس…" aria-label="سؤال" maxlength="200"><button type="button" data-a="send">ارسال</button></div>';
+  (g("p-tasks") || g("p-org")).after(d);
+  XPG.add("ai", null);
+  d.addEventListener("click", e => {
+    const b = e.target.closest("[data-q],[data-a],[data-mk]"); if (!b) return;
+    if (b.dataset.q) say(b.dataset.q);
+    else if (b.dataset.mk) mk(b);
+    else if (b.dataset.a === "back") setPage("home");
+    else if (b.dataset.a === "send") { const i = g("ai92-in"), v = i.value.trim(); if (v) { i.value = ""; say(v); } }
   });
-  return rows;
-}
-async function doImport(O) {
-  const ta = $$("im79-" + O), out = $$("imr79-" + O); if (!ta) return;
-  const rows = parseRows(ta.value); if (!rows.length) return toast("اول لیست را بچسبان.");
-  out.textContent = "در حال وارد کردن…"; let add = 0, dup = 0, bad = 0;
-  for (let i = 0; i < rows.length; i += 500) { const r = await rpc("customers_import", { p_org: O, p_rows: rows.slice(i, i + 500) }); add += r.added; dup += r.duplicates; bad += r.invalid; }
-  out.textContent = fa(add) + " مشتری اضافه شد" + (dup ? "، " + fa(dup) + " تکراری" : "") + (bad ? "، " + fa(bad) + " نامعتبر" : "") + ".";
-  ta.value = ""; toast("وارد شد");
-}
-async function readFile(inp, O) {
-  const f = inp.files && inp.files[0]; if (!f) return; const buf = await f.arrayBuffer();
-  let s = new TextDecoder("utf-8").decode(buf); if (s.indexOf("�") >= 0) { try { s = new TextDecoder("windows-1256").decode(buf); } catch (e) {} }
-  const ta = $$("im79-" + O); if (ta) ta.value = s; inp.value = "";
-}
-async function backup(O, csv) {
-  const d = await rpc("org_backup_export", { p_org: O });
-  if (csv) {
-    const h = ["تاریخ", "شماره فاکتور", "شرح", "مبلغ", "واحد", "پرداخت", "وضعیت"];
-    const lines = [h.join(",")].concat((d.sales || []).map(s => [s.sold_at, s.invoice_no, s.description, s.amount_minor, s.currency_code, s.payment_method, s.status].map(csvCell).join(",")));
-    download("sales-" + today() + ".csv", lines.join("\r\n"), "text/csv;charset=utf-8");
-  } else download("backup-" + today() + ".json", JSON.stringify(d), "application/json");
-  if (!csv) { try { localStorage.setItem("bk79_" + O, new Date().toLocaleDateString("fa-IR")); } catch (e) {} }
-  toast("فایل ساخته شد");
-}
+  g("ai92-in").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); d.querySelector('[data-a="send"]').click(); } });
 
-/* ---------- تست جداسازی (مالک) ---------- */
-async function isoTest(b) {
-  const out = $$("iso79"); if (!out) return; b.disabled = true; out.innerHTML = '<div class="sub">در حال تست…</div>';
-  try {
-    const r = await rpc("owner_isolation_test"), bad = (r.rows || []).filter(x => x.ok !== true);
-    out.innerHTML = '<div class="hl-chips"><span class="hl-c ' + (r.failed ? "bad" : "ok") + '">' + (r.failed ? fa(r.failed) + " مورد مشکل دارد (از " + fa(r.total) + " بررسی)" : "همه‌ی " + fa(r.total) + " بررسی سالم است" + (r.warnings ? " · " + fa(r.warnings) + " هشدار" : "")) + '</span></div>' +
-      (bad.length ? '<div class="hl-t">' + bad.map(x => '<div class="hl-r"><span>' + E(x.fn) + '</span><small>' + E(x.note) + "</small></div>").join("") + "</div>" : '<div class="sub">مدیر یک سازمان نتوانست داده‌ی سازمان دیگر را ببیند. داده‌های آزمایشی بعد از تست پاک شدند.</div>');
-  } catch (e) { out.innerHTML = '<div class="sub">' + (NEED(e) ? "اول SQL نسخه‌ی ۷۹ را اجرا کن." : "تست انجام نشد.") + "</div>"; }
-  b.disabled = false;
+  const ph = g("p-home"), hero = ph && ph.querySelector(".hero");
+  const hc = document.createElement("div"); hc.id = "ai92-home"; hc.className = "glass";
+  hc.innerHTML = '<b>از دستیار بپرس</b><div class="sub">فروش امروز، افت بخش‌ها، مشتری‌های وقت پیگیری و کسری‌ها را در یک جمله بپرس.</div><div class="ai92-sg"><button type="button" class="glass" data-h="فروش امروز چطور بود؟">فروش امروز چطور بود؟</button><button type="button" class="glass" data-h="کی باید پیگیری بشه؟">کی باید پیگیری بشه؟</button></div>';
+  hc.addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (!b) return; setPage("ai"); say(b.dataset.h); });
+  const anchor = g("tk91-home") || hero; if (anchor) anchor.after(hc); else if (ph) ph.appendChild(hc);
 }
-
-/* ---------- پیام روشنِ «اشتراک تمام شده» ---------- */
-let lastLock = 0;
-function lockModal() {
-  if (Date.now() - lastLock < 20000) return; lastLock = Date.now();
-  const O = adminOrg(); let m = $$("lk79"); if (m) m.remove();
-  m = document.createElement("div"); m.id = "lk79"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
-  m.innerHTML = '<div class="lk79-m"><b>این بخش قفل است</b><p>' + (O ? "اشتراک سازمان شما تمام شده یا پلن فعلی این بخش را شامل نمی‌شود. با تمدید، همه‌چیز دوباره باز می‌شود و اطلاعات شما حفظ است." : "اشتراک سازمان تمام شده است. به مدیر سازمان بگو اشتراک را تمدید کند.") + '</p>' + (O ? '<button type="button" class="btn" data-v79="renew" data-o="' + O + '">تمدید اشتراک</button>' : "") + '<button type="button" class="btn ghost" data-v79="lkx">بستن</button></div>';
-  document.body.appendChild(m);
+/* «ساخت کار» فقط با لمس کاربر؛ به کارهای واقعی (v91) وصل است */
+async function mk(b){
+  if (!window.TK91 || !TK91.supported()) { XPG.toast("بخش کارها برای تو فعال نیست."); return; }
+  b.disabled = true;
+  try { await TK91.create(b.dataset.mk, { due: TK91.today() }); b.textContent = "کار ساخته شد ✓"; XPG.toast("کار تازه به فهرست کارها اضافه شد."); }
+  catch (e) { b.disabled = false; XPG.toast("کار ساخته نشد؛ اینترنت را چک کن و دوباره بزن."); }
 }
-const _f = window.fetch;
-if (_f) window.fetch = function () {
-  const u = String(arguments[0] && arguments[0].url || arguments[0] || "");
-  const p = _f.apply(this, arguments);
-  if (u.indexOf("/rpc/") > -1) p.then(r => { if (r && r.status >= 400 && r.status < 500) r.clone().text().then(t => { if (/Subscription required/.test(t)) lockModal(); }).catch(() => {}); }).catch(() => {});
-  return p;
-};
-
-document.addEventListener("click", async e => {
-  const b = e.target.closest("[data-v79]"); if (!b) return; const a = b.dataset.v79, O = b.dataset.o;
-  try {
-    if (a === "go") { const k = b.dataset.k; if (k === "st" && window.INV) INV.open(O); else if (k) goSection(k, O); }
-    else if (a === "bk") { b.disabled = true; await backup(O, false); b.disabled = false; }
-    else if (a === "csv") { b.disabled = true; await backup(O, true); b.disabled = false; }
-    else if (a === "imp") { b.disabled = true; await doImport(O); b.disabled = false; }
-    else if (a === "iso") await isoTest(b);
-    else if (a === "renew") { const x = $$("lk79"); if (x) x.remove(); goSection("sb", O); }
-    else if (a === "lkx") { const x = $$("lk79"); if (x) x.remove(); }
-  } catch (err) { b.disabled = false; toast("انجام نشد؛ دوباره امتحان کن."); }
-});
-document.addEventListener("change", e => { const i = e.target.closest('[data-v79="file"]'); if (i) readFile(i, i.dataset.o).catch(() => toast("فایل خوانده نشد.")); });
-window.OPS79 = { ops };
+mount();
+window.AI92 = { open: () => setPage("ai"), ask: q => { setPage("ai"); say(q); } };
 })();
 </script>

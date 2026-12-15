@@ -70,3 +70,12 @@ The separate project `rrnopxckvueqiidwzjzq` is ACTIVE_HEALTHY and empty. It has 
 ## Release gate
 
 Do not claim security certification or production readiness until the schema is reproducibly deployed to staging, synthetic-role tests pass, endpoint tests pass, and the outstanding Auth/legacy endpoint decisions are closed.
+
+
+## Additional Edge Function review — owner-assistant
+
+- Platform `verify_jwt=false`, but handler rejects requests without a Bearer token and forwards the token to Supabase Auth/RPC.
+- `owner_assistant_context()` calls `app_private.sub_owner_req()`; the helper rejects null Auth UID and users not present in `public.sub_owners`. This is a meaningful owner gate.
+- The Anthropic API key is read from server-side environment and is not returned to the browser.
+- The current rate limiter is an in-memory timestamp shared only within one Edge Function isolate (`last`); it is not a durable per-user or globally coordinated limit. Multiple isolates/restarts can bypass it. Add a database-backed per-user rate limit before broad production exposure.
+- Context data is capped at 60 KB and the prompt instructs the model to treat data as untrusted. Continue to treat this as defense-in-depth, not a substitute for authorization and output validation.

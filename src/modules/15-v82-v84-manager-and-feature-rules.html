@@ -1,26 +1,142 @@
-<style id="v77-css">
-/* ===== v77: راه‌اندازی و دعوت ===== */
-.v50b[data-k^="st-"]{display:flex;flex-direction:column;gap:10px}
-.iv-prog{display:flex;flex-direction:column;gap:6px}.iv-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.iv-bar i{display:block;height:100%;background:var(--blue2);border-radius:99px}
-.iv-s{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:16px;border:1px solid var(--line)}.iv-s.ok{opacity:.65}
-.iv-s b{display:block;font-size:.92rem}.iv-s small{display:block;opacity:.75;font-size:.78rem;margin:2px 0 6px}
-.iv-n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:var(--glass);border:1px solid var(--line)}.iv-s.ok .iv-n{background:#16a34a;color:#fff;border-color:#16a34a}
-.iv-row{display:flex;gap:8px;align-items:center}.iv-row input{flex:1;min-width:0}.iv-ctl{display:flex;gap:10px}.iv-ctl label{flex:1;font-size:.78rem;display:flex;flex-direction:column;gap:4px}
-.iv-sel{width:100%;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font:inherit;padding:0 8px;color:inherit}
-.iv-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border-radius:18px;border:1px dashed var(--blue2)}
-.iv-qr{background:#fff;padding:6px;border-radius:12px;line-height:0}.iv-lk{font-size:.7rem;word-break:break-all;text-align:center;opacity:.8;max-width:100%}
-.iv-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.iv-list{display:flex;flex-direction:column}
-.iv-r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.85rem}.iv-r:last-child{border-bottom:0}
-.iv-pend{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:18px;border:2px solid #f59e0b;background:rgba(245,158,11,.08)}
-.iv-chip{padding:2px 8px;border-radius:99px;background:var(--glass);font-size:.7rem}.iv-chip.g{background:#fde68a;color:#78350f}
-.iv-door{display:flex;flex-direction:column;gap:4px;font-size:.78rem;margin:6px 0}
-.iv-pend .mini.ok,.iv-res .mini.ok{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important;box-shadow:none!important}
-.iv-r .iv-btns{flex-wrap:nowrap}
-.iv-res{padding:12px;border-radius:18px;border:2px solid #16a34a;background:rgba(22,163,74,.08);display:flex;flex-direction:column;gap:8px}.iv-res pre{margin:0;white-space:pre-wrap;font:inherit;font-size:.82rem}
-#n-org{position:relative}.b77{position:absolute;top:2px;inset-inline-end:6px;min-width:18px;height:18px;border-radius:9px;padding:0 5px;background:#ef4444;color:#fff;font-size:.7rem;font-style:normal;display:grid;place-items:center;font-weight:700}.b77.hide{display:none}
-#pb77{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;margin-bottom:10px;border:2px solid #f59e0b;cursor:pointer}#pb77 span{font-size:.8rem;opacity:.75}
-#inv77{position:fixed;inset:0;z-index:10070;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,35,.55)}
-.iv-m{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;padding:22px 18px;border-radius:24px;background:var(--bg,#f4f7fb);color:var(--ink,#223A5E);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
-html[data-theme=dark] .iv-m{background:#0d1522;color:#e8eef8}.iv-m h3{margin:0;font-size:1.1rem}.iv-m p{margin:0;font-size:.88rem;opacity:.85}
-.iv-l{background:none;border:0;color:inherit;opacity:.75;font:inherit;font-size:.84rem;text-decoration:underline;cursor:pointer;padding:6px}
+<script id="v82-js">/* ===== v82: میز مدیر ساده‌تر — کارت‌های خلاصه، مخفی‌سازی هوشمند بخش‌های بی‌استفاده، پنهان‌شدن چک‌لیست ===== */
+/* سرور: org_usage (sql/v82-usage.sql)، org_todo (v79)، org_live_dashboard. فقط نمایش را عوض می‌کند. */
+(function(){
+"use strict";
+const fa = n => Number(n || 0).toLocaleString("fa-IR");
+const rpc = async (n, a) => { const r = await sb.rpc(n, a || {}); if (r.error) throw r.error; return r.data; };
+const flag = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
+const U = {}, UT = {};   /* usage cache per org */
+async function usage(O){
+  if (U[O] && Date.now() - UT[O] < 90000) return U[O];
+  try { U[O] = await rpc("org_usage", { p_org: O }); UT[O] = Date.now(); } catch (e) { U[O] = U[O] || null; UT[O] = Date.now() - 60000; }
+  return U[O];
+}
+function hidden(O, u, hasFt){
+  const H = {}; if (!u) return H;
+  const gateUsed = u.guards > 0 || u.gate_events > 0 || u.incidents > 0, drvUsed = u.drivers > 0 || u.drv_visits > 0;
+  const on = k => !window.FT84 || FT84.has(O, k) || flag("show82_" + O + "_" + k) === "1";
+  if (!gateUsed && !on("gate")) ["gt", "gi", "gv", "ga"].forEach(k => H[k] = "gate");
+  if (!drvUsed && !on("drv")) H.dv = "drv";
+  if (hasFt && !on("fin")) H.fn = "fin";
+  return H;
+}
+function applyHide(card, O, H){
+  let ch = false;
+  card.querySelectorAll("details[data-key]").forEach(d => { const k = d.dataset.key.split("-")[0], on = !!H[k]; if (d.classList.contains("h82") !== on) { d.classList.toggle("h82", on); ch = true; } });
+  let en = card.querySelector(".en82");
+  const feats = Array.from(new Set(Object.values(H)));
+  if (!feats.length) { if (en) en.remove(); }
+  else {
+    if (!en) { en = document.createElement("div"); en.className = "en82"; card.appendChild(en); }
+    const label = { gate: "میز حراست (ورود و خروج، حوادث)", drv: "دفتر راننده‌ها", fin: "حسابداری و پورسانت" };
+    en.innerHTML = '<b>بخش‌های خاموش</b><small>این بخش‌ها هنوز استفاده نشده‌اند و برای ساده‌تر شدن صفحه پنهان‌اند.</small>' + feats.map(f => '<button type="button" class="btn ghost" data-e82="' + f + '" data-o="' + O + '">+ فعال‌سازی ' + label[f] + "</button>").join("");
+  }
+  if (ch && window.ROLES80) ROLES80.scan();
+}
+/* ---- کارت‌های خلاصه ---- */
+function cardsHtml(s){
+  const t = s.todo || {}, wait = (t.pending_members || 0) + (t.pending_guards || 0), att = (t.open_incidents || 0) + (t.unconfirmed_payments || 0) + (t.awaiting_bonuses || 0) + (t.late_deletes || 0) + (t.idle_sellers || []).length + ((t.acc && t.acc.alerts) || 0);
+  const c = (k, ic, lab, val, cls) => '<button type="button" class="sc82-c ' + cls + '" data-s82="' + k + '"><span>' + ic + "</span><b>" + val + "</b><small>" + lab + "</small></button>";
+  return c("sales", "💰", s.acc ? "ثبت دستی امروز (تومان)" : "فروش امروز (تومان)", s.sales == null ? "—" : fa(Math.round(s.sales / 10)), "") + c("wait", "🙋", "منتظر تأیید", fa(wait), wait ? "warn" : "") + c("att", "⚠️", "نیاز به توجه", fa(att), att ? "bad" : "ok");
+}
+async function cards(card, O){
+  let box = card.querySelector(".sc82"); if (!box) { box = document.createElement("div"); box.className = "sc82"; const a = card.querySelector(".tb80x") || card.querySelector(".tb80") || card.querySelector(".oh"); (a || card.firstChild).insertAdjacentElement("afterend", box); }
+  if (box._busy) return; box._busy = true;
+  try {
+    const [todo, live] = await Promise.all([rpc("org_todo", { p_org: O }).catch(() => null), rpc("org_live_dashboard", { p_org: O }).catch(() => null)]);
+    box._s = { todo, sales: live ? +live.t_total || 0 : null, acc: !!(todo && todo.acc) };
+    box.innerHTML = cardsHtml(box._s);
+  } finally { box._busy = false; }
+}
+async function run(){
+  if (document.hidden) return;
+  const cs = document.querySelectorAll("#v50-card .org-card[data-t80]");
+  for (const card of cs) {
+    const O = card.dataset.o80; if (!O) continue;
+    const u = await usage(O); if (window.FT84) await FT84.get(O); applyHide(card, O, hidden(O, u, !!card.querySelector('details[data-key^="ft-"]')));
+    if (card.querySelector('details[data-key^="ops-"]')) { const box = card.querySelector(".sc82"); if (!box || !box._at || Date.now() - box._at > 30000) { await cards(card, O); const b = card.querySelector(".sc82"); if (b) b._at = Date.now(); } }
+  }
+}
+setInterval(run, 4000); setTimeout(run, 1500);
+const jump = (card, key) => { const O = card.dataset.o80; if (window.ROLES80) ROLES80.openGroupFor(key + "-" + O); const d = card.querySelector('details[data-key="' + key + "-" + O + '"]'); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 200); } };
+document.addEventListener("click", e => {
+  const en = e.target.closest("[data-e82]"); if (en) { const O = en.dataset.o, f = en.dataset.e82; en.disabled = true; (window.FT84 ? FT84.set(O, f, true) : Promise.reject()).catch(() => flag("show82_" + O + "_" + f, "1")).then(() => { const card = en.closest(".org-card"); if (card) applyHide(card, O, hidden(O, U[O], !!card.querySelector('details[data-key^="ft-"]'))); }); return; }
+  const s = e.target.closest("[data-s82]"); if (s) {
+    const card = s.closest(".org-card"), O = card.dataset.o80, t = (card.querySelector(".sc82") || {})._s, td = t && t.todo || {}, k = s.dataset.s82;
+    if (k === "sales") jump(card, "lv");
+    else if (k === "wait") { if (window.INV) INV.open(O); }
+    else if (td.open_incidents > 0) jump(card, "gi");
+    else jump(card, "ops");
+    return;
+  }
+  const h = e.target.closest("[data-d82]"); if (h) { flag("chk82_" + h.dataset.o, "1"); const el = h.closest(".v50b"); if (el && window.INV) INV.setup(el); }
+});
+})();
+</script>
+<script id="v83-js">/* ===== v83: قانون سازمان — تا چه مدت فروشنده فروش خودش را حذف کند ===== */
+/* سرور: sql/v83-seller-delete.sql. پیش‌فرض ۲۴ ساعت. بعد از ۱۰ دقیقه، دلیل اجباری است و مدیر اعلان می‌گیرد. حذف نرم است (در سوابق می‌ماند). */
+(function(){
+"use strict";
+const E = s => esc(String(s == null ? "" : s));
+const rpc = async (n, a) => { const r = await sb.rpc(n, a || {}); if (r.error) throw r.error; return r.data; };
+const OPT = [[10, "۱۰ دقیقه"], [1440, "۲۴ ساعت (پیشنهادی)"], [4320, "۳ روز"], [10080, "۷ روز"], [43200, "۳۰ روز"]];
+const M = {}, T = {};
+async function load1(O){ try { const d = await rpc("org_policy_get", { p_org: O }); M[O] = +d.seller_delete_minutes || 1440; } catch (e) { if (M[O] == null) M[O] = 1440; } T[O] = Date.now(); }
+function sync(){
+  if (typeof USER === "undefined" || !USER) return;
+  ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).filter(m => m.status === "approved").forEach(m => { if (!T[m.organization_id] || Date.now() - T[m.organization_id] > 60000) { T[m.organization_id] = Date.now(); load1(m.organization_id); } });
+}
+setInterval(sync, 5000); setTimeout(sync, 1500);
+async function load(el){
+  const O = el.dataset.org; await load1(O);
+  const cur = M[O] || 1440;
+  el.innerHTML = '<div class="drv-sec"><b class="sub-h">حذف فروش توسط فروشنده</b><div class="sub">فروشنده فقط فروش خودش را و تا این مدت بعد از ثبت می‌تواند حذف کند. بعد از ۱۰ دقیقه باید دلیل بنویسد و تو اعلان می‌گیری. فروش حذف‌شده پاک نمی‌شود و در «سابقه تغییرات فروش» می‌ماند. فروشی که مرجوعی دارد یا ماه آن بسته شده حذف نمی‌شود.</div>' +
+    '<select id="pl93-' + E(O) + '" class="pl93">' + OPT.map(o => '<option value="' + o[0] + '"' + (o[0] === cur ? " selected" : "") + ">" + o[1] + "</option>").join("") + '</select><button type="button" class="btn" data-p93="save" data-o="' + E(O) + '">ذخیره</button><div class="sub" id="plr93-' + E(O) + '"></div></div>';
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-p93]"); if (!b) return; const O = b.dataset.o, sel = document.getElementById("pl93-" + O), out = document.getElementById("plr93-" + O);
+  b.disabled = true;
+  try { const v = +sel.value; await rpc("org_policy_set", { p_org: O, p_minutes: v }); M[O] = v; if (out) out.textContent = "ذخیره شد."; } catch (err) { if (out) out.textContent = "ذخیره نشد؛ دوباره امتحان کن."; }
+  b.disabled = false;
+});
+window.DELPOL = { ms: O => (M[O] || 1440) * 60000, mins: O => M[O] || 1440 };
+window.PL93 = { load };
+})();
+</script>
+<style id="v84-css">.ft84{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line,rgba(128,128,128,.2));cursor:pointer}
+.ft84 input{width:22px;height:22px;margin-top:2px;flex:none}
+.ft84 span{display:flex;flex-direction:column;gap:2px}
+.ft84 small{opacity:.7}
 </style>
+<script id="v84-js">/* ===== v84: قابلیت‌ها — مدیر هر قابلیت را برای سازمان خودش روشن یا خاموش می‌کند ===== */
+/* سرور: sql/v84-features.sql. پیش‌فرض همه خاموش‌اند؛ قابلیتی که قبلاً استفاده شده باشد خودکار دیده می‌شود. */
+(function(){
+"use strict";
+const E = s => esc(String(s == null ? "" : s));
+const rpc = async (n, a) => { const r = await sb.rpc(n, a || {}); if (r.error) throw r.error; return r.data; };
+const LIST = [
+  ["gate", "میز حراست", "ثبت ورود و خروج، حوادث و فاکتورهای حراست."],
+  ["drv", "دفتر راننده‌ها", "گزارش و تسویه‌ی راننده‌ها."],
+  ["fin", "حسابداری و پورسانت", "مغایرت‌گیری، بستن ماه و پورسانت پلکانی."]];
+const M = {}, T = {};
+async function get(O, force){
+  if (!force && M[O] && Date.now() - T[O] < 20000) return M[O];
+  try { const d = await rpc("org_features_get", { p_org: O }); M[O] = d.modules || []; T[O] = Date.now(); } catch (e) { if (!M[O]) M[O] = null; T[O] = Date.now() - 12000; }
+  return M[O];
+}
+const has = (O, k) => !!(M[O] && M[O].indexOf(k) >= 0);
+async function set(O, k, on){ const d = await rpc("org_features_set", { p_org: O, p_module: k, p_on: !!on }); M[O] = d.modules || []; T[O] = Date.now(); return M[O]; }
+async function load(el){
+  const O = el.dataset.org; await get(O, true);
+  el.innerHTML = '<div class="drv-sec"><b class="sub-h">قابلیت‌ها</b><div class="sub">اپ با کمترین بخش‌ها شروع می‌شود (فروش، تیم، امروز). هر قابلیتی که لازم داری روشن کن؛ هر وقت نخواستی خاموشش کن. خاموش کردن داده‌ها را پاک نمی‌کند.</div>' +
+    LIST.map(f => '<label class="ft84"><input type="checkbox" data-f84="' + f[0] + '" data-o="' + E(O) + '"' + (has(O, f[0]) ? " checked" : "") + '><span><b>' + f[1] + "</b><small>" + f[2] + "</small></span></label>").join("") + '<div class="sub" id="ftr84-' + E(O) + '"></div></div>';
+}
+document.addEventListener("change", async e => {
+  const c = e.target.closest && e.target.closest("[data-f84]"); if (!c) return; const O = c.dataset.o, out = document.getElementById("ftr84-" + O);
+  c.disabled = true;
+  try { await set(O, c.dataset.f84, c.checked); if (out) out.textContent = "ذخیره شد."; if (window.ROLES80) ROLES80.scan(); } catch (err) { c.checked = !c.checked; if (out) out.textContent = "ذخیره نشد؛ دوباره امتحان کن."; }
+  c.disabled = false;
+});
+window.FT84 = { get, has, set, load, list: LIST };
+})();
+</script>

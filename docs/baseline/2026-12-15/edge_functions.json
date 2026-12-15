@@ -1,0 +1,110 @@
+[
+  {
+    "id": "630d223b-19cb-4542-bba2-afa76b936b46",
+    "slug": "nh-push-send",
+    "name": "nh-push-send",
+    "status": "ACTIVE",
+    "version": 2,
+    "created_at": 1794484761723,
+    "updated_at": 1794485656204,
+    "verify_jwt": false,
+    "import_map": false,
+    "source_sha256": "30e0d34ecee194e81381e6db2b0164f9ae37fcf9043b906a57e2780369204f0c"
+  },
+  {
+    "id": "c785d65f-2a0e-4000-8821-1e11d4cf5d5e",
+    "slug": "guard-admin",
+    "name": "guard-admin",
+    "status": "ACTIVE",
+    "version": 1,
+    "created_at": 1795355761471,
+    "updated_at": 1795355761471,
+    "verify_jwt": false,
+    "import_map": false,
+    "source_sha256": "3293c77fd45bb4f9614d09794b4a7cd37e5301f5b70df13a8e72690d2f308d57"
+  },
+  {
+    "id": "1be43645-0e00-43e6-8843-6e4ba337b0de",
+    "slug": "staff-admin",
+    "name": "staff-admin",
+    "status": "ACTIVE",
+    "version": 1,
+    "created_at": 1794951789182,
+    "updated_at": 1794951789182,
+    "verify_jwt": false,
+    "import_map": false,
+    "source_sha256": "687f1dba1cb1d822ec5425a9b39199ff4cb90a0960ba84ed55c19c23e04f836a"
+  },
+  {
+    "id": "a68d96da-2023-48df-9ad6-9567d1df8417",
+    "slug": "owner-assistant",
+    "name": "owner-assistant",
+    "status": "ACTIVE",
+    "version": 1,
+    "created_at": 1796247520676,
+    "updated_at": 1796247520676,
+    "verify_jwt": false,
+    "import_map": false,
+    "source_sha256": "6b54919647cfaf9ef90b38834d876236d77997c5426c22ccc8c80df5a2866e8f"
+  },
+  {
+    "id": "b4253174-a721-4bf1-b5bf-5487fcc28381",
+    "slug": "nh-push-api",
+    "name": "nh-push-api",
+    "status": "ACTIVE",
+    "version": 2,
+    "created_at": 1794484749486,
+    "updated_at": 1794485639669,
+    "verify_jwt": false,
+    "import_map": false,
+    "source_sha256": "d4c38af63eeea9bc8cee8e947b3c0629056d42befd35ede58ab4aec814c74069"
+  },
+  {
+    "id": "3d359ea1-18bc-469a-9634-2eea1eeba1d7",
+    "slug": "send-push",
+    "name": "send-push",
+    "status": "ACTIVE",
+    "version": 1,
+    "created_at": 1794257159591,
+    "updated_at": 1794257159591,
+    "verify_jwt": false,
+    "import_map": false,
+    "source_sha256": "f21cb5df2139edd55b57245e1ed574156c7a0c3b9c7e1351ce45b3f8c4835128"
+  },
+  {
+    "id": "c5849446-4256-45b7-adaa-766409fb8481",
+    "slug": "staff-login",
+    "name": "staff-login",
+    "status": "ACTIVE",
+    "version": 1,
+    "created_at": 1794951781335,
+    "updated_at": 1794951781335,
+    "verify_jwt": false,
+    "import_map": false,
+    "source_sha256": "2dea35e6dbf07ca6ea55359d885b229c30631e8692490fc8ebe918eeb8ce00ca"
+  },
+  {
+    "id": "8617a53a-590c-431b-86da-e4a7d598b04a",
+    "slug": "guard-login",
+    "name": "guard-login",
+    "status": "ACTIVE",
+    "version": 2,
+    "created_at": 1795355749911,
+    "updated_at": 1797280494725,
+    "verify_jwt": false,
+    "import_map": false,
+    "source_sha256": "95677aacbd02060a0de52dd506a91f515838b6a7dc93cfb0b077d4f07b4e1a6a"
+  },
+  {
+    "id": "03fac5bd-b695-4a90-bfc6-28905fd9cec0",
+    "slug": "nh-push-api-v2",
+    "name": "nh-push-api-v2",
+    "status": "ACTIVE",
+    "version": 1,
+    "created_at": 1796666929780,
+    "updated_at": 1796666929780,
+    "verify_jwt": true,
+    "import_map": false,
+    "source_sha256": "6d9f70e692b95ad0dd9e9645202e67189fb88f7d57069c1b6f01b005fee01a3a"
+  }
+]

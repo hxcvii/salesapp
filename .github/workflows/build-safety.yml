@@ -28,5 +28,7 @@ jobs:
         run: node --check build.js
       - name: Run build safety regression tests
         run: node test/build.test.js
+      - name: Diagnose v103 source parity
+        run: node test/source-parity-diagnostic.js
       - name: Verify v103 source parity
         run: node build.js --check public/index.html

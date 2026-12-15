@@ -28,6 +28,18 @@ declare
   v_line_total bigint;
   v_item_refunded numeric;
 begin
+  -- Lock the parent sale BEFORE reading the return status. This serializes
+  -- item writes against status reactivation (including rejected -> requested).
+  select s.amount_minor
+    into v_sale_amount
+    from public.sales s
+   where s.id = new.sale_id
+   for update;
+
+  if not found then
+    raise exception 'Sale not found';
+  end if;
+
   select r.status
     into v_return_status
     from public.sale_returns r
@@ -39,19 +51,9 @@ begin
   end if;
 
   -- Rows belonging to rejected returns do not reserve money or quantity.
+  -- Parent lock above prevents a concurrent activation from racing this read.
   if v_return_status not in ('requested', 'approved', 'completed') then
     return new;
-  end if;
-
-  -- Parent sale is always locked before any sale-item lock.
-  select s.amount_minor
-    into v_sale_amount
-    from public.sales s
-   where s.id = new.sale_id
-   for update;
-
-  if not found then
-    raise exception 'Sale not found';
   end if;
 
   select coalesce(sum(ri.refund_total_minor), 0)

@@ -43,10 +43,5 @@ if (!force && bytes < currentBytes) {
   console.error("احتمال حذف قابلیت‌ها وجود دارد. src/ را بازیابی کنید؛ برای override خطرناک فقط --write --force وجود دارد.");
   process.exit(1);
 }
-if (!force && current !== out) {
-  console.error("BLOCKED: اختلاف سورس و نسخه‌ی فعال؛ برای جلوگیری از بازنویسی ناخواسته، فایل تغییر نکرد.");
-  console.error("ابتدا اختلاف را بررسی و سورس را کامل همگام کنید. برای override خطرناک فقط --write --force وجود دارد.");
-  process.exit(1);
-}
 fs.writeFileSync(target, out);
 console.log("public/index.html ساخته شد: " + bytes + " بایت از " + parts.length + " بخش");

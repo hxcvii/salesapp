@@ -1,7 +1,7 @@
 # Return/refund cumulative guard — review and test plan
 
 **Status:** SQL candidate only; not applied to Staging or Production.  
-**Target function:** `app_private.check_return_quantity()`  
+**Target functions:** `app_private.check_return_quantity()`, `app_private.check_return_status_reservation()`, and the lock-order-only replacement of `public.review_return(uuid,text)`  
 **Evidence baseline:** Production and Staging currently have a BEFORE INSERT/UPDATE trigger named `trg_check_return_quantity`. The current function caps quick-sale aggregate refunds and detailed returned quantity, but does not cap detailed refund money against the sold line's `line_total_minor`.
 
 ## Financial invariant
@@ -11,7 +11,10 @@ For every sale:
 - For detailed sales, returned quantity for each sale item must not exceed `sale_items.quantity`.
 - For detailed sales, sum of active refund amounts for each item must not exceed `sale_items.line_total_minor`.
 - Rejected returns do not reserve quantity or refund amount.
-- The current row is excluded on UPDATE by `ri.id IS DISTINCT FROM NEW.id`.
+- The current row is excluded on INSERT/UPDATE by `ri.id IS DISTINCT FROM NEW.id`.
+- Production's existing return-item trigger is INSERT-only; the candidate explicitly recreates it as BEFORE INSERT OR UPDATE.
+- A rejected return becoming active is revalidated by a BEFORE UPDATE OF status trigger.
+- Item writes lock the parent sale before reading return status, preventing a rejected-row insert from racing a status reactivation.
 
 ## Lock order
 
@@ -39,7 +42,9 @@ The candidate locks the parent `sales` row first for every return item, then the
 ## Compatibility and preservation checks
 
 - Keep `check_return_amount()` unchanged; it verifies `refund_total_minor = round(quantity * unit_refund_minor)`.
-- Keep `trg_check_return_quantity` attached to BEFORE INSERT and BEFORE UPDATE.
+- Replace Production's INSERT-only `trg_check_return_quantity` with BEFORE INSERT OR UPDATE.
+- Add `trg_check_return_status_reservation` to validate activation of rejected returns.
+- Change `review_return` to lock parent sale before locking the return header, then re-check the header's status and sale_id.
 - Keep existing composite foreign keys, unique constraints, RLS, RPC signatures, and execute privileges unchanged.
 - Keep quick sales supported: `p_items = []` in `save_sale` is still valid; return requests for quick sales use one aggregate `sale_item_id = null` line.
 - Do not change the frontend's `p_items = null` compatibility until the active v103 payload is inspected.
@@ -47,4 +52,11 @@ The candidate locks the parent `sales` row first for every return item, then the
 
 ## Test execution boundary
 
-No hosted authenticated role or concurrency test has been run for this candidate. No Auth users or test sales were created. Before applying to Staging, use an isolated disposable database with schema-faithful fixtures, then run the full test matrix. Production requires a separate explicit approval.
+No hosted authenticated role or concurrency test has been run for this candidate. The isolated suite must also verify the newly added item UPDATE and rejected-to-active transition guards. No Auth users or test sales were created. Before applying to Staging, use an isolated disposable database with schema-faithful fixtures, then run the full test matrix. Production requires a separate explicit approval.
+
+
+## Newly verified Production facts
+
+- The live Production `trg_check_return_quantity` is currently **BEFORE INSERT only**, not BEFORE INSERT OR UPDATE. The first candidate version's UPDATE coverage claim was therefore incorrect; v2 explicitly drops/recreates the trigger with INSERT and UPDATE events.
+- `sale_returns` has no direct UPDATE table grant for `authenticated`; its current status mutation path is the SECURITY DEFINER `public.review_return(uuid,text)` RPC. That function currently locks the return header first and reads the parent sale without a row lock.
+- The replacement candidate for `review_return` acquires the parent sale lock first, then locks/rechecks the return header, preserving the existing authorization, status transition, exchange application, and notification behavior. This avoids claiming that a parent-sale lock in a child trigger alone fixes the RPC lock order.

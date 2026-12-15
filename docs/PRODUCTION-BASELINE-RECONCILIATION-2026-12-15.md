@@ -252,3 +252,14 @@ The Cloudflare Pages check on the PR is a separate preview-deployment status and
 ## 15. Final metadata snapshot correction
 
 The 43 count from `information_schema.triggers` is a count of trigger-event rows (a trigger that handles multiple events can appear more than once). The authoritative unique user-trigger count from `pg_trigger` is 23, excluding internal triggers. The baseline JSON records the 23 unique definitions. Do not compare these two counts as if they were the same unit.
+
+## 16. Direct Production hardening read-back — 2026-12-15
+
+A follow-up read-only function-definition inspection confirmed these live changes are present:
+
+- `public.issue_invoice(uuid)` selects the organization sale `FOR UPDATE` before allocating or returning the invoice number.
+- `app_private.bonus_base(uuid)` uses explicit `Asia/Tehran` start-inclusive / next-day-exclusive period boundaries.
+- `public.delete_sale(uuid,text)` blocks voiding when return rows exist in requested, pending, approved, or completed states.
+- `public.sale_delete_own(uuid,text)` locks the sale row and blocks deletion when refunds or active/pending return states exist.
+
+These are now confirmed by live function-body read-back, not merely by prior SQL success responses. This does **not** resolve the separate live discrepancies in seller/manager edit RPCs, return-context fields, or return-review lock ordering.

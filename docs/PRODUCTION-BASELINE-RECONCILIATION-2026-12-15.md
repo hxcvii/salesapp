@@ -10,7 +10,7 @@ No Production writes, deployment, merge, or staging resource creation was perfor
 - Frontend artifact: `public/index.html`, v103.
 - `main` remains `e520bd2e90e36007e178bdd4f561af6d39d429e6`; it is the strongest candidate for the historical Worker source because the supplied deployment log and v103 asset fingerprint correlate with it. Exact Cloudflare Version ID → Git SHA mapping is still unproven.
 - `chore/sync-v103-source` is the canonical source-reconstruction branch for the v103 client (127 manifest sections). Its latest inspected SHA at report creation: `50c990e140b51f7ab7dabfc9f301f5264b667290`.
-- The v103 source branch and main's `public/index.html` were previously reported byte-identical; this does not prove that all runtime configuration or deployed Worker metadata is identical.
+- A follow-up CI comparison disproved the earlier parity claim: source-sync's `src/js/69-cf58.js` was stale. Rebuilding its 127 manifest sections differed from active `public/index.html` by 652 bytes, first at byte 587085. The source-sync branch remains uncorrected until the focused PR #13 is merged. The clean integration branch replaces that one source module with the exact `main` version; on its latest CI head, all 14 Build safety tests pass and `node build.js --check public/index.html` reports exact parity at 1,039,540 bytes.
 - Do not use root `index.html` (v85) or run a legacy `build.js` from main against the active artifact.
 - `fix/build-fail-closed-v1` is a candidate safeguard branch; it must be rebased/reconciled against the v103 source before merge.
 - Keep the demo branch and Pages deployment isolated from Production.
@@ -231,3 +231,18 @@ PR #12 is a draft documentation-only PR targeting `chore/sync-v103-source`. It d
 5. Resolve the live DB discrepancies against the exact Production function/trigger fingerprints captured above. No candidate SQL is applied to Production.
 6. Re-run all CI workflows on the clean integration head. Only after the DB baseline and staging plan are complete should a deployable migration be generated.
 7. Keep PR #2 and PR #3 open/draft until their reviewed changes are represented by clean, source-aligned commits. Do not merge their divergent histories wholesale.
+
+## 14. v103 source parity discrepancy found and corrected on clean integration branch
+
+The first clean-branch CI run exposed a real mismatch that had been missed by the earlier source-sync audit:
+
+- `src/js/69-cf58.js` on `chore/sync-v103-source` was 4,078 characters and contained an older v58 explanation.
+- The corresponding `main/src/js/69-cf58.js` was 4,588 characters and its content appeared exactly in `main/public/index.html`.
+- The stale source module generated an output 652 bytes shorter than the active artifact; the first mismatch was at byte 587,085.
+- The string-based builder and Buffer-based builder produced identical output, proving this was source-content drift, not a bug in the new builder algorithm.
+- The clean integration branch replaced only this source module with the exact file from main.
+- Latest CI on the clean integration head: **14/14 Build safety tests passed**; generated output is **1,039,540 bytes** and byte-identical to `public/index.html`.
+
+This correction is committed on `integration/v103-clean` and is part of PR #13. Do not claim that `chore/sync-v103-source` is parity-clean until that PR is merged and parity is re-run on the updated source-sync head.
+
+The Cloudflare Pages check on the PR is a separate preview-deployment status and is failing; it is not the Build safety workflow and does not indicate that the Production Worker was deployed or changed. The Build safety checks themselves are green. Investigate Pages preview configuration separately; do not change Production Worker settings to address it.

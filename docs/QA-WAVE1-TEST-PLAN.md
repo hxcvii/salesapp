@@ -65,7 +65,28 @@ Current main commit at branch creation: `c7aea70d3db6080632b0d9fb02d9c87c6772ac8
 For every test: test ID, environment ref, synthetic actor role, setup, request path, expected result, actual result, database assertions, logs/correlation ID, pass/fail. Never store bearer tokens, service-role keys, real customer data or real sale data.
 
 ## Open blockers
-- Isolated Supabase branch costs $0.01344/hour. Do not create it until the user explicitly approves the recurring cost.
+- The user created a separate free-plan staging project (`rrnopxckvueqiidwzjzq`); no paid development branch is needed for this workstream.
 - Auth leaked-password protection requires configuration access and a deliberate production policy decision.
 - Legacy push endpoint retirement requires usage/trigger/scheduler dependency verification.
 - No production code change is authorized by this QA plan.
+
+
+## Status update — 2026-12-15
+
+- Separate staging account connection verified; staging project `rrnopxckvueqiidwzjzq` is ACTIVE_HEALTHY (PostgreSQL 17.12), with 0 public tables, 0 migrations and 0 Edge Functions.
+- Production is ACTIVE_HEALTHY (PostgreSQL 17.11). Read-only inventory: 60 public tables, 186 public functions, 52 public RLS policies, 43 triggers, 307 constraints, 143 indexes, and 70 recorded migrations. All 60 public tables have RLS enabled.
+- The complete 70 migration files are not present in the repository as a replayable migration set. Only selected SQL reference files are checked in. Do not replay a partial set or synthesize an incomplete schema.
+- Created `docs/STAGING-SCHEMA-TRANSFER.md` and `docs/PRODUCTION-SECURITY-SNAPSHOT-2026-12-15.md` on this QA branch.
+- Latest Supabase warning groups: 4 anon-executable SECURITY DEFINER functions, 164 authenticated-executable SECURITY DEFINER functions, leaked-password protection disabled, 9 RLS initplan findings, 2 duplicate indexes, 1 extension-in-public finding, and 6 multiple-permissive-policy findings. Review function authorization; do not blanket-revoke.
+- Production has 10 active Edge Functions. `nh-push-api` v2 remains unauthenticated at the platform layer and does not prove subscription endpoint ownership; `nh-push-api-v2` requires JWT and performs ownership/rate-limit checks. Do not disable the legacy endpoint until all consumers are verified.
+
+### Updated execution state
+
+- [x] Connect and verify isolated staging project.
+- [x] Confirm staging is empty and contains no production rows.
+- [x] Read-only production schema/security inventory.
+- [x] Record transfer blocker and security findings in QA documentation.
+- [ ] Obtain/reconstruct a complete canonical schema-only migration source.
+- [ ] Apply reviewed schema to staging; create synthetic Auth users and fixtures.
+- [ ] Execute Wave 1 functional, isolation, Edge Function, and PWA tests.
+- [ ] Fix and re-test defects on isolated staging; no production writes until release approval.

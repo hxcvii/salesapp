@@ -1,0 +1,26 @@
+[
+  {
+    "schema_name": "public",
+    "object_name": "app_errors_id_seq",
+    "relkind": "S",
+    "owner": "postgres"
+  },
+  {
+    "schema_name": "public",
+    "object_name": "audit_log_id_seq",
+    "relkind": "S",
+    "owner": "postgres"
+  },
+  {
+    "schema_name": "public",
+    "object_name": "nh_log_id_seq",
+    "relkind": "S",
+    "owner": "postgres"
+  },
+  {
+    "schema_name": "public",
+    "object_name": "notif_log_id_seq",
+    "relkind": "S",
+    "owner": "postgres"
+  }
+]

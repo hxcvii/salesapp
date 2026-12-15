@@ -167,3 +167,40 @@ Supabase branch inventory still returns only the default Production `main` branc
 ## 9. Updated release gate
 
 The database inventory is now broader, but it is still **not a schema dump**. It does not contain every column, index, function body, trigger body, effective grant, Auth setting, scheduled job, or data-integrity invariant. The repository has no tracked Edge Function source tree in the inspected branch. A complete baseline must include both Postgres and deployed Edge Function artifacts before claiming that all deployed layers are reproducible from Git.
+
+## 10. Critical live function and trigger fingerprints — follow-up read-only check
+
+Exact live function signatures, MD5 fingerprints of `pg_get_functiondef`, owner, SECURITY DEFINER flag, and ACL snapshot:
+
+| Function | Signature (identity arguments) | Definition MD5 | SECURITY DEFINER |
+|---|---|---|---|
+| `edit_org_sale_v2` | `uuid, uuid, text, bigint, jsonb, jsonb` | `f041161627d9f5dad3fd2852702fe532` | yes |
+| `edit_org_sale_manager_v2` | `uuid, uuid, text, bigint, jsonb, text, jsonb` | `0febcf943615dfd4ec3d2710fe4ac473` | yes |
+| `review_return` | `uuid, text` | `7ea55cb019112f435f3bc24efe9454a2` | yes |
+| `request_return` | `uuid, text, jsonb` | `a57bfad9fc10437b088a8796b052367e` | yes |
+| `exchange_sale` | `uuid, jsonb, jsonb, text` | `5422a5dc823bfefb139e41d4649b6a8a` | yes |
+| `issue_invoice` | `uuid` | `cc79237ae01e3d845e46f55526f27c4d` | yes |
+| `delete_sale` | `uuid, text` | `f45962de9f7cc44e225c33942867a37d` | no |
+| `sale_delete_own` | `uuid, text` | `2c38d1f4305517eeb63fae376d4c422d` | yes |
+
+All listed functions are owned by `postgres`. Authenticated has EXECUTE on the expected seller-edit and return-review RPCs; anon does not have EXECUTE on the seller-edit RPC.
+
+### Live return trigger state
+
+The following relevant triggers are present and enabled:
+- `trg_check_return_amount` BEFORE INSERT/UPDATE on `sale_return_items`, calling `app_private.check_return_amount()`.
+- `trg_check_return_quantity` BEFORE INSERT on `sale_return_items`, calling `app_private.check_return_quantity()`.
+- Audit triggers `audit_sale_returns`, `audit_sale_return_items`, `audit_commission_payments`, `audit_commission_bonuses`, and `audit_sale_fix_requests` are enabled for INSERT/UPDATE/DELETE.
+- Push triggers on returns, commission payments, and bonuses are also enabled.
+
+The live `check_return_amount()` still validates `refund_total_minor = round(quantity * unit_refund_minor)`. The live `check_return_quantity()` locks the sale row for legacy amount-only returns, but for itemized returns it locks the `sale_items` row, then checks prior returned quantity. The candidate v2 design intentionally replaces this legacy trigger arrangement with one canonical cumulative allocator and parent-sale serialization. **Candidate v2 is not deployed**; the live trigger state proves that the old quantity trigger remains present.
+
+The live `review_return` definition still locks the return row first and reads the parent sale without `FOR UPDATE`. This does not meet the candidate's parent-sale-first serialization rule.
+
+### Important reconciliation correction
+
+The live `edit_org_sale_v2` definition fingerprint above is the exact current baseline. Its body currently does not contain the stricter item-total validation previously expected from the direct SQL work. The previous note about direct DDL success must therefore not be treated as proof that the intended function definition persisted. Re-read and compare the full body at the start of any future remediation; do not rely on prior success messages or run a replacement blindly.
+
+## 11. Evidence handling
+
+The MD5 values above are change-detection fingerprints for the exact current function definitions, not security proofs and not cryptographic release attestations. A proper export must retain full function bodies and SHA-256 checksums in version control. Re-run the fingerprints after any approved staging change and compare before/after snapshots.

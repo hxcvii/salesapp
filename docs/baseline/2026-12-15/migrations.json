@@ -1,0 +1,278 @@
+[
+  {
+    "version": "20261106170031",
+    "name": "revoke_public_execute_on_trigger_functions"
+  },
+  {
+    "version": "20261106170055",
+    "name": "allow_personal_owner_to_delete_sales"
+  },
+  {
+    "version": "20261106180606",
+    "name": "persist_personal_seller_settings_and_targets"
+  },
+  {
+    "version": "20261106180708",
+    "name": "restrict_seller_preferences_table_grants"
+  },
+  {
+    "version": "20261106180737",
+    "name": "grant_personal_sales_and_target_mutations"
+  },
+  {
+    "version": "20261106222539",
+    "name": "org_membership_flow_gaps"
+  },
+  {
+    "version": "20261106224545",
+    "name": "org_sales_security_and_summary"
+  },
+  {
+    "version": "20261106230133",
+    "name": "member_branch_helpers"
+  },
+  {
+    "version": "20261106231126",
+    "name": "branch_sales_summary"
+  },
+  {
+    "version": "20261106233341",
+    "name": "branch_rename_delete_and_hardening"
+  },
+  {
+    "version": "20261106235216",
+    "name": "accountant_role_and_percent_bonuses"
+  },
+  {
+    "version": "20261107134546",
+    "name": "catalog_items_sku_unique_and_update_policy"
+  },
+  {
+    "version": "20261107135736",
+    "name": "org_leaderboard_and_challenges"
+  },
+  {
+    "version": "20261107135945",
+    "name": "leaderboard_visibility_requires_admin_approval"
+  },
+  {
+    "version": "20261107140231",
+    "name": "leaderboard_per_manager_approval"
+  },
+  {
+    "version": "20261107141434",
+    "name": "phase1_atomic_save_soft_void_audit"
+  },
+  {
+    "version": "20261107143552",
+    "name": "phase2_payment_method_customers"
+  },
+  {
+    "version": "20261107144034",
+    "name": "phase2_returns_invoices"
+  },
+  {
+    "version": "20261108161046",
+    "name": "add_org_sales_report"
+  },
+  {
+    "version": "20261109204305",
+    "name": "push_subscriptions"
+  },
+  {
+    "version": "20261109204315",
+    "name": "push_triggers"
+  },
+  {
+    "version": "20261109204547",
+    "name": "push_config_function"
+  },
+  {
+    "version": "20261110005817",
+    "name": "security_hardening_2026_11_10"
+  },
+  {
+    "version": "20261112115858",
+    "name": "nh_push_tables"
+  },
+  {
+    "version": "20261117044957",
+    "name": "gate_security_v1"
+  },
+  {
+    "version": "20261117045048",
+    "name": "gate_security_v1_list_devices"
+  },
+  {
+    "version": "20261117214245",
+    "name": "staff_code_login"
+  },
+  {
+    "version": "20261119055016",
+    "name": "v50_gate_incidents"
+  },
+  {
+    "version": "20261119055028",
+    "name": "v50_manager_dashboard_audit"
+  },
+  {
+    "version": "20261119055053",
+    "name": "v50_accounting_tiers_locks_reconcile"
+  },
+  {
+    "version": "20261119065347",
+    "name": "notif_engine_v50"
+  },
+  {
+    "version": "20261119074048",
+    "name": "notif_v2_record_prefs_test"
+  },
+  {
+    "version": "20261119074137",
+    "name": "gate_import_legacy"
+  },
+  {
+    "version": "20261119074149",
+    "name": "gate_import_legacy_fix_count"
+  },
+  {
+    "version": "20261119235917",
+    "name": "org_sale_void_own_within_10min"
+  },
+  {
+    "version": "20261120093518",
+    "name": "v57_temp_branch_sale"
+  },
+  {
+    "version": "20261121145750",
+    "name": "v60_demand_ledger"
+  },
+  {
+    "version": "20261121145917",
+    "name": "v61_demand_status_many"
+  },
+  {
+    "version": "20261122135541",
+    "name": "v63_guard_code_login"
+  },
+  {
+    "version": "20261122161737",
+    "name": "v65_edit_org_sale"
+  },
+  {
+    "version": "20261122165401",
+    "name": "v66_manager_edit_sale"
+  },
+  {
+    "version": "20261122172423",
+    "name": "v67_accounting_edit_and_doors"
+  },
+  {
+    "version": "20261122173851",
+    "name": "v68_exchange_fixes_gate_settings"
+  },
+  {
+    "version": "20261122190646",
+    "name": "v69_exchange"
+  },
+  {
+    "version": "20261123201437",
+    "name": "v71_drivers"
+  },
+  {
+    "version": "20261124094424",
+    "name": "v72_subscriptions"
+  },
+  {
+    "version": "20261124210633",
+    "name": "v77_invites"
+  },
+  {
+    "version": "20261125053003",
+    "name": "v78_owner_health"
+  },
+  {
+    "version": "20261125054337",
+    "name": "v79_server_lock_guard_reports"
+  },
+  {
+    "version": "20261125061004",
+    "name": "v79_ops_todo_backup_import_digest_isotest"
+  },
+  {
+    "version": "20261126045727",
+    "name": "v82_org_usage"
+  },
+  {
+    "version": "20261126052741",
+    "name": "v83_seller_delete_policy"
+  },
+  {
+    "version": "20261128092321",
+    "name": "v84_isolation_auto"
+  },
+  {
+    "version": "20261128145930",
+    "name": "v84_features"
+  },
+  {
+    "version": "20261128182831",
+    "name": "v87_accounting_bridge"
+  },
+  {
+    "version": "20261128182942",
+    "name": "v87_acc_my_orgs"
+  },
+  {
+    "version": "20261130224022",
+    "name": "v88_bridge_safety"
+  },
+  {
+    "version": "20261130225136",
+    "name": "v89_accuracy_card"
+  },
+  {
+    "version": "20261201001456",
+    "name": "v89b_accuracy_card_fix"
+  },
+  {
+    "version": "20261201203730",
+    "name": "v91_tasks"
+  },
+  {
+    "version": "20261202052913",
+    "name": "v93_profile_photo_name_cooldown"
+  },
+  {
+    "version": "20261202095504",
+    "name": "v96_manager_invites"
+  },
+  {
+    "version": "20261202095508",
+    "name": "v97_owner_cancel"
+  },
+  {
+    "version": "20261202103602",
+    "name": "v99_isolation_fix"
+  },
+  {
+    "version": "20261202105440",
+    "name": "v100_owner_revenue"
+  },
+  {
+    "version": "20261202162838",
+    "name": "v101_owner_push"
+  },
+  {
+    "version": "20261202213741",
+    "name": "v102_owner_trends_notes_assistant"
+  },
+  {
+    "version": "20261207180835",
+    "name": "secure_nh_push_api_v2_ownership_rate_limit"
+  },
+  {
+    "version": "20261207180840",
+    "name": "secure_nh_push_api_v2_atomic_subscription_owner"
+  }
+]

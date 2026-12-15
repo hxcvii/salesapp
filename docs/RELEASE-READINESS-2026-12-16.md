@@ -2,7 +2,7 @@
 
 **Review date:** 2026-12-16  
 **Repository:** `hxcvii/salesapp`  
-**Main commit:** `17d00a7f51e168262f004d153c03a905ad987b83`  
+**Main commit at last repository check:** `d1f587985add1ce67ea0d23202d7cfd679a81600`  
 **Active app baseline:** v103 (`public/index.html` must remain protected from unreviewed replacement)
 
 ## Executive status
@@ -21,7 +21,7 @@ The repository has current v103-aligned demo and product/media documentation. Cl
 | Active app source | Product profile and prior verification identify `public/index.html` as active v103 artifact | Do not overwrite casually |
 | Production security | Production retains `sales_void_org_own_recent` UPDATE policy on `public.sales` | Release blocker |
 | Staging policy | The organization direct-UPDATE policy has been removed; only personal-owner UPDATE policy remains | Catalog verified |
-| Return lifecycle | Staging has atomic payload validation; Production still has weaker validation and review lock ordering | Release blocker |
+| Return lifecycle | PR28 adds candidate cumulative refund, item UPDATE and rejected-to-active validation; isolated PostgreSQL CI passed, hosted authenticated/concurrency tests remain absent | Release blocker |
 | Canva | Brief exists; prior generation failed with `quota_exceeded` | No final deck |
 | Media | Narration and storyboard exist | No real screenshots or finished video |
 
@@ -43,7 +43,8 @@ Do not copy the Staging function definitions wholesale. Port only after comparin
 
 - GitHub API reports `main` branch protection disabled. Required reviews and required status checks are not enforced at the branch level.
 - A Cloudflare Pages preview/build failure was reported on an older PR22 head commit; current main's Pages and Worker build checks are successful. Do not treat the old PR failure as current main status.
-- The demo URL/custom domain was not independently verified. Do not publish a guessed `pages.dev` URL.
+- The previously surfaced preview URL `https://9fdec383.tony8-demo.pages.dev` returned HTTP 404 in a direct check on 2026-12-16; do not publish it as an active demo URL.
+- The Worker custom URL `https://salesapp.ihosseinamiri75.workers.dev` returned HTTP 200 and served HTML containing title Tony8 and `APP_VER = 103`. Response headers included CSP, HSTS, nosniff, Referrer-Policy and Permissions-Policy. Byte-for-byte parity with the GitHub file and end-to-end UI flows were not established.
 - No Cloudflare production deploy or Supabase Production migration was performed in this review.
 
 ## PR queue
@@ -69,3 +70,13 @@ Do not copy the Staging function definitions wholesale. Port only after comparin
 6. Implement unmet-demand only on a feature branch and Staging, keeping it separate from stock movements.
 
 **Safety boundary:** Production database writes and production deployment require explicit approval after the candidate, tests, and rollback plan are reviewed.
+
+
+## Updated handoff — 2026-12-16
+
+- PR28 was expanded beyond the initial item trigger to include BEFORE INSERT/UPDATE return-item checks and a BEFORE UPDATE OF status reservation guard. It now rejects reactivation of rejected returns when cumulative money/quantity would exceed limits, and rejects empty return headers. A separate lock-order candidate for `review_return(uuid,text)` locks parent sale before return header.
+- Latest isolated PostgreSQL CI for the PR28 test suite passed before the final documentation-only commit; the latest commit's checks must be re-read before marking the PR complete. No hosted concurrency/authenticated test has been performed.
+- PR22 now has an isolated PostgreSQL catalog test for its narrow policy-removal candidate. Its PostgreSQL, verify and build-safety checks passed; its Cloudflare Pages check failed. The PR remains Draft and Production policy is unchanged.
+- The Worker URL responded 200 and showed v103. The former Pages preview URL returned 404.
+- An editable 8-slide PowerPoint draft is provided separately in the conversation. Real screenshots and final video remain outstanding; Canva AI generation remains blocked by prior quota_exceeded.
+- Main branch protection remains disabled; issue #27 is open. The integration does not expose a branch-protection write action.

@@ -1,0 +1,34 @@
+name: Build safety tests
+
+on:
+  pull_request:
+    paths:
+      - "build.js"
+      - "test/**"
+      - "src/**"
+      - ".github/workflows/build-safety.yml"
+  push:
+    branches:
+      - "integration/v103-clean"
+
+permissions:
+  contents: read
+
+jobs:
+  build-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check builder syntax
+        run: node --check build.js
+      - name: Run build safety regression tests
+        run: node test/build.test.js
+      - name: Diagnose v103 source parity
+        run: node test/source-parity-diagnostic.js
+      - name: Verify v103 source parity
+        run: node build.js --check public/index.html

@@ -1,34 +1,44 @@
 # اپ فروش — ساختار پروژه
 
+## وضعیت منبع و نسخه‌ی فعال
+
+**نسخه‌ی v103 اکنون به‌طور کامل در `src/active-v103.html` بازیابی شده است.**
+این فایل از نظر محتوای Git blob دقیقاً با `public/index.html` نسخه‌ی فعال یکسان است؛ `src/manifest.json` فعلاً فقط همین فایل را به build معرفی می‌کند. بنابراین خروجی ساخت، بدون حذف قابلیت‌ها، همان نسخه‌ی فعال خواهد بود.
+
+فایل‌های ماژولار قدیمی در `src/html`، `src/css` و `src/js` حذف نشده‌اند؛ اما چون فقط تا محدوده‌ی v70 را پوشش می‌دهند، فعلاً در manifest فعال نیستند. آن‌ها مرجع تاریخی‌اند و نباید دوباره بدون تطبیق وارد build شوند.
+
+## فرمان‌های امن
+
+- `node build.js` — فقط بررسی؛ هرگز فایل فعال را بازنویسی نمی‌کند.
+- `node build.js --check public/index.html` — بررسی بایت‌به‌بایت سورس و خروجی مرجع.
+- `node build.js --write` — نوشتن صریح خروجی؛ اگر خروجی از نسخه‌ی فعال کوچک‌تر باشد متوقف می‌شود.
+- `node build.js --write --force` — override خطرناک؛ فقط پس از بررسی کامل diff و اطمینان از کامل بودن سورس.
+
+**ممنوع:** اجرای build قدیمی یا فعال‌کردن ماژول‌های تاریخی در manifest بدون آزمون برابری خروجی.
+
+## ساختار
+
 ```
-public/   فقط همین پوشه منتشر می‌شود (netlify.toml)
-src/      بخش‌های index.html (html / css / js) + manifest.json ترتیب ساخت
-sql/      فایل‌های SQL دیتابیس (منتشر نمی‌شوند)
-docs/     یادداشت‌ها و HANDOFF (منتشر نمی‌شوند)
-build.js  ساخت public/index.html از src
+public/                 نسخه‌ی فعال قابل انتشار
+src/active-v103.html    سورس کامل و بازیابی‌شده‌ی v103 (فعلاً monolithic)
+src/manifest.json       فقط active-v103.html را به build می‌دهد
+src/html, src/css,
+src/js                  قطعات تاریخی؛ فعلاً خارج از build
+sql/                    فایل‌های SQL دیتابیس
+docs/                   مستندات و HANDOFF
+build.js                سازنده‌ی fail-closed
 ```
 
-`public/index.html` دستی ویرایش نمی‌شود؛ از بخش‌های `src/` ساخته می‌شود.
+## گام بعدی: ماژولار‌سازی بدون تغییر رفتار
 
-```
-node build.js                          # ساخت public/index.html
-node build.js --check public/index.html  # مقایسه‌ی بایت‌به‌بایت با فایل موجود
-```
-
-- `src/manifest.json` ترتیب چسباندن بخش‌ها را تعیین می‌کند. ترتیب مهم است: اسکریپت‌های بعد از `core-auth-sales` به globalهای `$`, `sb`, `USER`, `DATA`, `MY_ORGS` وابسته‌اند.
-- هر بخش `open` و `close` دارد (مثل `<script>` و `</script>`)؛ فقط اولین و آخرین تکه‌ی یک بلوک آن‌ها را دارند.
-- برای افزودن قابلیت تازه: یک فایل جدید در `src/js` یا `src/css` بساز و یک ردیف به `manifest.json` اضافه کن، بعد `node build.js` و کامیت `public/index.html`.
-- فایل‌های کنار `index.html` (فونت‌ها، `sw.js`, `_headers`, `supabase.min.js`, `push-sw.js`، آیکون‌ها) داخل `public/` هستند.
-
-## ابزارها
-```
-python3 -I tools/gen-dark.py   # ساخت src/css/71-v59-dark.css از روی همه‌ی CSSها (بعد از تغییر CSS)
-node build.js                  # ساخت public/index.html
-```
+1. `active-v103.html` را baseline تغییرناپذیر نگه دارید.
+2. بلوک‌های HTML/CSS/JS را با حفظ ترتیب دقیق، به قطعات مستقل منتقل کنید.
+3. هر بار یک گروه را وارد manifest کنید و خروجی را با baseline مقایسه کنید.
+4. فقط وقتی خروجی بایت‌به‌بایت برابر شد، manifest ماژولار جدید را فعال کنید.
+5. برای جلوگیری از تکرار این مشکل، CI باید `node build.js` و `node build.js --check public/index.html` را اجرا کند و در صورت اختلاف fail شود.
 
 ## انتشار
-- **Cloudflare Pages:** Build command را خالی بگذار، Build output directory = `public`.
-- **Netlify:** `netlify.toml` همین را تنظیم کرده است.
-- `public/index.html` از قبل ساخته و کامیت شده؛ بعد از هر تغییر در `src/` حتماً `node build.js` را اجرا کن و `public/index.html` را هم کامیت کن.
-- فایل `_headers` (CSP و کش) در هر دو سرویس کار می‌کند.
-- بعد از جابه‌جایی به دامنه‌ی جدید، آدرس تازه را در Supabase ← Authentication ← URL Configuration (Site URL و Redirect URLs) اضافه کن.
+
+- Cloudflare Pages: Build output directory برابر `public` و Build command خالی باشد.
+- تا پایان ماژولار‌سازی، هیچ فرایند انتشار نباید سورس‌های تاریخی را به‌عنوان منبع build انتخاب کند.
+- پس از تغییر دامنه، URL جدید را در Supabase → Authentication → URL Configuration (Site URL و Redirect URLs) ثبت کنید.

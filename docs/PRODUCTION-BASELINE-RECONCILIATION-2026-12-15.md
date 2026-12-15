@@ -129,7 +129,7 @@ This document is an inventory/reconciliation checkpoint, not a schema dump and n
 
 ### Supabase Edge Functions
 
-The project reports 10 ACTIVE Edge Functions. Relevant observed deployment metadata:
+The project reports 9 ACTIVE Edge Functions. Relevant observed deployment metadata:
 
 | Function | Active version | verify_jwt | Source SHA-256 |
 |---|---:|---|---|
@@ -143,7 +143,7 @@ The project reports 10 ACTIVE Edge Functions. Relevant observed deployment metad
 | `nh-push-api` | 2 | false | `d4c38af63eeea9bc8cee8e947b3c0629056d42befd35ede58ab4aec814c74069` |
 | `send-push` | 1 | false | `f21cb5df2139edd55b57245e1ed574156c7a0c3b9c7e1351ce45b3f8c4835128` |
 
-A tenth ACTIVE function is present in the list; its row is not repeated here because it was not needed for the initial auth/push reconciliation. Function source bodies can be read from the Supabase connector, but no matching `supabase/functions` source tree was found in the inspected Git branch. Therefore Edge Function source-to-Git provenance is also untracked/unproven. The SHA-256 values above are live deployed source fingerprints, not Git commit hashes.
+All nine ACTIVE functions returned by the project inventory are represented in the table above. Function source bodies can be read from the Supabase connector, but no matching `supabase/functions` source tree was found in the inspected Git branch. Therefore Edge Function source-to-Git provenance is also untracked/unproven. The SHA-256 values above are live deployed source fingerprints, not Git commit hashes.
 
 Several functions have `verify_jwt=false`; this is not automatically a vulnerability if the handler validates its own token or a strong service secret. Each endpoint must be reviewed individually. In particular, do not treat `verify_jwt=false` as evidence that authentication is absent, nor assume it is safe without checking the handler.
 

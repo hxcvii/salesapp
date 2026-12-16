@@ -127,3 +127,8 @@ A read-only source scan of active `public/index.html` found no literal `acc_inge
 - PR36 adds a separate Production-only candidate to port the Staging atomic payload validator into Production `request_return` and `exchange_sale`, preserving existing RPC signatures, SECURITY DEFINER mode, search_path and authenticated-only grants. It is based on read-only Production function definitions and their recorded MD5 fingerprints. Latest head has Cloudflare Pages, build-safety and source-parity green; PostgreSQL integration test is still running at this snapshot.
 - PR22 remains Draft with PostgreSQL, build-safety and source-parity green; Cloudflare Pages remains failed.
 - None of PR22/32/33/36 has been merged or applied to either database.
+
+
+### PR22 base-branch freshness note
+
+GitHub PR metadata currently shows PR22's base snapshot at `39c595f498e52be183c3784438158c8c195c144b`, while current `main` is `d69c5db514d80a11c53d5f5f5194eab47349fcf6`. GitHub currently reports the PR as mergeable, but it is behind the latest main documentation baseline. Before any merge decision, update/rebase PR22 against current main and rerun its checks; its Cloudflare Pages failure remains independently unresolved.

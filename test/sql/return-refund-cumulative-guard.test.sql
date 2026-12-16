@@ -267,7 +267,7 @@ select dblink_connect('return_b',
 select dblink_exec('return_a','begin');
 select dblink_exec('return_a',
   $sql_insert$insert into public.sale_return_items(return_id,sale_id,sale_item_id,quantity,unit_refund_minor,refund_total_minor)
-    values ('10000000-0000-0000-0000-000000000017','00000000-0000-0000-0000-000000000009','30000000-0000-0000-0000-000000000008',1,600,600$sql_insert$);
+    values ('10000000-0000-0000-0000-000000000017','00000000-0000-0000-0000-000000000009','30000000-0000-0000-0000-000000000008',1,600,600)$sql_insert$);
 select dblink_exec('return_b','begin');
 select dblink_send_query('return_b',
   $sql_select$select public.test_try_concurrent_return(

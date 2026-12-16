@@ -53,7 +53,7 @@ create table public.sale_return_items (
 create function app_private.check_return_quantity()
 returns trigger language plpgsql as $stub_trigger$ begin return new; end $stub_trigger$;
 create function app_private.check_return_status_reservation()
-returns trigger language plpgsql as $$ begin return new; end $guard_assert$;
+returns trigger language plpgsql as $stub_status$ begin return new; end $stub_status$;
 create trigger trg_check_return_quantity before insert on public.sale_return_items
 for each row execute function app_private.check_return_quantity();
 create trigger trg_check_return_status_reservation before update of status on public.sale_returns
@@ -296,5 +296,5 @@ select dblink_disconnect('return_a');
 select dblink_disconnect('return_b');
 drop function public.test_try_concurrent_return(uuid, uuid, uuid);
 
-do $ begin raise notice 'PASS: cumulative refund guards, review RPC, and concurrent serialization'; end $;
+do $final_notice$ begin raise notice 'PASS: cumulative refund guards, review RPC, and concurrent serialization'; end $final_notice$;
 

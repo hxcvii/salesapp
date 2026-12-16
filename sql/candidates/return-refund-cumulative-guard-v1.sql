@@ -28,6 +28,19 @@ declare
   v_line_total bigint;
   v_item_refunded numeric;
 begin
+  -- Fail closed even if an upstream RPC is bypassed or later weakened.
+  if new.quantity is null
+     or new.quantity <= 0
+     or new.quantity > 9999
+     or new.quantity <> round(new.quantity, 3)
+     or new.unit_refund_minor is null
+     or new.unit_refund_minor < 0
+     or new.unit_refund_minor > 100000000000
+     or new.refund_total_minor is null
+     or new.refund_total_minor < 0 then
+    raise exception 'Invalid return item quantity or refund';
+  end if;
+
   -- Lock the parent sale BEFORE reading the return status. This serializes
   -- item writes against status reactivation (including rejected -> requested).
   select s.amount_minor
@@ -155,8 +168,7 @@ begin
     raise exception 'Return sale cannot be changed';
   end if;
 
-  if new.status not in ('requested', 'approved', 'completed')
-     or old.status in ('requested', 'approved', 'completed') then
+  if new.status not in ('requested', 'approved', 'completed') then
     return new;
   end if;
 
@@ -188,6 +200,30 @@ begin
 
   if v_other_refunds + v_own_refunds > v_sale_amount then
     raise exception 'Refund exceeds sale amount';
+  end if;
+
+  -- Revalidate every row before any active-status transition, including
+  -- requested -> approved/completed and rejected -> requested. This also
+  -- catches malformed historical reservations created before this guard.
+  if exists (
+    select 1
+      from public.sale_return_items ri
+     where ri.return_id = new.id
+       and ri.sale_id = new.sale_id
+       and (
+         ri.quantity is null
+         or ri.quantity <= 0
+         or ri.quantity > 9999
+         or ri.quantity <> round(ri.quantity, 3)
+         or ri.unit_refund_minor is null
+         or ri.unit_refund_minor < 0
+         or ri.unit_refund_minor > 100000000000
+         or ri.refund_total_minor is null
+         or ri.refund_total_minor < 0
+         or ri.refund_total_minor <> round(ri.quantity * ri.unit_refund_minor)::bigint
+       )
+  ) then
+    raise exception 'Invalid existing return item values';
   end if;
 
   if v_row_count = 0 then
@@ -256,6 +292,10 @@ begin
   return new;
 end;
 $function$;
+
+-- Trigger-only helpers must not be callable directly by API roles.
+revoke all on function app_private.check_return_quantity() from public, anon, authenticated;
+revoke all on function app_private.check_return_status_reservation() from public, anon, authenticated;
 
 drop trigger if exists trg_check_return_status_reservation on public.sale_returns;
 create trigger trg_check_return_status_reservation

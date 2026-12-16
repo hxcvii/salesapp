@@ -186,3 +186,8 @@ Therefore, Staging has stronger payload validation than Production, but it does 
 - PR36 adds a separate Production-only candidate to port the Staging atomic payload validator into Production `request_return` and `exchange_sale`, preserving existing RPC signatures, SECURITY DEFINER mode, search_path and authenticated-only grants. It is based on read-only Production function definitions and their recorded MD5 fingerprints. Latest head has Cloudflare Pages, build-safety and source-parity green; PostgreSQL integration test is still running at this snapshot.
 - PR22 remains Draft with PostgreSQL, build-safety and source-parity green; Cloudflare Pages remains failed.
 - None of PR22/32/33/36 has been merged or applied to either database.
+
+
+### Video pre-production deliverable
+
+A truthful 30-second Persian storyboard is now in `docs/VIDEO-STORYBOARD-V103.md`. It uses kinetic typography and abstract shapes only until genuine v103 screenshots are captured. No fake product UI is permitted. The MP4 has not been generated; AI video generation requires a separate explicit confirmation because it can consume a significant portion or all of the user's AI limit.

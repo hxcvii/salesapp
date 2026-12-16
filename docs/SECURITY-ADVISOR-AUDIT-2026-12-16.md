@@ -115,3 +115,8 @@ The trigger definitions were queried directly after the initial function/RPC rev
 - Production and Staging `review_return` both remain row-first. PR33 candidate is still required.
 
 Therefore, Staging has stronger payload validation than Production, but it does **not** yet contain the complete PR32/PR33 trigger and locking hardening. The earlier wording implying stronger Staging return lifecycle triggers is superseded by this correction. No migration or data write was performed.
+
+
+### 4.1.1 Accounting bridge client-bundle check
+
+A read-only source scan of active `public/index.html` found no literal `acc_ingest`, `acc_client_key`, or `bridge_key` references. The app does call `acc_bridge_setup` for authorized organization setup/rotation and displays the returned integration key to the administrator so it can be configured in the external POS bridge. This is an expected handoff, but it means the key is a credential: deliver it only to the intended operator, keep it out of screenshots/support logs, rotate after suspected exposure, and ensure the external bridge stores it securely. The external POS bridge source/runtime was not part of this repository review, so key storage there remains unverified.

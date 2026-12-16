@@ -217,3 +217,16 @@ Therefore, Staging has stronger payload validation than Production, but it does 
 - PR36 adds a separate Production-only candidate to port the Staging atomic payload validator into Production `request_return` and `exchange_sale`, preserving existing RPC signatures, SECURITY DEFINER mode, search_path and authenticated-only grants. It is based on read-only Production function definitions and their recorded MD5 fingerprints. Latest head has Cloudflare Pages, build-safety and source-parity green; PostgreSQL integration test is still running at this snapshot.
 - PR22 remains Draft with PostgreSQL, build-safety and source-parity green; Cloudflare Pages remains failed.
 - None of PR22/32/33/36 has been merged or applied to either database.
+
+
+## Final read-only anomaly preflight — 16 Dec 2026, 11:35 (+03:30)
+
+The six return/refund anomaly queries were rerun against both Production and Staging. All six counts were zero in each environment:
+1. Active refund total above sale amount.
+2. Active returned quantity above sold quantity.
+3. Active line refund above line total.
+4. Invalid active return-item values/formula.
+5. Active return headers with no item rows.
+6. Active detailed returns containing an aggregate null-item row.
+
+This is a point-in-time data-integrity snapshot only. It does not resolve the direct UPDATE policy, missing INSERT/UPDATE/status triggers, or RPC partial-payload acceptance. Re-run immediately before any rollout.

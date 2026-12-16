@@ -91,6 +91,8 @@ values (2,'organization','completed',
         '30000000-0000-0000-0000-000000000001',
         '20000000-0000-0000-0000-000000000001',1000);
 grant select on public.organization_memberships to authenticated;
+-- RLS policy subqueries require SELECT privilege even when this org row does not match the personal predicate.
+grant select on public.seller_workspaces to authenticated;
 grant select,update on public.sales to authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 set role authenticated;

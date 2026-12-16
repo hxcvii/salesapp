@@ -51,7 +51,7 @@ Do not copy the Staging function definitions wholesale. Port only after comparin
 
 ## PR queue
 
-- PR22: Production sales UPDATE policy candidate; latest PostgreSQL/RLS, build-safety and source-parity checks pass; Cloudflare Pages preview still fails; draft, not merged.
+- PR22: Production sales UPDATE policy candidate; all three checks pass on the rebased head. The previous old-head Pages preview failed; a successful preview on the current head is not verified. Draft, not merged.
 - PR32: clean current-main-based cumulative return/refund candidate; PostgreSQL, build-safety and source-parity checks passed; draft.
 - PR33: parent-first review lock, helper ACL restrictions, and two-session concurrency test; all three GitHub Actions checks passed; draft, stacked on PR32.
 - PR20: unmet-demand MVP specification; draft, not merged, and currently reports mergeability false. It is documentation only, not a shipped feature.
@@ -80,7 +80,7 @@ Do not copy the Staging function definitions wholesale. Port only after comparin
 
 - PR28 was expanded beyond the initial item trigger to include BEFORE INSERT/UPDATE return-item checks and a BEFORE UPDATE OF status reservation guard. It now rejects reactivation of rejected returns when cumulative money/quantity would exceed limits, and rejects empty return headers. A separate lock-order candidate for `review_return(uuid,text)` locks parent sale before return header.
 - Latest isolated PostgreSQL CI for the PR28 test suite passed before the final documentation-only commit; the latest commit's checks must be re-read before marking the PR complete. No hosted concurrency/authenticated test has been performed.
-- PR22 now has isolated PostgreSQL catalog and synthetic authenticated-RLS tests for its narrow policy-removal candidate. PostgreSQL, verify and build-safety checks passed; Cloudflare Pages preview still fails. Production policy is unchanged. The PR remains Draft and Production policy is unchanged.
+- PR22 now has isolated PostgreSQL catalog and synthetic authenticated-RLS tests for its narrow policy-removal candidate. All three checks pass on the rebased head. The previous old-head Pages preview failed; current-head preview status is unverified. Production policy is unchanged; the PR remains Draft.
 - The Worker URL responded 200 and showed v103. The former Pages preview URL returned 404.
 - An editable 8-slide PowerPoint draft is provided separately in the conversation. Real screenshots and final video remain outstanding; Canva AI generation remains blocked by prior quota_exceeded.
 - Main branch protection remains disabled; issue #27 is open. Commit `8750692` placed only the `review_return` lock-order SQL candidate directly on main outside a PR; it is not runtime code and no database was changed. This process deviation is documented; future changes must use PRs. The integration does not expose a branch-protection write action.
@@ -99,6 +99,6 @@ Do not copy the Staging function definitions wholesale. Port only after comparin
 ## Clean-base candidate status — 2026-12-16
 
 - PR32 is based directly on current main (`d69c5db`); all three GitHub Actions checks pass on latest head `3b3d645ca4287446f49ebe1fbb1df13074296838`.
-- PR33's previous head `094ab076717255c04d460072437dbc21b2d28a25` passed all three GitHub Actions checks, including PostgreSQL two-session concurrency, malformed historical-row revalidation, duplicate-review rejection, and trigger-helper ACL checks. It is being rebased onto PR32's latest head; fresh CI is pending.
+- PR33 was rebased onto PR32's latest head `3b3d645ca4287446f49ebe1fbb1df13074296838`; new head `d85e054add3962004ea66d0075a40c0dd7da474a` is 1 commit ahead and 0 behind. All three fresh GitHub Actions checks pass, including PostgreSQL two-session concurrency, malformed historical-row revalidation, duplicate-review rejection, and trigger-helper ACL checks.
 - PR22 rebased head `c72813e1c7b15bfe58fba72ee0a4f3b15ec58e6a` passes PostgreSQL/RLS, build-safety and source-parity. The old-head Pages preview failure remains unexplained.
 - Read-only Production and Staging preflight returned zero counts for six anomaly classes: over-sale refunds, over-line quantities, over-line refunds, invalid return-item values, active empty headers, and detailed returns with null item IDs. No Staging or Production SQL was applied. Hosted authenticated-role, same-item stress, and schema-faithful Staging tests remain open.

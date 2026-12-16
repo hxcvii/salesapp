@@ -64,6 +64,35 @@ insert into public.sale_return_items(id,return_id,sale_id,sale_item_id,quantity,
 values ('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001',null,1,1000);
 select pg_temp.expect_rejected('10000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001',null,1,1);
 
+
+-- A manager may create an already-approved quick-sale return header. The
+-- second aggregate row must still be rejected at INSERT time.
+insert into public.sales(id, amount_minor)
+values ('00000000-0000-0000-0000-000000000010', 1000);
+insert into public.sale_returns(id, sale_id, status)
+values ('10000000-0000-0000-0000-000000000019',
+        '00000000-0000-0000-0000-000000000010', 'approved');
+insert into public.sale_return_items(id, return_id, sale_id, sale_item_id, quantity, refund_total_minor)
+values ('20000000-0000-0000-0000-000000000010',
+        '10000000-0000-0000-0000-000000000019',
+        '00000000-0000-0000-0000-000000000010', null, 1, 600);
+do $quick_aggregate$
+begin
+  begin
+    insert into public.sale_return_items(return_id, sale_id, sale_item_id, quantity, refund_total_minor)
+    values ('10000000-0000-0000-0000-000000000019',
+            '00000000-0000-0000-0000-000000000010', null, 0.5, 100);
+    raise exception 'TEST_EXPECTED_REJECTION';
+  exception when others then
+    if sqlerrm = 'TEST_EXPECTED_REJECTION' then
+      raise exception 'Guard accepted a second aggregate row for an approved quick-sale return';
+    elsif sqlerrm <> 'Quick sale requires exactly one aggregate return row' then
+      raise exception 'Unexpected quick-sale aggregate rejection: %', sqlerrm;
+    end if;
+  end;
+end;
+$quick_aggregate$;
+
 -- Detailed sale: cumulative ceiling across different items.
 insert into public.sales values ('00000000-0000-0000-0000-000000000002', 700);
 insert into public.sale_items values

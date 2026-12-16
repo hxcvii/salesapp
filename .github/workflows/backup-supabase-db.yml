@@ -1,0 +1,76 @@
+name: Encrypted Supabase database backups
+
+on:
+  schedule:
+    - cron: "15 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tony8-database-backups
+  cancel-in-progress: false
+
+jobs:
+  production:
+    if: github.ref == 'refs/heads/main' && vars.BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    container:
+      image: postgres:17
+      options: --user root
+    env:
+      PGHOST: ${{ secrets.PROD_DB_HOST }}
+      PGPORT: ${{ secrets.PROD_DB_PORT }}
+      PGDATABASE: ${{ secrets.PROD_DB_NAME }}
+      PGUSER: ${{ secrets.PROD_DB_USER }}
+      PGPASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+      PGSSLMODE: require
+      AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+      BACKUP_LABEL: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install age encryption tool
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends age
+      - name: Create encrypted Production backup
+        run: bash scripts/backup/pg_dump_encrypted.sh
+      - name: Upload encrypted Production backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: tony8-production-db-${{ github.run_id }}-${{ github.run_attempt }}
+          path: backup-out/
+          if-no-files-found: error
+          retention-days: 30
+
+  staging:
+    if: github.ref == 'refs/heads/main' && vars.BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    container:
+      image: postgres:17
+      options: --user root
+    env:
+      PGHOST: ${{ secrets.STAGING_DB_HOST }}
+      PGPORT: ${{ secrets.STAGING_DB_PORT }}
+      PGDATABASE: ${{ secrets.STAGING_DB_NAME }}
+      PGUSER: ${{ secrets.STAGING_DB_USER }}
+      PGPASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+      PGSSLMODE: require
+      AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+      BACKUP_LABEL: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install age encryption tool
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends age
+      - name: Create encrypted Staging backup
+        run: bash scripts/backup/pg_dump_encrypted.sh
+      - name: Upload encrypted Staging backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: tony8-staging-db-${{ github.run_id }}-${{ github.run_attempt }}
+          path: backup-out/
+          if-no-files-found: error
+          retention-days: 30

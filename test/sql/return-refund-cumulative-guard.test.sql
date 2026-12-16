@@ -5,6 +5,8 @@ create extension if not exists pgcrypto;
 create extension if not exists dblink;
 create schema app_private;
 create schema auth;
+create role anon nologin;
+create role authenticated nologin;
 create function auth.uid() returns uuid language sql stable as $auth_uid$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $auth_uid$;
@@ -61,6 +63,18 @@ for each row execute function app_private.check_return_status_reservation();
 
 \ir ../../sql/candidates/return-refund-cumulative-guard-v1.sql
 \ir ../../sql/candidates/return-review-parent-lock-v1.sql
+
+do $privilege_assert$
+begin
+  if has_function_privilege('anon', 'app_private.check_return_quantity()', 'EXECUTE')
+     or has_function_privilege('authenticated', 'app_private.check_return_quantity()', 'EXECUTE')
+     or has_function_privilege('anon', 'app_private.check_return_status_reservation()', 'EXECUTE')
+     or has_function_privilege('authenticated', 'app_private.check_return_status_reservation()', 'EXECUTE') then
+    raise exception 'Trigger helper execution leaked to API roles';
+  end if;
+end;
+$privilege_assert$;
+
 
 create function pg_temp.expect_rejected(
   p_return_id uuid, p_sale_id uuid, p_sale_item_id uuid,

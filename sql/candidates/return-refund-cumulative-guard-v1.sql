@@ -74,6 +74,20 @@ begin
     ) then
       raise exception 'Detailed sale return must reference sale items';
     end if;
+
+    -- Quick-entry sales must have exactly one aggregate row per return.
+    -- Enforce this on INSERT as well: managers may create an already-approved
+    -- header, which does not pass through the status-transition trigger.
+    if exists (
+      select 1
+        from public.sale_return_items ri
+       where ri.return_id = new.return_id
+         and ri.sale_id = new.sale_id
+         and ri.id is distinct from new.id
+    ) then
+      raise exception 'Quick sale requires exactly one aggregate return row';
+    end if;
+
     return new;
   end if;
 

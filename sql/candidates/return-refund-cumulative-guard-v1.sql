@@ -28,6 +28,19 @@ declare
   v_line_total bigint;
   v_item_refunded numeric;
 begin
+  -- Fail closed even if an upstream RPC is bypassed or later weakened.
+  if new.quantity is null
+     or new.quantity <= 0
+     or new.quantity > 9999
+     or new.quantity <> round(new.quantity, 3)
+     or new.unit_refund_minor is null
+     or new.unit_refund_minor < 0
+     or new.unit_refund_minor > 100000000000
+     or new.refund_total_minor is null
+     or new.refund_total_minor < 0 then
+    raise exception 'Invalid return item quantity or refund';
+  end if;
+
   -- Lock the parent sale BEFORE reading the return status. This serializes
   -- item writes against status reactivation (including rejected -> requested).
   select s.amount_minor

@@ -35,6 +35,18 @@ create function app_private._exchange_apply(uuid) returns uuid language sql as $
  select null::uuid
 $apply$;
 
+-- Pre-existing RPCs and ACLs: CREATE OR REPLACE must preserve their grants and security mode.
+create function public.request_return(uuid,text,jsonb) returns uuid
+language sql security definer set search_path to 'pg_catalog','public'
+as $request_stub$ select null::uuid $request_stub$;
+create function public.exchange_sale(uuid,jsonb,jsonb,text) returns jsonb
+language sql security definer set search_path to 'pg_catalog','public'
+as $exchange_stub$ select '{}'::jsonb $exchange_stub$;
+revoke all on function public.request_return(uuid,text,jsonb) from public, anon, authenticated;
+revoke all on function public.exchange_sale(uuid,jsonb,jsonb,text) from public, anon, authenticated;
+grant execute on function public.request_return(uuid,text,jsonb) to authenticated;
+grant execute on function public.exchange_sale(uuid,jsonb,jsonb,text) to authenticated;
+
 \ir ../../sql/candidates/atomic-return-payload-validation-v1.sql
 
 insert into public.sales(id,workspace_type,amount_minor,description,currency_code)

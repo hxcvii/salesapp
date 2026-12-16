@@ -2,9 +2,28 @@
 -- Run with: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f test/sql/return-refund-cumulative-guard.test.sql
 
 create extension if not exists pgcrypto;
+create extension if not exists dblink;
 create schema app_private;
+create schema auth;
+create function auth.uid() returns uuid language sql stable as $
+  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+$;
+create function app_private.can_access_org_branch(uuid, uuid) returns boolean
+language sql stable as $ select true $;
+create function app_private._exchange_apply(uuid) returns uuid
+language sql as $ select null::uuid $;
+create function app_private._notify(uuid[], text, text, text) returns void
+language sql as $ select $;
 
-create table public.sales (id uuid primary key, amount_minor bigint not null);
+create table public.sales (
+  id uuid primary key,
+  amount_minor bigint not null,
+  workspace_type text not null default 'organization',
+  organization_id uuid,
+  branch_id uuid,
+  membership_id uuid,
+  description text default 'test sale'
+);
 create table public.sale_items (
   id uuid primary key,
   sale_id uuid not null references public.sales(id),
@@ -14,7 +33,10 @@ create table public.sale_items (
 create table public.sale_returns (
   id uuid primary key,
   sale_id uuid not null references public.sales(id),
-  status text not null
+  status text not null,
+  exchange_items jsonb,
+  reviewed_by uuid,
+  reviewed_at timestamptz
 );
 create table public.sale_return_items (
   id uuid primary key default gen_random_uuid(),
@@ -168,4 +190,110 @@ begin
   end;
 end $$;
 
-do $$ begin raise notice 'PASS: cumulative refund, item update, and status transition guards'; end $$;
+
+
+-- Fail-closed input checks: quantity, unit refund, and total refund cannot be negative/zero.
+select pg_temp.expect_rejected('10000000-0000-0000-0000-000000000014','00000000-0000-0000-0000-000000000001',null,0,0);
+select pg_temp.expect_rejected('10000000-0000-0000-0000-000000000015','00000000-0000-0000-0000-000000000001',null,-1,1);
+
+-- Review RPC retains its public signature and only reviews a pending org return.
+insert into public.sales(id, amount_minor, workspace_type, description)
+values ('00000000-0000-0000-0000-000000000008', 1000, 'organization', 'review test');
+insert into public.sale_returns(id, sale_id, status)
+values ('10000000-0000-0000-0000-000000000016','00000000-0000-0000-0000-000000000008','requested');
+insert into public.sale_return_items(return_id,sale_id,sale_item_id,quantity,refund_total_minor,unit_refund_minor)
+values ('10000000-0000-0000-0000-000000000016','00000000-0000-0000-0000-000000000008',null,1,100,100);
+set request.jwt.claim.sub = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+select public.review_return('10000000-0000-0000-0000-000000000016','approve');
+do $review_assert$
+begin
+  if (select status from public.sale_returns where id='10000000-0000-0000-0000-000000000016') <> 'approved' then
+    raise exception 'review_return did not approve the pending return';
+  end if;
+  begin
+    perform public.review_return('10000000-0000-0000-0000-000000000016','reject');
+    raise exception 'TEST_EXPECTED_REJECTION';
+  exception when others then
+    if sqlerrm = 'TEST_EXPECTED_REJECTION' then
+      raise exception 'review_return allowed a second decision';
+    end if;
+  end;
+end;
+$review_assert$;
+reset request.jwt.claim.sub;
+
+-- Real two-session concurrency test: both returns individually fit the sale,
+-- but together exceed the sale-wide ceiling. Parent-sale row lock must serialize.
+insert into public.sales(id, amount_minor, workspace_type, description)
+values ('00000000-0000-0000-0000-000000000009', 1000, 'organization', 'concurrency test');
+insert into public.sale_items(id,sale_id,quantity,line_total_minor) values
+ ('30000000-0000-0000-0000-000000000008','00000000-0000-0000-0000-000000000009',2,1000),
+ ('30000000-0000-0000-0000-000000000009','00000000-0000-0000-0000-000000000009',2,1000);
+insert into public.sale_returns(id,sale_id,status) values
+ ('10000000-0000-0000-0000-000000000017','00000000-0000-0000-0000-000000000009','requested'),
+ ('10000000-0000-0000-0000-000000000018','00000000-0000-0000-0000-000000000009','requested');
+
+create function public.test_try_concurrent_return(p_return uuid, p_sale uuid, p_item uuid)
+returns text language plpgsql as $try$
+begin
+  insert into public.sale_return_items(return_id,sale_id,sale_item_id,quantity,unit_refund_minor,refund_total_minor)
+  values (p_return,p_sale,p_item,1,600,600);
+  return 'accepted';
+exception when others then
+  return 'rejected:' || sqlerrm;
+end;
+$try$;
+
+select dblink_connect('return_a',
+  'host=127.0.0.1 port=5432 dbname=tony8_test user=postgres password=postgres application_name=tony8_guard_a');
+select dblink_connect('return_b',
+  'host=127.0.0.1 port=5432 dbname=tony8_test user=postgres password=postgres application_name=tony8_guard_b');
+select dblink_exec('return_a','begin');
+select dblink_exec('return_a',
+  $insert into public.sale_return_items(return_id,sale_id,sale_item_id,quantity,unit_refund_minor,refund_total_minor)
+    values ('10000000-0000-0000-0000-000000000017','00000000-0000-0000-0000-000000000009','30000000-0000-0000-0000-000000000008',1,600,600)$);
+select dblink_exec('return_b','begin');
+select dblink_send_query('return_b',
+  $select public.test_try_concurrent_return(
+    '10000000-0000-0000-0000-000000000018',
+    '00000000-0000-0000-0000-000000000009',
+    '30000000-0000-0000-0000-000000000009')$);
+
+do $concurrency_wait$
+declare
+  v_waiting boolean := false;
+  v_outcome text;
+begin
+  for i in 1..100 loop
+    select exists (
+      select 1 from pg_stat_activity
+       where application_name = 'tony8_guard_b'
+         and wait_event_type = 'Lock'
+    ) into v_waiting;
+    exit when v_waiting;
+    perform pg_sleep(0.05);
+  end loop;
+
+  if not v_waiting then
+    raise exception 'Concurrent return session did not block on parent-sale lock';
+  end if;
+
+  perform dblink_exec('return_a','commit');
+
+  select t.outcome into v_outcome
+    from dblink_get_result('return_b', false) as t(outcome text);
+
+  if v_outcome is null or v_outcome not like 'rejected:%' then
+    raise exception 'Concurrent over-refund was not rejected; result=%', v_outcome;
+  end if;
+
+  perform dblink_exec('return_b','commit');
+end;
+$concurrency_wait$;
+
+select dblink_disconnect('return_a');
+select dblink_disconnect('return_b');
+drop function public.test_try_concurrent_return(uuid, uuid, uuid);
+
+do $ begin raise notice 'PASS: cumulative refund guards, review RPC, and concurrent serialization'; end $;
+

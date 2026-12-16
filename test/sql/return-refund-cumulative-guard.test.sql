@@ -5,9 +5,9 @@ create extension if not exists pgcrypto;
 create extension if not exists dblink;
 create schema app_private;
 create schema auth;
-create function auth.uid() returns uuid language sql stable as $
+create function auth.uid() returns uuid language sql stable as $auth_uid$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
-$;
+$auth_uid$;
 create function app_private.can_access_org_branch(uuid, uuid) returns boolean
 language sql stable as $can_access$ select true $can_access$;
 create function app_private._exchange_apply(uuid) returns uuid

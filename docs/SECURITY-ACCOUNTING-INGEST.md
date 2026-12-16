@@ -15,7 +15,9 @@ Read-only catalog inspection of Production and Staging confirmed matching defini
 - `profiles`: 5 columns; Auth user foreign key; avatar check; seller name source.
 - `staff_login_fails`: 4 columns; text primary key; attempt count; lock expiry; updated timestamp.
 
-All six tables have RLS enabled and FORCE RLS disabled in both environments. The live `acc_ingest` owner is `postgres`, it is SECURITY DEFINER, its pinned search_path is `pg_catalog, public, extensions`, and its explicit EXECUTE ACL is exactly `postgres`, `anon`, `authenticated`, and `service_role` (no PUBLIC grant). The `acc_ingest` body fingerprint matches between Production and Staging.
+All six tables have RLS enabled and FORCE RLS disabled in both environments. No direct table privileges are granted to `anon`. `authenticated` has SELECT on `organization_memberships` and INSERT/SELECT/UPDATE on `profiles`; it has no direct privileges on the four accounting/lockout tables. `service_role` has the table privileges used by the RPC. Production additionally exposes the PostgreSQL `MAINTAIN` privilege to `service_role` on these tables; that privilege was not present in the Staging catalog, and the difference is environment/catalog-version metadata rather than a candidate requirement.
+
+The live `acc_ingest` owner is `postgres`, it is SECURITY DEFINER, its pinned search_path is `pg_catalog, public, extensions`, and its explicit EXECUTE ACL is exactly `postgres`, `anon`, `authenticated`, and `service_role` (no PUBLIC grant). The `acc_ingest` body fingerprint matches between Production and Staging.
 
 The live helper implementations of `app_private.acc_client_key`, `app_private.acc_norm`, `public.staff_lock_minutes`, and `public.staff_bump` were captured read-only and are included in the disposable test fixture. The real `pgcrypto` extension is used for bcrypt hashing/verification rather than a plaintext `crypt` stub.
 

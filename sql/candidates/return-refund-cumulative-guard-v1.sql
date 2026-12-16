@@ -256,6 +256,10 @@ begin
 end;
 $function$;
 
+-- Trigger-only helpers must not be callable directly by API roles.
+revoke all on function app_private.check_return_quantity() from public, anon, authenticated;
+revoke all on function app_private.check_return_status_reservation() from public, anon, authenticated;
+
 drop trigger if exists trg_check_return_status_reservation on public.sale_returns;
 create trigger trg_check_return_status_reservation
 before update of status on public.sale_returns

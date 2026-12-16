@@ -44,6 +44,7 @@ create table public.sale_return_items (
   sale_id uuid not null references public.sales(id),
   sale_item_id uuid references public.sale_items(id),
   quantity numeric(14,3) not null,
+  unit_refund_minor bigint not null default 0,
   refund_total_minor bigint not null
 );
 

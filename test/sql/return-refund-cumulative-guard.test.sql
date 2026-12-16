@@ -60,6 +60,7 @@ create trigger trg_check_return_status_reservation before update of status on pu
 for each row execute function app_private.check_return_status_reservation();
 
 \ir ../../sql/candidates/return-refund-cumulative-guard-v1.sql
+\ir ../../sql/candidates/return-review-parent-lock-v1.sql
 
 create function pg_temp.expect_rejected(
   p_return_id uuid, p_sale_id uuid, p_sale_item_id uuid,

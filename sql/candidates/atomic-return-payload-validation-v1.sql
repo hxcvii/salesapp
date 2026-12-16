@@ -169,6 +169,23 @@ begin
      or position('app_private._validate_return_payload' in pg_get_functiondef('public.exchange_sale(uuid,jsonb,jsonb,text)'::regprocedure)) = 0 then
     raise exception 'Return/exchange RPCs are not wired to the atomic validator';
   end if;
+  if not has_function_privilege('authenticated','public.request_return(uuid,text,jsonb)','EXECUTE')
+     or has_function_privilege('anon','public.request_return(uuid,text,jsonb)','EXECUTE')
+     or not has_function_privilege('authenticated','public.exchange_sale(uuid,jsonb,jsonb,text)','EXECUTE')
+     or has_function_privilege('anon','public.exchange_sale(uuid,jsonb,jsonb,text)','EXECUTE') then
+    raise exception 'Return/exchange RPC API grants changed unexpectedly';
+  end if;
+  if not exists (
+    select 1 from pg_catalog.pg_proc p
+    where p.oid = 'public.request_return(uuid,text,jsonb)'::regprocedure
+      and p.prosecdef and p.proconfig @> array['search_path=pg_catalog, public']
+  ) or not exists (
+    select 1 from pg_catalog.pg_proc p
+    where p.oid = 'public.exchange_sale(uuid,jsonb,jsonb,text)'::regprocedure
+      and p.prosecdef and p.proconfig @> array['search_path=pg_catalog, public']
+  ) then
+    raise exception 'Return/exchange SECURITY DEFINER mode or search_path changed unexpectedly';
+  end if;
 end
 $assert$;
 

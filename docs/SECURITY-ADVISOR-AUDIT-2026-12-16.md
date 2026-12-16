@@ -120,3 +120,10 @@ Therefore, Staging has stronger payload validation than Production, but it does 
 ### 4.1.1 Accounting bridge client-bundle check
 
 A read-only source scan of active `public/index.html` found no literal `acc_ingest`, `acc_client_key`, or `bridge_key` references. The app does call `acc_bridge_setup` for authorized organization setup/rotation and displays the returned integration key to the administrator so it can be configured in the external POS bridge. This is an expected handoff, but it means the key is a credential: deliver it only to the intended operator, keep it out of screenshots/support logs, rotate after suspected exposure, and ensure the external bridge stores it securely. The external POS bridge source/runtime was not part of this repository review, so key storage there remains unverified.
+
+## Candidate-line update — 16 Dec 2026
+
+- PR32 and PR33 now include an INSERT-time exactly-one-aggregate-row guard for quick-sale returns, including manager-created already-approved headers that bypass status-transition triggers. Regression test added. Latest heads have all four checks green: PostgreSQL, build-safety, source-parity and Cloudflare Pages.
+- PR36 adds a separate Production-only candidate to port the Staging atomic payload validator into Production `request_return` and `exchange_sale`, preserving existing RPC signatures, SECURITY DEFINER mode, search_path and authenticated-only grants. It is based on read-only Production function definitions and their recorded MD5 fingerprints. Latest head has Cloudflare Pages, build-safety and source-parity green; PostgreSQL integration test is still running at this snapshot.
+- PR22 remains Draft with PostgreSQL, build-safety and source-parity green; Cloudflare Pages remains failed.
+- None of PR22/32/33/36 has been merged or applied to either database.

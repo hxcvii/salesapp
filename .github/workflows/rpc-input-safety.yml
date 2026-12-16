@@ -1,0 +1,24 @@
+name: RPC input safety candidate
+
+on:
+  pull_request:
+    paths:
+      - "sql/candidates/**"
+      - "test/rpc-input-safety.test.js"
+      - ".github/workflows/rpc-input-safety.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  invite-token-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run RPC input contract regression tests
+        run: node --test test/rpc-input-safety.test.js

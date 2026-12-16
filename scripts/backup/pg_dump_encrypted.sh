@@ -32,7 +32,6 @@ pg_dump \
   --format=custom \
   --compress=9 \
   --no-owner \
-  --no-acl \
   --file="$dump_file"
 
 age --encrypt \

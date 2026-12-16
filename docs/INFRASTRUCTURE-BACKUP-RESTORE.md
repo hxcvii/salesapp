@@ -1,7 +1,7 @@
 # Tony8 — Encrypted database backup and restore runbook
 
 **Status:** Candidate workflow; not active until repository variables and secrets are configured.  
-**Scope:** PostgreSQL logical backups for Production and Staging. This does not back up Supabase Storage object bytes.
+**Scope:** PostgreSQL logical backups for Production and Staging. This does not back up Supabase Storage object bytes. Database GRANT/REVOKE ACLs are included; managed Supabase roles must exist on the restore target.
 
 ## Why this exists
 
@@ -44,7 +44,7 @@ Use a dedicated database credential with the minimum permissions required for a 
 ## Backup behavior
 
 - Runs daily at 02:15 UTC and can be manually dispatched from the default `main` branch.
-- Exports a PostgreSQL custom-format archive with compression, without owner/ACL statements.
+- Exports a PostgreSQL custom-format archive with compression, without owner reassignment while preserving GRANT/REVOKE ACL statements.
 - Encrypts the archive with `age` before it leaves the ephemeral runner.
 - Uploads only the encrypted dump, SHA-256 checksum, and non-sensitive metadata.
 - Retains each GitHub Actions artifact for 30 days.
@@ -67,7 +67,7 @@ This is an interim off-Supabase encrypted copy. GitHub artifact retention and st
    ```
 4. Restore only into an isolated disposable PostgreSQL 17 target:
    ```sh
-   pg_restore --exit-on-error --no-owner --no-acl \
+   pg_restore --exit-on-error --no-owner \
      --dbname="$ISOLATED_RESTORE_DATABASE_URL" tony8-production.dump
    ```
 5. Verify schema, table/row counts, RLS, policies, function grants, triggers, critical sales/returns invariants, and Auth behavior.

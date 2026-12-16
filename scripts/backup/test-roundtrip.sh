@@ -21,7 +21,10 @@ psql -X -v ON_ERROR_STOP=1 -c "
   values (1, 'encrypted-restore-roundtrip-ok');
 "
 
-pg_dump --format=custom --compress=9 --no-owner --no-acl \
+create role authenticated nologin;
+grant select on public.tony8_backup_fixture to authenticated;
+
+pg_dump --format=custom --compress=9 --no-owner \
   --file="$tmp_dir/source.dump"
 
 age-keygen -o "$tmp_dir/identity.txt" >/dev/null 2>&1
@@ -38,7 +41,9 @@ age --decrypt --identity "$tmp_dir/identity.txt" \
 
 pg_restore --list "$tmp_dir/restored.dump" >/dev/null
 createdb tony8_restore_roundtrip
-pg_restore --exit-on-error --no-owner --no-acl \
+-- Preserve the target's managed role catalog, then verify the dump restores ACLs.
+create role authenticated nologin;
+pg_restore --exit-on-error --no-owner \
   --dbname=tony8_restore_roundtrip "$tmp_dir/restored.dump"
 
 actual="$(psql -XAt -d tony8_restore_roundtrip \
@@ -49,4 +54,10 @@ if [[ "$actual" != "encrypted-restore-roundtrip-ok" ]]; then
   exit 1
 fi
 
-echo "PASS: PostgreSQL dump -> age encryption -> checksum -> decrypt -> isolated restore"
+acl="$(psql -XAt -d tony8_restore_roundtrip -c "select has_table_privilege('authenticated','public.tony8_backup_fixture','select')")"
+if [[ "$acl" != "t" ]]; then
+  echo "Restored database did not preserve the authenticated SELECT grant" >&2
+  exit 1
+fi
+
+echo "PASS: encrypted PostgreSQL backup, checksum, isolated restore, and ACL preservation"

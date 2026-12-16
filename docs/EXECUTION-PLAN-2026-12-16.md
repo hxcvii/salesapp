@@ -191,3 +191,8 @@ Therefore, Staging has stronger payload validation than Production, but it does 
 ### Video pre-production deliverable
 
 A truthful 30-second Persian storyboard is now in `docs/VIDEO-STORYBOARD-V103.md`. It uses kinetic typography and abstract shapes only until genuine v103 screenshots are captured. No fake product UI is permitted. The MP4 has not been generated; AI video generation requires a separate explicit confirmation because it can consume a significant portion or all of the user's AI limit.
+
+
+### PR22 base-branch freshness note
+
+GitHub PR metadata currently shows PR22's base snapshot at `39c595f498e52be183c3784438158c8c195c144b`, while current `main` is `d69c5db514d80a11c53d5f5f5194eab47349fcf6`. GitHub currently reports the PR as mergeable, but it is behind the latest main documentation baseline. Before any merge decision, update/rebase PR22 against current main and rerun its checks; its Cloudflare Pages failure remains independently unresolved.

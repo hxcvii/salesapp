@@ -1,0 +1,45 @@
+name: Test return payload validation contract
+
+on:
+  pull_request:
+    paths:
+      - "test/sql/return-payload-validation.test.sql"
+      - ".github/workflows/test-return-payload-validation.yml"
+  push:
+    branches:
+      - "test/rpc-return-validation-contract"
+    paths:
+      - "test/sql/return-payload-validation.test.sql"
+      - ".github/workflows/test-return-payload-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tony8_return_validation_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d tony8_return_validation_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run isolated return payload contract tests
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql "postgresql://postgres@localhost:5432/tony8_return_validation_test" -v ON_ERROR_STOP=1 -f test/sql/return-payload-validation.test.sql

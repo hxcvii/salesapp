@@ -1,0 +1,103 @@
+# Tony8 — Supabase read-only security and advisor audit
+**Observed:** 2026-12-16 11:22–11:25 (+03:30)  
+**Production project:** `hdblioqfcudgkgdfwnlh`  
+**Staging project:** `rrnopxckvueqiidwzjzq`  
+**Scope:** Read-only catalog, function, migration, project-status and Supabase Advisor inspection. No Auth users, test sales, DDL, DML, migrations or Production writes were performed.
+
+## 1. Project state
+
+| Environment | Status | PostgreSQL | Latest relevant migration |
+|---|---|---|---|
+| Production | `ACTIVE_HEALTHY` | 17.11.0.018 | `20261215155710 preserve_guard_request_rpc_error_contract` |
+| Staging | `ACTIVE_HEALTHY` | 17.12.0.002 | `20261215182620 qa_remove_org_direct_sale_void_policy` |
+
+The environments are not identical schema snapshots. Staging has a purpose-built reconstructed schema and extra QA migrations. It must not be treated as a full Production clone.
+
+## 2. Sales UPDATE policy — direct confirmation
+
+Production `public.sales` UPDATE policies:
+- `sales_update_personal_owner`
+- `sales_void_org_own_recent`
+
+The second policy still authorizes a qualifying organization sale row in its `USING` clause and only constrains the resulting row to voided status in `WITH CHECK`. Because PostgreSQL table UPDATE privilege is not column-scoped by that policy, this leaves a path to change non-void fields on a qualifying row while voiding it. This is a confirmed Production release blocker.
+
+Staging `public.sales` UPDATE policies:
+- `sales_update_personal_owner` only.
+
+Important nuance: Staging still reports table-level UPDATE privilege for `authenticated` on `public.sales`; the absence of the organization UPDATE RLS policy is what denies direct organization-row updates. The personal-owner policy remains. The supported organization void path remains `sale_delete_own(uuid,text)`.
+
+## 3. Return lifecycle — Production versus Staging
+
+Read-only function-definition inspection confirmed:
+
+| Function | Production | Staging |
+|---|---|---|
+| `request_return` | Invalid return rows can be skipped with `continue`; partial payload acceptance possible | Calls `app_private._validate_return_payload` before insertion |
+| `exchange_sale` | Invalid return rows can be skipped with `continue` | Calls `app_private._validate_return_payload`; quantity precision and bounds checked |
+| `review_return` | Locks return row first, then reads parent sale without the required parent-first serialization | Still has the earlier row-first lock order |
+| Return-item trigger | Production trigger was INSERT-only | Staging hardening includes stronger return lifecycle validation |
+
+PR32/PR33 remain candidate SQL. They must be validated against Production's live schema and dependencies before application. Staging's stronger request/exchange RPCs are not a drop-in replacement for Production.
+
+## 4. Supabase Advisor results
+
+Supabase `get_issues(type=all, severity=warning)` completed for both projects. The warning inventory was materially the same in both environments:
+
+| Check | Production | Staging | Interpretation |
+|---|---:|---:|---|
+| Public executable SECURITY DEFINER functions | 4 | 4 | Review public endpoints individually; not all are unintended |
+| Authenticated executable SECURITY DEFINER functions | 164 | 164 | Broad callable RPC surface; audit authorization inside each function |
+| SECURITY DEFINER functions in public missing function-level search_path config | 0 of 181 | Not separately recounted | Production catalog query found all 181 configured |
+| Leaked-password protection disabled | 1 | 1 | Auth configuration hardening opportunity |
+| RLS auth initplan performance warnings | 9 | 9 | Performance optimization, not an access-control failure |
+| Duplicate indexes | 2 | 2 | Cleanup candidates after usage/dependency review |
+| Multiple permissive policies | 6 | 5 | May be intentional OR-composed policies; review semantics, do not blindly remove |
+| Extension in public | 1 (`pg_net`) | 1 (`pg_net`) | Move only after extension/function dependency review |
+| RLS enabled with no policy (INFO) | 46 | 46 | Default-deny can be intentional; verify grants and intended access, do not add blanket policies |
+
+### 4.1 Public SECURITY DEFINER endpoints inspected
+
+The four anonymous-callable functions are:
+
+1. `acc_ingest(p_org,p_key,p_rows)`: checks active bridge, compares supplied secret to stored crypt hash, applies lockout/rate-limit and payload limits, then upserts imported invoices. This is an intentional machine-ingest endpoint only if the bridge secret is high-entropy, stored safely, rotated and not exposed to clients. Because it is SECURITY DEFINER and accepts organization ID, retain as a critical secret-handling review item.
+2. `guard_request_submit(p_token,p_name)`: requires a valid, unexpired, unrevoked guard invite token; validates name and rate-limits by invite; inserts a pending guard request. Intentional public invite workflow, but verify token entropy and that response fields do not reveal more organization metadata than needed.
+3. `invite_peek(p_token)`: read-only invite lookup; returns invite kind/role/org name and guard org code when applicable. Intentional preview endpoint, but response minimization and token entropy should be reviewed.
+4. `log_client_error(p_ver,p_src,p_msg)`: bounds message/source lengths, derives actor from authenticated UID or Cloudflare client-IP header, rate-limits and stores truncated diagnostics. Intentional public diagnostics endpoint; verify edge proxy trust and retention policy.
+
+All four have an explicit function-level `search_path` configuration. This static inspection is not a penetration test.
+
+### 4.2 Authenticated SECURITY DEFINER surface
+
+Production has 164 functions callable by `authenticated` according to the Advisor. A catalog scan found 181 SECURITY DEFINER functions in `public`, all with function-level `search_path` configuration; 164 are callable by authenticated and 4 by anon (some overlap). Several wrappers without a literal `auth.uid()` call use `app_private` authorization helpers, so a text-only search is not sufficient to classify them as vulnerable.
+
+Priority review groups:
+- Financial mutation: commission payment creation/confirmation, bonus creation/cancellation, period close, subscription grants/cancellation.
+- Sales lifecycle: save/edit/void, return/exchange/review.
+- Organization administration: branch, membership, invitations, access and role mutations.
+- Accounting bridge: setup, key rotation, ingestion, invoice mapping and reports.
+- Guard/driver operations: event, invoice, payout, settings and incident functions.
+
+For each group, verify caller identity, org/branch membership, role, target-row ownership, state transitions, parameter bounds, search_path and function grants. Do not revoke EXECUTE wholesale: the frontend and RPC workflows may rely on these functions.
+
+## 5. Priority actions
+
+### P0 — before organizational Production use
+- Remove `sales_void_org_own_recent` in Production only after explicit approval and preflight; preserve `sales_update_personal_owner` and `sale_delete_own`.
+- Port PR32/33 return integrity guards only after schema-faithful Staging validation, hosted role tests and same-item concurrency stress.
+- Review `acc_ingest` key lifecycle and the four anonymous SECURITY DEFINER endpoints; confirm no client bundle or logs expose the bridge secret.
+- Review high-impact authenticated SECURITY DEFINER financial and admin RPCs, especially wrappers that rely on private helper authorization.
+
+### P1 — hardening and performance
+- Enable leaked-password protection after assessing signup/password reset impact and communicating the change.
+- Review the 9 RLS initplan warnings and use scalar subselects for auth functions where semantically safe.
+- Review duplicate indexes for usage before removing.
+- Review multiple permissive policies for intended OR behavior.
+- Keep `pg_net` where it is until extension and function dependencies are mapped; do not move it as a blind linter fix.
+- Confirm the 46 RLS-no-policy tables are inaccessible to API roles where intended; no blanket policies.
+
+## 6. Release decision
+
+**GO:** Guided demo with synthetic data, with mock-only demo and live v103 boundaries stated clearly.  
+**NO-GO:** Organizational Production onboarding, live customer data, or claims of complete security review.
+
+This audit is a point-in-time read-only inspection. Advisor checks and anomaly preflight must be repeated immediately before a rollout. No findings in this document authorize a Production write.

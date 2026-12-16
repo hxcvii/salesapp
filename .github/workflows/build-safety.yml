@@ -7,6 +7,10 @@ on:
       - "test/**"
       - "src/**"
       - ".github/workflows/build-safety.yml"
+      - ".github/workflows/backup-supabase-db.yml"
+      - ".github/workflows/test-backup-restore-roundtrip.yml"
+      - "scripts/backup/**"
+      - "docs/INFRASTRUCTURE-BACKUP-RESTORE.md"
   push:
     branches:
       - "integration/v103-clean"
@@ -32,3 +36,38 @@ jobs:
         run: node test/source-parity-diagnostic.js
       - name: Verify v103 source parity
         run: node build.js --check public/index.html
+
+  backup-restore-roundtrip:
+    runs-on: ubuntu-latest
+    container:
+      image: postgres:17
+      options: --user root
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tony8_backup_source
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d tony8_backup_source"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: postgres
+      PGPORT: 5432
+      PGDATABASE: tony8_backup_source
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGSSLMODE: disable
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install age encryption tool
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends age
+      - name: Test encrypted backup and isolated restore
+        run: bash scripts/backup/test-roundtrip.sh

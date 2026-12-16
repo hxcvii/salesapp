@@ -102,12 +102,17 @@ begin
   if changed <> 1 then
     raise exception 'Baseline policy did not reproduce direct financial-field tampering';
   end if;
-  if (select amount_minor from public.sales where id=2) <> 1 then
-    raise exception 'Baseline financial tampering did not persist';
-  end if;
 end
 $baseline_exploit$;
 reset role;
+do $baseline_assert$
+begin
+  if (select amount_minor from public.sales where id=2) <> 1
+     or (select status from public.sales where id=2) <> 'voided' then
+    raise exception 'Baseline financial tampering did not persist';
+  end if;
+end
+$baseline_assert$;
 update public.sales set amount_minor=1000,status='completed',deleted_by=null where id=2;
 
 \ir ../../sql/candidates/production-remove-org-direct-sale-update-policy-v1.sql

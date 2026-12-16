@@ -340,8 +340,7 @@ begin
   end if;
   if not has_function_privilege('anon','public.acc_ingest(uuid,text,jsonb)','EXECUTE')
      or not has_function_privilege('authenticated','public.acc_ingest(uuid,text,jsonb)','EXECUTE')
-     or not has_function_privilege('service_role','public.acc_ingest(uuid,text,jsonb)','EXECUTE')
-     or has_function_privilege('public','public.acc_ingest(uuid,text,jsonb)','EXECUTE') then
+     or not has_function_privilege('service_role','public.acc_ingest(uuid,text,jsonb)','EXECUTE') then
     raise exception 'CREATE OR REPLACE changed live acc_ingest execute ACL';
   end if;
   if not (

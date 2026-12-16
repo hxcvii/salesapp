@@ -2,6 +2,7 @@
 -- Read-only audit found an explicit EXECUTE grant to anon on this SECURITY DEFINER RPC.
 -- The active v103 UI can call this telemetry endpoint while in unauthenticated guard mode.
 -- This candidate intentionally stops anonymous telemetry; authenticated telemetry remains enabled.
+-- Revoke PUBLIC as defense against inherited default function EXECUTE privileges.
 
 begin;
 
@@ -17,7 +18,7 @@ begin
 end
 $$;
 
-revoke execute on function public.log_client_error(integer,text,text) from anon;
+revoke execute on function public.log_client_error(integer,text,text) from PUBLIC, anon;
 
 do $$
 begin

@@ -131,3 +131,27 @@ Do not use conceptual warehouse/unmet-demand mockups as shipped functionality. L
 **NO-GO:** Production organizational onboarding, live customer data, public security claims, or general availability.
 
 **Next critical action:** resolve PR22 Cloudflare build failure and complete hosted authenticated-role validation before considering any merge or database rollout.
+
+
+## 9. Live Supabase revalidation — 16 Dec 2026, 11:22 (+03:30)
+
+A new read-only inspection was completed directly against both linked Supabase projects. Both are `ACTIVE_HEALTHY`; Production reports PostgreSQL 17.11.0.018 and Staging 17.12.0.002.
+
+- Production still has both `sales_update_personal_owner` and `sales_void_org_own_recent` UPDATE policies on `public.sales`.
+- Staging has only `sales_update_personal_owner`; authenticated still has table-level UPDATE privilege, with RLS policy scope providing the row restriction.
+- Production `request_return` and `exchange_sale` still use permissive `continue` handling for malformed return rows; Staging calls `app_private._validate_return_payload`.
+- Production `review_return` is row-first; Staging also remains row-first. PR33 is still required for parent-first review locking.
+- Supabase Advisor warning inventory is similar across both environments: 4 anon-callable SECURITY DEFINER functions, 164 authenticated-callable SECURITY DEFINER functions, 9 RLS initplan warnings, 2 duplicate indexes, 6 Production / 5 Staging multiple-permissive-policy findings, 1 public-schema pg_net extension, and leaked-password protection disabled. 46 RLS-enabled/no-policy findings are informational.
+- A Production catalog scan found 181 SECURITY DEFINER functions in public; all 181 have a function-level search_path setting. The four anon-callable functions were individually inspected and appear to serve intentional bridge-ingest, guard-invite, invite-preview and client-error logging workflows, but still require secret/token and authorization review. This is static review, not a penetration test.
+- No Auth users, sales, return rows, schema changes, or migrations were created by this inspection.
+
+See `docs/SECURITY-ADVISOR-AUDIT-2026-12-16.md` for evidence, caveats and prioritized remediation.
+
+### Updated CI status from GitHub Check Runs API
+
+- PR22 head `5684845646b11f0de205bad89ada8cfb49d79c1e`: PostgreSQL, build-safety and source-parity pass; Cloudflare Pages fails.
+- PR32 head `704c81b22eda707c7cc66fed61c79aee600ac1de`: PostgreSQL, build-safety, source-parity and Cloudflare Pages all pass.
+- PR33 head `39c160746abc1604f1d060379252a058d0242598`: PostgreSQL, build-safety, source-parity and Cloudflare Pages all pass.
+- PR35 documentation head `1d9a5656886b97d62da307305f3426bec57c1497`: Cloudflare Pages passes; docs-only changes did not trigger the PostgreSQL/build-safety/source-parity workflows.
+
+The branch-protection API still reports `main.protected=false`. PR35 remains Draft and mergeable. No PR was merged.

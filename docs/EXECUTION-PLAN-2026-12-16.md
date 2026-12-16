@@ -1,0 +1,133 @@
+# Tony8 — Execution & Release Plan
+**Snapshot:** 2026-12-16  
+**Repository:** `hxcvii/salesapp`  
+**Main baseline:** `d69c5db514d80a11c53d5f5f5194eab47349fcf6`  
+**Active product baseline:** v103  
+**Decision:** Guided demo = GO; organizational Production rollout = NO-GO.
+
+> This document is an evidence-based operational snapshot. It does not authorize Production writes, database migrations, PR merges, or deployments.
+
+## 1. Executive decision
+
+Tony8 can be demonstrated as a guided product prototype using the standalone demo and the v103 visual reference. It must not yet be sold as a fully production-ready organizational platform. A known Production authorization risk remains on `public.sales`, and return/refund hardening is still candidate-only.
+
+## 2. Current technical status
+
+| Work item | Current evidence | Decision |
+|---|---|---|
+| PR22 — narrow Production sales UPDATE policy | Draft; 3 GitHub Actions checks pass on head `5684845646b11f0de205bad89ada8cfb49d79c1e`; Cloudflare Pages preview failed | Keep Draft; obtain Pages logs and hosted Supabase role validation |
+| PR32 — cumulative return/refund limits | Draft; mergeable; isolated PostgreSQL, build-safety and source-parity checks passed | Keep unmerged until hosted validation |
+| PR33 — parent-sale lock ordering and review hardening | Draft; mergeable; 3 checks passed on head `39c160746abc1604f1d060379252a058d0242598`; Cloudflare Pages preview succeeded | Keep unmerged; hosted validation and same-item stress remain |
+| Production anomaly preflight | Six read-only anomaly classes returned zero on Production and Staging in the recorded snapshot | Re-run immediately before rollout; zero anomalies do not close authorization gaps |
+| Main branch protection | GitHub reports `protected=false`, checks not enforced | Manual repository settings action required; Issue #27 remains open |
+| Staging | Hardening exists, but no real hosted authenticated-role tests; no synthetic Auth users or sale rows were created | No claim of end-to-end hosted validation |
+| Production | No migration or data write performed in this review | Preserve current state until explicit approval |
+
+### Known Production blockers
+
+1. `sales_void_org_own_recent` grants broad table-level UPDATE capability for qualifying organization sales, while its WITH CHECK condition only constrains the resulting row to a voided state. This can permit changes to non-void metadata columns. The supported v103 void flow uses `sale_delete_own(p_id,p_reason)`; the broad direct UPDATE policy remains a release blocker.
+2. Production `request_return` and `exchange_sale` can skip invalid payload rows using `continue`, rather than rejecting the entire request.
+3. Production `review_return` locks the return row before the parent sale; the candidate reverses this order to serialize competing refund decisions.
+4. PR32/33 are candidates, not applied migrations. Hosted role validation, same-item stress, and schema-faithful Staging validation are still required.
+5. Cloudflare Pages preview for PR22 failed; the available GitHub integration does not expose the Cloudflare dashboard build log. Do not guess the cause.
+
+## 3. Safe execution order
+
+### Gate A — evidence and code review
+- Review PR22 diff against active v103 RPC usage and personal-owner UPDATE behavior.
+- Review PR32/33 SQL against actual Production table/function definitions; do not copy Staging RPCs wholesale.
+- Verify function ownership, SECURITY DEFINER, search_path, grants, trigger ordering, RLS behavior, and rollback plan.
+- Obtain Cloudflare Pages logs for PR22 and resolve the preview failure.
+- Keep all three PRs Draft until their specific gates pass.
+
+### Gate B — Staging validation
+- Use a schema-faithful Staging snapshot or carefully reconstructed schema.
+- Validate authenticated seller, manager, personal owner, and unauthorized user behavior.
+- Test direct organization sale UPDATE denial and supported `sale_delete_own` RPC success.
+- Test full atomic rejection of malformed return/exchange payloads.
+- Stress same-item and different-item concurrent return approvals; verify sale-wide and per-line ceilings.
+- Verify rejected-to-requested reactivation, duplicate review rejection, and notification/exchange side effects.
+- Do not create test identities or write synthetic rows unless separately authorized.
+
+### Gate C — Production change control
+- Re-run the six read-only anomaly checks.
+- Confirm current schema/function hashes and backups.
+- Produce exact migration sequence, rollback SQL, post-migration assertions, and operator checklist.
+- Obtain explicit approval before any Production SQL write.
+- After approval, apply one migration at a time, verify catalog and RPC behavior, then run smoke tests.
+- No live deployment until database gates and application parity both pass.
+
+### Gate D — release governance
+Configure `main` protection:
+- Require pull requests.
+- Require source/active-app parity and build-safety checks.
+- Require demo verification when demo files change.
+- Require branches up to date where practical.
+- Block force pushes and branch deletion.
+- If the repository is solo-maintained, document the reviewer exception rather than inventing a reviewer.
+
+## 4. Product and demo status
+
+### Existing assets
+- Active product baseline: `public/index.html`, v103.
+- Standalone demo: `demo/tony8-demo.html`; mock-only, in-memory, no backend writes.
+- Product profile: `docs/PRODUCT-PROFILE.md`.
+- Media pack: `docs/MEDIA-PACK-SCREENSHOTS-AND-VIDEO.md`.
+- Visual fidelity reference: `docs/DEMO-VISUAL-FIDELITY.md`.
+- Presentation brief: `docs/CANVA-DECK-BRIEF-V103.md`.
+- Release readiness record: `docs/RELEASE-READINESS-2026-12-16.md`.
+
+### Demo destinations
+- Main Worker: https://salesapp.ihosseinamiri75.workers.dev
+- Standalone demo: https://tony8-demo.pages.dev
+- PR33 preview (successful Pages deployment reported by Cloudflare bot): https://e1b83de3.tony8-demo.pages.dev
+
+A preview deployment is not the production app. The PR33 preview demonstrates the branch build, not a Production database migration.
+
+### Media deliverables still missing
+- Genuine screenshots captured from the verified live v103 app.
+- Final deck with genuine screenshots.
+- Final MP4 video.
+- Final approved product name/brand lockup.
+
+Do not use conceptual warehouse/unmet-demand mockups as shipped functionality. Label mock data and concepts clearly. Do not claim organizational Production readiness or security certification.
+
+## 5. Sales-readiness workstream
+
+1. Keep the guided demo focused on current v103 flows: role-based home, seller workflow, sales list, quick/detailed sale capture, and supported organization views only where verified.
+2. Explain the boundary between the live product and mock-only demo in the opening minute.
+3. Use a short discovery sequence: store structure, number of sellers/branches, current sales recording method, reporting pain, and required access boundaries.
+4. Offer a limited pilot only after technical Gate C; do not onboard real customer data before that.
+5. Pricing remains a hypothesis, not a published offer: sellers free; organization administration/reporting paid. Validate willingness-to-pay in interviews before fixing price.
+6. Initial commercial target: Arastin as design-partner/pilot candidate, not a public customer reference until written permission is granted.
+
+## 6. Demo talk track (5 minutes)
+
+- 0:00–0:40 — Problem: sales activity is fragmented across people and manual reporting.
+- 0:40–1:30 — Seller: quick entry, sales history, personal performance.
+- 1:30–2:30 — Manager: role-aware visibility and team operations, only within the demo's implemented scope.
+- 2:30–3:30 — Organization boundary: personal seller data is not automatically exposed; approved organization access is the intended model and must be validated on hosted roles.
+- 3:30–4:20 — Roadmap: warehouse and unmet-demand concepts are planned, not live.
+- 4:20–5:00 — Ask: select one store workflow for a controlled pilot after security clearance.
+
+## 7. Release acceptance checklist
+
+- [ ] PR22 Pages failure root cause understood and fixed.
+- [ ] Hosted authenticated-role tests pass.
+- [ ] PR32/33 reviewed against Production schema and dependencies.
+- [ ] Same-item and different-item concurrency tests pass.
+- [ ] Full Staging validation passes.
+- [ ] Main branch protection enabled and verified by API.
+- [ ] Production backup and rollback plan documented.
+- [ ] Explicit Production approval recorded.
+- [ ] Production migrations applied and post-checks pass.
+- [ ] Worker and Pages versions verified against intended release.
+- [ ] Genuine screenshots and final presentation/video completed.
+- [ ] Pilot smoke tests and operational support process ready.
+
+## 8. Current release decision
+
+**GO:** Guided demo with synthetic data and explicit scope labels.  
+**NO-GO:** Production organizational onboarding, live customer data, public security claims, or general availability.
+
+**Next critical action:** resolve PR22 Cloudflare build failure and complete hosted authenticated-role validation before considering any merge or database rollout.

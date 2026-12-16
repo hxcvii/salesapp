@@ -2,7 +2,7 @@
 
 **Review date:** 2026-12-16  
 **Repository:** `hxcvii/salesapp`  
-**Main commit at last repository check:** `87506921215c8cbf47cf2203b139f96ec7986472`  
+**Main commit at last repository check:** `d69c5db514d80a11c53d5f5f5194eab47349fcf6`  
 **Active app baseline:** v103 (`public/index.html` must remain protected from unreviewed replacement)
 
 ## Executive status
@@ -21,7 +21,7 @@ The repository has current v103-aligned demo and product/media documentation. Cl
 | Active app source | Product profile and prior verification identify `public/index.html` as active v103 artifact | Do not overwrite casually |
 | Production security | Production retains `sales_void_org_own_recent` UPDATE policy on `public.sales` | Release blocker |
 | Staging policy | The organization direct-UPDATE policy has been removed; only personal-owner UPDATE policy remains | Catalog verified |
-| Return lifecycle | PR28 head `ea9db3b` passes all four CI checks including isolated PostgreSQL; hosted authenticated/concurrency tests remain absent | Release blocker |
+| Return lifecycle | PR28/PR30 candidate line contains cumulative sale/line refund guards, item UPDATE and status-reactivation checks, parent-first `review_return`, private trigger-helper ACLs, and a two-session PostgreSQL concurrency test. The stacked candidate's PostgreSQL, build-safety, source-parity, and Cloudflare Pages checks passed. Hosted authenticated-role and schema-faithful Staging tests remain outstanding | Release blocker |
 | Canva | Brief exists; prior generation failed with `quota_exceeded` | No final deck |
 | Media | Narration and storyboard exist | No real screenshots or finished video |
 
@@ -35,14 +35,14 @@ The v103 client uses `public.sale_delete_own(p_id, p_reason)` for organization-s
 
 ### 2. Return and exchange integrity
 
-Production `request_return` and `exchange_sale` still contain permissive per-item handling that can skip invalid rows. Production `review_return` locks the return row before reading the parent sale without the required parent-sale serialization. Staging contains stricter atomic payload validation and improved sale/item locking in `save_sale`, but hosted authenticated multi-role and concurrency tests have not been completed.
+Production `request_return` and `exchange_sale` still contain permissive per-item handling that can skip invalid rows. The PR28/PR30 candidate adds cumulative sale and line refund limits, quantity limits, invalid-value rejection, return-item UPDATE coverage, rejected-return reactivation checks, and parent-first `review_return` lock ordering. Isolated PostgreSQL CI passed, including a real two-session `dblink` test that rejects a concurrent over-refund. These candidates have not been applied to Staging or Production. Hosted authenticated-role testing, same-item stress testing, and full schema-faithful Staging validation remain outstanding.
 
 Do not copy the Staging function definitions wholesale. Port only after comparing dependencies, preserving every existing validation, and adding idempotency, cumulative refundable-quantity/amount checks, and concurrency tests. Confirm the frontend's actual `p_items` null/empty-array convention before changing compatibility behavior.
 
 ## Repository and release-process risks
 
 - GitHub API reports `main` branch protection disabled. Required reviews and required status checks are not enforced at the branch level.
-- A Cloudflare Pages preview/build failure was reported on an older PR22 head commit; current main's Pages and Worker build checks are successful. Do not treat the old PR failure as current main status.
+- PR22's latest head `5684845` passes all three GitHub Actions checks, but Cloudflare Pages still reports a failed preview for that head. The private dashboard log is not accessible through the connected integration, so the cause is unverified. PR28/PR30 candidate previews have succeeded; do not infer the PR22 failure cause.
 - The stable Cloudflare Pages project domain `https://tony8-demo.pages.dev` returned HTTP 200 and served title `TONY8 | نسخه نمایشی`; this is the verified demo URL.
 - The previously surfaced commit preview `https://9fdec383.tony8-demo.pages.dev` returned HTTP 404; do not publish that stale preview URL.
 - The Worker custom URL `https://salesapp.ihosseinamiri75.workers.dev` returned HTTP 200 and served HTML containing title Tony8 and `APP_VER = 103`. Response headers included CSP, HSTS, nosniff, Referrer-Policy and Permissions-Policy. Byte-for-byte parity with the GitHub file and end-to-end UI flows were not established.
@@ -51,7 +51,9 @@ Do not copy the Staging function definitions wholesale. Port only after comparin
 
 ## PR queue
 
-- PR22: Production sales UPDATE policy and return-integrity blockers; draft, not merged.
+- PR22: Production sales UPDATE policy candidate; latest PostgreSQL/RLS, build-safety and source-parity checks pass; Cloudflare Pages preview still fails; draft, not merged.
+- PR28 replacement branch: cumulative return/refund candidate; draft, not merged.
+- PR30 replacement branch: parent-first review lock, helper ACL restrictions, and two-session concurrency test; isolated CI and Pages preview pass; draft, stacked on the replacement PR28 branch.
 - PR20: unmet-demand MVP specification; draft, not merged, and currently reports mergeability false. It is documentation only, not a shipped feature.
 - PR24: demo reconstruction aligned to v103; merged.
 - PR25: product/media documentation and Canva brief; merged.
@@ -82,3 +84,13 @@ Do not copy the Staging function definitions wholesale. Port only after comparin
 - The Worker URL responded 200 and showed v103. The former Pages preview URL returned 404.
 - An editable 8-slide PowerPoint draft is provided separately in the conversation. Real screenshots and final video remain outstanding; Canva AI generation remains blocked by prior quota_exceeded.
 - Main branch protection remains disabled; issue #27 is open. Commit `8750692` placed only the `review_return` lock-order SQL candidate directly on main outside a PR; it is not runtime code and no database was changed. This process deviation is documented; future changes must use PRs. The integration does not expose a branch-protection write action.
+
+
+## Latest execution handoff — 2026-12-16
+
+- Main documentation baseline: `d69c5db514d80a11c53d5f5f5194eab47349fcf6`.
+- PR22 latest head `5684845646b11f0de205bad89ada8cfb49d79c1e`: all three GitHub Actions checks pass. Its Cloudflare Pages preview still fails; private dashboard logs could not be retrieved. No Production migration.
+- The return/refund candidate has been ported onto a clean branch based on current main. Its stacked test extension passed isolated PostgreSQL, build-safety, source-parity, and Cloudflare Pages checks at prior head `92bee9d`; the clean replacement PRs will rerun all checks.
+- Production and Staging catalog checks show `authenticated` has SELECT only on `sale_returns` and `sale_return_items`; `service_role` holds table DML. Production `review_return(uuid,text)` is SECURITY DEFINER and executable by authenticated/service_role; candidate preserves its signature and ACL.
+- No Staging or Production SQL was applied. No test Auth users or sales were created. Hosted role tests, same-item stress, and full schema-faithful Staging validation remain open.
+- `main` branch protection remains disabled; issue #27 is open. The integration does not expose a branch-protection write permission.

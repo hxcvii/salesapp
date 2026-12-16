@@ -160,6 +160,8 @@ end
 $valid$;
 
 select pg_temp.expect_rejected('[{"no":"NEG","amount":"-50"}]'::jsonb,'negative invoice amount');
+select pg_temp.expect_rejected('[{"no":"NEG-UNICODE","amount":"−50"}]'::jsonb,'unicode negative invoice amount');
+select pg_temp.expect_rejected('[{"no":"NEG-PARENS","amount":"(50)"}]'::jsonb,'accounting-parentheses negative amount');
 select pg_temp.expect_rejected('[{"no":"BAD","amount":"12-3"}]'::jsonb,'malformed invoice amount');
 select pg_temp.expect_rejected('[{"no":"BAD-KIND","kind":"refund","amount":"10"}]'::jsonb,'unknown invoice kind');
 select pg_temp.expect_rejected('[{"no":"BAD-VOID","void":"perhaps"}]'::jsonb,'invalid void flag');
@@ -167,6 +169,7 @@ select pg_temp.expect_rejected('[{"no":"BAD-QTY","amount":"10","items":[{"qty":0
 select pg_temp.expect_rejected('[{"no":"BAD-QTY","amount":"10","items":[{"qty":1.0001,"total":"1"}]}]'::jsonb,'quantity precision');
 select pg_temp.expect_rejected('[{"no":"BAD-QTY","amount":"10","items":[{"qty":-1,"total":"1"}]}]'::jsonb,'negative quantity');
 select pg_temp.expect_rejected('[{"no":"BAD-TOTAL","amount":"10","items":[{"qty":1,"total":"-1"}]}]'::jsonb,'negative item total');
+select pg_temp.expect_rejected('[{"no":"BAD-TOTAL-UNICODE","amount":"10","items":[{"qty":1,"total":"−1"}]}]'::jsonb,'unicode negative item total');
 select pg_temp.expect_rejected('[{"no":"BAD-TOTAL","amount":"10","items":[{"qty":1,"total":"12-3"}]}]'::jsonb,'malformed item total');
 select pg_temp.expect_rejected('[{"no":"BAD-ITEMS","amount":"10","items":{}}]'::jsonb,'non-array items');
 select pg_temp.expect_rejected('[{"no":"BAD-ITEM","amount":"10","items":[1]}]'::jsonb,'non-object item');

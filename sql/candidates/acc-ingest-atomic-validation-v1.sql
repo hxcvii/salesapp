@@ -126,6 +126,10 @@ begin
       '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩',
       '01234567890123456789'
     );
+    v_raw := replace(v_raw, '−', '-');
+    if position('(' in v_raw) > 0 or position(')' in v_raw) > 0 then
+      raise exception 'Invalid invoice amount at row %', v_row_no;
+    end if;
     v_raw := replace(replace(v_raw, '٫', '.'), '٬', '');
     v_clean := regexp_replace(v_raw, '[^0-9.+-]', '', 'g');
 
@@ -190,6 +194,7 @@ begin
             '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩',
             '01234567890123456789'
           );
+          v_raw := replace(v_raw, '−', '-');
           v_clean := regexp_replace(v_raw, '[^0-9.+-]', '', 'g');
           if char_length(v_clean) = 0
              or char_length(v_clean) > 64
@@ -212,6 +217,10 @@ begin
             '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩',
             '01234567890123456789'
           );
+          v_raw := replace(v_raw, '−', '-');
+          if position('(' in v_raw) > 0 or position(')' in v_raw) > 0 then
+            raise exception 'Invalid item total at item % of invoice row %', v_item_count, v_row_no;
+          end if;
           v_raw := replace(replace(v_raw, '٫', '.'), '٬', '');
           v_clean := regexp_replace(v_raw, '[^0-9.+-]', '', 'g');
           if char_length(v_clean) = 0

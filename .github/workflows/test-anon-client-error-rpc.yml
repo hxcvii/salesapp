@@ -1,0 +1,39 @@
+name: Test anonymous client error RPC restriction
+
+on:
+  pull_request:
+    paths:
+      - "sql/candidates/restrict-anon-client-error-logging-v1.sql"
+      - "test/sql/restrict-anon-client-error-logging.test.sql"
+      - ".github/workflows/test-anon-client-error-rpc.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tony8_acl_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d tony8_acl_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run isolated ACL regression test
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql "postgresql://postgres@localhost:5432/tony8_acl_test" -v ON_ERROR_STOP=1 -f test/sql/restrict-anon-client-error-logging.test.sql

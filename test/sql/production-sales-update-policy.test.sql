@@ -80,6 +80,20 @@ with check (
   )
 );
 
+-- UPDATE tests also need a matching SELECT policy so PostgreSQL can identify the target row.
+create policy sales_select_org_own_recent on public.sales
+for select to authenticated
+using (
+  workspace_type = 'organization'
+  and created_at > now() - interval '10 minutes'
+  and exists (
+    select 1 from public.organization_memberships m
+     where m.id = sales.membership_id
+       and m.user_id = (select auth.uid())
+       and m.status = 'approved'
+  )
+);
+
 -- Prove the pre-remediation policy allows a seller to alter financial data
 -- while voiding their own recent sale.
 insert into public.organization_memberships(id,organization_id,user_id,status)

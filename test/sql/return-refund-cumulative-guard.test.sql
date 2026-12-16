@@ -303,6 +303,8 @@ begin
     raise exception 'Concurrent over-refund was not rejected; result=%', v_outcome;
   end if;
 
+  -- Drain the terminal empty result set so the dblink connection is reusable.
+  perform t.outcome from dblink_get_result('return_b', false) as t(outcome text);
   perform dblink_exec('return_b','commit');
 end;
 $concurrency_wait$;

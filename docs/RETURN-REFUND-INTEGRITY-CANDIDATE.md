@@ -36,8 +36,8 @@ The candidate locks the parent `sales` row first for every return item, then the
 | Requested or approved prior return followed by another request | Prior reservation is counted |
 | Rejected empty return becomes active | Reject |
 | UPDATE of a return-item row | Existing row excluded from aggregate before replacement values are checked |
-| Two concurrent requests for different items on one sale | Parent sale lock serializes; total refund cannot exceed sale amount |
-| Two concurrent requests for the same item | Parent and item locks serialize; quantity and line amount cannot be exceeded |
+| Two concurrent requests for different items on one sale | Parent sale lock serializes; total refund cannot exceed sale amount (covered by two-session CI test) |
+| Two concurrent requests for the same item | Parent and item locks serialize; quantity and line amount cannot be exceeded (same lock path; add same-item hosted stress before migration) |
 | Quick-sale aggregate row on a detailed sale | Reject |
 | Detailed item reference from another sale | Reject (composite FK and server-side payload validator) |
 
@@ -54,7 +54,7 @@ The candidate locks the parent `sales` row first for every return item, then the
 
 ## Test execution boundary
 
-No hosted authenticated role or concurrency test has been run for this candidate. The isolated suite verifies item UPDATE, rejected-to-active status revalidation, rejection of empty quick-sale returns, and the detailed-sale empty-header check. The test schema remains simplified and does not model every live constraint. No Auth users or test sales were created. Before applying to Staging, use an isolated disposable database with schema-faithful fixtures, then run the full test matrix. Production requires a separate explicit approval.
+The isolated PostgreSQL CI suite now includes a two-session `dblink` test: one return transaction holds the parent-sale lock while a second return on a different line waits; after the first commits, the second is rejected because the combined refund exceeds the sale ceiling. It also exercises the parent-first `review_return` candidate and duplicate-review rejection. The schema remains intentionally isolated/synthetic and does not model every live constraint. No hosted authenticated-role test has been run. No Auth users or test sales were created. Before applying to Staging, use an isolated disposable database with schema-faithful fixtures, then run the full test matrix. Production requires a separate explicit approval.
 
 
 ## Newly verified Production facts
@@ -66,4 +66,13 @@ No hosted authenticated role or concurrency test has been run for this candidate
 
 ## Current candidate revision
 
-The candidate now also includes `sql/candidates/return-review-parent-lock-v1.sql`, a separate lock-order-only replacement for `public.review_return(uuid,text)`. It locks the parent sale before the return header, then rechecks the pending state and retains the existing authorization, exchange and notification behavior. This function replacement has not been applied or independently integration-tested.
+The candidate includes `sql/candidates/return-review-parent-lock-v1.sql`, a separate lock-order-only replacement for `public.review_return(uuid,text)`. It reads the parent key without locking the child, locks the parent sale first, then locks/rechecks the return header. It preserves the existing authorization, status transition, exchange application, and notification behavior. The isolated CI suite compiles and exercises its approval/duplicate-decision behavior against a synthetic schema; this is not a hosted Supabase authenticated-role test.
+
+
+## Latest hardening revision
+
+- `check_return_quantity()` now rejects null/zero/negative/over-maximum quantities, excess precision, negative/over-maximum unit refunds, and negative refund totals at the trigger boundary, independently of RPC validation.
+- `return-review-parent-lock-v1.sql` is now present as a separate candidate file and included in the isolated CI script.
+- The CI suite now uses two real PostgreSQL sessions via `dblink` to prove that concurrent return requests on separate items serialize on the parent sale and the later over-limit refund is rejected.
+- The isolated review test verifies pending approval and rejects a second decision after the return is no longer pending.
+- Still outstanding: hosted Supabase authenticated-role testing; same-item hosted stress testing; full schema-faithful Staging validation; and explicit review of function ACLs/dependencies before any migration.

@@ -76,3 +76,11 @@ The candidate includes `sql/candidates/return-review-parent-lock-v1.sql`, a sepa
 - The CI suite now uses two real PostgreSQL sessions via `dblink` to prove that concurrent return requests on separate items serialize on the parent sale and the later over-limit refund is rejected.
 - The isolated review test verifies pending approval and rejects a second decision after the return is no longer pending.
 - Still outstanding: hosted Supabase authenticated-role testing; same-item hosted stress testing; full schema-faithful Staging validation; and explicit review of function ACLs/dependencies before any migration.
+
+
+## Production and Staging privilege baseline (read-only catalog check)
+
+- Both environments grant `authenticated` only `SELECT` on `public.sale_returns` and `public.sale_return_items`; direct client `INSERT`, `UPDATE`, and `DELETE` on these two tables are not granted.
+- Both environments grant `service_role` the table DML privileges. The return lifecycle is therefore mediated by SECURITY DEFINER RPCs / trusted server-side writes rather than direct authenticated table DML.
+- Production `public.review_return(uuid,text)` is SECURITY DEFINER and remains executable by `authenticated` and `service_role`; the candidate uses `CREATE OR REPLACE` with the same signature and security/search_path attributes, preserving its existing ACL.
+- Production's existing `app_private.check_return_quantity()` helper is owner-only in its current ACL. The candidate explicitly revokes API-role execution on both trigger helper functions, and isolated CI checks the effective privileges for `anon` and `authenticated`.

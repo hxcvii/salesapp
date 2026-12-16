@@ -28,6 +28,19 @@ declare
   v_line_total bigint;
   v_item_refunded numeric;
 begin
+  -- Enforce row-level monetary/quantity sanity for every write, including
+  -- rows on rejected returns. Rejected rows may later be reactivated.
+  if new.quantity is null
+     or new.quantity <= 0
+     or new.quantity > 9999
+     or new.quantity <> round(new.quantity, 3) then
+    raise exception 'Invalid return quantity';
+  end if;
+
+  if new.refund_total_minor is null or new.refund_total_minor < 0 then
+    raise exception 'Invalid return refund amount';
+  end if;
+
   -- Lock the parent sale BEFORE reading the return status. This serializes
   -- item writes against status reactivation (including rejected -> requested).
   select s.amount_minor
@@ -177,6 +190,23 @@ begin
    where ri.sale_id = new.sale_id
      and r.status in ('requested', 'approved', 'completed')
      and r.id <> new.id;
+
+  if exists (
+    select 1
+      from public.sale_return_items ri
+     where ri.return_id = new.id
+       and ri.sale_id = new.sale_id
+       and (
+         ri.quantity is null
+         or ri.quantity <= 0
+         or ri.quantity > 9999
+         or ri.quantity <> round(ri.quantity, 3)
+         or ri.refund_total_minor is null
+         or ri.refund_total_minor < 0
+       )
+  ) then
+    raise exception 'Return contains invalid item values';
+  end if;
 
   select coalesce(sum(ri.refund_total_minor), 0),
          count(*)::integer,

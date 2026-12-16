@@ -65,6 +65,12 @@ values ('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-00000000
 select pg_temp.expect_rejected('10000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001',null,1,1);
 
 
+-- Basic row-value bounds: invalid values must fail even on a quick sale.
+select pg_temp.expect_rejected('10000000-0000-0000-0000-000000000020','00000000-0000-0000-0000-000000000001',null,0,0);
+select pg_temp.expect_rejected('10000000-0000-0000-0000-000000000021','00000000-0000-0000-0000-000000000001',null,-1,1000);
+select pg_temp.expect_rejected('10000000-0000-0000-0000-000000000022','00000000-0000-0000-0000-000000000001',null,10000,1000);
+select pg_temp.expect_rejected('10000000-0000-0000-0000-000000000023','00000000-0000-0000-0000-000000000001',null,1,-1);
+
 -- A manager may create an already-approved quick-sale return header. The
 -- second aggregate row must still be rejected at INSERT time.
 insert into public.sales(id, amount_minor)
@@ -144,6 +150,32 @@ begin
     end if;
   end;
 end $$;
+
+-- Reactivation must reject malformed historical rows, even if they were
+-- inserted before the value guard existed (simulate by disabling the trigger).
+insert into public.sales values ('00000000-0000-0000-0000-000000000030', 1000);
+insert into public.sale_returns values
+ ('10000000-0000-0000-0000-000000000030','00000000-0000-0000-0000-000000000030','rejected');
+alter table public.sale_return_items disable trigger trg_check_return_quantity;
+insert into public.sale_return_items(return_id,sale_id,sale_item_id,quantity,refund_total_minor)
+values ('10000000-0000-0000-0000-000000000030',
+        '00000000-0000-0000-0000-000000000030',null,-1,-100);
+alter table public.sale_return_items enable trigger trg_check_return_quantity;
+do $invalid_reactivation$
+begin
+  begin
+    update public.sale_returns set status='requested'
+     where id='10000000-0000-0000-0000-000000000030';
+    raise exception 'TEST_EXPECTED_REJECTION';
+  exception when others then
+    if sqlerrm='TEST_EXPECTED_REJECTION' then
+      raise exception 'Status guard accepted malformed historical return items';
+    elsif sqlerrm <> 'Return contains invalid item values' then
+      raise exception 'Unexpected invalid historical row rejection: %', sqlerrm;
+    end if;
+  end;
+end
+$invalid_reactivation$;
 
 -- Empty return headers cannot be reactivated as an active reservation.
 insert into public.sales values ('00000000-0000-0000-0000-000000000006', 500);

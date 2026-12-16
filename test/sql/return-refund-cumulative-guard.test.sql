@@ -9,11 +9,11 @@ create function auth.uid() returns uuid language sql stable as $
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $;
 create function app_private.can_access_org_branch(uuid, uuid) returns boolean
-language sql stable as $ select true $;
+language sql stable as $can_access$ select true $can_access$;
 create function app_private._exchange_apply(uuid) returns uuid
-language sql as $ select null::uuid $;
+language sql as $exchange_apply$ select null::uuid $exchange_apply$;
 create function app_private._notify(uuid[], text, text, text) returns void
-language sql as $ select $;
+language plpgsql as $notify$ begin return; end $notify$;
 
 create table public.sales (
   id uuid primary key,
@@ -51,9 +51,9 @@ create table public.sale_return_items (
 -- Bootstrap both triggers so the candidate's fail-closed checks can verify
 -- the live event configuration before replacing the stub functions.
 create function app_private.check_return_quantity()
-returns trigger language plpgsql as $$ begin return new; end $$;
+returns trigger language plpgsql as $stub_trigger$ begin return new; end $stub_trigger$;
 create function app_private.check_return_status_reservation()
-returns trigger language plpgsql as $$ begin return new; end $$;
+returns trigger language plpgsql as $$ begin return new; end $guard_assert$;
 create trigger trg_check_return_quantity before insert on public.sale_return_items
 for each row execute function app_private.check_return_quantity();
 create trigger trg_check_return_status_reservation before update of status on public.sale_returns
@@ -64,7 +64,7 @@ for each row execute function app_private.check_return_status_reservation();
 create function pg_temp.expect_rejected(
   p_return_id uuid, p_sale_id uuid, p_sale_item_id uuid,
   p_quantity numeric, p_refund bigint
-) returns void language plpgsql as $$
+) returns void language plpgsql as $expect_rejected$
 begin
   insert into public.sale_returns(id, sale_id, status)
   values (p_return_id, p_sale_id, 'requested');
@@ -81,8 +81,8 @@ end;
 $$;
 
 -- Quick sale: aggregate refund exactly at the ceiling is accepted.
-insert into public.sales values ('00000000-0000-0000-0000-000000000001', 1000);
-insert into public.sale_returns values ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','requested');
+insert into public.sales(id, amount_minor) values ('00000000-0000-0000-0000-000000000001', 1000);
+insert into public.sale_returns(id, sale_id, status) values ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','requested');
 insert into public.sale_return_items(id,return_id,sale_id,sale_item_id,quantity,refund_total_minor)
 values ('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001',null,1,1000);
 select pg_temp.expect_rejected('10000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001',null,1,1);

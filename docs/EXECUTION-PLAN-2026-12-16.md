@@ -155,3 +155,13 @@ See `docs/SECURITY-ADVISOR-AUDIT-2026-12-16.md` for evidence, caveats and priori
 - PR35 documentation head `1d9a5656886b97d62da307305f3426bec57c1497`: Cloudflare Pages passes; docs-only changes did not trigger the PostgreSQL/build-safety/source-parity workflows.
 
 The branch-protection API still reports `main.protected=false`. PR35 remains Draft and mergeable. No PR was merged.
+
+
+### Canva presentation handoff
+
+The editable 8-slide PowerPoint draft was successfully imported into Canva as an 8-page 1920×1080 presentation:
+- Edit: https://www.canva.com/d/ZB-OZjucEE0dVa-
+- View: https://www.canva.com/d/jEg48fmXaMdHrBL
+- Design ID: `DAHd3_3hon8`
+
+This remains a draft. Genuine screenshots are not inserted; the existing screenshot placeholders remain. The imported slide text contains one legacy reference to Product Profile v1.0 that should be corrected to v1.1 during final editorial review. No video was generated.

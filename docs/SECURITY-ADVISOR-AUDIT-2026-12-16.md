@@ -101,3 +101,17 @@ For each group, verify caller identity, org/branch membership, role, target-row 
 **NO-GO:** Organizational Production onboarding, live customer data, or claims of complete security review.
 
 This audit is a point-in-time read-only inspection. Advisor checks and anomaly preflight must be repeated immediately before a rollout. No findings in this document authorize a Production write.
+
+
+## Correction after trigger-level catalog inspection — 16 Dec 2026, 11:28 (+03:30)
+
+The trigger definitions were queried directly after the initial function/RPC review. This narrows the Staging claim above:
+
+- Production and Staging both have `trg_check_return_quantity BEFORE INSERT` only on `public.sale_return_items`.
+- Both environments have `trg_check_return_amount BEFORE INSERT OR UPDATE`, which checks only that `refund_total_minor = round(quantity * unit_refund_minor)`.
+- Neither environment has `trg_check_return_status_reservation` on `public.sale_returns`.
+- Both environments' `app_private.check_return_quantity()` are the older function. For quick-sale aggregate rows it locks the parent sale and checks sale-wide refund total. For detailed rows it locks the sale item and checks cumulative returned quantity, but does not enforce the detailed line refund ceiling or serialize all sale-level return writes.
+- Staging's `app_private._validate_return_payload` is an additional RPC-level validator that rejects malformed payload arrays and invalid item references before `request_return` / `exchange_sale` inserts. It does not replace the missing UPDATE trigger, status-reactivation trigger, full cumulative line refund guard or parent-first review lock.
+- Production and Staging `review_return` both remain row-first. PR33 candidate is still required.
+
+Therefore, Staging has stronger payload validation than Production, but it does **not** yet contain the complete PR32/PR33 trigger and locking hardening. The earlier wording implying stronger Staging return lifecycle triggers is superseded by this correction. No migration or data write was performed.

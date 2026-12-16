@@ -196,3 +196,16 @@ A truthful 30-second Persian storyboard is now in `docs/VIDEO-STORYBOARD-V103.md
 ### PR22 base-branch freshness note
 
 GitHub PR metadata currently shows PR22's base snapshot at `39c595f498e52be183c3784438158c8c195c144b`, while current `main` is `d69c5db514d80a11c53d5f5f5194eab47349fcf6`. GitHub currently reports the PR as mergeable, but it is behind the latest main documentation baseline. Before any merge decision, update/rebase PR22 against current main and rerun its checks; its Cloudflare Pages failure remains independently unresolved.
+
+
+## Final read-only anomaly preflight — 16 Dec 2026, 11:35 (+03:30)
+
+The six return/refund anomaly queries were rerun against both Production and Staging. All six counts were zero in each environment:
+1. Active refund total above sale amount.
+2. Active returned quantity above sold quantity.
+3. Active line refund above line total.
+4. Invalid active return-item values/formula.
+5. Active return headers with no item rows.
+6. Active detailed returns containing an aggregate null-item row.
+
+This is a point-in-time data-integrity snapshot only. It does not resolve the direct UPDATE policy, missing INSERT/UPDATE/status triggers, or RPC partial-payload acceptance. Re-run immediately before any rollout.

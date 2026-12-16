@@ -165,6 +165,8 @@ alter table public.acc_seller_map enable row level security;
 grant all on public.acc_bridge, public.acc_invoices, public.acc_seller_map,
   public.staff_login_fails, public.profiles, public.organization_memberships
   to service_role;
+grant insert, select, update on public.profiles to authenticated;
+grant select on public.organization_memberships to authenticated;
 
 -- Exact helper behavior from the live catalog snapshot.
 create function app_private.acc_client_key(p_org uuid)
@@ -318,6 +320,25 @@ begin
      or not exists (select 1 from pg_trigger where tgrelid='public.profiles'::regclass
       and tgname='profiles_name_guard' and not tgisinternal) then
     raise exception 'Schema parity failure: support-table trigger signatures missing';
+  end if;
+
+  if has_table_privilege('anon','public.acc_bridge','SELECT')
+     or has_table_privilege('authenticated','public.acc_bridge','SELECT')
+     or has_table_privilege('anon','public.acc_invoices','SELECT')
+     or has_table_privilege('authenticated','public.acc_invoices','SELECT')
+     or has_table_privilege('anon','public.acc_seller_map','SELECT')
+     or has_table_privilege('authenticated','public.acc_seller_map','SELECT')
+     or has_table_privilege('anon','public.staff_login_fails','SELECT')
+     or has_table_privilege('authenticated','public.staff_login_fails','SELECT') then
+    raise exception 'Schema parity failure: accounting/lockout direct table grants should be absent for anon/authenticated';
+  end if;
+
+  if not has_table_privilege('authenticated','public.profiles','SELECT')
+     or not has_table_privilege('authenticated','public.profiles','INSERT')
+     or not has_table_privilege('authenticated','public.profiles','UPDATE')
+     or not has_table_privilege('authenticated','public.organization_memberships','SELECT')
+     or not has_table_privilege('service_role','public.acc_invoices','INSERT') then
+    raise exception 'Schema parity failure: expected authenticated/service_role table grants are missing';
   end if;
 end
 $schema$;

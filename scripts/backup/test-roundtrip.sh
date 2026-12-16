@@ -11,18 +11,16 @@ umask 077
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
 
-psql -X -v ON_ERROR_STOP=1 -c "
-  create table if not exists public.tony8_backup_fixture (
-    id integer primary key,
-    marker text not null
-  );
-  truncate public.tony8_backup_fixture;
-  insert into public.tony8_backup_fixture(id, marker)
-  values (1, 'encrypted-restore-roundtrip-ok');
-"
-
+psql -X -v ON_ERROR_STOP=1 <<'SQL'
 create role authenticated nologin;
+create table public.tony8_backup_fixture (
+  id integer primary key,
+  marker text not null
+);
+insert into public.tony8_backup_fixture(id, marker)
+values (1, 'encrypted-restore-roundtrip-ok');
 grant select on public.tony8_backup_fixture to authenticated;
+SQL
 
 pg_dump --format=custom --compress=9 --no-owner \
   --file="$tmp_dir/source.dump"
@@ -41,8 +39,7 @@ age --decrypt --identity "$tmp_dir/identity.txt" \
 
 pg_restore --list "$tmp_dir/restored.dump" >/dev/null
 createdb tony8_restore_roundtrip
--- Preserve the target's managed role catalog, then verify the dump restores ACLs.
-create role authenticated nologin;
+# The authenticated role is pre-created, as it is on a Supabase restore target.
 pg_restore --exit-on-error --no-owner \
   --dbname=tony8_restore_roundtrip "$tmp_dir/restored.dump"
 

@@ -50,7 +50,7 @@ age --encrypt \
   printf 'repository_commit=%s\n' "${GITHUB_SHA:-unknown}"
   printf 'pg_dump_version=%s\n' "$(pg_dump --version)"
   printf 'database_server_version=%s\n' "$(psql -XAtqc 'show server_version')"
-  printf 'format=PostgreSQL custom archive, compressed, no owner/ACL\n'
+  printf 'format=PostgreSQL custom archive, compressed, no owner reassignment, ACLs preserved\n'
   printf 'encryption=age (recipient public key)\n'
 } > "$out_dir/tony8-${BACKUP_LABEL}.metadata.txt"
 

@@ -1,6 +1,14 @@
 name: Test accounting ingest validation
 
 on:
+  push:
+    branches:
+      - "security/acc-ingest-atomic-validation"
+    paths:
+      - "sql/candidates/acc-ingest-atomic-validation-v1.sql"
+      - "test/sql/acc-ingest-atomic-validation.test.sql"
+      - ".github/workflows/test-acc-ingest-validation.yml"
+      - "docs/SECURITY-ACCOUNTING-INGEST.md"
   pull_request:
     paths:
       - "sql/candidates/acc-ingest-atomic-validation-v1.sql"

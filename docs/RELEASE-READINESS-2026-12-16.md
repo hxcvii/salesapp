@@ -21,7 +21,7 @@ The repository has current v103-aligned demo and product/media documentation. Cl
 | Active app source | Product profile and prior verification identify `public/index.html` as active v103 artifact | Do not overwrite casually |
 | Production security | Production retains `sales_void_org_own_recent` UPDATE policy on `public.sales` | Release blocker |
 | Staging policy | The organization direct-UPDATE policy has been removed; only personal-owner UPDATE policy remains | Catalog verified |
-| Return lifecycle | PR28/PR30 candidate line contains cumulative sale/line refund guards, item UPDATE and status-reactivation checks, parent-first `review_return`, private trigger-helper ACLs, and a two-session PostgreSQL concurrency test. The stacked candidate's PostgreSQL, build-safety, source-parity, and Cloudflare Pages checks passed. Hosted authenticated-role and schema-faithful Staging tests remain outstanding | Release blocker |
+| Return lifecycle | PR32/PR33 clean current-main-based candidate line contains cumulative sale/line refund guards, item UPDATE and status-reactivation checks, parent-first `review_return`, private trigger-helper ACLs, and a two-session PostgreSQL concurrency test. The stacked PR33 candidate's PostgreSQL, build-safety, and source-parity checks passed; Cloudflare Pages preview for PR32 succeeded on an earlier docs/candidate commit. Hosted authenticated-role and schema-faithful Staging tests remain outstanding | Release blocker |
 | Canva | Brief exists; prior generation failed with `quota_exceeded` | No final deck |
 | Media | Narration and storyboard exist | No real screenshots or finished video |
 
@@ -35,14 +35,14 @@ The v103 client uses `public.sale_delete_own(p_id, p_reason)` for organization-s
 
 ### 2. Return and exchange integrity
 
-Production `request_return` and `exchange_sale` still contain permissive per-item handling that can skip invalid rows. The PR28/PR30 candidate adds cumulative sale and line refund limits, quantity limits, invalid-value rejection, return-item UPDATE coverage, rejected-return reactivation checks, and parent-first `review_return` lock ordering. Isolated PostgreSQL CI passed, including a real two-session `dblink` test that rejects a concurrent over-refund. These candidates have not been applied to Staging or Production. Hosted authenticated-role testing, same-item stress testing, and full schema-faithful Staging validation remain outstanding.
+Production `request_return` and `exchange_sale` still contain permissive per-item handling that can skip invalid rows. The PR32/PR33 candidate adds cumulative sale and line refund limits, quantity limits, invalid-value rejection, return-item UPDATE coverage, rejected-return reactivation checks, and parent-first `review_return` lock ordering. Isolated PostgreSQL CI passed, including a real two-session `dblink` test that rejects a concurrent over-refund. These candidates have not been applied to Staging or Production. Hosted authenticated-role testing, same-item stress testing, and full schema-faithful Staging validation remain outstanding.
 
 Do not copy the Staging function definitions wholesale. Port only after comparing dependencies, preserving every existing validation, and adding idempotency, cumulative refundable-quantity/amount checks, and concurrency tests. Confirm the frontend's actual `p_items` null/empty-array convention before changing compatibility behavior.
 
 ## Repository and release-process risks
 
 - GitHub API reports `main` branch protection disabled. Required reviews and required status checks are not enforced at the branch level.
-- PR22's latest head `5684845` passes all three GitHub Actions checks, but Cloudflare Pages still reports a failed preview for that head. The private dashboard log is not accessible through the connected integration, so the cause is unverified. PR28/PR30 candidate previews have succeeded; do not infer the PR22 failure cause.
+- PR22's latest head `5684845` passes all three GitHub Actions checks, but Cloudflare Pages still reports a failed preview for that head. The private dashboard log is not accessible through the connected integration, so the cause is unverified. PR32/PR33 candidate previews have succeeded; do not infer the PR22 failure cause.
 - The stable Cloudflare Pages project domain `https://tony8-demo.pages.dev` returned HTTP 200 and served title `TONY8 | نسخه نمایشی`; this is the verified demo URL.
 - The previously surfaced commit preview `https://9fdec383.tony8-demo.pages.dev` returned HTTP 404; do not publish that stale preview URL.
 - The Worker custom URL `https://salesapp.ihosseinamiri75.workers.dev` returned HTTP 200 and served HTML containing title Tony8 and `APP_VER = 103`. Response headers included CSP, HSTS, nosniff, Referrer-Policy and Permissions-Policy. Byte-for-byte parity with the GitHub file and end-to-end UI flows were not established.
@@ -52,8 +52,8 @@ Do not copy the Staging function definitions wholesale. Port only after comparin
 ## PR queue
 
 - PR22: Production sales UPDATE policy candidate; latest PostgreSQL/RLS, build-safety and source-parity checks pass; Cloudflare Pages preview still fails; draft, not merged.
-- PR28 replacement branch: cumulative return/refund candidate; draft, not merged.
-- PR30 replacement branch: parent-first review lock, helper ACL restrictions, and two-session concurrency test; isolated CI and Pages preview pass; draft, stacked on the replacement PR28 branch.
+- PR32: clean current-main-based cumulative return/refund candidate; PostgreSQL, build-safety and source-parity checks passed; draft.
+- PR33: parent-first review lock, helper ACL restrictions, and two-session concurrency test; all three GitHub Actions checks passed; draft, stacked on PR32.
 - PR20: unmet-demand MVP specification; draft, not merged, and currently reports mergeability false. It is documentation only, not a shipped feature.
 - PR24: demo reconstruction aligned to v103; merged.
 - PR25: product/media documentation and Canva brief; merged.
@@ -94,3 +94,11 @@ Do not copy the Staging function definitions wholesale. Port only after comparin
 - Production and Staging catalog checks show `authenticated` has SELECT only on `sale_returns` and `sale_return_items`; `service_role` holds table DML. Production `review_return(uuid,text)` is SECURITY DEFINER and executable by authenticated/service_role; candidate preserves its signature and ACL.
 - No Staging or Production SQL was applied. No test Auth users or sales were created. Hosted role tests, same-item stress, and full schema-faithful Staging validation remain open.
 - `main` branch protection remains disabled; issue #27 is open. The integration does not expose a branch-protection write permission.
+
+
+## Clean-base candidate status — 2026-12-16
+
+- PR32 is based directly on current main (`d69c5db`) and all three GitHub Actions checks passed on its initial head; documentation-only follow-up commits are being revalidated.
+- PR33 is stacked on PR32; all three GitHub Actions checks passed on its initial head, including PostgreSQL two-session concurrency, review RPC behavior, and helper ACL checks. Documentation follow-up is being revalidated.
+- PR22 latest head `5684845` passes PostgreSQL/RLS, build-safety and source-parity; its Cloudflare Pages preview still fails and the private dashboard logs remain inaccessible.
+- No Staging or Production SQL was applied. Hosted authenticated-role, same-item stress, and schema-faithful Staging tests remain open.

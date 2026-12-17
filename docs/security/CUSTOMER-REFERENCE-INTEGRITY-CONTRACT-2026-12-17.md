@@ -44,11 +44,12 @@ Read-only source/ACL inspection in Production and Staging found the following cu
 | `public.save_sale(jsonb,jsonb,jsonb)` | INVOKER / yes | Reads `customer_id` from `p_sale`; if `p_customer` is supplied, inserts/upserts a customer using scope fields from that JSON payload, then writes `sales.customer_id`. |
 | `public.edit_org_sale_v2(...,jsonb)` | DEFINER / yes | Updates the sale's customer through `app_private._sale_customer`. |
 | `public.edit_org_sale_manager_v2(...,jsonb)` | DEFINER / yes | Updates the sale's customer through `app_private._sale_customer`, using the sale's seller membership. |
-| `public.exchange_sale(...)` → `app_private._exchange_apply(uuid)` | Public entry point / helper EXECUTE not directly granted to authenticated | Creates a replacement sale and copies `customer_id` from the original sale. |
+| `public.exchange_sale(...)` → `app_private._exchange_apply(uuid)` | DEFINER / authenticated EXECUTE yes; helper EXECUTE false | Creates a replacement sale and copies `customer_id` from the original sale. Production and Staging source hashes differ (`109d3b4ade58e0265797a73bc4fb7121` vs `c41f496443572098b27eed6224a22758`). |
 | `app_private._sale_customer(...)` | DEFINER / authenticated EXECUTE false | Internal organization-customer helper. It searches/updates an existing customer only when both organization and exact membership match; new rows are created with that membership. |
 
 Additional observations:
 - `app_private._exchange_apply` copies the original sale's customer reference into the replacement sale. Exchange must therefore be part of the customer-integrity contract, not treated as an unrelated return workflow.
+- `public.exchange_sale` is SECURITY DEFINER, owned by postgres, callable by authenticated (not anon), and currently has `search_path=pg_catalog, public` in both environments. Its Production/Staging source hashes differ. This is a separate privileged-RPC hardening/parity gate: source-pinned tests and review must verify its authorization path, and any future hardening should use an empty search_path with fully qualified references. This PR does not alter that RPC.
 - `app_private._sale_customer` establishes that the current organization-customer behavior is **membership-scoped**, not merely organization-scoped. The contract below preserves that exact membership boundary.
 - The `save_sale` customer upsert accepts caller-supplied scope fields on a new customer row. The live INSERT/UPDATE customer policies in both environments constrain personal rows to `seller_user_id = auth.uid()` and organization rows to the exact approved membership, organization, and actor. Those policies reduce spoofing risk for the customer row itself, but they do not validate that an independently supplied `p_sale.customer_id` points to a customer in the sale's scope.
 - Read functions such as `org_sale_edit_data`, `org_sales_list`, `org_sales_report`, and `issue_invoice` read customer details but are not customer-reference write paths based on the inspected source.
@@ -106,13 +107,13 @@ Every non-null `sales.customer_id` must resolve to a customer valid for the exac
 
 ## Acceptance matrix
 
-The companion CSV contains 21 deterministic cases, including:
+The companion CSV contains 23 deterministic cases, including:
 - personal owner/workspace boundaries;
 - organization exact-membership boundary, including another member in the same organization;
 - `p_sale.customer_id` when `p_customer` is null;
 - `p_customer` scope-field spoofing;
 - seller and manager edit paths;
-- exchange copy of valid and invalid legacy customer references;
+- exchange copy of valid and invalid legacy customer references, plus exchange authorization rejection;
 - RLS visibility, atomicity, concurrency, and offline replay.
 
 The final executable suite must additionally include actual source-pinned function bodies and relevant schema/constraints, real signed JWT validation (not only a manually set subject claim), concurrency tests, and rollback verification. The companion SQL inventory is read-only and is not a behavioral test.

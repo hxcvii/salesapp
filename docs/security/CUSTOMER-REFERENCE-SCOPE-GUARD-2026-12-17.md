@@ -112,3 +112,9 @@ Expected invariant: a concurrent customer scope change cannot invalidate a sale 
 Expected invariant: a sale link cannot commit against a stale customer scope after a concurrent scope update wins.
 
 Record both session transcripts, SQLSTATEs, and PostgreSQL version. Also repeat with customer updates and sale `customer_id` changes, then inspect `pg_locks` if either case blocks unexpectedly. These are manual integration tests, not automated or passed tests.
+## Additional read-only compatibility recheck — 2026-12-17
+
+- Production and Staging both currently report zero rows in `public.customers`; this is only a point-in-time count and must be repeated immediately before any candidate application.
+- The Staging `app_private._sale_customer(uuid,uuid,jsonb,uuid,uuid)` helper source fingerprint remains `ed50e31d18f4ed4a1c6c8459f50ae791`. Its organization lookup and current-customer reuse predicates require both `organization_id = p_org` and `membership_id = p_mem`, and new organization customers are created with those same two identifiers.
+- Production reports the same helper fingerprint. This supports the candidate's exact organization-plus-membership matching rule; it does not prove all historical client paths or external writers follow the same contract.
+- No customer records were read or modified; the checks were aggregate counts and function metadata/source only.

@@ -4,6 +4,13 @@ do $guard$
 declare v text;
 begin
  if to_regprocedure('app_private._validate_return_payload(uuid,jsonb)') is not null then raise exception 'Validator already exists; inspect drift'; end if;
+ if exists(
+   select 1 from pg_proc p join pg_roles r on r.oid=p.proowner
+   where p.oid in ('public.request_return(uuid,text,jsonb)'::regprocedure,'public.exchange_sale(uuid,jsonb,jsonb,text)'::regprocedure)
+     and (r.rolname<>'postgres' or p.prosecdef is not true
+       or p.proconfig is distinct from array['search_path=pg_catalog, public']::text[]
+       or p.proacl::text<>'{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}')
+ ) then raise exception 'RPC owner/security/search_path/ACL drift; abort candidate'; end if;
  select md5(pg_get_functiondef('public.request_return(uuid,text,jsonb)'::regprocedure)) into v;
  if v <> 'a57bfad9fc10437b088a8796b052367e' then raise exception 'request_return drift: %',v; end if;
  select md5(pg_get_functiondef('public.exchange_sale(uuid,jsonb,jsonb,text)'::regprocedure)) into v;

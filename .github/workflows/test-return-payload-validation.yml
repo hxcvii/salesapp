@@ -43,8 +43,21 @@ jobs:
       - name: Run return payload validator tests
         env:
           PGPASSWORD: postgres
+        shell: bash
         run: |
-          psql "postgresql://postgres@localhost:5432/return_contract" -v ON_ERROR_STOP=1 -f test/sql/return-payload-validation.test.sql
+          set -o pipefail
+          {
+            psql --version
+            psql "postgresql://postgres@localhost:5432/return_contract" -v ON_ERROR_STOP=1 -f test/sql/return-payload-validation.test.sql
+          } 2>&1 | tee "$RUNNER_TEMP/return-payload-test.log"
+      - name: Upload diagnostic log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: return-payload-validator-log
+          path: ${{ runner.temp }}/return-payload-test.log
+          if-no-files-found: warn
+          retention-days: 7
 
   save-sale-rpc:
     runs-on: ubuntu-latest
@@ -70,5 +83,18 @@ jobs:
       - name: Run save_sale RPC tests
         env:
           PGPASSWORD: postgres
+        shell: bash
         run: |
-          psql "postgresql://postgres@localhost:5432/save_sale_contract" -v ON_ERROR_STOP=1 -f test/sql/save-sale-validation.test.sql
+          set -o pipefail
+          {
+            psql --version
+            psql "postgresql://postgres@localhost:5432/save_sale_contract" -v ON_ERROR_STOP=1 -f test/sql/save-sale-validation.test.sql
+          } 2>&1 | tee "$RUNNER_TEMP/save-sale-test.log"
+      - name: Upload diagnostic log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: save-sale-rpc-log
+          path: ${{ runner.temp }}/save-sale-test.log
+          if-no-files-found: warn
+          retention-days: 7

@@ -57,7 +57,7 @@ It contains:
 - separate PostgreSQL 16 jobs for the validator, save_sale, and return/exchange suites;
 - log-artifact upload steps with `if: always()`.
 
-Latest inspected push run: `49979104538` (run number 22); matching pull-request run: `49979111569` (run number 23). All four PostgreSQL workflow jobs, including the runner-only smoke job, completed with `failure`. The existing repository `Build safety tests` workflow also failed on the same PR event (`49979111483`), with its single job reporting failure and no step summaries. GitHub returned empty step lists, no artifacts, and `BlobNotFound` when downloading job logs. An earlier runner-only retry also failed before any step metadata or artifact became available.
+Latest inspected push run: `49979104538` (run number 22); matching pull-request run: `49979111569` (run number 23). All four workflow jobs (three PostgreSQL test jobs plus the runner-only smoke job) completed with `failure`. The existing repository `Build safety tests` workflow also failed on the same PR event (`49979111483`), with its single job reporting failure and no step summaries. GitHub returned empty step lists, no artifacts, and `BlobNotFound` when downloading job logs. An earlier runner-only retry also failed before any step metadata or artifact became available.
 
 Interpretation: these runs do **not** establish that the SQL scripts failed. The runner-only smoke job and an unrelated pre-existing Build Safety workflow failing in the same no-steps/no-logs pattern indicate a repository-wide GitHub Actions execution/observability blocker before test commands run. The exact platform cause is unknown; do not assume billing, permissions, runner image, or SQL syntax without logs.
 

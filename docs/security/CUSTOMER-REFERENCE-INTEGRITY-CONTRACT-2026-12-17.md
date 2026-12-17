@@ -10,6 +10,27 @@ Close the cross-workspace relationship-integrity gap identified in PR52 without 
 
 A foreign key proves that a customer row exists. It does not prove that the actor is allowed to associate that customer with this sale. Likewise, a customer row being hidden by SELECT RLS does not, by itself, prove that a caller-supplied UUID is safe to store.
 
+## Read-only live inventory — 2026-12-17
+
+The following aggregate queries were run against Production and Staging. No customer names, phone numbers, user IDs, or sale IDs were retrieved.
+
+| Environment | Sales | Customers | Sales with non-null customer_id | Existing linked rows | Scope mismatches |
+|---|---:|---:|---:|---:|---:|
+| Production | 299 | 0 | 0 | 0 | 0 |
+| Staging | 0 | 0 | 0 | 0 | 0 |
+
+Interpretation:
+- There are currently no customer rows and no non-null sale-to-customer references in either environment, so no existing customer links require repair based on this snapshot.
+- Production has 299 sales, but none reference a customer.
+- Staging has no sales or customers, so it cannot serve as a populated behavioral test fixture.
+- This zero-data result does **not** eliminate the future authorization gap: the RPC still accepts a caller-supplied customer UUID path, and the invariant must be enforced before customer functionality is used.
+- Re-run this inventory immediately before any enforcement migration because production data may change.
+
+Schema facts confirmed in both environments:
+- `sales.customer_id` is nullable UUID and its FK targets `customers.id` only.
+- `customers` carries `workspace_type`, `seller_user_id`, `seller_workspace_id`, `organization_id`, and `membership_id`.
+- Customer ownership/scope FKs constrain the customer row's own workspace or membership references; they do not make the sale's `customer_id` FK prove that the sale and customer share the same scope.
+
 ## Security invariant
 
 Every non-null `sales.customer_id` must resolve to a customer that is valid for the exact sale scope at the time the sale write commits.
@@ -47,8 +68,7 @@ Every non-null `sales.customer_id` must resolve to a customer that is valid for 
 ## Compatibility and migration notes
 
 - The current Staging `save_sale` behavior can take `customer_id` from `p_sale` even if `p_customer` is null. The new implementation must validate this path explicitly.
-- Existing cross-scope references, if any, must be inventoried read-only before enforcement. Do not silently rewrite, detach, or delete historical customer links.
-- If historical invalid references exist, prepare a separate repair report and reversible remediation plan. Do not combine data repair with the authorization migration.
+- The live inventory found no existing customer rows or customer-linked sales at this snapshot. Re-run the aggregate inventory immediately before enforcement; never assume this remains true.
 - Organization customer sharing is constrained to same-organization scope here. This does not decide whether customer records are globally visible to every member; visibility remains governed by customer RLS.
 - Branch assignment and temporary-branch rules remain as documented in PR52 and are outside this PR.
 
@@ -65,7 +85,7 @@ The companion CSV contains 18 deterministic cases. The final executable suite mu
 
 ## Required evidence before implementation promotion
 
-- Read-only inventory of existing non-null cross-scope customer references in Production and Staging.
+- Re-run the aggregate read-only customer-link inventory in Production and Staging.
 - Exact customer ownership/scope columns, constraints, triggers, and RLS policies in both environments.
 - Full source and ACL of every RPC that can create or change `sales.customer_id`.
 - A source-pinned disposable PostgreSQL test run.

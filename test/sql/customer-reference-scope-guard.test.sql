@@ -23,87 +23,125 @@ create table public.sales (
   customer_id uuid references public.customers(id)
 );
 
-do $role$
+do $roles$
 begin
-  if not exists(select 1 from pg_catalog.pg_roles where rolname='authenticated') then
-    create role authenticated nologin;
-  end if;
+  if not exists(select 1 from pg_catalog.pg_roles where rolname='anon') then create role anon nologin; end if;
+  if not exists(select 1 from pg_catalog.pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
+  if not exists(select 1 from pg_catalog.pg_roles where rolname='service_role') then create role service_role nologin; end if;
 end;
-$role$;
+$roles$;
 
 create function app_private.enforce_sale_customer_scope()
-returns trigger language plpgsql security definer set search_path=''
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
 as $function$
-declare v_customer public.customers%rowtype;
+declare
+  v_customer public.customers%rowtype;
 begin
-  if new.customer_id is null then return new; end if;
-  select c.* into v_customer from public.customers c where c.id=new.customer_id for share;
-  if not found then
-    raise exception using errcode='23503',message='Sale customer reference does not exist';
+  if new.customer_id is null then
+    return new;
   end if;
-  if new.workspace_type='personal' then
+
+  -- SHARE lock serializes a sale link against concurrent customer scope changes.
+  select c.* into v_customer
+  from public.customers c
+  where c.id = new.customer_id
+  for share;
+
+  if not found then
+    raise exception using
+      errcode = '23503',
+      message = 'Sale customer reference does not exist';
+  end if;
+
+  if new.workspace_type = 'personal' then
     if v_customer.workspace_type is distinct from 'personal'
        or v_customer.seller_user_id is distinct from new.seller_user_id
        or v_customer.seller_workspace_id is distinct from new.seller_workspace_id
-       or v_customer.organization_id is not null or v_customer.membership_id is not null then
-      raise exception using errcode='23514',message='Customer does not belong to this personal sale workspace';
+       or v_customer.organization_id is not null
+       or v_customer.membership_id is not null then
+      raise exception using
+        errcode = '23514',
+        message = 'Customer does not belong to this personal sale workspace';
     end if;
-  elsif new.workspace_type='organization' then
+  elsif new.workspace_type = 'organization' then
     if v_customer.workspace_type is distinct from 'organization'
        or v_customer.organization_id is distinct from new.organization_id
        or v_customer.membership_id is distinct from new.membership_id
-       or v_customer.seller_user_id is not null or v_customer.seller_workspace_id is not null then
-      raise exception using errcode='23514',message='Customer does not belong to this organization sale membership';
+       or v_customer.seller_user_id is not null
+       or v_customer.seller_workspace_id is not null then
+      raise exception using
+        errcode = '23514',
+        message = 'Customer does not belong to this organization sale membership';
     end if;
   else
-    raise exception using errcode='23514',message='Unsupported sale workspace type for customer reference';
+    raise exception using
+      errcode = '23514',
+      message = 'Unsupported sale workspace type for customer reference';
   end if;
+
   return new;
 end;
 $function$;
+
 alter function app_private.enforce_sale_customer_scope() owner to postgres;
-revoke all on function app_private.enforce_sale_customer_scope() from public,authenticated;
+revoke all on function app_private.enforce_sale_customer_scope() from public, anon, authenticated, service_role;
 
 create function app_private.prevent_customer_scope_drift()
-returns trigger language plpgsql security definer set search_path=''
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
 as $function$
 begin
-  if row(new.workspace_type,new.seller_user_id,new.seller_workspace_id,new.organization_id,new.membership_id)
-     is not distinct from
-     row(old.workspace_type,old.seller_user_id,old.seller_workspace_id,old.organization_id,old.membership_id) then
+  if row(
+       new.workspace_type,new.seller_user_id,new.seller_workspace_id,
+       new.organization_id,new.membership_id
+     ) is not distinct from row(
+       old.workspace_type,old.seller_user_id,old.seller_workspace_id,
+       old.organization_id,old.membership_id
+     ) then
     return new;
   end if;
+
+  -- A customer cannot be moved to another scope while any sale still references it.
   if exists (
-    select 1 from public.sales s
-    where s.customer_id=old.id
+    select 1
+    from public.sales s
+    where s.customer_id = old.id
       and not (
-        (s.workspace_type='personal' and new.workspace_type='personal'
+        (
+          s.workspace_type = 'personal'
+          and new.workspace_type = 'personal'
           and new.seller_user_id is not distinct from s.seller_user_id
           and new.seller_workspace_id is not distinct from s.seller_workspace_id
-          and new.organization_id is null and new.membership_id is null)
+          and new.organization_id is null
+          and new.membership_id is null
+        )
         or
-        (s.workspace_type='organization' and new.workspace_type='organization'
+        (
+          s.workspace_type = 'organization'
+          and new.workspace_type = 'organization'
           and new.organization_id is not distinct from s.organization_id
           and new.membership_id is not distinct from s.membership_id
-          and new.seller_user_id is null and new.seller_workspace_id is null)
+          and new.seller_user_id is null
+          and new.seller_workspace_id is null
+        )
       )
   ) then
-    raise exception using errcode='23514',
-      message='Customer scope cannot change while linked sales depend on its current scope';
+    raise exception using
+      errcode = '23514',
+      message = 'Customer scope cannot change while linked sales depend on its current scope';
   end if;
+
   return new;
 end;
 $function$;
+
 alter function app_private.prevent_customer_scope_drift() owner to postgres;
-revoke all on function app_private.prevent_customer_scope_drift() from public,authenticated;
-
-create trigger trg_sales_customer_scope_guard
-before insert or update of customer_id,workspace_type,seller_user_id,seller_workspace_id,organization_id,membership_id
-on public.sales for each row execute function app_private.enforce_sale_customer_scope();
-
-create trigger trg_customers_preserve_sale_scope
-before update of workspace_type,seller_user_id,seller_workspace_id,organization_id,membership_id
-on public.customers for each row execute function app_private.prevent_customer_scope_drift();
+revoke all on function app_private.prevent_customer_scope_drift() from public, anon, authenticated, service_role;
 
 insert into public.customers(id,workspace_type,seller_user_id,seller_workspace_id,name) values
 ('10000000-0000-4000-8000-000000000001','personal','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','same workspace'),
@@ -128,12 +166,11 @@ begin
   begin
     insert into public.sales(id,workspace_type,seller_user_id,seller_workspace_id,organization_id,membership_id,customer_id)
     values(gen_random_uuid(),p_scope,p_user,p_workspace,p_org,p_membership,p_customer);
-    raise exception 'TEST_EXPECTED_REJECTION';
-  exception when others then
-    if sqlerrm='TEST_EXPECTED_REJECTION' then
-      raise exception 'Guard accepted invalid case: %',p_case;
-    end if;
+  exception
+    when check_violation then
+      return;
   end;
+  raise exception 'Guard accepted invalid case: %',p_case;
 end;
 $test$;
 
@@ -144,12 +181,11 @@ begin
     update public.customers
     set seller_workspace_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'
     where id=p_customer;
-    raise exception 'TEST_EXPECTED_REJECTION';
-  exception when others then
-    if sqlerrm='TEST_EXPECTED_REJECTION' then
-      raise exception 'Customer scope drift was accepted';
-    end if;
+  exception
+    when check_violation then
+      return;
   end;
+  raise exception 'Customer scope drift was accepted';
 end;
 $test$;
 
@@ -162,7 +198,11 @@ grant execute on function test_helpers.expect_customer_scope_update_rejected(uui
 do $privileges$
 begin
   if has_function_privilege('authenticated','app_private.enforce_sale_customer_scope()','EXECUTE')
-     or has_function_privilege('authenticated','app_private.prevent_customer_scope_drift()','EXECUTE') then
+     or has_function_privilege('authenticated','app_private.prevent_customer_scope_drift()','EXECUTE')
+     or has_function_privilege('anon','app_private.enforce_sale_customer_scope()','EXECUTE')
+     or has_function_privilege('anon','app_private.prevent_customer_scope_drift()','EXECUTE')
+     or has_function_privilege('service_role','app_private.enforce_sale_customer_scope()','EXECUTE')
+     or has_function_privilege('service_role','app_private.prevent_customer_scope_drift()','EXECUTE') then
     raise exception 'Authenticated unexpectedly has direct trigger-function EXECUTE';
   end if;
 end;

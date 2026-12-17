@@ -35,7 +35,7 @@ Supabase recommends preferring SECURITY INVOKER, and when SECURITY DEFINER is ne
   - `audit_sales` / `audit_customers` (AFTER, `public.audit_trg()`)
   - `trg_sales_period_lock` (BEFORE, `app_private.trg_sales_period_lock()`)
 - No trigger with either candidate name exists in the inspected snapshot.
-- The candidate adds no table, column, index, policy, or grant changes. It adds two functions and two triggers only.
+- The candidate adds no table, column, index, or RLS policy changes. It adds two functions, two triggers, and narrowly revokes direct EXECUTE on those two new trigger functions; it does not change table-level grants.
 
 ## Candidate files
 

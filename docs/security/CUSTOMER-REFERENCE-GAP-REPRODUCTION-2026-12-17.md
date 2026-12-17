@@ -22,7 +22,7 @@ Read-only catalog inspection on 2026-12-17:
 The disposable fixture pins the exact Staging function definition with:
 `md5(pg_get_functiondef('public.save_sale(jsonb,jsonb,jsonb)'::regprocedure)) = a1bef2d875820960b92d71e897f5b879`.
 
-The live Staging `sales_insert_personal` policy verifies the actor and seller workspace. It does not compare the referenced customer's owner/workspace to the sale's seller workspace. The sale's `customer_id` foreign key proves only that the customer UUID exists.
+The live Staging `sales_insert_personal` policy verifies the actor and seller workspace. It does not compare the referenced customer's owner/workspace to the sale's seller workspace. The sale's `customer_id` foreign key proves only that the customer UUID exists. The exact live Staging policy expression was read-only inspected and is recorded in PR53's contract.
 
 ## What the disposable reproduction does
 
@@ -52,7 +52,16 @@ Not covered:
 - `edit_org_sale_v2`, `edit_org_sale_manager_v2`, `exchange_sale`, or `_exchange_apply` runtime behavior;
 - production triggers, full FK graph, or concurrency.
 
-The separate 23-case acceptance matrix remains in PR53. Those cases are target behavior, not all implemented as executable tests yet.
+The separate 23-case acceptance matrix remains in PR53. Those cases are target behavior, not all implemented as executable tests yet. The companion `test/sql/customer-reference-rpc-source-gate.test.sql` pins the current Staging source and privilege metadata for `save_sale`, both organization edit RPCs, `exchange_sale`, `_sale_customer`, and `_exchange_apply`. It verifies function fingerprints, owner, SECURITY mode, non-empty search_path, and anon/authenticated EXECUTE boundaries; it does not execute their business logic.
+
+## Additional live call-graph evidence
+
+A fresh read-only catalog query in both environments confirms:
+- `save_sale` is SECURITY INVOKER, owner `postgres`, authenticated EXECUTE true, anon EXECUTE false.
+- `edit_org_sale_v2`, `edit_org_sale_manager_v2`, and `exchange_sale` are SECURITY DEFINER, owner `postgres`, authenticated EXECUTE true, anon EXECUTE false.
+- `_sale_customer` and `_exchange_apply` are SECURITY DEFINER, owner `postgres`, and not directly executable by authenticated or anon.
+- All six currently use `search_path=pg_catalog, public`; this remains a hardening issue for the public SECURITY DEFINER entry points and internal helpers.
+- The seller edit, manager edit, both internal helpers, and their source fingerprints match between Production and Staging. `save_sale` and `exchange_sale` intentionally differ between environments.
 
 ## Promotion requirements
 

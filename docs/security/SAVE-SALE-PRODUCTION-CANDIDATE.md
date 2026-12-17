@@ -57,3 +57,26 @@ Read-only inspection of `public/index.html` confirms the current client calls `s
 ## Rollback
 
 Use the rollback candidate only if the forward candidate has been applied to a disposable environment and the operator confirms the current body fingerprint is the candidate fingerprint. Hosted rollback requires separate explicit approval.
+
+
+## Additional live-shape parity checks (read-only, 2026-12-17)
+
+The relevant table columns and constraints were independently fingerprinted in Production and Staging. All five matched exactly:
+
+| Table | Columns | Constraints | Result |
+|---|---:|---|---|
+| `branches` | 4 | 2 | match |
+| `customers` | 9 | 9 | match |
+| `sale_items` | 13 | 11 | match |
+| `sale_returns` | 11 | 7 | match |
+| `sales` | 28 | 11 | match |
+
+The trigger inventory and the two relevant trigger-function bodies also match:
+- `app_private.trg_sales_period_lock()`: `23d3186bb7f4af7f2f03dbb45c558e7c`
+- `public.audit_trg()`: `b22b2e3fec54274dc4519f173365bbad`
+
+The relevant mutation policies for `sales` INSERT/UPDATE, `sale_items` INSERT/DELETE, and `customers` INSERT/UPDATE match between environments. Two policy differences remain:
+- `customers_select` has a different predicate in Production and Staging. This matters to customer upsert/visibility behavior and must be included in the live-RLS verification.
+- Production has the additional `sales_void_org_own_recent` UPDATE policy; Staging does not. This is the previously identified broad void-policy issue and is explicitly outside this candidate.
+
+These checks increase confidence that the Staging function body targets the same table shape and relevant mutation policies, but they do not replace behavioral RLS/JWT tests.

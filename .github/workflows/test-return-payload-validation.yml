@@ -1,15 +1,17 @@
-name: Test return payload validation contract
+name: Disposable PostgreSQL RPC contract tests
 
 on:
   pull_request:
     paths:
       - "test/sql/return-payload-validation.test.sql"
+      - "test/sql/save-sale-validation.test.sql"
       - ".github/workflows/test-return-payload-validation.yml"
   push:
     branches:
       - "test/rpc-return-validation-contract"
     paths:
       - "test/sql/return-payload-validation.test.sql"
+      - "test/sql/save-sale-validation.test.sql"
       - ".github/workflows/test-return-payload-validation.yml"
   workflow_dispatch:
 
@@ -17,18 +19,29 @@ permissions:
   contents: read
 
 jobs:
-  postgres-test:
+  postgres-contract:
+    name: ${{ matrix.case }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: return-payload-validator
+            database: return_contract
+            test_file: test/sql/return-payload-validation.test.sql
+          - case: save-sale-rpc
+            database: save_sale_contract
+            test_file: test/sql/save-sale-validation.test.sql
     services:
       postgres:
         image: postgres:16
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: tony8_return_validation_test
+          POSTGRES_DB: ${{ matrix.database }}
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d tony8_return_validation_test"
+          --health-cmd "pg_isready -U postgres -d ${{ matrix.database }}"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -38,8 +51,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
-      - name: Run isolated return payload contract tests
+      - name: Run isolated SQL regression suite
         env:
           PGPASSWORD: postgres
+          TEST_DATABASE: ${{ matrix.database }}
+          TEST_FILE: ${{ matrix.test_file }}
         run: |
-          psql "postgresql://postgres@localhost:5432/tony8_return_validation_test" -v ON_ERROR_STOP=1 -f test/sql/return-payload-validation.test.sql
+          psql "postgresql://postgres@localhost:5432/$TEST_DATABASE" -v ON_ERROR_STOP=1 -f "$TEST_FILE"

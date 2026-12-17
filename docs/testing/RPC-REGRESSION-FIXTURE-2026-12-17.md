@@ -53,14 +53,19 @@ Fixture boundary: external push delivery and general audit logging are intention
 Workflow: `.github/workflows/test-return-payload-validation.yml`.
 
 It contains:
-- a runner-only smoke job with no PostgreSQL service;
+- runner-only smoke jobs on `ubuntu-22.04` and `ubuntu-24.04` to distinguish a runner-image issue from PostgreSQL service startup;
 - separate PostgreSQL 16 jobs for the validator, save_sale, and return/exchange suites;
 - log-artifact upload steps with `if: always()`.
 
-Latest inspected push run: `49979104538` (run number 22); matching pull-request run: `49979111569` (run number 23). All four workflow jobs (three PostgreSQL test jobs plus the runner-only smoke job) completed with `failure`. The existing repository `Build safety tests` workflow also failed on the same PR event (`49979111483`), with its single job reporting failure and no step summaries. GitHub returned empty step lists, no artifacts, and `BlobNotFound` when downloading job logs. An earlier runner-only retry also failed before any step metadata or artifact became available.
+Latest inspected run after the alternate-runner experiment: `49979737681` (run number 26). All five jobs failed: both runner-only jobs and all three PostgreSQL test jobs. The four initially completed jobs exposed no steps and no `logs_url`; downloading job logs returned Azure `BlobNotFound`. The remaining job subsequently also completed as failure with no step metadata. No artifacts were produced.
 
-Interpretation: these runs do **not** establish that the SQL scripts failed. The runner-only smoke job and an unrelated pre-existing Build Safety workflow failing in the same no-steps/no-logs pattern indicate a repository-wide GitHub Actions execution/observability blocker before test commands run. The exact platform cause is unknown; do not assume billing, permissions, runner image, or SQL syntax without logs.
+Earlier PR run `49979111569` (run 23) showed the same behavior across all four jobs. An unrelated pre-existing Build Safety workflow also failed on that PR event (`49979111483`) with no step summaries.
 
+Interpretation: changing runner images did not resolve the failure. The evidence does **not** show SQL test failures; both runner-only jobs fail before their first step and no job logs or artifacts are generated. This narrows the blocker to GitHub Actions job provisioning/execution or its log channel, but the exact platform cause is unknown. Do not assume billing, repository policy, runner image, or SQL syntax without GitHub-side diagnostics.
+
+Local fallback check: the working container has no `psql`, `postgres`, Docker, Podman, or PostgreSQL Python driver. Attempting to refresh Debian package indexes timed out, so a disposable local PostgreSQL server could not be installed in this environment. No remote hosted database was used as a substitute.
+
+Static source checks completed for all three SQL fixtures: parentheses balanced, dollar-quoted blocks closed, and expected source-fingerprint assertions present. This is only a lexical/static check, not SQL execution or proof of PostgreSQL runtime validity.
 ## Next verification gates
 
 1. Restore a functioning Actions runner/log channel or run the same PostgreSQL 16 scripts in another disposable local/CI Postgres environment.

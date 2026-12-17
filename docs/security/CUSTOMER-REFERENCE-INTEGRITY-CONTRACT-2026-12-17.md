@@ -12,7 +12,7 @@ A foreign key proves that a customer row exists. It does not prove that the acto
 
 ## Read-only live inventory — 2026-12-17
 
-The following aggregate queries were run against Production and Staging. No customer names, phone numbers, user IDs, or sale IDs were retrieved.
+The following aggregate queries were run against Production and Staging. No customer names, phone numbers, user IDs, or sale IDs were retrieved. The reproducible read-only inventory is checked in at `test/sql/customer-reference-integrity-live-inventory.sql`.
 
 | Environment | Sales | Customers | Sales with non-null customer_id | Existing linked rows | Scope mismatches |
 |---|---:|---:|---:|---:|---:|
@@ -115,7 +115,7 @@ The companion CSV contains 21 deterministic cases, including:
 - exchange copy of valid and invalid legacy customer references;
 - RLS visibility, atomicity, concurrency, and offline replay.
 
-The final executable suite must additionally include actual source-pinned function bodies and relevant schema/constraints, real signed JWT validation (not only a manually set subject claim), concurrency tests, and rollback verification.
+The final executable suite must additionally include actual source-pinned function bodies and relevant schema/constraints, real signed JWT validation (not only a manually set subject claim), concurrency tests, and rollback verification. The companion SQL inventory is read-only and is not a behavioral test.
 
 ## Required evidence before implementation promotion
 

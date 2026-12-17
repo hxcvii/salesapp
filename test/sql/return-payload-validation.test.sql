@@ -58,6 +58,8 @@ begin
   from pg_catalog.jsonb_to_recordset(p_items) as x(sale_item_id uuid)
   where x.sale_item_id is null;
 
+  -- Quick-entry sales have no item rows and use one aggregate return line.
+  -- Detailed sales must reference actual item IDs belonging to this sale.
   if v_sale_has_items and exists (
     select 1 from pg_catalog.jsonb_to_recordset(p_items) as x(sale_item_id uuid)
     where x.sale_item_id is null

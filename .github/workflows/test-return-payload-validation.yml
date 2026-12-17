@@ -19,6 +19,27 @@ permissions:
   contents: read
 
 jobs:
+  runner-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify runner and artifact channel
+        shell: bash
+        run: |
+          {
+            echo "runner_smoke=ok"
+            date -u
+            uname -a
+            command -v bash
+          } 2>&1 | tee "$RUNNER_TEMP/runner-smoke.log"
+      - name: Upload runner diagnostic
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-smoke-log
+          path: ${{ runner.temp }}/runner-smoke.log
+          if-no-files-found: warn
+          retention-days: 7
+
   return-payload-validator:
     runs-on: ubuntu-latest
     services:

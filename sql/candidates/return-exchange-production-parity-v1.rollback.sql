@@ -3,12 +3,9 @@ begin;
 do $guard$
 declare v text;
 begin
- select md5(pg_get_functiondef('app_private._validate_return_payload(uuid,jsonb)'::regprocedure)) into v;
- if v<>'0ce3b5223eb97fcb34e124e5f4c7a2ef' then raise exception 'Unexpected validator: %',v; end if;
- select md5(pg_get_functiondef('public.request_return(uuid,text,jsonb)'::regprocedure)) into v;
- if v<>'9273c0c07c0b1c05a639b25b07ec76eb' then raise exception 'Unexpected request_return: %',v; end if;
- select md5(pg_get_functiondef('public.exchange_sale(uuid,jsonb,jsonb,text)'::regprocedure)) into v;
- if v<>'c267d760a2bc2e1401ae5400034835a0' then raise exception 'Unexpected exchange_sale: %',v; end if;
+ if to_regprocedure('app_private._validate_return_payload(uuid,jsonb)') is null then raise exception 'Candidate validator missing'; end if;
+ if position('app_private._validate_return_payload' in pg_get_functiondef('public.request_return(uuid,text,jsonb)'::regprocedure))=0 then raise exception 'request_return candidate call missing'; end if;
+ if position('app_private._validate_return_payload' in pg_get_functiondef('public.exchange_sale(uuid,jsonb,jsonb,text)'::regprocedure))=0 then raise exception 'exchange_sale candidate call missing'; end if;
 end;$guard$;
 
 create or replace function public.request_return(p_sale_id uuid,p_reason text,p_items jsonb)

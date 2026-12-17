@@ -52,7 +52,7 @@ Not covered:
 - `edit_org_sale_v2`, `edit_org_sale_manager_v2`, `exchange_sale`, or `_exchange_apply` runtime behavior;
 - production triggers, full FK graph, or concurrency.
 
-The separate 23-case acceptance matrix remains in PR53. Those cases are target behavior, not all implemented as executable tests yet. The companion `test/sql/customer-reference-rpc-source-gate.test.sql` pins the current Staging source and privilege metadata for `save_sale`, both organization edit RPCs, `exchange_sale`, `_sale_customer`, and `_exchange_apply`. It verifies function fingerprints, owner, SECURITY mode, non-empty search_path, and anon/authenticated EXECUTE boundaries; it does not execute their business logic.
+The separate 23-case acceptance matrix remains in PR53. Those cases are target behavior, not all implemented as executable tests yet. The companion `test/sql/customer-reference-rpc-source-gate.test.sql` pins the current Staging source and privilege metadata for `save_sale`, both organization edit RPCs, `exchange_sale`, `_sale_customer`, and `_exchange_apply`. It verifies function fingerprints, owner, SECURITY mode, non-empty search_path, and anon/authenticated EXECUTE boundaries; it does not execute their business logic. This read-only DO gate was executed against live Staging on 2026-12-17 and returned without exception. No table data or schema was changed.
 
 ## Additional live call-graph evidence
 

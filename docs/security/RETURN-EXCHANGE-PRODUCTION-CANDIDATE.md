@@ -15,7 +15,7 @@ Staging fingerprints:
 The validator helper is absent in Production. _return_auth and _exchange_apply are identical in both environments (hashes 5d12dfab3b29d1020f3687577a96b66b and eb52a86cf1316e986b8f9464bef70654).
 
 ## Candidate behavior
-Forward SQL is guarded by exact Production fingerprints and helper absence. It installs the Staging validator and both Staging RPC bodies. The helper uses an empty search_path and has EXECUTE revoked from PUBLIC, anon, authenticated and service_role; only postgres receives explicit EXECUTE. Existing public RPC SECURITY DEFINER mode, owner, search_path and callable ACL are intended to remain unchanged.
+Forward SQL is guarded by exact Production fingerprints and helper absence. It ports the inspected Staging validation behavior into the two Production RPCs. The candidate SQL is formatted independently, so its postconditions verify required logic and ACL properties rather than claiming byte-identical Staging fingerprints. The helper uses an empty search_path and has EXECUTE revoked from PUBLIC, anon, authenticated and service_role; only postgres receives explicit EXECUTE. Existing public RPC SECURITY DEFINER mode, owner, search_path and callable ACL are intended to remain unchanged.
 
 Validation covers 1-30 rows, positive bounded quantities with 3-decimal precision, bounded nonnegative refund values, ownership of detailed sale item IDs, the single aggregate-line rule for quick sales, and validation of replacement items on exchange. Existing return amount/quantity triggers remain responsible for cumulative caps.
 

@@ -20,3 +20,5 @@ CUST-018,all,regression,online save and offline replay use same customer validat
 CUST-019,organization,create,p_customer payload supplies another membership's scope fields,REJECT,no customer or sale mutation,Client-supplied customer scope is not authoritative
 CUST-020,organization,exchange,exchange copies a customer from the exact original sale membership,ALLOW,replacement sale and items commit atomically,Verify _exchange_apply copies only valid scoped customer
 CUST-021,organization,exchange,original sale has foreign-membership customer reference,REJECT,no exchange replacement sale or partial return mutation,Do not propagate an invalid legacy relationship
+CUST-022,organization,exchange,caller is not authorized by the exchange role check,REJECT,no return or replacement sale mutation,Test exchange_sale authorization independently of customer scope
+CUST-023,organization,exchange,exchange source sale has customer from another membership,REJECT,no return or replacement sale mutation,Do not propagate invalid customer linkage through _exchange_apply

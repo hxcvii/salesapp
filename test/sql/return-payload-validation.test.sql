@@ -88,6 +88,19 @@ begin
 end;
 $function$;
 
+do $fingerprint$
+declare
+  v_md5 text;
+begin
+  select md5(pg_get_functiondef('app_private._validate_return_payload(uuid,jsonb)'::regprocedure))
+    into v_md5;
+  if v_md5 <> '0ce3b5223eb97fcb34e124e5f4c7a2ef' then
+    raise exception 'Staging return validator source drift: expected %, got %',
+      '0ce3b5223eb97fcb34e124e5f4c7a2ef', v_md5;
+  end if;
+end;
+$fingerprint$;
+
 insert into public.sale_items(id, sale_id, item_name) values
 ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','shirt'),
 ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','22222222-2222-4222-8222-222222222222','coat');

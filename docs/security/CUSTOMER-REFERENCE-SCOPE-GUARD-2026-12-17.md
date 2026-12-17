@@ -55,11 +55,13 @@ The disposable fixture covers:
 - organization customer linked to a personal sale (reject);
 - same organization but different membership (reject);
 - attempted customer scope drift while linked to a sale (reject);
-- trigger execution with no direct EXECUTE privilege for authenticated.
+- trigger execution with no direct EXECUTE privilege for anon, authenticated, and service_role (effective privilege checks also detect a lingering PUBLIC grant).
+- expected rejection checks catch only SQLSTATE `23514` (`check_violation`), preventing unrelated SQL errors from being misreported as a successful security rejection.
+- the two trigger function definitions in the fixture are copied verbatim from the forward candidate in the same commit, reducing test/source drift.
 
 Not covered yet:
 - actual signed Supabase JWT verification;
-- two-session concurrency/deadlock stress;
+- two-session concurrency/deadlock stress (a separate manual two-session runbook is included; it has not been executed);
 - full Production/Staging schema clone with existing audit/period-lock triggers;
 - online/offline client regression;
 - customer upsert payload scope and manager/seller edit end-to-end flows.
@@ -85,3 +87,28 @@ Not covered yet:
 ## Safety and rollback
 
 This PR contains candidate SQL only. No hosted database changes, data modifications, grants, RLS policies, client changes, merge, or deploy have been made. Rollback removes only the candidate triggers and functions; no data is modified.
+
+## Two-session concurrency runbook
+
+Run this only in a disposable PostgreSQL database after installing the candidate and loading the fixture's customer rows. Use two independent `psql` sessions. Do not use Production or Staging.
+
+### Case A — sale link wins the customer lock
+
+1. Session A: `BEGIN;` then insert a sale referencing an existing personal customer in its exact current scope. Do not commit yet.
+2. Session B: `BEGIN;` then update that customer's `seller_workspace_id` to a different UUID. The statement should block while Session A holds the customer row's `FOR SHARE` lock.
+3. Session A: `COMMIT;`
+4. Session B: the update should resume and fail with SQLSTATE `23514` because the now-committed sale depends on the old customer scope. Run `ROLLBACK;`.
+
+Expected invariant: a concurrent customer scope change cannot invalidate a sale link that committed first.
+
+### Case B — customer scope update wins the customer lock
+
+1. Start with a different unreferenced personal customer.
+2. Session A: `BEGIN;` then update its `seller_workspace_id` to a new UUID. Do not commit yet.
+3. Session B: `BEGIN;` then insert a sale referencing that customer but using its old workspace UUID. The insert should block on the trigger's `FOR SHARE` lock.
+4. Session A: `COMMIT;`
+5. Session B: the insert should resume and fail with SQLSTATE `23514` because the customer now belongs to the new workspace. Run `ROLLBACK;`.
+
+Expected invariant: a sale link cannot commit against a stale customer scope after a concurrent scope update wins.
+
+Record both session transcripts, SQLSTATEs, and PostgreSQL version. Also repeat with customer updates and sale `customer_id` changes, then inspect `pg_locks` if either case blocks unexpectedly. These are manual integration tests, not automated or passed tests.

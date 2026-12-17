@@ -5,6 +5,8 @@ on:
     paths:
       - "test/sql/return-payload-validation.test.sql"
       - "test/sql/save-sale-validation.test.sql"
+      - "test/sql/return-exchange-rpc-integration.test.sql"
+      - "test/sql/return-exchange-rpc-integration.test.sql"
       - ".github/workflows/test-return-payload-validation.yml"
   push:
     branches:

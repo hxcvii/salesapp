@@ -26,6 +26,10 @@ Interpretation:
 - This zero-data result does **not** eliminate the future authorization gap: callable write paths accept customer identity data, and the invariant must be enforced before customer functionality is used.
 - Re-run this inventory immediately before any enforcement migration because production data may change.
 
+Customer RLS facts confirmed in both environments:
+- `customers_insert` and `customers_update` have matching policies in Production and Staging. Personal rows require `seller_user_id = auth.uid()`; organization rows require exact `membership_id`, `organization_id`, `user_id = auth.uid()`, and approved membership.
+- `customers_select` differs: Production's membership branch does not explicitly bind organization ID and approved status, while Staging does. The relationship-integrity check must not rely on customer SELECT visibility.
+
 Schema facts confirmed in both environments:
 - `sales.customer_id` is nullable UUID and its FK targets `customers.id` only.
 - `customers` carries `workspace_type`, `seller_user_id`, `seller_workspace_id`, `organization_id`, and `membership_id`.
@@ -46,7 +50,7 @@ Read-only source/ACL inspection in Production and Staging found the following cu
 Additional observations:
 - `app_private._exchange_apply` copies the original sale's customer reference into the replacement sale. Exchange must therefore be part of the customer-integrity contract, not treated as an unrelated return workflow.
 - `app_private._sale_customer` establishes that the current organization-customer behavior is **membership-scoped**, not merely organization-scoped. The contract below preserves that exact membership boundary.
-- The `save_sale` customer upsert accepts caller-supplied scope fields on a new customer row. Customer INSERT/UPDATE RLS and the relationship between `p_customer` and the authenticated sale scope must both be tested; the payload itself is not authoritative.
+- The `save_sale` customer upsert accepts caller-supplied scope fields on a new customer row. The live INSERT/UPDATE customer policies in both environments constrain personal rows to `seller_user_id = auth.uid()` and organization rows to the exact approved membership, organization, and actor. Those policies reduce spoofing risk for the customer row itself, but they do not validate that an independently supplied `p_sale.customer_id` points to a customer in the sale's scope.
 - Read functions such as `org_sale_edit_data`, `org_sales_list`, `org_sales_report`, and `issue_invoice` read customer details but are not customer-reference write paths based on the inspected source.
 - Legacy `edit_org_sale` and `edit_org_sale_manager` were not granted to authenticated in the inspected ACL. Keep them in the wider legacy-writer inventory before any grant revocation.
 

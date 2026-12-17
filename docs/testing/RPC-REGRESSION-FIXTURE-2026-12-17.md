@@ -59,17 +59,20 @@ It contains:
 
 Latest inspected run after the alternate-runner experiment: `49979737681` (run number 26). All five jobs failed: both runner-only jobs and all three PostgreSQL test jobs. The four initially completed jobs exposed no steps and no `logs_url`; downloading job logs returned Azure `BlobNotFound`. The remaining job subsequently also completed as failure with no step metadata. No artifacts were produced.
 
-Earlier PR run `49979111569` (run 23) showed the same behavior across all four jobs. An unrelated pre-existing Build Safety workflow also failed on that PR event (`49979111483`) with no step summaries.
+A subsequent run for the same PR head, `49979809072` (run number 28), repeated the same failure across all five jobs: no step metadata, no job log URL, and no artifacts. The associated Build Safety workflow run `49979809034` also failed without step metadata.
 
-Interpretation: changing runner images did not resolve the failure. The evidence does **not** show SQL test failures; both runner-only jobs fail before their first step and no job logs or artifacts are generated. This narrows the blocker to GitHub Actions job provisioning/execution or its log channel, but the exact platform cause is unknown. Do not assume billing, repository policy, runner image, or SQL syntax without GitHub-side diagnostics.
+**Billing blocker confirmed:** GitHub's Annotations for the failed jobs displayed: “The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings.” This is a runner-start denial, not a SQL test failure. The account owner must resolve the payment or spending-limit issue in GitHub Billing & plans before Actions can start jobs. No payment, spending-limit, or account billing setting was changed by this work.
+
+Interpretation: changing runner images did not resolve the failure. The current evidence identifies GitHub account billing/spending controls as the immediate blocker. It does **not** show whether the SQL scripts pass or fail because no test step has started. Do not retry the same workflow until billing is resolved.
 
 Local fallback check: the working container has no `psql`, `postgres`, Docker, Podman, or PostgreSQL Python driver. Attempting to refresh Debian package indexes timed out, so a disposable local PostgreSQL server could not be installed in this environment. No remote hosted database was used as a substitute.
 
 Static source checks completed for all three SQL fixtures: parentheses balanced, dollar-quoted blocks closed, and expected source-fingerprint assertions present. This is only a lexical/static check, not SQL execution or proof of PostgreSQL runtime validity.
+
 ## Next verification gates
 
-1. Restore a functioning Actions runner/log channel or run the same PostgreSQL 16 scripts in another disposable local/CI Postgres environment.
-2. Obtain actual SQL output; fix any syntax, fingerprint, fixture, or constraint failures and rerun.
+1. Resolve the GitHub Billing & plans warning (failed recent payment or spending limit) and confirm Actions jobs can start.
+2. Run the PostgreSQL 16 suites; obtain actual SQL output; fix any syntax, fingerprint, fixture, or constraint failures and rerun.
 3. Add two-session concurrency tests for duplicate return races and sale edit vs return locking.
 4. Add RLS/JWT integration tests using disposable Supabase local stack or equivalent schema/role fixture.
 5. Keep PR #47 Draft/HOLD until those checks pass.

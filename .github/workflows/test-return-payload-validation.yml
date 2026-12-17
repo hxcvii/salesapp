@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   runner-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Verify runner and artifact channel
         shell: bash
@@ -39,6 +39,27 @@ jobs:
         with:
           name: runner-smoke-log
           path: ${{ runner.temp }}/runner-smoke.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  runner-smoke-ubuntu-24:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify alternate runner and artifact channel
+        shell: bash
+        run: |
+          {
+            echo "runner_smoke_ubuntu_24=ok"
+            date -u
+            uname -a
+            command -v bash
+          } 2>&1 | tee "$RUNNER_TEMP/runner-smoke-ubuntu-24.log"
+      - name: Upload runner diagnostic
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-smoke-ubuntu-24-log
+          path: ${{ runner.temp }}/runner-smoke-ubuntu-24.log
           if-no-files-found: warn
           retention-days: 7
 

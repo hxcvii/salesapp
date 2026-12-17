@@ -19,29 +19,18 @@ permissions:
   contents: read
 
 jobs:
-  postgres-contract:
-    name: ${{ matrix.case }}
+  return-payload-validator:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - case: return-payload-validator
-            database: return_contract
-            test_file: test/sql/return-payload-validation.test.sql
-          - case: save-sale-rpc
-            database: save_sale_contract
-            test_file: test/sql/save-sale-validation.test.sql
     services:
       postgres:
         image: postgres:16
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: ${{ matrix.database }}
+          POSTGRES_DB: return_contract
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d ${{ matrix.database }}"
+          --health-cmd "pg_isready -U postgres -d return_contract"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -51,10 +40,35 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
-      - name: Run isolated SQL regression suite
+      - name: Run return payload validator tests
         env:
           PGPASSWORD: postgres
-          TEST_DATABASE: ${{ matrix.database }}
-          TEST_FILE: ${{ matrix.test_file }}
         run: |
-          psql "postgresql://postgres@localhost:5432/$TEST_DATABASE" -v ON_ERROR_STOP=1 -f "$TEST_FILE"
+          psql "postgresql://postgres@localhost:5432/return_contract" -v ON_ERROR_STOP=1 -f test/sql/return-payload-validation.test.sql
+
+  save-sale-rpc:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: save_sale_contract
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d save_sale_contract"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run save_sale RPC tests
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql "postgresql://postgres@localhost:5432/save_sale_contract" -v ON_ERROR_STOP=1 -f test/sql/save-sale-validation.test.sql

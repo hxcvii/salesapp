@@ -137,6 +137,22 @@ begin
 end;
 $test$;
 
+create function test_helpers.expect_customer_scope_update_rejected(p_customer uuid)
+returns void language plpgsql as $test$
+begin
+  begin
+    update public.customers
+    set seller_workspace_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+    where id=p_customer;
+    raise exception 'TEST_EXPECTED_REJECTION';
+  exception when others then
+    if sqlerrm='TEST_EXPECTED_REJECTION' then
+      raise exception 'Customer scope drift was accepted';
+    end if;
+  end;
+end;
+$test$;
+
 -- No direct EXECUTE is granted; the trigger still executes for the caller.
 grant usage on schema public,app_private,test_helpers to authenticated;
 grant select,insert,update on public.sales,public.customers to authenticated;
@@ -181,21 +197,7 @@ select test_helpers.expect_sale_rejected('organization',null,null,
  '10000000-0000-4000-8000-000000000005','same organization, different membership');
 
 -- Updating the scope of a referenced customer must not orphan its existing sale.
-create function test_helpers.expect_customer_scope_update_rejected(p_customer uuid)
-returns void language plpgsql as $test$
-begin
-  begin
-    update public.customers
-    set seller_workspace_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'
-    where id=p_customer;
-    raise exception 'TEST_EXPECTED_REJECTION';
-  exception when others then
-    if sqlerrm='TEST_EXPECTED_REJECTION' then
-      raise exception 'Customer scope drift was accepted';
-    end if;
-  end;
-end;
-$test$;
+
 
 select test_helpers.expect_customer_scope_update_rejected('10000000-0000-4000-8000-000000000001');
 

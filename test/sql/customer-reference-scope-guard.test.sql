@@ -119,7 +119,9 @@ update public.customers set organization_id='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee
  membership_id='11111111-1111-4111-8111-111111111111'
 where id='10000000-0000-4000-8000-000000000005';
 
-create function pg_temp.expect_sale_rejected(
+create schema test_helpers;
+
+create function test_helpers.expect_sale_rejected(
  p_scope text,p_user uuid,p_workspace uuid,p_org uuid,p_membership uuid,p_customer uuid,p_case text
 ) returns void language plpgsql as $test$
 begin
@@ -136,8 +138,10 @@ end;
 $test$;
 
 -- No direct EXECUTE is granted; the trigger still executes for the caller.
-grant usage on schema public,app_private to authenticated;
+grant usage on schema public,app_private,test_helpers to authenticated;
 grant select,insert,update on public.sales,public.customers to authenticated;
+grant execute on function test_helpers.expect_sale_rejected(text,uuid,uuid,uuid,uuid,uuid,text) to authenticated;
+grant execute on function test_helpers.expect_customer_scope_update_rejected(uuid) to authenticated;
 
 do $privileges$
 begin
@@ -163,21 +167,21 @@ insert into public.sales(id,workspace_type,seller_user_id,seller_workspace_id,cu
 values('20000000-0000-4000-8000-000000000003','personal',
  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',null);
 
-select pg_temp.expect_sale_rejected('personal',
+select test_helpers.expect_sale_rejected('personal',
  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',null,null,
  '10000000-0000-4000-8000-000000000002','same user, different personal workspace');
-select pg_temp.expect_sale_rejected('personal',
+select test_helpers.expect_sale_rejected('personal',
  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',null,null,
  '10000000-0000-4000-8000-000000000003','different personal owner');
-select pg_temp.expect_sale_rejected('personal',
+select test_helpers.expect_sale_rejected('personal',
  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',null,null,
  '10000000-0000-4000-8000-000000000004','organization customer on personal sale');
-select pg_temp.expect_sale_rejected('organization',null,null,
+select test_helpers.expect_sale_rejected('organization',null,null,
  'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','ffffffff-ffff-4fff-8fff-ffffffffffff',
  '10000000-0000-4000-8000-000000000005','same organization, different membership');
 
 -- Updating the scope of a referenced customer must not orphan its existing sale.
-create function pg_temp.expect_customer_scope_update_rejected(p_customer uuid)
+create function test_helpers.expect_customer_scope_update_rejected(p_customer uuid)
 returns void language plpgsql as $test$
 begin
   begin
@@ -193,7 +197,7 @@ begin
 end;
 $test$;
 
-select pg_temp.expect_customer_scope_update_rejected('10000000-0000-4000-8000-000000000001');
+select test_helpers.expect_customer_scope_update_rejected('10000000-0000-4000-8000-000000000001');
 
 reset role;
 

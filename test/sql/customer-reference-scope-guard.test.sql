@@ -143,6 +143,29 @@ $function$;
 alter function app_private.prevent_customer_scope_drift() owner to postgres;
 revoke all on function app_private.prevent_customer_scope_drift() from public, anon, authenticated, service_role;
 
+-- Attach the exact candidate functions; without these triggers the fixture would
+-- only test helper execution and would not exercise the guard at all.
+create trigger trg_sales_customer_scope_guard
+before insert or update of customer_id,workspace_type,seller_user_id,seller_workspace_id,organization_id,membership_id
+on public.sales
+for each row
+execute function app_private.enforce_sale_customer_scope();
+
+create trigger trg_customers_preserve_sale_scope
+before update of workspace_type,seller_user_id,seller_workspace_id,organization_id,membership_id
+on public.customers
+for each row
+execute function app_private.prevent_customer_scope_drift();
+
+do $trigger_presence$
+begin
+  if not exists(select 1 from pg_catalog.pg_trigger where tgname='trg_sales_customer_scope_guard' and not tgisinternal)
+     or not exists(select 1 from pg_catalog.pg_trigger where tgname='trg_customers_preserve_sale_scope' and not tgisinternal) then
+    raise exception 'Candidate triggers were not installed in the disposable fixture';
+  end if;
+end;
+$trigger_presence$;
+
 insert into public.customers(id,workspace_type,seller_user_id,seller_workspace_id,name) values
 ('10000000-0000-4000-8000-000000000001','personal','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','same workspace'),
 ('10000000-0000-4000-8000-000000000002','personal','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','cccccccc-cccc-4ccc-8ccc-cccccccccccc','other workspace'),

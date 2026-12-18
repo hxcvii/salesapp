@@ -1,35 +1,33 @@
 # Tony8 v103 — Design Fidelity Specification
 
-**Source of truth:** `public/index.html` on main, blob SHA `974b5d9ceb736dfcd6121ff786cfe43c321d8937`.  
-**Scope:** Visual reference for demo, screenshots, deck and future marketing assets. This describes the current code, not an independent brand proposal.
+**Source of truth:** `public/index.html`, blob SHA `974b5d9ceb736dfcd6121ff786cfe43c321d8937`.  
+**Scope:** Visual reference for demo and presentation. This describes the current code, not an independent brand proposal.
 
-## Verified visual system
+## Visual system
 
-- Layout: mobile-first application shell, max width 440px, centered on wider viewports.
-- Direction/language: Persian RTL.
-- Typography: IRANSansX weights 400, 500, 600, 700. The demo uses an IRANSansX-first stack and safe local fallbacks; font files are not bundled in the standalone demo.
-- Light theme: page gradient from `#F3F8FD` to `#D0E1F2`; foreground `#223A5E`; muted `#3A5F8E`; primary `#355982`; secondary `#6E9ECC`; line `#CFDFF0`; inset surface `#E6EFF9`.
-- Surface: translucent white glass, white edge highlight, 16–22px blur/saturation, soft blue-tinted shadows.
-- Primary hero: deep blue gradient `#4A77A8 → #355982 → #223A5E`, radius around 30px.
-- Cards: generally 22–28px radius; raised/inset surfaces and circular icon wells.
-- Controls: pill-shaped fields and buttons; raised blue primary action.
-- Bottom navigation: fixed floating pill with a raised red circular central quick action (`#ff9b90 → #ef4444 → #d92d3a`).
-- Dark theme: `#0B1322` base, `#14213A` surface, `#E6EDF7` foreground, muted blue-gray text and dark translucent glass.
+- Mobile-first, Persian RTL, maximum content width 440px.
+- IRANSansX-first typography with local fallbacks; font files are not bundled in the standalone demo.
+- Light theme: `#F3F8FD` to `#D0E1F2`; foreground `#223A5E`; primary `#355982`; secondary `#6E9ECC`; inset `#E6EFF9`.
+- Glass surfaces, soft shadows, blue hero, rounded cards, pill controls and floating navigation.
+- Dark theme: `#0B1322` base, `#14213A` surface, `#E6EDF7` foreground.
 
-## Demo fidelity decisions
+## Demo behavior and safety
 
-- The standalone demo is rebuilt around the actual 440px mobile shell, gradient background, top avatar row, blue hero, three metric tiles, raised quick actions, glass list rows and floating bottom navigation.
-- A demo-only role switch is kept outside the app viewport so it does not masquerade as an in-app control.
-- Light/dark toggle reflects the app's two-theme model.
-- Sales records and form submissions are mock-only, in-memory, and never sent to a backend.
-- Inventory and unmet-demand are not presented as live v103 capabilities.
-- The standalone demo cannot guarantee pixel-identical rendering because its local font assets and exact SVG/icon assets are not bundled. It is a faithful style/layout reconstruction from the active source CSS.
+- Standalone, mock-only, in-memory prototype. It makes no backend, network API or Supabase calls.
+- Seller mode represents mock seller `سارا محمدی`. Sales created in seller mode are assigned to that identity and appear in that seller's list.
+- User-entered item and seller strings are HTML-escaped before rendering.
+- Submissions are temporary and disappear when the page is reloaded or closed.
+- Inventory and unmet-demand are conceptual previews, not live v103 capabilities.
+- Pixel-identical rendering is not guaranteed because local font and exact SVG/icon assets are not bundled.
+
+## Verification
+
+Run `node --test test/demo.test.js`. Tests cover JavaScript parsing, role behavior, seller-sale visibility, HTML escaping, absence of network/backend calls, and visual markers. These checks do not validate live Supabase behavior or production readiness.
 
 ## Screenshot rules
 
-1. Capture the actual deployed app after verifying the live version before calling an image a real product screenshot.
-2. Use a 390×844 mobile viewport as the primary frame; preserve safe areas and the floating bottom nav.
-3. Use a 440px maximum content width for responsive web captures.
-4. Never use the earlier black/mocha/gold concept as Tony8 v103 product UI.
-5. Label standalone demo captures as `دموی مستقل با داده ساختگی`; label not-yet-built screens as `پیش‌نمایش مفهومی`.
-6. Do not retouch colours, cards, buttons or navigation to a different design system.
+1. Capture the deployed application only after independently verifying its live version.
+2. Use a 390×844 mobile viewport; preserve safe areas and floating bottom navigation.
+3. Label captures `دموی مستقل با داده ساختگی`.
+4. Label not-yet-built screens `پیش‌نمایش مفهومی`.
+5. Do not alter the v103 visual system in presentation captures.

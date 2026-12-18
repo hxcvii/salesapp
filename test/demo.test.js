@@ -1,6 +1,78 @@
-const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');const html=fs.readFileSync('demo/tony8-demo.html','utf8');const a=html.indexOf('<script>'),b=html.indexOf('</script>',a);const js=a>=0&&b>a?html.slice(a+8,b):'';
-test('demo inline JavaScript parses',()=>{assert.ok(js.length>0);assert.doesNotThrow(()=>new vm.Script(js))});
-test('manager and seller roles are switchable',()=>{assert.ok(html.includes('function setRole(next)'));assert.ok(html.includes('مدیر'));assert.ok(html.includes('فروشنده'))});
-test('demo follows active v103 visual tokens',()=>{for(const t of ['#223A5E','#355982','#6E9ECC','#D0E1F2','#E6EFF9','IRANSansX','width:min(440px,100%)','backdrop-filter:blur','class="nav"','class="plus"'])assert.ok(html.includes(t),'missing '+t);assert.ok(html.includes('function toggleTheme()'));assert.ok(!html.includes('--gold:#c8a66a'));assert.ok(!html.includes('--dark:#191613'))});
-test('mock data and conceptual roadmap are labelled',()=>{assert.ok(html.includes('دموی تعاملی'));assert.ok(html.includes('داده ساختگی'));assert.ok(html.includes('پیش‌نمایش مفهومی'))});
-test('demo makes no backend or network calls',()=>{for(const t of ['fetch(','XMLHttpRequest','WebSocket','supabase.co','service_role'])assert.ok(!html.includes(t))});
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const html = fs.readFileSync('demo/tony8-demo.html', 'utf8');
+const start = html.indexOf('<script>');
+const end = html.indexOf('</script>', start);
+const js = start >= 0 && end > start ? html.slice(start + 8, end) : '';
+
+function boot() {
+  const make = () => ({
+    value: '', textContent: '', innerHTML: '', readOnly: false, style: {},
+    content: '', attrs: {},
+    classList: { toggle() {}, add() {}, remove() {} },
+    setAttribute(k, v) { this.attrs[k] = v; },
+    getAttribute(k) { return this.attrs[k] || null; }
+  });
+  const ids = ['managerRole','sellerRole','avatar','greeting','roleLabel','heroKicker','activityTitle','goalTitle','goalPercent','goalBar','goalCaption','heroAmount','metrics','recentSales','searchSales','salesList','itemName','saleAmount','sellerName','toast'];
+  const nodes = Object.fromEntries(ids.map(id => [id, make()]));
+  const panels = ['home','sales','add','more'].map(id => Object.assign(make(), { id }));
+  const nav = ['home','sales','more'].map(page => Object.assign(make(), { dataset: { page } }));
+  const root = make();
+  root.attrs['data-theme'] = 'light';
+  const document = {
+    documentElement: root,
+    getElementById(id) { return nodes[id] || (nodes[id] = make()); },
+    querySelectorAll(selector) { return selector === '.panel' ? panels : selector === '.nav [data-page]' ? nav : []; },
+    querySelector() { return make(); }
+  };
+  const context = { document, Intl, Number, String, Math, Date, setTimeout: () => 1, clearTimeout: () => {} };
+  vm.runInNewContext(js, context);
+  return { context, nodes };
+}
+
+test('demo inline JavaScript parses', () => {
+  assert.ok(js.length > 0);
+  assert.doesNotThrow(() => new vm.Script(js));
+});
+test('manager and seller roles switch seller identity safely', () => {
+  const { context, nodes } = boot();
+  context.setRole('seller');
+  assert.equal(nodes.sellerName.value, 'سارا محمدی');
+  assert.equal(nodes.sellerName.readOnly, true);
+  context.setRole('manager');
+  assert.equal(nodes.sellerName.readOnly, false);
+});
+test('seller-created sales appear in the seller list', () => {
+  const { context, nodes } = boot();
+  context.setRole('seller');
+  nodes.itemName.value = 'پیراهن آزمایشی';
+  nodes.saleAmount.value = '500000';
+  context.addSale();
+  assert.match(nodes.salesList.innerHTML, /پیراهن آزمایشی/);
+  assert.match(nodes.salesList.innerHTML, /سارا محمدی/);
+});
+test('untrusted item and seller text are escaped before HTML rendering', () => {
+  const { context, nodes } = boot();
+  nodes.itemName.value = '<img src=x onerror=alert(1)>';
+  nodes.saleAmount.value = '500000';
+  nodes.sellerName.value = '<svg onload=alert(2)>';
+  context.addSale();
+  assert.ok(nodes.salesList.innerHTML.includes('&lt;img'));
+  assert.ok(nodes.salesList.innerHTML.includes('&lt;svg'));
+  assert.ok(!nodes.salesList.innerHTML.includes('<img'));
+  assert.ok(!nodes.salesList.innerHTML.includes('<svg'));
+});
+test('demo has no backend or network calls', () => {
+  for (const token of ['fetch(', 'XMLHttpRequest', 'WebSocket', 'supabase.co', 'service_role']) {
+    assert.ok(!html.includes(token), 'unexpected ' + token);
+  }
+});
+test('demo retains v103 visual markers and mock-data labels', () => {
+  for (const token of ['#223A5E','#355982','#6E9ECC','#D0E1F2','#E6EFF9','IRANSansX','width:min(440px,100%)','backdrop-filter:blur','class="nav"','class="plus"','داده ساختگی','پیش‌نمایش مفهومی']) {
+    assert.ok(html.includes(token), 'missing ' + token);
+  }
+  assert.ok(html.includes('function toggleTheme()'));
+});

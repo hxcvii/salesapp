@@ -22,7 +22,7 @@
 
 ## Verification
 
-Run `node --test test/demo.test.js`. Tests cover JavaScript parsing, role behavior, seller-sale visibility, HTML escaping, absence of network/backend calls, and visual markers. These checks do not validate live Supabase behavior or production readiness.
+Run `node --test test/demo.test.js`. Tests cover JavaScript parsing, manager-versus-seller visibility, seller-sale visibility, invalid amount rejection, HTML escaping for item and seller inputs in both roles, absence of network/backend calls, and visual markers. These checks do not validate live Supabase behavior or production readiness.
 
 ## Screenshot rules
 

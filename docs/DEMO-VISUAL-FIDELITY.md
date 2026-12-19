@@ -22,7 +22,7 @@
 
 ## Verification
 
-Run `node --test test/demo.test.js`. Tests cover JavaScript parsing, manager-versus-seller visibility, seller-sale visibility, invalid amount rejection, HTML escaping for item and seller inputs in both roles, absence of network/backend calls, and visual markers. These checks do not validate live Supabase behavior or production readiness.
+Run `node --test test/demo.test.js`. Tests cover JavaScript parsing, manager-versus-seller visibility, seller-sale visibility, invalid amount rejection, HTML escaping for item and seller inputs in both roles, absence of network/backend calls, and visual markers. A separate V8 behavior harness executed 9 equivalent checks successfully (9/9). The Node test runner itself and a real browser/mobile viewport have not been executed; no GitHub Actions run was created for the latest push. These checks do not validate live Supabase behavior or production readiness.
 
 ## Screenshot rules
 

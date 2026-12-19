@@ -88,7 +88,7 @@ test('manager sees team sales while seller sees only their own', () => {
   assert.doesNotMatch(nodes.salesList.innerHTML, /علی رضایی|نگار کریمی/);
 });
 test('zero or non-numeric amounts are rejected without adding a sale', () => {
-  for (const invalidAmount of ['0', 'abc', '']) {
+  for (const invalidAmount of ['0', 'abc', '', '1abc', '1.5', '-1', '999999999999999999999']) {
     const { context, nodes } = boot();
     const before = nodes.salesList.innerHTML;
     nodes.itemName.value = 'کالای نامعتبر';
@@ -106,4 +106,16 @@ test('manager-entered seller names are escaped too', () => {
   context.addSale();
   assert.ok(nodes.salesList.innerHTML.includes('&lt;img'));
   assert.ok(!nodes.salesList.innerHTML.includes('<img'));
+});
+
+
+test('Persian and Arabic-Indic digit amounts are accepted as positive integers', () => {
+  for (const localizedAmount of ['۱۲۳۴۵', '١٢٣٤٥']) {
+    const { context, nodes } = boot();
+    nodes.itemName.value = 'کالای ارقام فارسی';
+    nodes.saleAmount.value = localizedAmount;
+    context.addSale();
+    assert.match(nodes.salesList.innerHTML, /کالای ارقام فارسی/);
+    assert.match(nodes.salesList.innerHTML, /۱۲٬۳۴۵/);
+  }
 });

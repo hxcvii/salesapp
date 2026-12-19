@@ -76,3 +76,34 @@ test('demo retains v103 visual markers and mock-data labels', () => {
   }
   assert.ok(html.includes('function toggleTheme()'));
 });
+
+test('manager sees team sales while seller sees only their own', () => {
+  const { context, nodes } = boot();
+  context.go('sales');
+  assert.match(nodes.salesList.innerHTML, /علی رضایی/);
+  assert.match(nodes.salesList.innerHTML, /نگار کریمی/);
+  context.setRole('seller');
+  context.go('sales');
+  assert.match(nodes.salesList.innerHTML, /سارا محمدی/);
+  assert.doesNotMatch(nodes.salesList.innerHTML, /علی رضایی|نگار کریمی/);
+});
+test('zero or non-numeric amounts are rejected without adding a sale', () => {
+  for (const invalidAmount of ['0', 'abc', '']) {
+    const { context, nodes } = boot();
+    const before = nodes.salesList.innerHTML;
+    nodes.itemName.value = 'کالای نامعتبر';
+    nodes.saleAmount.value = invalidAmount;
+    context.addSale();
+    assert.doesNotMatch(nodes.salesList.innerHTML, /کالای نامعتبر/);
+    assert.match(nodes.toast.textContent, /مبلغ معتبر/);
+  }
+});
+test('manager-entered seller names are escaped too', () => {
+  const { context, nodes } = boot();
+  nodes.itemName.value = 'کالای آزمایشی';
+  nodes.saleAmount.value = '250000';
+  nodes.sellerName.value = '<img src=x onerror=alert(3)>';
+  context.addSale();
+  assert.ok(nodes.salesList.innerHTML.includes('&lt;img'));
+  assert.ok(!nodes.salesList.innerHTML.includes('<img'));
+});

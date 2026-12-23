@@ -1,7 +1,11 @@
--- Candidate replacement for public.review_return(uuid,text)
--- Lock-order-only change: parent sale first, then return header.
--- CREATE OR REPLACE preserves the existing function ACL; verify ACL after apply.
--- Do not apply to Production without explicit approval and role/concurrency tests.
+-- Tony8 review_return parent-first lock-order candidate
+-- Candidate only. Not applied to Staging or Production.
+-- Preserves the current RPC signature, SECURITY DEFINER mode, search_path,
+-- authorization, status transition, exchange application, and notifications.
+-- The parent sale is locked before the return header to serialize review
+-- against return-item inserts, whose guard also locks the parent sale first.
+
+begin;
 
 create or replace function public.review_return(p_return_id uuid, p_decision text)
 returns boolean
@@ -10,10 +14,10 @@ security definer
 set search_path to 'pg_catalog', 'public'
 as $function$
 declare
+  v_sale_id uuid;
   r public.sale_returns%rowtype;
   s public.sales%rowtype;
   v_uid uuid;
-  v_sale_id uuid;
 begin
   if auth.uid() is null then
     raise exception 'Authentication required';
@@ -23,7 +27,7 @@ begin
     raise exception 'Invalid decision';
   end if;
 
-  -- Read the immutable parent key without taking the child-row lock.
+  -- Read only the parent key first. Do not lock the child row yet.
   select sr.sale_id
     into v_sale_id
     from public.sale_returns sr
@@ -33,7 +37,7 @@ begin
     raise exception 'Return not found';
   end if;
 
-  -- Global lock order: parent sale first, then return header.
+  -- Global lock order: parent sale, then return header, then sale items.
   select *
     into s
     from public.sales
@@ -50,7 +54,9 @@ begin
    where id = p_return_id
    for update;
 
-  if not found or r.sale_id <> v_sale_id or r.status <> 'requested' then
+  if not found
+     or r.sale_id is distinct from v_sale_id
+     or r.status <> 'requested' then
     raise exception 'Return not pending';
   end if;
 
@@ -79,8 +85,8 @@ begin
       perform app_private._notify(
         array[v_uid],
         case when p_decision = 'approve'
-             then 'تعویض کالا تأیید و فروش جدید ثبت شد.'
-             else 'تعویض کالا رد شد.'
+          then 'تعویض کالا تأیید و فروش جدید ثبت شد.'
+          else 'تعویض کالا رد شد.'
         end || ' (' || left(s.description, 40) || ')',
         'exchange',
         p_return_id::text
@@ -91,3 +97,5 @@ begin
   return true;
 end;
 $function$;
+
+commit;

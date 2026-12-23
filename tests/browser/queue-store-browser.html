@@ -1,0 +1,13 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Queue IndexedDB browser harness</title></head>
+<body><pre id="result">ready</pre>
+<script type="module">
+  import * as queue from '/experimental/offline-queue/queue-store.mjs';
+  window.queue = queue;
+  window.openQueue = async () => window.db = await queue.openQueueDatabase();
+  window.readOperation = async id => new Promise((resolve, reject) => {
+    const req = window.db.transaction('operations').objectStore('operations').get(id);
+    req.onsuccess = () => resolve(req.result ?? null);
+    req.onerror = () => reject(req.error);
+  });
+</script></body></html>

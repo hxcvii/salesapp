@@ -24,9 +24,7 @@ with explicit owner approval at each gate below.
 
 ## Gate 2 — Production parity (read-only)
 
-- [ ] Compare production catalog with Staging: RLS policies (especially the
-      removed broad org sales UPDATE policy), function ACLs, migrations,
-      Edge Functions, advisors. Read-only; no production writes.
+- [~] Production parity checked read-only 2026-12-24: `audit_log.id` already has identity and 780 audit rows, so production does not have the Staging audit defect. `save_sale` is SECURITY INVOKER. All 60 public tables have RLS. HOWEVER the broad `sales_void_org_own_recent` UPDATE policy is still present in production (absent in Staging): a seller can update own recent org sale rows directly. Removing it is a production change requiring explicit owner approval; client void flow must be checked first so voiding still works via RPC.
 - [ ] Confirm leaked-password protection and Auth rate limits in production.
 - [ ] Decide and document any production migration as a separate reviewed PR
       with explicit owner approval before applying.

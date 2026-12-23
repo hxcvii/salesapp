@@ -48,7 +48,7 @@ need(manifest.start_url === "./" && manifest.scope === "./", "PWA manifest start
 need(/publish\s*=\s*["']public["']/.test(netlify), "Netlify publish directory is not public");
 need(/\/version\.json\s*\n\s*Cache-Control:\s*no-store/i.test(headers), "PWA version.json must be served with Cache-Control: no-store");
 need(/\/sw\.js\s*\n\s*Cache-Control:\s*no-cache/i.test(headers), "Service worker must be served with Cache-Control: no-cache");
-const required = ["index.html","sw.js","push-sw.js","version.json","manifest-1.webmanifest","_headers","icon-192.png","icon-512.png","icon-maskable-512.png","supabase.min.js","iransansx-400.woff","iransansx-500.woff","iransansx-600.woff","iransansx-700.woff"];
+const required = ["index.html","sw.js","push-sw.js","version.json","manifest-1.webmanifest","_headers","icon-192.png","icon-512.png","icon-maskable-512.png","supabase.min.js","terms.html","iransansx-400.woff","iransansx-500.woff","iransansx-600.woff","iransansx-700.woff"];
 for (const file of required) {
   need(exists(file), "Missing public deployment asset: " + file);
   const rootFile = path.join(root, file);
@@ -64,4 +64,4 @@ console.log("RELEASE QA OK");
 console.log("App version: v" + version.v);
 console.log("Service worker cache: sales-v" + swVersion);
 console.log("PWA icons and " + required.length + " required public assets: present");
-console.log("Netlify publish directory: public");
+console.log("Compatibility publish directory (netlify.toml): public; production deploy is Cloudflare (config not in repo)");

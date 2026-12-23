@@ -8,7 +8,7 @@ on:
       - "tests/**"
       - ".github/workflows/offline-queue-tests.yml"
   push:
-    branches: [docs/offline-queue-idempotency-plan]
+    branches: [docs/offline-queue-idempotency-plan, test/indexeddb-queue-store]
     paths:
       - "experimental/offline-queue/**"
       - "tests/**"
@@ -28,5 +28,7 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Run isolated queue contract tests
+      - name: Install isolated IndexedDB test shim
+        run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4
+      - name: Run isolated queue contract and storage tests
         run: node --test tests/*.test.mjs

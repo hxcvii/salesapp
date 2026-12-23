@@ -25,7 +25,7 @@ Pull Requestها و pushهای `main` که مسیرهای تعریف‌شده د
 - نسخه‌ی اپ، `public/version.json`، مقدار `APP_VER` در HTML و کش `sales-vN` در Service Worker باید همیشه یک شماره داشته باشند.
 - `manifest-1.webmanifest` نسخه‌ی عددی مستقل ندارد؛ مسیرهای `start_url` و `scope` باید با مسیر ریشه‌ی سایت منتشرشده (`./`) هماهنگ بمانند.
 - فایل‌های PWA در ریشه و `public/` فعلاً آینه‌اند. CI اختلاف آن‌ها را خطا می‌گیرد؛ فایل‌های آیکون، فونت، کتابخانه و Push نیز باید در هر دو مسیر موجود و همسان باشند.
-- انتشار واقعی Production از Cloudflare انجام می‌شود (تأیید مالک، 2026-12-24)، اما پیکربندی آن (Pages یا Worker، ریشه یا `public/`، تنظیمات Build/Assets) در مخزن نیست و از روی مخزن قابل اثبات نیست. `netlify.toml` فقط مسیر سازگاری است که `public` را منتشر می‌کند و مرجع Production نیست. تا وقتی تنظیمات داشبورد Cloudflare مستند و بازبینی نشده، مسیر انتشار را حدس نزنید و چیزی را deploy نکنید.
+- انتشار واقعی Production روی Cloudflare Worker به نام `salesapp` با Static Assets انجام می‌شود (بررسی فقط‌خواندنی داشبورد، 2026-12-24؛ قانون‌های `_headers` در runtime آن ثبت شده‌اند و deploy با Wrangler انجام می‌شود). پروژه‌ی Pages به نام `tony8-demo` فقط دموی `demo/` است. پیکربندی Wrangler در مخزن نیست، پس پوشه‌ی دقیق Assets هنگام deploy (ریشه یا `public/`) از مخزن قابل اثبات نیست؛ آینه‌های ریشه/`public/` را حذف نکنید و بدون ثبت پیکربندی deploy چیزی را منتشر نکنید. `netlify.toml` مرجع Production نیست.
 - قبل از هر انتشار: CI سبز، بررسی مسیر انتشار، سپس تست زنده‌ی `/version.json`، `/sw.js` و `/manifest-1.webmanifest` و نصب/به‌روزرسانی PWA.
 
 ## ساختار
@@ -49,7 +49,7 @@ docs/                      مستندات و HANDOFF
 2. اگر تغییر عمداً خروجی را عوض می‌کند، baseline را نیز در همان Pull Request به‌روزرسانی کنید و diff را بررسی کنید.
 3. ترتیب ماژول‌ها را در manifest حفظ کنید؛ جابه‌جایی اسکریپت‌ها و styleها ممکن است رفتار اپ را تغییر دهد.
 4. قبل از merge باید GitHub Actions موفق شود و `node build.js --check public/index.html` برابر بودن خروجی را تأیید کند.
-5. انتشار Production از Cloudflare است، ولی تنظیمات واقعی آن در مخزن ثبت نشده است. تا زمان ثبت و بازبینی تنظیمات داشبورد (Pages/Worker و پوشه‌ی سرو)، انتشار انجام نده و مسیر ریشه یا `public` را حدس نزن. `netlify.toml` مرجع Production نیست.
+5. انتشار Production روی Worker به نام `salesapp` است، ولی پیکربندی Wrangler و پوشه‌ی دقیق Assets در مخزن ثبت نشده است. تا زمان ثبت و بازبینی پیکربندی deploy، انتشار انجام نده و مسیر ریشه یا `public` را حدس نزن. `netlify.toml` مرجع Production نیست.
 
 ## وضعیت تست
 

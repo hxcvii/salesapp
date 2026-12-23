@@ -9,13 +9,13 @@ with explicit owner approval at each gate below.
 
 - [x] Anonymous denial verified 2026-12-24: `sales`, `organizations`,
       `profiles`, and `owner_revenue` return 401 for anon.
-- [ ] Owner creates synthetic Staging users in the Supabase dashboard
+- [x] Owner creates synthetic Staging users in the Supabase dashboard
       (TONY8-STAGING → Authentication → Users → Add user, auto-confirm):
       `seller-a`, `seller-b` (different organizations), and `guard-test`.
       Passwords stay with the owner; never commit or paste them in chat.
-- [ ] Set up two synthetic organizations with one sale in org B.
-- [ ] Run `tools/staging-negative-tests.mjs`: seller A cannot read or update
-      org B sales; guard cannot read sales or call `owner_revenue`.
+- [x] Set up two synthetic organizations (TEST-ORG-A/B) in Staging.
+- [ ] BLOCKER found 2026-12-24: creating a sale in Staging fails with 23502 because `audit_log.id` has no default and `audit_trg()` does not supply it, so the audit trigger aborts every `sales` INSERT via `save_sale`. Fix in Staging first (add `gen_random_uuid()` default or supply id in trigger), verify, then check whether production has the same defect before pilot.
+- [~] Negative tests run 2026-12-24 with synthetic users: seller A saw no org B sales and could not update/void the target sale id; guard saw no sales; `owner_revenue` returned Not authorized for guard and seller A. Positive control (seller B creating/reading own sale) is blocked by the audit trigger defect above, so cross-tenant proof must be re-run after the fix.
 - [ ] Record results in
       `docs/audits/2026-12-24-staging-supabase-assessment.md`.
 - [ ] Verify `send-push` authentication mechanism.

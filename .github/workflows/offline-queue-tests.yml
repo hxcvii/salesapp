@@ -8,7 +8,7 @@ on:
       - "tests/**"
       - ".github/workflows/offline-queue-tests.yml"
   push:
-    branches: [docs/offline-queue-idempotency-plan, test/indexeddb-queue-store, test/real-browser-indexeddb]
+    branches: [docs/offline-queue-idempotency-plan, test/indexeddb-queue-store, test/real-browser-indexeddb, test/firefox-indexeddb-validation]
     paths:
       - "experimental/offline-queue/**"
       - "tests/**"
@@ -30,9 +30,9 @@ jobs:
           node-version: 22
       - name: Install isolated IndexedDB and browser test dependencies
         run: npm install --no-save --no-package-lock fake-indexeddb@6.2.4 playwright@1.58.2
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Chromium and Firefox
+        run: npx playwright install --with-deps chromium firefox
       - name: Run queue contract and IndexedDB adapter tests
         run: node --test tests/*.test.mjs
-      - name: Run real Chromium multi-tab and recovery test
+      - name: Run real Chromium and Firefox multi-tab and recovery tests
         run: node --test tests/browser/*.browser.test.mjs

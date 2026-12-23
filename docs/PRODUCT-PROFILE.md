@@ -150,3 +150,83 @@ Tony8 زمانی آماده معرفی عملیاتی به مشتری واقعی
 - commit `8750692` فقط فایل Candidate مربوط به ترتیب قفل `review_return` را به‌صورت مستقیم روی main ثبت کرده است؛ این فایل هیچ runtime یا دیتابیس زنده‌ای را تغییر نمی‌دهد. این یک انحراف از فرایند PR است و تغییرات بعدی باید فقط از PR عبور کنند.
 - PR22 همچنان Draft است؛ policy پرخطر UPDATE در Production حذف نشده است.
 - نتیجه محصول: Tony8 برای دموی هدایت‌شده با مرزبندی صریح قابلیت‌ها قابل ارائه است؛ برای ادعای استقرار سازمانی Production-ready هنوز No-Go است.
+
+
+---
+
+## ۱۲. الحاقیه وضعیت جاری — ۱۶ دسامبر ۲۰۲۶
+
+این بخش جایگزین برداشت‌های قدیمی‌تر از وضعیت PRها و انتشار در بندهای پیشین است.
+
+- شاخه `main` در commit `d69c5db514d80a11c53d5f5f5194eab47349fcf6` قرار دارد.
+- PR22 با عنوان اصلاح policy فروش سازمانی هنوز Draft است. هر سه GitHub Actions در head فعلی موفق‌اند، اما Cloudflare Pages preview برای همان head شکست خورده است. علت شکست از لاگ قابل دسترس تأیید نشده است.
+- PR32 با عنوان محدودسازی تجمعی مرجوعی/بازپرداخت Draft است و تست PostgreSQL، build safety و source parity را گذرانده است.
+- PR33 با عنوان ترتیب قفل فروش مادر و سخت‌سازی review مرجوعی Draft است؛ هر سه GitHub Actions آن موفق‌اند و Cloudflare Pages preview نیز برای head فعلی موفق گزارش شده است.
+- PR32 و PR33 هنوز candidate-only هستند؛ هیچ‌کدام Merge یا روی Staging/Production اعمال نشده‌اند.
+- تست‌های واقعی نقش‌های میزبانی‌شده Supabase، تست فشار روی همان قلم کالا و اعتبارسنجی کامل روی Staging همچنان باقی‌اند.
+- بازبینی read-only ثبت‌شده، در شش کلاس ناهنجاری مرجوعی/بازپرداخت در هر دو محیط Production و Staging مقدار صفر گزارش کرده است؛ این snapshot باید بلافاصله پیش از هر rollout تکرار شود.
+- GitHub API همچنان `main.protected=false` گزارش می‌کند؛ Issue #27 باز است و تنظیمات Branch Protection هنوز دستی است.
+- تصمیم انتشار: دموی هدایت‌شده با داده ساختگی GO؛ عرضه سازمانی Production NO-GO.
+
+برای برنامه اجرایی و معیارهای پذیرش به `docs/EXECUTION-PLAN-2026-12-16.md` مراجعه شود.
+
+
+## ۱۳. وضعیت امنیتی تکمیلی — بازبینی مستقیم ۱۶ دسامبر ۲۰۲۶
+
+بازبینی فقط‌خواندنی مستقیم Production و Staging انجام شد. هر دو پروژه `ACTIVE_HEALTHY` هستند.
+
+- در Production، policy سازمانی `sales_void_org_own_recent` هنوز روی `public.sales` وجود دارد و یک مانع قطعی انتشار سازمانی است.
+- در Staging، این policy حذف شده و فقط policy ویرایش مالک فضای شخصی باقی مانده است؛ grant سطح جدول به‌تنهایی به معنی مجاز بودن تغییر ردیف سازمانی نیست، چون RLS اعمال می‌شود.
+- RPCهای Production برای درخواست مرجوعی و تعویض هنوز ردیف‌های نامعتبر را می‌توانند با `continue` رد کنند و بقیه درخواست را بپذیرند؛ نسخه Staging اعتبارسنجی اتمیک دارد.
+- Supabase Advisor در هر دو محیط ۱۶۴ تابع SECURITY DEFINER قابل فراخوانی توسط authenticated و ۴ تابع قابل فراخوانی توسط anon گزارش کرده است. این تعداد به‌تنهایی اثبات آسیب‌پذیری نیست؛ کنترل دسترسی داخل هر تابع باید بررسی شود.
+- در اسکن catalog، هر ۱۸۱ تابع SECURITY DEFINER در public دارای function-level search_path بودند. چهار endpoint ناشناس برای bridge ingest، درخواست حراست با دعوت‌نامه، پیش‌نمایش دعوت و ثبت خطای کلاینت به‌صورت ایستا بازبینی شدند؛ ارزیابی نفوذ یا تست سوءاستفاده انجام نشده است.
+- یافته‌های تکمیلی Advisor: ۹ هشدار performance برای RLS initplan، دو جفت ایندکس تکراری، ۶ policy چندگانه permissive در Production و ۵ مورد در Staging، یک هشدار extension `pg_net` در public و غیرفعال بودن leaked-password protection. ۴۶ مورد RLS-enabled/no-policy از نوع INFO هستند و نباید با افزودن policy عمومی به‌صورت کورکورانه رفع شوند.
+- هیچ Migration، DDL، DML، Auth user یا داده آزمایشی در این بازبینی ایجاد نشد.
+
+سند شواهد: `docs/SECURITY-ADVISOR-AUDIT-2026-12-16.md`.
+
+**تصمیم:** دموی هدایت‌شده GO؛ عرضه سازمانی Production همچنان NO-GO تا رفع policy فروش، سخت‌سازی مرجوعی و اعتبارسنجی نقش‌ها/توابع حساس.
+
+
+## ۱۴. بسته معرفی قابل ویرایش
+
+پاورپوینت معرفی ۸ اسلایدی نسخه Draft با موفقیت به Canva وارد شده و به‌صورت یک Presentation قابل ویرایش با ۸ صفحه 1920×1080 در دسترس است:
+
+- [ویرایش در Canva](https://www.canva.com/d/ZB-OZjucEE0dVa-)
+- [مشاهده نسخه Canva](https://www.canva.com/d/jEg48fmXaMdHrBL)
+
+این نسخه همچنان Draft است؛ جایگاه تصاویر واقعی خالی است و یک ارجاع قدیمی به Product Profile v1.0 باید پیش از ارائه نهایی اصلاح شود. ویدیوی معرفی هنوز تولید نشده است.
+
+
+## Correction after trigger-level catalog inspection — 16 Dec 2026, 11:28 (+03:30)
+
+The trigger definitions were queried directly after the initial function/RPC review. This narrows the Staging claim above:
+
+- Production and Staging both have `trg_check_return_quantity BEFORE INSERT` only on `public.sale_return_items`.
+- Both environments have `trg_check_return_amount BEFORE INSERT OR UPDATE`, which checks only that `refund_total_minor = round(quantity * unit_refund_minor)`.
+- Neither environment has `trg_check_return_status_reservation` on `public.sale_returns`.
+- Both environments' `app_private.check_return_quantity()` are the older function. For quick-sale aggregate rows it locks the parent sale and checks sale-wide refund total. For detailed rows it locks the sale item and checks cumulative returned quantity, but does not enforce the detailed line refund ceiling or serialize all sale-level return writes.
+- Staging's `app_private._validate_return_payload` is an additional RPC-level validator that rejects malformed payload arrays and invalid item references before `request_return` / `exchange_sale` inserts. It does not replace the missing UPDATE trigger, status-reactivation trigger, full cumulative line refund guard or parent-first review lock.
+- Production and Staging `review_return` both remain row-first. PR33 candidate is still required.
+
+Therefore, Staging has stronger payload validation than Production, but it does **not** yet contain the complete PR32/PR33 trigger and locking hardening. The earlier wording implying stronger Staging return lifecycle triggers is superseded by this correction. No migration or data write was performed.
+
+## Candidate-line update — 16 Dec 2026
+
+- PR32 and PR33 now include an INSERT-time exactly-one-aggregate-row guard for quick-sale returns, including manager-created already-approved headers that bypass status-transition triggers. Regression test added. Latest heads have all four checks green: PostgreSQL, build-safety, source-parity and Cloudflare Pages.
+- PR36 adds a separate Production-only candidate to port the Staging atomic payload validator into Production `request_return` and `exchange_sale`, preserving existing RPC signatures, SECURITY DEFINER mode, search_path and authenticated-only grants. It is based on read-only Production function definitions and their recorded MD5 fingerprints. Latest head has Cloudflare Pages, build-safety and source-parity green; PostgreSQL integration test is still running at this snapshot.
+- PR22 remains Draft with PostgreSQL, build-safety and source-parity green; Cloudflare Pages remains failed.
+- None of PR22/32/33/36 has been merged or applied to either database.
+
+
+## Final read-only anomaly preflight — 16 Dec 2026, 11:35 (+03:30)
+
+The six return/refund anomaly queries were rerun against both Production and Staging. All six counts were zero in each environment:
+1. Active refund total above sale amount.
+2. Active returned quantity above sold quantity.
+3. Active line refund above line total.
+4. Invalid active return-item values/formula.
+5. Active return headers with no item rows.
+6. Active detailed returns containing an aggregate null-item row.
+
+This is a point-in-time data-integrity snapshot only. It does not resolve the direct UPDATE policy, missing INSERT/UPDATE/status triggers, or RPC partial-payload acceptance. Re-run immediately before any rollout.

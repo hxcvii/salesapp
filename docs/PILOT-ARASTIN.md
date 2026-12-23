@@ -14,8 +14,8 @@ with explicit owner approval at each gate below.
       `seller-a`, `seller-b` (different organizations), and `guard-test`.
       Passwords stay with the owner; never commit or paste them in chat.
 - [x] Set up two synthetic organizations (TEST-ORG-A/B) in Staging.
-- [ ] BLOCKER found 2026-12-24: creating a sale in Staging fails with 23502 because `audit_log.id` has no default and `audit_trg()` does not supply it, so the audit trigger aborts every `sales` INSERT via `save_sale`. Fix in Staging first (add `gen_random_uuid()` default or supply id in trigger), verify, then check whether production has the same defect before pilot.
-- [~] Negative tests run 2026-12-24 with synthetic users: seller A saw no org B sales and could not update/void the target sale id; guard saw no sales; `owner_revenue` returned Not authorized for guard and seller A. Positive control (seller B creating/reading own sale) is blocked by the audit trigger defect above, so cross-tenant proof must be re-run after the fix.
+- [x] BLOCKER found and fixed in Staging 2026-12-24: creating a sale in Staging fails with 23502 because `audit_log.id` has no default and `audit_trg()` does not supply it, so the audit trigger aborts every `sales` INSERT via `save_sale`. Fixed by adding identity to `audit_log.id` (`sql/fix-audit-log-id-default.sql`); production parity still must be checked before pilot.
+- [x] Negative tests passed 2026-12-24 after the fix: seller B created and read its own sale (positive control, amount 100000 IRR); seller A could not read, update, or void that sale; guard could not read it; `owner_revenue` returned Not authorized for guard. Sale remained unchanged.
 - [ ] Record results in
       `docs/audits/2026-12-24-staging-supabase-assessment.md`.
 - [ ] Verify `send-push` authentication mechanism.

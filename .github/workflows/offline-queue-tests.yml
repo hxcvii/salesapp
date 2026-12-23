@@ -1,0 +1,32 @@
+name: Offline Queue Contract Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "experimental/offline-queue/**"
+      - "tests/**"
+      - ".github/workflows/offline-queue-tests.yml"
+  push:
+    branches: [docs/offline-queue-idempotency-plan]
+    paths:
+      - "experimental/offline-queue/**"
+      - "tests/**"
+      - ".github/workflows/offline-queue-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-queue-unit-tests:
+    name: Offline queue unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Run isolated queue contract tests
+        run: node --test tests/*.test.mjs

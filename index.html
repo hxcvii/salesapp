@@ -1242,7 +1242,7 @@ html[data-theme=dark] #spl .st{color:var(--s-gold2)}
   </div>
 
   <button class="ui-moreb" type="button" data-ui-tg>نمایش قابلیت‌های بیشتر</button>
-  <div class="ver">نسخه <span id="app-ver">۱۰۳</span> · <a href="#" onclick="onbShow();return false" style="color:inherit">راهنما</a></div>
+  <div class="ver">نسخه <span id="app-ver">۱۰۴</span> · <a href="#" onclick="onbShow();return false" style="color:inherit">راهنما</a></div>
 
   <div class="nav">
     <div class="navp">
@@ -5711,9 +5711,13 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 103; window.APP_VER = APP_VER;
+const APP_VER = 104; window.APP_VER = APP_VER;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 104, date: "2026-12-24", items: [
+    { e: "🛡️", k: "new", t: "حراست دم دست مدیر", p: "کارت «حراست» بالای صفحه‌ی سازمان آمد؛ تعیین افراد، کد ورود و درب‌ها با یک لمس. امکانات پیشرفته جمع شدند تا صفحه خلوت‌تر شود." },
+    { e: "↩️", k: "fix", t: "برگرداندن فروش سازمانی", p: "دکمه‌ی برگرداندن سریع فروش سازمانی درست شد." }
+  ] },
   { v: 103, date: "2026-12-03", items: [
     { e: "🫧", k: "new", t: "پنل مالک با ظاهر شیشه‌ای", p: "ظاهر تازه‌ی «شیشه‌ی مایع» برای پنل مالک: کارت‌ها، تب‌های پایین، دکمه‌ها و کلیدها؛ بدون تغییر در کارکرد." }
   ] },

@@ -31,7 +31,7 @@ html.role-seller.ui-simple #p-home .qa button[onclick*="n-org"],html.role-seller
 const root = document.documentElement;
 const GROUPS = [["today", "امروز"], ["rep", "گزارش‌ها"], ["team", "تیم"], ["set", "تنظیمات"]];
 const MAP = { ops: "today", lv: "today", gt: "rep", gi: "rep", gv: "rep", dv: "rep", fn: "rep", au: "rep", st: "team", ga: "team", sb: "set", ow: "set", pl: "set", ft: "set", ac: "set" };
-const SIMPLE_HIDE = { gt: 1, gi: 1, gv: 1, dv: 1, ga: 1, au: 1 };   /* همان‌هایی که CSS حالت ساده پنهان می‌کند */
+const SIMPLE_HIDE = { gt: 1, gi: 1, gv: 1, dv: 1, au: 1, lv: 1 }; /* v104: مدیریت حراست (ga) در حالت ساده هم دیده می‌شود */   /* همان‌هایی که CSS حالت ساده پنهان می‌کند */
 const pre = k => String(k || "").split("-")[0];
 const store = f => { try { return f(); } catch (e) { return null; } };
 const E = s => esc(String(s == null ? "" : s));

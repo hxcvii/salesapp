@@ -561,7 +561,8 @@ async function undoSale(id){
   const q = qGet(), inQ = q.some(x => x.row.id === id);
   if (inQ) qSet(q.filter(x => x.row.id !== id));
   else if (sb) {
-    const r = await sb.rpc("delete_sale", { p_id: id, p_reason: "لغو سریع توسط مشاور" });
+    const _s = DATA.find(x => x.id === id);
+    const r = (_s && _s._org) ? await sb.rpc("sale_delete_own", { p_id: id, p_reason: "لغو سریع توسط مشاور" }) : await sb.rpc("delete_sale", { p_id: id, p_reason: "لغو سریع توسط مشاور" });
     if (r.error || !r.data) return say("لغو انجام نشد. از «همه فروش‌ها» ابطال کنید.");
   }
   DATA = DATA.filter(x => x.id !== id);

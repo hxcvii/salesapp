@@ -418,3 +418,90 @@ Safety boundaries and open work:
 - Add browser tests for two simultaneous tabs, process termination after dispatch, transaction abort, blocked upgrade, quota errors, and account switching before integration.
 
 No production data or app files were changed.
+
+## 17. Real-browser validation and lease renewal addendum
+
+This addendum supersedes the earlier open-work note in Section 16 that lease renewal and real-browser checks were still outstanding. It records validation on the isolated experimental branch only.
+
+### Browser validation
+
+- PR #7 added real Chromium coverage for two-tab claim competition, owner isolation, persistence after tab close, and quarantine of an expired sending claim.
+- PR #8 extended the same scenarios to Firefox.
+- PR #8 GitHub Actions run 49078376173 completed successfully.
+- PR #9 added lease-renewal checks to both Chromium and Firefox, as well as unit tests.
+- PR #9 GitHub Actions runs 49084294394 and 49084300081 both completed successfully. In both runs, dependency installation, browser installation, Node/IndexedDB tests, and real Chromium/Firefox tests completed with success.
+
+### Lease renewal contract
+
+The experimental adapter now exports `renewLease(db, operationId, authenticatedUserId, leaseId, options)`. It performs a read and conditional write in one IndexedDB readwrite transaction. Renewal is accepted only when:
+- the operation exists and remains in `sending`;
+- the authenticated user matches `ownerUserId`;
+- the supplied lease token exactly matches the current `leaseId`;
+- the lease is still live at the supplied `now` value.
+
+Renewal is rejected for missing rows, wrong owners, stale tokens, expired leases, and quarantined operations. The new expiry is `Math.max(existing leaseUntil, now + leaseMs)`, so renewal cannot shorten an existing lease. The function does not revive an expired claim; expired delivery remains ambiguous and must be reconciled with a server receipt before any retry.
+
+### Remaining limitations
+
+- These are browser-engine tests for the experimental IndexedDB adapter, not end-to-end sale delivery tests.
+- Chromium and Firefox are covered; Safari/WebKit is not yet covered.
+- Browser tab closure is tested; abrupt browser-process termination and device power loss are not proven by this suite.
+- Lease renewal does not coordinate across devices and does not replace server-side idempotency.
+- No receipt table, RPC, migration, RLS policy, active v103 client integration, merge, or deployment was performed.
+- All Supabase receipt behavior remains blocked on a disposable staging project and explicit review.
+
+The two successful PR #9 CI runs do not authorize production rollout. The active client remains `public/index.html` APP_VER 103 and must not be rebuilt from the stale `src/` tree.
+
+## 18. Fresh read-only Supabase schema verification
+
+A fresh inspection was performed against project `hdblioqfcudgkgdfwnlh` while it reported `ACTIVE_HEALTHY`. The following queries were read-only. No migration, DDL, DML, RPC invocation, or policy change was performed.
+
+### Confirmed scope model
+
+- Personal sales are represented by `workspace_type='personal'`, with non-null `seller_user_id` and `seller_workspace_id`, and null organization/membership/branch IDs.
+- Organization sales are represented by `workspace_type='organization'`, with non-null `organization_id` and `membership_id`, and null personal owner/workspace IDs.
+- The sales table has composite foreign keys tying personal workspace/user and organization membership/organization pairs together.
+- Customers have a matching personal-vs-organization scope check and corresponding composite foreign keys. A sale's `customer_id` FK alone does not prove that the customer belongs to the same sale scope; the RPC must explicitly compare customer scope to the validated sale scope before any customer write or association.
+- The sale table has an integer `invoice_rev` column with default 0, but its semantics are now confirmed to be invoice revision, not general sale revision: `edit_org_sale_manager_v2` increments it only when an invoice has already been issued, `issue_invoice` returns it as the invoice revision, and `org_sales_list` exposes it as invoice revision. It is therefore unsuitable as a universal optimistic concurrency token. Queue edit concurrency needs a separate sale revision contract.
+- A targeted catalog query found no table with a name matching receipt, operation, or idempotency in `public` or `app_private`.
+
+### Confirmed legacy RPC behavior
+
+The current `public.save_sale(p_sale jsonb, p_items jsonb, p_customer jsonb)` definition was read directly. It:
+1. Requires an authenticated user.
+2. Upserts `p_customer` before the sale write and before validating that customer scope matches the intended sale scope.
+3. Updates an existing completed sale by ID, or inserts when that ID is absent.
+4. Deletes every existing `sale_items` row for the sale ID and reinserts the supplied items.
+5. Returns only the sale UUID, not an operation-scoped receipt.
+
+Consequently, this RPC is not safe as the target idempotent create contract and its UUID return cannot prove that the exact queued operation committed. The new create RPC must be create-only and receipt-backed; edits must use their separate permission-aware paths and revision checks.
+
+### Implementation gates refined by this inspection
+
+1. Validate actor, explicit workspace type, seller workspace or approved membership, branch, and customer scope before any side effect.
+2. Keep personal and organization authorization paths distinct; do not infer scope from nullable fields or client claims alone.
+3. Treat the current `invoice_rev` as semantically unresolved for optimistic locking until its writers and triggers are audited.
+4. Define receipt uniqueness by authenticated actor plus operation ID, and compare operation kind, scope, sale ID, and server-computed payload hash on replay.
+5. Keep receipt storage private and expose only narrowly scoped authenticated RPC behavior; no direct client table access.
+6. Prove concurrent duplicate behavior, rollback behavior, customer-side-effect behavior, and lost-response replay in a disposable staging database before any production proposal.
+
+This section is schema reconnaissance, not an executable migration or authorization to change production.
+
+## 19. Fresh RLS policy review for sale queue RPC design
+
+A read-only query of `pg_policies` on `sales`, `sale_items`, and `customers` confirms the current permission split:
+
+- `sales` INSERT has separate personal-owner and approved-organization-membership policies.
+- `sales` UPDATE has a personal-owner policy and a narrow organization policy for voiding a recent completed sale. There is no general organization UPDATE policy for editing sale fields.
+- `sale_items` DELETE is limited to the personal owner.
+- `sale_items` INSERT allows the personal owner or the approved organization member associated with the parent sale.
+- Customer INSERT/UPDATE policies separately validate personal ownership or an approved organization membership.
+- Organization visibility policies for sales distinguish approved membership branch access from manager/accountant scope.
+
+### Consequence
+
+The current `save_sale` is SECURITY INVOKER. It can follow the existing INSERT policies for authorized personal or organization creates, but it is not a universal edit RPC: organization sale UPDATE and sale_items DELETE are not granted by the inspected RLS policies. Its customer upsert also occurs before the complete sale/customer scope relationship is validated by the function.
+
+Do not solve these mismatches by broadening RLS. Keep create-only queue RPC behavior separate from personal edit and organization seller/manager edit RPCs. Each path must validate the exact caller, scope, branch, customer, and business rules before side effects, and must write its operation receipt in the same transaction.
+
+This policy review was read-only. No policy, function, table, or production data was modified.

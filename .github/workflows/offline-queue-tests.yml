@@ -2,13 +2,13 @@ name: Offline Queue Contract Tests
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, test/firefox-indexeddb-validation]
     paths:
       - "experimental/offline-queue/**"
       - "tests/**"
       - ".github/workflows/offline-queue-tests.yml"
   push:
-    branches: [docs/offline-queue-idempotency-plan, test/indexeddb-queue-store, test/real-browser-indexeddb, test/firefox-indexeddb-validation]
+    branches: [docs/offline-queue-idempotency-plan, test/indexeddb-queue-store, test/real-browser-indexeddb, test/firefox-indexeddb-validation, test/lease-renewal-safety]
     paths:
       - "experimental/offline-queue/**"
       - "tests/**"

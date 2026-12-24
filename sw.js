@@ -2,7 +2,7 @@
    - صفحه‌ی اصلی: اول شبکه، ولی اگر تا ۳ ثانیه جواب نیامد، نسخه‌ی ذخیره‌شده فوری باز می‌شود (و در پس‌زمینه تازه می‌شود)
    - فونت، عکس، آیکون و کتابخانه: اول حافظه (فوری)، و در پس‌زمینه تازه می‌شوند
    - Supabase و CDN هرگز دست نمی‌خورند */
-const V = "sales-v105";
+const V = "sales-v106";
 const V_CDN = "sales-cdn-v1";
 const CORE = ["./", "icon-192.png", "icon-512.png", "icon-192.png?v=2", "icon-512.png?v=2", "icon-maskable-512.png?v=2", "manifest-1.webmanifest", "supabase.min.js", "iransansx-400.woff", "iransansx-500.woff", "iransansx-600.woff", "iransansx-700.woff"];
 const STATIC = /\.(?:png|webp|woff2?|js|webmanifest|svg|ico)$/i;

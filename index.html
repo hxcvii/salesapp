@@ -1242,7 +1242,7 @@ html[data-theme=dark] #spl .st{color:var(--s-gold2)}
   </div>
 
   <button class="ui-moreb" type="button" data-ui-tg>نمایش قابلیت‌های بیشتر</button>
-  <div class="ver">نسخه <span id="app-ver">۱۰۶</span> · <a href="#" onclick="onbShow();return false" style="color:inherit">راهنما</a></div>
+  <div class="ver">نسخه <span id="app-ver">۱۰۷</span> · <a href="#" onclick="onbShow();return false" style="color:inherit">راهنما</a></div>
 
   <div class="nav">
     <div class="navp">
@@ -5711,9 +5711,12 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 106; window.APP_VER = APP_VER;
+const APP_VER = 107; window.APP_VER = APP_VER;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 107, date: "2026-12-24", items: [
+    { e: "✨", k: "new", t: "منوی بنتو صفحه سازمان", p: "اندازه هر کارت به اندازه اهمیتش شد: فروش امروز کارت بزرگ صفحه، حراست کارت بلند و تیم و پول متوسط؛ هدر تکراری سازمان هم حذف شد." }
+  ] },
   { v: 106, date: "2026-12-24", items: [
     { e: "🧭", k: "new", t: "صفحه سازمان در چهار گروه", p: "فروش امروز بالا آمد و بخش‌ها در چهار گروه فروش، تیم، پول و حراست چیده شدند؛ هر امکان حداکثر دو لمس فاصله دارد." }
   ] },

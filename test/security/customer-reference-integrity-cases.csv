@@ -1,0 +1,24 @@
+case_id,scope,operation,scenario,expected_result,atomicity,notes
+CUST-001,personal,create,null customer reference,ALLOW,unchanged,Null remains a valid customer association
+CUST-002,personal,create,same user and same personal workspace customer,ALLOW,all sale writes commit,Positive control
+CUST-003,personal,create,same user but different personal workspace customer,REJECT,no header items or customer mutation,Workspace identity is part of the scope
+CUST-004,personal,create,another user's customer UUID,REJECT,no header items or customer mutation,Negative cross-owner control
+CUST-005,personal,create,foreign customer UUID supplied in p_sale while p_customer is null,REJECT,no header items or customer mutation,Explicitly covers discovered Staging behavior
+CUST-006,personal,edit,replace valid customer with another user's customer,REJECT,original header items and customer remain unchanged,Edit must revalidate replacement reference
+CUST-007,personal,edit,replace valid customer with same-workspace customer,ALLOW,header and items commit together,Positive edit control
+CUST-008,personal,edit,existing legacy foreign customer reference submitted unchanged,REJECT,no partial mutation,Do not silently grandfather unsafe relationship on write
+CUST-009,organization,create,same organization and exact sale membership customer,ALLOW,all sale writes commit together,Matches current _sale_customer membership-scoped behavior
+CUST-010,organization,create,customer from another organization,REJECT,no header items or customer mutation,Foreign organization
+CUST-011,organization,create,same organization customer but different membership_id,REJECT,no header items or customer mutation,Membership scope is exact not organization-wide
+CUST-012,organization,create,pending membership with otherwise valid customer,REJECT,no header items or customer mutation,Membership status must be approved
+CUST-013,organization,create,suspended or revoked membership,REJECT,no header items or customer mutation,Negative membership control
+CUST-014,organization,edit,change to another organization's customer,REJECT,original header items and customer remain unchanged,Replacement reference is revalidated
+CUST-015,organization,edit,change to same-organization customer under exact sale membership,ALLOW,header and items commit together,Manager edit uses original seller membership for customer scope
+CUST-016,all,write,customer row hidden by SELECT RLS but UUID is supplied,REJECT unless scope check proves valid,zero partial mutation,Do not infer reference permission from row visibility
+CUST-017,all,concurrency,customer scope changes while sale write is validating,serializable outcome or deterministic rejection,no torn or cross-scope committed reference,Exercise locking/constraint strategy
+CUST-018,all,regression,online save and offline replay use same customer validation,identical authorization outcome,no partial mutation,Replay must not bypass validation
+CUST-019,organization,create,p_customer payload supplies another membership's scope fields,REJECT,no customer or sale mutation,Client-supplied customer scope is not authoritative
+CUST-020,organization,exchange,exchange copies a customer from the exact original sale membership,ALLOW,replacement sale and items commit atomically,Verify _exchange_apply copies only valid scoped customer
+CUST-021,organization,exchange,original sale has foreign-membership customer reference,REJECT,no exchange replacement sale or partial return mutation,Do not propagate an invalid legacy relationship
+CUST-022,organization,exchange,caller is not authorized by the exchange role check,REJECT,no return or replacement sale mutation,Test exchange_sale authorization independently of customer scope
+CUST-023,organization,exchange,exchange source sale has customer from another membership,REJECT,no return or replacement sale mutation,Do not propagate invalid customer linkage through _exchange_apply

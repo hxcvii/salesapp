@@ -1242,7 +1242,7 @@ html[data-theme=dark] #spl .st{color:var(--s-gold2)}
   </div>
 
   <button class="ui-moreb" type="button" data-ui-tg>نمایش قابلیت‌های بیشتر</button>
-  <div class="ver">نسخه <span id="app-ver">۱۰۴</span> · <a href="#" onclick="onbShow();return false" style="color:inherit">راهنما</a></div>
+  <div class="ver">نسخه <span id="app-ver">۱۰۵</span> · <a href="#" onclick="onbShow();return false" style="color:inherit">راهنما</a></div>
 
   <div class="nav">
     <div class="navp">
@@ -5711,9 +5711,12 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 104; window.APP_VER = APP_VER;
+const APP_VER = 105; window.APP_VER = APP_VER;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 105, date: "2026-12-24", items: [
+    { e: "🧹", k: "new", t: "صفحه خلوت‌تر و عنوان‌های ساده", p: "عنوان بخش‌ها به زبان کار روزانه برگشت، آیکن کارت‌ها متمایز شد و کارت‌های کم‌کاربرد زیر «امکانات پیشرفته» رفتند." }
+  ] },
   { v: 104, date: "2026-12-24", items: [
     { e: "🛡️", k: "new", t: "حراست دم دست مدیر", p: "کارت «حراست» بالای صفحه‌ی سازمان آمد؛ تعیین افراد، کد ورود و درب‌ها با یک لمس. امکانات پیشرفته جمع شدند تا صفحه خلوت‌تر شود." },
     { e: "↩️", k: "fix", t: "برگرداندن فروش سازمانی", p: "دکمه‌ی برگرداندن سریع فروش سازمانی درست شد." }

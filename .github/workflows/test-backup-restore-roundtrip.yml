@@ -1,0 +1,48 @@
+name: Test encrypted backup and isolated restore roundtrip
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/backup-supabase-db.yml"
+      - ".github/workflows/test-backup-restore-roundtrip.yml"
+      - "scripts/backup/**"
+      - "docs/INFRASTRUCTURE-BACKUP-RESTORE.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup-restore-roundtrip:
+    runs-on: ubuntu-latest
+    container:
+      image: postgres:17
+      options: --user root
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tony8_backup_source
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d tony8_backup_source"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: postgres
+      PGPORT: 5432
+      PGDATABASE: tony8_backup_source
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGSSLMODE: disable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install age encryption tool
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends age
+      - name: Run encrypted backup and isolated restore test
+        run: bash scripts/backup/test-roundtrip.sh

@@ -12132,29 +12132,54 @@ setInterval(scan, 900); scan();
 })();
 </script>
 <style id="h28-css">
-/* ===== چیدمان گروهی صفحه سازمان (فقط نمایش، فقط مدیر سازمان) =====
-   هویت، فروش امروز، هشدار فقط هنگام کار، و چهار گروه بزرگ: فروش، تیم، پول، حراست.
-   همان دکمه، آیکن، رنگ و مدل فعلی اپ؛ هیچ قابلیتی حذف نشده و هر امکان حداکثر دو لمس فاصله دارد. */
+/* ===== منوی بنتو صفحه سازمان (فقط نمایش، فقط مدیر سازمان) =====
+   اندازه هر کارت به اندازه اهمیتش: فروش امروز قهرمان تمام‌عرض، حراست کارت بلند،
+   تیم و پول متوسط روی هم، امکانات پیشرفته نوار کوچک. هدر سازمان فقط یک‌بار می‌آید.
+   همان دکمه، رنگ و مدل فعلی اپ؛ هیچ قابلیتی حذف نشده و هر امکان حداکثر دو لمس فاصله دارد. */
 #h28{margin:12px 0 0}
-.h28-id{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:2px 4px 10px}
-.h28-id b{font-size:1.05rem;color:var(--ink,#223A5E)}
-.h28-id span{font-size:.8rem;color:var(--mute,#6b7f99)}
-.h28-today{display:flex;align-items:center;gap:12px;width:100%;padding:16px;border:0;border-radius:20px;background:linear-gradient(150deg,#4E80B6,#335680);color:#fff;font:inherit;text-align:start;cursor:pointer;box-shadow:0 10px 24px -10px rgba(34,58,94,.55)}
-.h28-today small{display:block;opacity:.85;font-size:.8rem}
-.h28-today b{display:block;font-size:1.15rem;margin-top:2px}
-.h28-today .h28-n{margin-inline-start:auto;text-align:end}
-.h28-today .h28-n b{font-size:1.3rem}
-.h28-alert{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:13px 16px;border:1px solid #f3d9a4;border-radius:16px;background:#fff4e0;color:#8a5a00;font:inherit;font-weight:700;font-size:.88rem;text-align:start;cursor:pointer}
-.h28-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.h28-hub{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;min-height:132px;padding:14px;border:1px solid #fff;border-radius:26px;background:linear-gradient(165deg,#fff,#EAF2FB);box-shadow:0 14px 24px rgba(34,58,94,.16),inset 0 2px 1px #fff,inset 0 -8px 14px rgba(34,58,94,.15);color:var(--ink,#223A5E);font:inherit;text-align:start;cursor:pointer}
-.h28-hub .ai{width:48px;height:48px;border-radius:18px}
-.h28-hub b{display:block;font-size:1.02rem}
+@keyframes h28up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.h28-id{display:flex;align-items:center;gap:12px;padding:2px 4px 12px;animation:h28up .45s ease both}
+.h28-av{display:flex;align-items:center;justify-content:center;width:56px;height:56px;flex:none;border-radius:19px;background:linear-gradient(150deg,#335680,#223A5E);color:#fff;font-size:1.35rem;font-weight:800;box-shadow:0 10px 20px -8px rgba(34,58,94,.6)}
+.h28-id b{display:block;font-size:1.12rem;color:var(--ink,#223A5E)}
+.h28-id span{display:block;font-size:.8rem;color:var(--mute,#6b7f99);margin-top:2px}
+.h28-alert{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:12px 16px;border:1px solid #f3d9a4;border-radius:999px;background:linear-gradient(165deg,#fff8ea,#ffefcf);color:#8a5a00;font:inherit;font-weight:700;font-size:.88rem;text-align:start;cursor:pointer;box-shadow:0 8px 18px -10px rgba(180,120,0,.5);animation:h28up .45s .05s ease both;transition:transform .15s ease}
+.h28-alert .h28-ex{display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex:none;border-radius:50%;background:#e8930c;color:#fff;font-size:.85rem;font-weight:800}
+.h28-today{position:relative;overflow:hidden;display:block;width:100%;padding:20px;border:0;border-radius:28px;background:linear-gradient(150deg,#4E80B6,#2c4d75 70%);color:#fff;font:inherit;text-align:start;cursor:pointer;box-shadow:0 18px 34px -14px rgba(34,58,94,.65);animation:h28up .45s .1s ease both;transition:transform .15s ease}
+.h28-today::before,.h28-today::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.09)}
+.h28-today::before{width:190px;height:190px;inset-inline-end:-60px;top:-90px}
+.h28-today::after{width:150px;height:150px;inset-inline-start:-50px;bottom:-90px}
+.h28-today>*{position:relative;z-index:1}
+.h28-today small{display:block;opacity:.88;font-size:.85rem}
+.h28-today .h28-amt{display:block;font-size:1.65rem;font-weight:800;margin-top:4px;line-height:1.35}
+.h28-today .h28-amt em{font-style:normal;font-size:.9rem;font-weight:600;opacity:.9}
+.h28-today .h28-row{display:flex;align-items:flex-end;gap:14px;margin-top:14px}
+.h28-pill{padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.18);font-size:.82rem;font-weight:700;white-space:nowrap}
+.h28-bars{display:flex;align-items:flex-end;gap:6px;height:46px;margin-inline-start:auto}
+.h28-bars i{width:11px;border-radius:6px;background:rgba(255,255,255,.45)}
+.h28-bars i:last-child{background:rgba(255,255,255,.95)}
+.h28-chev{position:absolute;top:18px;inset-inline-end:18px;font-size:1.25rem;opacity:.85}
+.h28-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;margin-top:10px}
+.h28-hub{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;padding:16px;border:1px solid #fff;border-radius:26px;background:linear-gradient(165deg,#fff,#EAF2FB);box-shadow:0 14px 24px rgba(34,58,94,.16),inset 0 2px 1px #fff,inset 0 -8px 14px rgba(34,58,94,.15);color:var(--ink,#223A5E);font:inherit;text-align:start;cursor:pointer;animation:h28up .45s ease both;transition:transform .15s ease}
+.h28-hub b{display:block;font-size:1.05rem}
 .h28-hub small{display:block;color:var(--mute,#6b7f99);font-size:.76rem;margin-top:2px;line-height:1.7}
 .h28-hub .cnt{position:absolute;left:12px;top:12px;padding:3px 9px}
+.h28-ic{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:17px;background:linear-gradient(150deg,#335680,#223A5E);color:#fff;box-shadow:0 8px 16px -6px rgba(34,58,94,.55)}
+.h28-ic.soft{background:linear-gradient(150deg,#E6EFF9,#D0E1F2);color:#335680;box-shadow:none}
+.h28-guard{grid-row:span 2;min-height:236px;background:linear-gradient(170deg,#F4F9FF,#DCEAF8)}
+.h28-guard .h28-ic{width:58px;height:58px;border-radius:20px}
+.h28-guard b{font-size:1.3rem}
+.h28-guard small{font-size:.82rem}
+.h28-team{animation-delay:.16s}
+.h28-money{animation-delay:.22s}
+.h28-alert:active,.h28-today:active,.h28-hub:active{transform:scale(.97)}
 .h28-back{display:block;width:100%;margin-top:12px;padding:12px;border:1px dashed var(--line,#cfdff0);border-radius:14px;background:none;color:var(--blue,#355982);font:inherit;font-weight:700;font-size:.88rem;cursor:pointer}
-/* مدیر سازمان: چیدمان گروهی جای فهرست بلند کارت‌ها را می‌گیرد */
+@media (prefers-reduced-motion:reduce){.h28-id,.h28-alert,.h28-today,.h28-hub{animation:none;transition:none}}
+html[data-theme=dark] .h28-hub{background:linear-gradient(165deg,#141c28,#0C1B2B);border-color:#10151E;color:#e8eef6}
+html[data-theme=dark] .h28-guard{background:linear-gradient(170deg,#16263c,#0d1d30)}
+html[data-theme=dark] .h28-id b{color:#e8eef6}
+/* مدیر سازمان: بنتو جای فهرست بلند کارت‌ها را می‌گیرد؛ هدر تکراری سازمان در هیچ کارتی نمی‌آید */
 html.h28-adm #p-org .oh-hero{display:none}
-html.h28-adm #org-list .org-card>.oh{display:none}
+html.h28-adm #p-org .org-card>.oh{display:none}
 html.h28-adm #gd104 .gd104{display:none}
 html.h28-adm #v50-card .tb80,html.h28-adm #v50-card .tb80x,html.h28-adm #v50-card .rm82{display:none!important}
 html.h28-adm #p-org details.acc[data-h28]{display:none!important}
@@ -12162,13 +12187,19 @@ html.h28-adm[data-h28g="sales"] #p-org details.acc[data-h28="sales"],
 html.h28-adm[data-h28g="team"] #p-org details.acc[data-h28="team"],
 html.h28-adm[data-h28g="money"] #p-org details.acc[data-h28="money"],
 html.h28-adm[data-h28g="guard"] #p-org details.acc[data-h28="guard"]{display:block!important}
+/* در خانه بنتو، پوسته خالی کارت‌های سازمان هم نمی‌آید تا فضای مرده نماند */
+html.h28-adm:not([data-h28g]) #p-org .org-card,
+html.h28-adm:not([data-h28g]) #hz-card{display:none!important}
 html.h28-adm #p-org .h28-invite{display:none!important}
 html.h28-adm[data-h28g="team"] #p-org .h28-invite{display:block!important}
 html.h28-adm[data-h28g="team"] #p-org .code-row.h28-invite{display:flex!important}
 html.h28-adm #g63-card{display:none!important}
 html.h28-adm[data-h28g="guard"] #g63-card{display:block!important}
+/* دکمه امکانات پیشرفته: نوار کوچک زیر بنتو */
+html.h28-adm #gd104 .adv104-b{margin-top:10px;padding:13px 16px;border:1px solid #fff;border-radius:999px;background:linear-gradient(165deg,#fff,#EAF2FB);box-shadow:0 10px 20px rgba(34,58,94,.13);font-size:.85rem}
+html[data-theme=dark].h28-adm #gd104 .adv104-b{background:linear-gradient(165deg,#141c28,#0C1B2B);border-color:#10151E}
 </style>
-<script id="h28-js">/* ===== چیدمان گروهی صفحه سازمان (فقط نمایش) ===== */
+<script id="h28-js">/* ===== منوی بنتو صفحه سازمان (فقط نمایش) ===== */
 (function(){
 "use strict";
 const root = document.documentElement;
@@ -12182,13 +12213,16 @@ const MAP = {
   mem:"team", stf:"team", brs:"team", rk:"team", st:"team", dv:"team", ft:"team", pl:"team",
   rep:"money", pay:"money", bon:"money", sum:"money", fn:"money", ac:"money", sb:"money", ow:"money",
   bnw:"money", bnd:"money", cph:"money", mgr:"money", cpm:"money",
-  ga:"guard", gt:"guard", gi:"guard", gv:"guard"
+  ga:"guard", gt:"guard", gi:"guard", gv:"guard", ga63:"guard", gr63:"guard", gl63:"guard", hz:"guard"
 };
+const SVG = p => '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
 const HUBS = [
-  ["sales", "فروش", "فاکتور، مرجوعی، اصلاح", "ops"],
-  ["team", "تیم", "اعضا، بخش‌ها، چالش", "mem"],
-  ["money", "پول", "گزارش، پرداخت، پاداش", "bon"],
-  ["guard", "حراست", "افراد، کدها، هشدارها", "ga"]
+  ["guard", "حراست", "افراد، کد ورود و درب‌ها، گزارش و هشدارها",
+    SVG('<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/>'), "h28-guard", ""],
+  ["team", "تیم", "اعضا، بخش‌ها، چالش",
+    SVG('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.5 2.4 3.5 5"/>'), "h28-team", " soft"],
+  ["money", "پول", "گزارش، پرداخت، پاداش",
+    SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.1 0 1.3-1.3 2.2-3 2.2-1.3 0-2.4-.6-3-1.6"/>'), "h28-money", " soft"]
 ];
 
 function adminOrg(){
@@ -12198,15 +12232,19 @@ function cntOf(prefix){
   const d = document.querySelector('#p-org details.acc[data-key^="' + prefix + '-"] .cnt');
   return d ? faNum(d.textContent) : 0;
 }
-function todaySales(){
-  const t = new Date(), same = d => d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() && d.getDate() === t.getDate();
-  let sum = 0, n = 0;
+/* فروش امروز و هفت روز گذشته از داده روی همین گوشی؛ بدون کوئری تازه */
+function weekSales(){
+  const days = [], t = new Date(); t.setHours(0, 0, 0, 0);
+  for (let i = 6; i >= 0; i--) { const d = new Date(t); d.setDate(d.getDate() - i); days.push({ t: d.getTime(), sum: 0, n: 0 }); }
   (typeof DATA !== "undefined" && DATA || []).forEach(s => {
     if (!s._org || s.currency_code !== "IRR" || s.status === "voided") return;
-    if (!same(new Date(s.sold_at))) return;
-    sum += Number(s.amount_minor || 0) - Number(s.refunded_minor || 0); n++;
+    const d = new Date(s.sold_at); d.setHours(0, 0, 0, 0);
+    const slot = days.find(x => x.t === d.getTime());
+    if (!slot) return;
+    slot.sum += Number(s.amount_minor || 0) - Number(s.refunded_minor || 0); slot.n++;
   });
-  return { sum: Math.round(sum / 10), n };
+  days.forEach(x => { x.sum = Math.round(x.sum / 10); });
+  return days;
 }
 function pendingCount(){
   let n = 0;
@@ -12236,10 +12274,11 @@ function scan(){
   });
 
   const name = (typeof USER !== "undefined" && USER && USER.user_metadata && USER.user_metadata.full_name) || "";
-  const ts = todaySales(), pend = pendingCount();
-  const badges = { sales: cntOf("ops"), team: cntOf("mem"), money: cntOf("bon"), guard: cntOf("gt") };
+  const week = weekSales(), today = week[6], pend = pendingCount();
+  const badges = { team: cntOf("mem"), money: cntOf("bon"), guard: cntOf("gt") };
   const cur = root.getAttribute("data-h28g") || "";
-  const next = [name, m.organization_name, ts.sum, ts.n, pend, badges.sales, badges.team, badges.money, badges.guard, cur].join("|");
+  const next = [name, m.organization_name, week.map(x => x.sum).join(","), today.n, pend,
+    badges.team, badges.money, badges.guard, cur].join("|");
   if (box && next === sig) return;
   sig = next;
   if (!box) {
@@ -12247,18 +12286,26 @@ function scan(){
     const list = document.getElementById("org-list");
     if (list) list.insertAdjacentElement("beforebegin", box); else host.appendChild(box);
   }
-  const ic = k => (typeof accIc === "function" ? accIc(k) : "");
+  const max = Math.max.apply(null, week.map(x => x.sum));
+  const bars = max > 0
+    ? '<span class="h28-bars" aria-hidden="true">' + week.map(x =>
+        '<i style="height:' + Math.max(14, Math.round(x.sum / max * 100)) + '%"></i>').join("") + '</span>'
+    : "";
   box.innerHTML =
-    '<div class="h28-id"><b>' + E(name ? "سلام، " + name : (m.organization_name || "سازمان")) + '</b>' +
-      '<span>' + E((m.organization_name || "") + " · مدیر سازمان") + '</span></div>' +
-    '<button type="button" class="h28-today" data-h28="today">' +
-      '<span><small>فروش امروز</small><b>' + fa(ts.sum) + ' تومان</b></span>' +
-      '<span class="h28-n"><b>' + fa(ts.n) + '</b><small>فاکتور</small></span></button>' +
-    (pend > 0 ? '<button type="button" class="h28-alert" data-h28="alert">' + fa(pend) + ' درخواست منتظر تأیید است</button>' : "") +
+    '<div class="h28-id"><span class="h28-av">' + E((m.organization_name || "؟").trim().charAt(0)) + '</span>' +
+      '<span><b>' + E(name ? "سلام، " + name : (m.organization_name || "سازمان")) + '</b>' +
+      '<span>' + E((m.organization_name || "") + " · مدیر سازمان") + '</span></span></div>' +
+    (pend > 0 ? '<button type="button" class="h28-alert" data-h28="alert"><span class="h28-ex">!</span>' +
+      fa(pend) + ' درخواست منتظر تأیید است</button>' : "") +
+    '<button type="button" class="h28-today" data-h28="today"><span class="h28-chev">‹</span>' +
+      '<small>فروش امروز</small>' +
+      '<span class="h28-amt">' + fa(today.sum) + ' <em>تومان</em></span>' +
+      '<span class="h28-row"><span class="h28-pill">' + fa(today.n) + ' فاکتور</span>' + bars + '</span></button>' +
     (cur
-      ? '<button type="button" class="h28-back" data-h28="back">‹ بازگشت به گروه‌ها</button>'
+      ? '<button type="button" class="h28-back" data-h28="back">‹ بازگشت به منو</button>'
       : '<div class="h28-grid">' + HUBS.map(h =>
-          '<button type="button" class="h28-hub" data-h28="hub" data-g="' + h[0] + '">' + ic(h[3]) +
+          '<button type="button" class="h28-hub ' + h[4] + '" data-h28="hub" data-g="' + h[0] + '">' +
+            '<span class="h28-ic' + h[5] + '">' + h[3] + '</span>' +
             (badges[h[0]] > 0 ? '<span class="cnt">' + fa(badges[h[0]]) + '</span>' : "") +
             '<span><b>' + h[1] + '</b><small>' + h[2] + '</small></span></button>').join("") + '</div>');
 }

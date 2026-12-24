@@ -1,0 +1,151 @@
+<style id="h28-css">
+/* ===== چیدمان گروهی صفحه سازمان (فقط نمایش، فقط مدیر سازمان) =====
+   هویت، فروش امروز، هشدار فقط هنگام کار، و چهار گروه بزرگ: فروش، تیم، پول، حراست.
+   همان دکمه، آیکن، رنگ و مدل فعلی اپ؛ هیچ قابلیتی حذف نشده و هر امکان حداکثر دو لمس فاصله دارد. */
+#h28{margin:12px 0 0}
+.h28-id{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:2px 4px 10px}
+.h28-id b{font-size:1.05rem;color:var(--ink,#223A5E)}
+.h28-id span{font-size:.8rem;color:var(--mute,#6b7f99)}
+.h28-today{display:flex;align-items:center;gap:12px;width:100%;padding:16px;border:0;border-radius:20px;background:linear-gradient(150deg,#4E80B6,#335680);color:#fff;font:inherit;text-align:start;cursor:pointer;box-shadow:0 10px 24px -10px rgba(34,58,94,.55)}
+.h28-today small{display:block;opacity:.85;font-size:.8rem}
+.h28-today b{display:block;font-size:1.15rem;margin-top:2px}
+.h28-today .h28-n{margin-inline-start:auto;text-align:end}
+.h28-today .h28-n b{font-size:1.3rem}
+.h28-alert{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:13px 16px;border:1px solid #f3d9a4;border-radius:16px;background:#fff4e0;color:#8a5a00;font:inherit;font-weight:700;font-size:.88rem;text-align:start;cursor:pointer}
+.h28-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.h28-hub{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;min-height:132px;padding:14px;border:1px solid #fff;border-radius:26px;background:linear-gradient(165deg,#fff,#EAF2FB);box-shadow:0 14px 24px rgba(34,58,94,.16),inset 0 2px 1px #fff,inset 0 -8px 14px rgba(34,58,94,.15);color:var(--ink,#223A5E);font:inherit;text-align:start;cursor:pointer}
+.h28-hub .ai{width:48px;height:48px;border-radius:18px}
+.h28-hub b{display:block;font-size:1.02rem}
+.h28-hub small{display:block;color:var(--mute,#6b7f99);font-size:.76rem;margin-top:2px;line-height:1.7}
+.h28-hub .cnt{position:absolute;left:12px;top:12px;padding:3px 9px}
+.h28-back{display:block;width:100%;margin-top:12px;padding:12px;border:1px dashed var(--line,#cfdff0);border-radius:14px;background:none;color:var(--blue,#355982);font:inherit;font-weight:700;font-size:.88rem;cursor:pointer}
+/* مدیر سازمان: چیدمان گروهی جای فهرست بلند کارت‌ها را می‌گیرد */
+html.h28-adm #p-org .oh-hero{display:none}
+html.h28-adm #org-list .org-card>.oh{display:none}
+html.h28-adm #gd104 .gd104{display:none}
+html.h28-adm #v50-card .tb80,html.h28-adm #v50-card .tb80x,html.h28-adm #v50-card .rm82{display:none!important}
+html.h28-adm #p-org details.acc[data-h28]{display:none!important}
+html.h28-adm[data-h28g="sales"] #p-org details.acc[data-h28="sales"],
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-h28="team"],
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-h28="money"],
+html.h28-adm[data-h28g="guard"] #p-org details.acc[data-h28="guard"]{display:block!important}
+html.h28-adm #p-org .h28-invite{display:none!important}
+html.h28-adm[data-h28g="team"] #p-org .h28-invite{display:block!important}
+html.h28-adm[data-h28g="team"] #p-org .code-row.h28-invite{display:flex!important}
+html.h28-adm #g63-card{display:none!important}
+html.h28-adm[data-h28g="guard"] #g63-card{display:block!important}
+</style>
+<script id="h28-js">/* ===== چیدمان گروهی صفحه سازمان (فقط نمایش) ===== */
+(function(){
+"use strict";
+const root = document.documentElement;
+const E = s => esc(String(s == null ? "" : s));
+const fa = n => Number(n || 0).toLocaleString("fa-IR");
+const faNum = s => { const v = parseInt(String(s || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[^0-9]/g, ""), 10); return isNaN(v) ? 0 : v; };
+
+/* هر بخش فعلی دقیقاً در یک گروه؛ هیچ بخشی بیرون نمی‌ماند */
+const MAP = {
+  ops:"sales", mine:"sales", rt:"sales", fx:"sales", prof:"sales", au:"sales", lv:"sales", bsum:"sales",
+  mem:"team", stf:"team", brs:"team", rk:"team", st:"team", dv:"team", ft:"team", pl:"team",
+  rep:"money", pay:"money", bon:"money", sum:"money", fn:"money", ac:"money", sb:"money", ow:"money",
+  bnw:"money", bnd:"money", cph:"money", mgr:"money", cpm:"money",
+  ga:"guard", gt:"guard", gi:"guard", gv:"guard"
+};
+const HUBS = [
+  ["sales", "فروش", "فاکتور، مرجوعی، اصلاح", "ops"],
+  ["team", "تیم", "اعضا، بخش‌ها، چالش", "mem"],
+  ["money", "پول", "گزارش، پرداخت، پاداش", "bon"],
+  ["guard", "حراست", "افراد، کدها، هشدارها", "ga"]
+];
+
+function adminOrg(){
+  return ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).find(m => m.status === "approved" && m.role === "organization_admin") || null;
+}
+function cntOf(prefix){
+  const d = document.querySelector('#p-org details.acc[data-key^="' + prefix + '-"] .cnt');
+  return d ? faNum(d.textContent) : 0;
+}
+function todaySales(){
+  const t = new Date(), same = d => d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() && d.getDate() === t.getDate();
+  let sum = 0, n = 0;
+  (typeof DATA !== "undefined" && DATA || []).forEach(s => {
+    if (!s._org || s.currency_code !== "IRR" || s.status === "voided") return;
+    if (!same(new Date(s.sold_at))) return;
+    sum += Number(s.amount_minor || 0) - Number(s.refunded_minor || 0); n++;
+  });
+  return { sum: Math.round(sum / 10), n };
+}
+function pendingCount(){
+  let n = 0;
+  document.querySelectorAll('#p-org details.acc[data-key^="mem-"] .cnt.hot').forEach(c => { n += faNum(c.textContent); });
+  const pb = document.getElementById("pb77");
+  if (pb && !pb.classList.contains("hide")) n = Math.max(n, faNum(pb.textContent));
+  return n;
+}
+
+let sig = "";
+function scan(){
+  const host = document.getElementById("p-org");
+  const m = adminOrg();
+  root.classList.toggle("h28-adm", !!m);
+  let box = document.getElementById("h28");
+  if (!host || !m) { if (box) box.remove(); root.removeAttribute("data-h28g"); sig = ""; return; }
+
+  /* گروه هر بخش را مشخص کن؛ بخش تازه هم خودکار سر جایش می‌نشیند */
+  document.querySelectorAll("#p-org details.acc[data-key]").forEach(d => {
+    const g = MAP[String(d.dataset.key).split("-")[0]];
+    if (g) d.dataset.h28 = g;
+  });
+  document.querySelectorAll("#org-list .code-row").forEach(r => {
+    r.classList.add("h28-invite");
+    const prev = r.previousElementSibling;
+    if (prev && prev.classList.contains("org-sub")) prev.classList.add("h28-invite");
+  });
+
+  const name = (typeof USER !== "undefined" && USER && USER.user_metadata && USER.user_metadata.full_name) || "";
+  const ts = todaySales(), pend = pendingCount();
+  const badges = { sales: cntOf("ops"), team: cntOf("mem"), money: cntOf("bon"), guard: cntOf("gt") };
+  const cur = root.getAttribute("data-h28g") || "";
+  const next = [name, m.organization_name, ts.sum, ts.n, pend, badges.sales, badges.team, badges.money, badges.guard, cur].join("|");
+  if (box && next === sig) return;
+  sig = next;
+  if (!box) {
+    box = document.createElement("div"); box.id = "h28";
+    const list = document.getElementById("org-list");
+    if (list) list.insertAdjacentElement("beforebegin", box); else host.appendChild(box);
+  }
+  const ic = k => (typeof accIc === "function" ? accIc(k) : "");
+  box.innerHTML =
+    '<div class="h28-id"><b>' + E(name ? "سلام، " + name : (m.organization_name || "سازمان")) + '</b>' +
+      '<span>' + E((m.organization_name || "") + " · مدیر سازمان") + '</span></div>' +
+    '<button type="button" class="h28-today" data-h28="today">' +
+      '<span><small>فروش امروز</small><b>' + fa(ts.sum) + ' تومان</b></span>' +
+      '<span class="h28-n"><b>' + fa(ts.n) + '</b><small>فاکتور</small></span></button>' +
+    (pend > 0 ? '<button type="button" class="h28-alert" data-h28="alert">' + fa(pend) + ' درخواست منتظر تأیید است</button>' : "") +
+    (cur
+      ? '<button type="button" class="h28-back" data-h28="back">‹ بازگشت به گروه‌ها</button>'
+      : '<div class="h28-grid">' + HUBS.map(h =>
+          '<button type="button" class="h28-hub" data-h28="hub" data-g="' + h[0] + '">' + ic(h[3]) +
+            (badges[h[0]] > 0 ? '<span class="cnt">' + fa(badges[h[0]]) + '</span>' : "") +
+            '<span><b>' + h[1] + '</b><small>' + h[2] + '</small></span></button>').join("") + '</div>');
+}
+
+function openGroup(g, prefix){
+  root.setAttribute("data-h28g", g); sig = ""; scan();
+  if (prefix) setTimeout(() => {
+    const d = document.querySelector('#p-org details.acc[data-key^="' + prefix + '-"]');
+    if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  }, 80);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-h28]");
+  if (!b) return;
+  const a = b.dataset.h28;
+  if (a === "hub") openGroup(b.dataset.g);
+  else if (a === "back") { root.removeAttribute("data-h28g"); sig = ""; scan(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  else if (a === "today") openGroup("sales", "ops");
+  else if (a === "alert") openGroup("team", "mem");
+});
+setInterval(scan, 900); scan();
+})();
+</script>

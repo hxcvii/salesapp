@@ -12008,3 +12008,120 @@ document.addEventListener("click", e => {
 setInterval(scan, 900); scan();
 })();
 </script>
+<style id="dc27-css">
+/* ===== خلوت‌سازی مرحله دوم (فقط نمایش) =====
+   ۱) عنوان‌های نامفهوم به زبان کار روزانه برمی‌گردند.
+   ۲) کارت‌های کم‌کاربرد صفحه سازمان برای مدیر سازمان زیر «امکانات پیشرفته» می‌روند.
+   ۳) آیکن متمایز برای بخش‌های اصلی. هیچ قابلیت، داده یا تابع سروری حذف/عوض نشده. */
+html.dc27-adm:not(.adv104) #v50-card details[data-key^="dv-"],
+html.dc27-adm:not(.adv104) #v50-card details[data-key^="ac-"],
+html.dc27-adm:not(.adv104) #v50-card details[data-key^="ft-"],
+html.dc27-adm:not(.adv104) #v50-card details[data-key^="pl-"],
+html.dc27-adm:not(.adv104) #v50-card details[data-key^="au-"]{display:none!important}
+#qs76 .qs-guard{margin-top:4px}
+</style>
+<script id="dc27-js">/* ===== خلوت‌سازی مرحله دوم (فقط نمایش) ===== */
+(function(){
+"use strict";
+const root = document.documentElement;
+const store = f => { try { return f(); } catch (e) { return null; } };
+
+/* آیکن متمایز بخش‌های اصلی (قبلاً بیشترشان آیکن یکسان «لیست» داشتند) */
+try {
+  if (typeof ACC_IC !== "undefined") {
+    const ic = p => '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+    Object.assign(ACC_IC, {
+      ops:["c5",ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')],
+      st:["c1",ic('<path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>')],
+      ga:["c2",ic('<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/>')],
+      lv:["c5",ic('<path d="M3 12h4l3-8 4 16 3-8h4"/>')],
+      fn:["c4",ic('<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>')],
+      gt:["c3",ic('<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M9 15l2 2 4-4"/>')],
+      gi:["c3",ic('<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>')],
+      gv:["c4",ic('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>')],
+      dv:["c2",ic('<path d="M5 17h-2v-6l2-5h9l4 5h3a2 2 0 012 2v4h-2"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/><path d="M9.5 17.5h5"/>')],
+      ac:["c1",ic('<path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/>')],
+      ft:["c3",ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.9 2.9l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.9-2.9l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.9-2.9l.1.1a1.7 1.7 0 001.9.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5h0a1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.9 2.9l-.1.1a1.7 1.7 0 00-.3 1.9v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>')],
+      pl:["c2",ic('<path d="M12 3v18M5 7l7-4 7 4"/><path d="M3 13l2-6 2 6a3.5 3.5 0 01-4 0zM17 13l2-6 2 6a3.5 3.5 0 01-4 0z"/>')],
+      sb:["c4",ic('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/>')],
+      au:["c1",ic('<path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>')],
+      rt:["c3",ic('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>')],
+      prof:["c2",ic('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M5 18c.7-2 2.2-3 4-3s3.3 1 4 3M15 9h4M15 13h4"/>')]
+    });
+  }
+} catch (e) {}
+
+/* عنوان ساده به جای اصطلاح داخلی؛ فقط متن نمایشی عوض می‌شود */
+const RENAMES = [
+  ["هوش حراست", "هشدارهای حراست"],
+  ["هشدار هوشمند حراست", "هشدارهای حراست"],
+  ["اختلاف‌یاب: حراست در برابر فاکتور", "مغایرت فاکتور و فروش"],
+  ["اختلاف‌یاب", "مغایرت فاکتور و فروش"],
+  ["داشبورد زنده امروز", "فروش امروز"],
+  ["داشبورد زنده", "فروش امروز"],
+  ["میز حراست", "صفحه ثبت حراست"],
+  ["حالت شلوغی", "ثبت سریع هنگام شلوغی"],
+  ["نمایش قابلیت‌های بیشتر (راننده، چالش، پاداش)", "بخش‌های بیشتر"],
+  ["نمایش قابلیت‌های بیشتر", "بخش‌های بیشتر"],
+  ["امکانات پیشرفته (هوش حراست، داشبورد زنده)", "امکانات پیشرفته (هشدارهای حراست، فروش امروز)"]
+];
+function renameIn(el){
+  if (!el) return;
+  el.querySelectorAll("summary span, .rolechip, .ui-moreb, .adv104-b, .org-sub").forEach(n => {
+    if (n.children.length) return;
+    let t = n.textContent;
+    for (const [a, b] of RENAMES) if (t.includes(a)) t = t.split(a).join(b);
+    if (t !== n.textContent) n.textContent = t;
+  });
+}
+
+function isAdmin(){
+  return ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).some(m => m.status === "approved" && m.role === "organization_admin");
+}
+
+/* قدم حراست در چک‌لیست شروع سریع؛ وضعیت فقط روی همین گوشی نگه داشته می‌شود، بدون خواندن سرور */
+function guardStep(){
+  const qs = document.getElementById("qs76");
+  if (!qs || qs.classList.contains("hide") || !qs.dataset.org) return;
+  if (qs.querySelector(".qs-guard")) return;
+  const O = qs.dataset.org;
+  if (store(() => localStorage.getItem("qs76_guard_" + O)) === "1") return;
+  const row = document.createElement("div");
+  row.className = "qs-s qs-guard";
+  row.innerHTML = '<div class="qs-n">+</div><div class="qs-b"><b>حراست را اضافه کن</b>' +
+    '<small>برای هر حراست کد شخصی بساز تا ورود و خروج را ثبت کند.</small>' +
+    '<div class="qs-row"><button class="mini" type="button" data-dc27="guard">افزودن حراست</button>' +
+    '<button class="qs-lnk" type="button" data-dc27="skipguard">فعلاً نه</button></div></div>';
+  qs.appendChild(row);
+}
+
+function scan(){
+  root.classList.toggle("dc27-adm", isAdmin());
+  renameIn(document.getElementById("p-org"));
+  renameIn(document.getElementById("p-home"));
+  document.querySelectorAll(".ui-moreb").forEach(n => {
+    if (n.textContent.includes("قابلیت‌های بیشتر")) n.textContent = "بخش‌های بیشتر";
+  });
+  guardStep();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-dc27]");
+  if (!b) return;
+  const qs = document.getElementById("qs76");
+  const O = qs && qs.dataset.org;
+  if (b.dataset.dc27 === "skipguard") {
+    if (O) store(() => localStorage.setItem("qs76_guard_" + O, "1"));
+    const row = b.closest(".qs-guard"); if (row) row.remove();
+    return;
+  }
+  if (O) store(() => localStorage.setItem("qs76_guard_" + O, "1"));
+  const nav = document.getElementById("n-org");
+  if (nav) nav.click();
+  setTimeout(() => {
+    const card = document.getElementById("gd104");
+    if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 350);
+});
+setInterval(scan, 900); scan();
+})();
+</script>

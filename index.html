@@ -1221,7 +1221,7 @@ html[data-theme=dark] #spl .st{color:var(--s-gold2)}
     <div id="org-list"></div>
     <div id="hz-card"></div>
 
-    <button class="ui-moreb" type="button" data-ui-tg>نمایش قابلیت‌های بیشتر (حراست، راننده، چالش، پاداش)</button>
+    <button class="ui-moreb" type="button" data-ui-tg>نمایش قابلیت‌های بیشتر (راننده، چالش، پاداش)</button>
 
     <details class="acc glass" id="org-more" style="margin-top:14px">
       <summary><i class="ai c4"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></i><span>نام من، پیوستن یا ساخت سازمان</span></summary>
@@ -4504,13 +4504,13 @@ function v50Render(){
     let s = "";
     if (adm && window.OPS79) s += section("ops-" + O, "کارهای امروز، پشتیبان و مشتری‌ها", el => OPS79.ops(el), { open: true }, m);
     if (adm && window.INV) s += section("st-" + O, "راه‌اندازی و دعوت (لینک، QR، تأیید افراد)", el => INV.setup(el), {}, m);
-    if (mg) s += section("lv-" + O, "داشبورد زنده امروز", liveLoad, { open: true }, m);
+    if (adm) s += section("ga-" + O, "حراست: مدیریت افراد و کدها", gateAdminLoad, {}, m); /* v104: بالای فهرست مدیر */
+    if (mg) s += section("lv-" + O, "داشبورد زنده امروز", liveLoad, {}, m); /* v104: پیش‌فرض بسته (امکانات پیشرفته) */
     if (fin) s += section("fn-" + O, "حسابداری: مغایرت‌گیری، بستن ماه، پورسانت پلکانی", finLoad, {}, m);
     if (mg) s += section("gt-" + O, "گزارش حراست و هشدارها", gateLoad, {}, m);
     if (mg) s += section("gi-" + O, "حوادث حراست", incLoad, {}, m);
     if (adm) s += section("gv-" + O, "فاکتورهای ثبت‌شده توسط حراست (تطبیق با فروش)", gateInvLoad, {}, m);
     if (adm || r === "accountant") s += section("dv-" + O, "راننده‌ها: گزارش، تسویه و دفتر", el => (window.DRV ? DRV.load(el) : (el.innerHTML = "")), {}, m);
-    if (adm) s += section("ga-" + O, "مدیریت حراست (میز و افراد)", gateAdminLoad, {}, m);
     if ((adm || r === "accountant") && window.ACC87) s += section("ac-" + O, "اتصال به نرم‌افزار حسابداری (شاتوت و …)", el => ACC87.load(el), {}, m);
     if (adm && window.FT84) s += section("ft-" + O, "قابلیت‌ها (روشن و خاموش کردن بخش‌ها)", el => FT84.load(el), {}, m);
     if (adm && window.PL93) s += section("pl-" + O, "قوانین سازمان (حذف فروش توسط فروشنده)", el => PL93.load(el), {}, m);
@@ -8718,7 +8718,7 @@ html[data-theme=dark] #inst72{background:#0d1522;color:#e8eef8}
 .ui-moreb{display:none;width:100%;margin:14px 0 6px;padding:12px;border:1px dashed var(--line);border-radius:14px;background:none;color:var(--blue);font:inherit;font-weight:700;font-size:.86rem;cursor:pointer}
 html.ui-simple .ui-moreb{display:block}
 html.ui-simple .adv,html.ui-simple #qa-gap,html.ui-simple #gap-link,html.ui-simple #hz-card,
-html.ui-simple [data-key^="gt-"],html.ui-simple [data-key^="gi-"],html.ui-simple [data-key^="gv-"],html.ui-simple [data-key^="dv-"],html.ui-simple [data-key^="ga-"],html.ui-simple [data-key^="au-"],
+html.ui-simple [data-key^="gt-"],html.ui-simple [data-key^="gi-"],html.ui-simple [data-key^="gv-"],html.ui-simple [data-key^="dv-"],html.ui-simple [data-key^="au-"],html.ui-simple [data-key^="lv-"],
 html.ui-simple [data-key^="rk-"],html.ui-simple [data-key^="bon-"],html.ui-simple [data-key^="mgr-"],html.ui-simple [data-key^="bnw-"],html.ui-simple [data-key^="bnd-"],html.ui-simple [data-key^="cph-"]{display:none!important}
 .lp-cta #land-signup{height:auto;min-height:56px;padding:11px 14px;line-height:1.4}
 </style>
@@ -9926,7 +9926,7 @@ html.role-seller.ui-simple #p-home .qa button[onclick*="n-org"],html.role-seller
 const root = document.documentElement;
 const GROUPS = [["today", "امروز"], ["rep", "گزارش‌ها"], ["team", "تیم"], ["set", "تنظیمات"]];
 const MAP = { ops: "today", lv: "today", gt: "rep", gi: "rep", gv: "rep", dv: "rep", fn: "rep", au: "rep", st: "team", ga: "team", sb: "set", ow: "set", pl: "set", ft: "set", ac: "set" };
-const SIMPLE_HIDE = { gt: 1, gi: 1, gv: 1, dv: 1, ga: 1, au: 1 };   /* همان‌هایی که CSS حالت ساده پنهان می‌کند */
+const SIMPLE_HIDE = { gt: 1, gi: 1, gv: 1, dv: 1, au: 1, lv: 1 }; /* v104: مدیریت حراست (ga) در حالت ساده هم دیده می‌شود */   /* همان‌هایی که CSS حالت ساده پنهان می‌کند */
 const pre = k => String(k || "").split("-")[0];
 const store = f => { try { return f(); } catch (e) { return null; } };
 const E = s => esc(String(s == null ? "" : s));
@@ -11938,5 +11938,69 @@ document.addEventListener("pointerdown", ev => {
   } catch (e) {}
 }, { passive: true });
 ["pointerup", "pointercancel", "pointerleave", "dragstart", "scroll"].forEach(n => document.addEventListener(n, off, { passive: true, capture: true }));
+})();
+</script><style id="v104-css">
+/* ===== v104: خلوت‌سازی صفحه‌ی مدیر =====
+   ۱) کارت واضح «حراست» بالای صفحه‌ی سازمان برای مدیر سازمان؛ مستقیم به مدیریت حراست می‌رسد.
+   ۲) «هوش حراست» و «داشبورد زنده» پیش‌فرض جمع‌اند و با دکمه‌ی «امکانات پیشرفته» باز می‌شوند.
+   فقط نمایش است؛ هیچ قابلیت، داده یا تابع سروری حذف یا عوض نشده. */
+.gd104{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:16px;border:0;border-radius:20px;background:linear-gradient(150deg,#4E80B6,#335680);color:#fff;font:inherit;text-align:start;cursor:pointer;box-shadow:0 10px 24px -10px rgba(34,58,94,.55)}
+.gd104 .gd104-i{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.18);flex:none}
+.gd104 b{display:block;font-size:1.05rem}
+.gd104 small{display:block;opacity:.85;font-size:.8rem;margin-top:2px}
+.gd104 .gd104-c{margin-inline-start:auto;font-size:1.2rem;opacity:.8}
+.adv104-b{display:block;width:100%;margin:12px 0 0;padding:12px;border:1px dashed var(--line,#cfdff0);border-radius:14px;background:none;color:var(--blue,#355982);font:inherit;font-weight:700;font-size:.86rem;cursor:pointer}
+html:not(.adv104) #g63-card{display:none!important}
+html:not(.adv104) #v50-card details[data-key^="lv-"]{display:none!important}
+</style>
+<script id="v104-js">/* ===== v104: خلوت‌سازی صفحه‌ی مدیر (فقط نمایش) ===== */
+(function(){
+"use strict";
+const root = document.documentElement;
+const store = f => { try { return f(); } catch (e) { return null; } };
+if (store(() => localStorage.getItem("adv104")) === "1") root.classList.add("adv104");
+
+function isAdmin(){
+  return ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).some(m => m.status === "approved" && m.role === "organization_admin");
+}
+function openGuard(){
+  if (typeof window.hzRender === "function") { try { window.hzRender(); } catch (e) {} }
+  const d = document.querySelector('#v50-card details[data-key^="ga-"]');
+  if (!d) return;
+  if (window.ROLES80 && ROLES80.openGroupFor) { try { ROLES80.openGroupFor(d.dataset.key); } catch (e) {} }
+  d.open = true;
+  d.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function scan(){
+  const host = document.getElementById("p-org");
+  if (!host) return;
+  let card = document.getElementById("gd104");
+  if (!isAdmin()) { if (card) card.remove(); return; }
+  if (card) return;
+  const wrap = document.createElement("div");
+  wrap.id = "gd104";
+  wrap.innerHTML =
+    '<button type="button" class="gd104" data-gd104="guard">' +
+      '<span class="gd104-i"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg></span>' +
+      '<span><b>حراست</b><small>تعیین افراد حراست، کد ورود و درب‌ها</small></span>' +
+      '<span class="gd104-c">‹</span>' +
+    '</button>' +
+    '<button type="button" class="adv104-b" data-gd104="adv" aria-expanded="' + (root.classList.contains("adv104") ? "true" : "false") + '">' +
+      (root.classList.contains("adv104") ? "بستن امکانات پیشرفته" : "امکانات پیشرفته (هوش حراست، داشبورد زنده)") +
+    '</button>';
+  const list = document.getElementById("org-list");
+  if (list) list.insertAdjacentElement("afterend", wrap); else host.appendChild(wrap);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-gd104]");
+  if (!b) return;
+  if (b.dataset.gd104 === "guard") { openGuard(); return; }
+  const on = root.classList.toggle("adv104");
+  store(() => localStorage.setItem("adv104", on ? "1" : "0"));
+  b.textContent = on ? "بستن امکانات پیشرفته" : "امکانات پیشرفته (هوش حراست، داشبورد زنده)";
+  b.setAttribute("aria-expanded", on ? "true" : "false");
+  if (window.ROLES80 && ROLES80.scan) { try { ROLES80.scan(); } catch (x) {} }
+});
+setInterval(scan, 900); scan();
 })();
 </script>

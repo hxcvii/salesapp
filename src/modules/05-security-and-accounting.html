@@ -105,13 +105,13 @@ function v50Render(){
     let s = "";
     if (adm && window.OPS79) s += section("ops-" + O, "کارهای امروز، پشتیبان و مشتری‌ها", el => OPS79.ops(el), { open: true }, m);
     if (adm && window.INV) s += section("st-" + O, "راه‌اندازی و دعوت (لینک، QR، تأیید افراد)", el => INV.setup(el), {}, m);
-    if (mg) s += section("lv-" + O, "داشبورد زنده امروز", liveLoad, { open: true }, m);
+    if (adm) s += section("ga-" + O, "حراست: مدیریت افراد و کدها", gateAdminLoad, {}, m); /* v104: بالای فهرست مدیر */
+    if (mg) s += section("lv-" + O, "داشبورد زنده امروز", liveLoad, {}, m); /* v104: پیش‌فرض بسته (امکانات پیشرفته) */
     if (fin) s += section("fn-" + O, "حسابداری: مغایرت‌گیری، بستن ماه، پورسانت پلکانی", finLoad, {}, m);
     if (mg) s += section("gt-" + O, "گزارش حراست و هشدارها", gateLoad, {}, m);
     if (mg) s += section("gi-" + O, "حوادث حراست", incLoad, {}, m);
     if (adm) s += section("gv-" + O, "فاکتورهای ثبت‌شده توسط حراست (تطبیق با فروش)", gateInvLoad, {}, m);
     if (adm || r === "accountant") s += section("dv-" + O, "راننده‌ها: گزارش، تسویه و دفتر", el => (window.DRV ? DRV.load(el) : (el.innerHTML = "")), {}, m);
-    if (adm) s += section("ga-" + O, "مدیریت حراست (میز و افراد)", gateAdminLoad, {}, m);
     if ((adm || r === "accountant") && window.ACC87) s += section("ac-" + O, "اتصال به نرم‌افزار حسابداری (شاتوت و …)", el => ACC87.load(el), {}, m);
     if (adm && window.FT84) s += section("ft-" + O, "قابلیت‌ها (روشن و خاموش کردن بخش‌ها)", el => FT84.load(el), {}, m);
     if (adm && window.PL93) s += section("pl-" + O, "قوانین سازمان (حذف فروش توسط فروشنده)", el => PL93.load(el), {}, m);

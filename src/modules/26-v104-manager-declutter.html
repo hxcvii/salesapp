@@ -1,0 +1,65 @@
+<style id="v104-css">
+/* ===== v104: خلوت‌سازی صفحه‌ی مدیر =====
+   ۱) کارت واضح «حراست» بالای صفحه‌ی سازمان برای مدیر سازمان؛ مستقیم به مدیریت حراست می‌رسد.
+   ۲) «هوش حراست» و «داشبورد زنده» پیش‌فرض جمع‌اند و با دکمه‌ی «امکانات پیشرفته» باز می‌شوند.
+   فقط نمایش است؛ هیچ قابلیت، داده یا تابع سروری حذف یا عوض نشده. */
+.gd104{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:16px;border:0;border-radius:20px;background:linear-gradient(150deg,#4E80B6,#335680);color:#fff;font:inherit;text-align:start;cursor:pointer;box-shadow:0 10px 24px -10px rgba(34,58,94,.55)}
+.gd104 .gd104-i{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.18);flex:none}
+.gd104 b{display:block;font-size:1.05rem}
+.gd104 small{display:block;opacity:.85;font-size:.8rem;margin-top:2px}
+.gd104 .gd104-c{margin-inline-start:auto;font-size:1.2rem;opacity:.8}
+.adv104-b{display:block;width:100%;margin:12px 0 0;padding:12px;border:1px dashed var(--line,#cfdff0);border-radius:14px;background:none;color:var(--blue,#355982);font:inherit;font-weight:700;font-size:.86rem;cursor:pointer}
+html:not(.adv104) #g63-card{display:none!important}
+html:not(.adv104) #v50-card details[data-key^="lv-"]{display:none!important}
+</style>
+<script id="v104-js">/* ===== v104: خلوت‌سازی صفحه‌ی مدیر (فقط نمایش) ===== */
+(function(){
+"use strict";
+const root = document.documentElement;
+const store = f => { try { return f(); } catch (e) { return null; } };
+if (store(() => localStorage.getItem("adv104")) === "1") root.classList.add("adv104");
+
+function isAdmin(){
+  return ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).some(m => m.status === "approved" && m.role === "organization_admin");
+}
+function openGuard(){
+  if (typeof window.hzRender === "function") { try { window.hzRender(); } catch (e) {} }
+  const d = document.querySelector('#v50-card details[data-key^="ga-"]');
+  if (!d) return;
+  if (window.ROLES80 && ROLES80.openGroupFor) { try { ROLES80.openGroupFor(d.dataset.key); } catch (e) {} }
+  d.open = true;
+  d.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function scan(){
+  const host = document.getElementById("p-org");
+  if (!host) return;
+  let card = document.getElementById("gd104");
+  if (!isAdmin()) { if (card) card.remove(); return; }
+  if (card) return;
+  const wrap = document.createElement("div");
+  wrap.id = "gd104";
+  wrap.innerHTML =
+    '<button type="button" class="gd104" data-gd104="guard">' +
+      '<span class="gd104-i"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg></span>' +
+      '<span><b>حراست</b><small>تعیین افراد حراست، کد ورود و درب‌ها</small></span>' +
+      '<span class="gd104-c">‹</span>' +
+    '</button>' +
+    '<button type="button" class="adv104-b" data-gd104="adv" aria-expanded="' + (root.classList.contains("adv104") ? "true" : "false") + '">' +
+      (root.classList.contains("adv104") ? "بستن امکانات پیشرفته" : "امکانات پیشرفته (هوش حراست، داشبورد زنده)") +
+    '</button>';
+  const list = document.getElementById("org-list");
+  if (list) list.insertAdjacentElement("afterend", wrap); else host.appendChild(wrap);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-gd104]");
+  if (!b) return;
+  if (b.dataset.gd104 === "guard") { openGuard(); return; }
+  const on = root.classList.toggle("adv104");
+  store(() => localStorage.setItem("adv104", on ? "1" : "0"));
+  b.textContent = on ? "بستن امکانات پیشرفته" : "امکانات پیشرفته (هوش حراست، داشبورد زنده)";
+  b.setAttribute("aria-expanded", on ? "true" : "false");
+  if (window.ROLES80 && ROLES80.scan) { try { ROLES80.scan(); } catch (x) {} }
+});
+setInterval(scan, 900); scan();
+})();
+</script>

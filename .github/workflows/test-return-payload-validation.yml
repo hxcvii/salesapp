@@ -1,0 +1,184 @@
+name: Disposable PostgreSQL RPC contract tests
+
+on:
+  pull_request:
+    paths:
+      - "test/sql/return-payload-validation.test.sql"
+      - "test/sql/save-sale-validation.test.sql"
+      - "test/sql/return-exchange-rpc-integration.test.sql"
+      - ".github/workflows/test-return-payload-validation.yml"
+  push:
+    branches:
+      - "test/rpc-return-validation-contract"
+    paths:
+      - "test/sql/return-payload-validation.test.sql"
+      - "test/sql/save-sale-validation.test.sql"
+      - "test/sql/return-exchange-rpc-integration.test.sql"
+      - ".github/workflows/test-return-payload-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-smoke:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Verify runner and artifact channel
+        shell: bash
+        run: |
+          {
+            echo "runner_smoke=ok"
+            date -u
+            uname -a
+            command -v bash
+          } 2>&1 | tee "$RUNNER_TEMP/runner-smoke.log"
+      - name: Upload runner diagnostic
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-smoke-log
+          path: ${{ runner.temp }}/runner-smoke.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  runner-smoke-ubuntu-24:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify alternate runner and artifact channel
+        shell: bash
+        run: |
+          {
+            echo "runner_smoke_ubuntu_24=ok"
+            date -u
+            uname -a
+            command -v bash
+          } 2>&1 | tee "$RUNNER_TEMP/runner-smoke-ubuntu-24.log"
+      - name: Upload runner diagnostic
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-smoke-ubuntu-24-log
+          path: ${{ runner.temp }}/runner-smoke-ubuntu-24.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  return-payload-validator:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: return_contract
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d return_contract"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run return payload validator tests
+        env:
+          PGPASSWORD: postgres
+        shell: bash
+        run: |
+          set -o pipefail
+          {
+            psql --version
+            psql "postgresql://postgres@localhost:5432/return_contract" -v ON_ERROR_STOP=1 -f test/sql/return-payload-validation.test.sql
+          } 2>&1 | tee "$RUNNER_TEMP/return-payload-test.log"
+      - name: Upload diagnostic log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: return-payload-validator-log
+          path: ${{ runner.temp }}/return-payload-test.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  return-exchange-rpc-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: return_exchange_integration
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d return_exchange_integration"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run return and exchange RPC integration tests
+        env:
+          PGPASSWORD: postgres
+        shell: bash
+        run: |
+          set -o pipefail
+          {
+            psql --version
+            psql "postgresql://postgres@localhost:5432/return_exchange_integration" -v ON_ERROR_STOP=1 -f test/sql/return-exchange-rpc-integration.test.sql
+          } 2>&1 | tee "$RUNNER_TEMP/return-exchange-integration.log"
+      - name: Upload integration diagnostic log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: return-exchange-rpc-integration-log
+          path: ${{ runner.temp }}/return-exchange-integration.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  save-sale-rpc:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: save_sale_contract
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d save_sale_contract"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run save_sale RPC tests
+        env:
+          PGPASSWORD: postgres
+        shell: bash
+        run: |
+          set -o pipefail
+          {
+            psql --version
+            psql "postgresql://postgres@localhost:5432/save_sale_contract" -v ON_ERROR_STOP=1 -f test/sql/save-sale-validation.test.sql
+          } 2>&1 | tee "$RUNNER_TEMP/save-sale-test.log"
+      - name: Upload diagnostic log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: save-sale-rpc-log
+          path: ${{ runner.temp }}/save-sale-test.log
+          if-no-files-found: warn
+          retention-days: 7

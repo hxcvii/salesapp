@@ -1,0 +1,47 @@
+case_id,operation,actor,workspace,scenario,expected,notes
+SA-001,create,owner,personal,own seller user and own seller workspace,ALLOW,baseline
+SA-002,create,other_user,personal,forged seller_user_id points to another user,DENY,identity comes from auth.uid
+SA-003,create,owner,personal,seller_workspace_id belongs to another user,DENY,composite workspace ownership
+SA-004,create,owner,personal,organization or membership fields populated,DENY,scope check
+SA-005,create,owner,personal,customer_id belongs to another user or workspace,DENY,customer relationship invariant
+SA-006,create,owner,personal,customer_id null and p_customer null,ALLOW,optional customer
+SA-007,create,seller,organization,exact approved membership and assigned branch,ALLOW,baseline org seller
+SA-008,create,seller,organization,membership id belongs to another organization,DENY,exact membership/org match
+SA-009,create,seller,organization,membership belongs to another user,DENY,auth.uid match
+SA-010,create,seller,organization,membership status pending suspended or revoked,DENY,approved only
+SA-011,create,seller,organization,branch belongs to another organization,DENY,branch/org integrity
+SA-012,create,seller,organization,branch not assigned and not temporary,DENY,branch authorization
+SA-013,create,seller,organization,temporary branch in same org with valid home branch,CONDITIONAL,retain current behavior until home-branch policy decision
+SA-014,create,seller,organization,temporary branch in foreign org,DENY,org boundary
+SA-015,create,seller,organization,customer belongs to another membership in same org,DENY,unless shared-org customer rule is explicitly adopted
+SA-016,edit,owner,personal,own completed sale with no return history,ALLOW,lock parent and item rows
+SA-017,edit,other_user,personal,attempt edit of another user's sale,DENY,ownership
+SA-018,edit,owner,personal,sale voided or return history exists,DENY,return-history guard
+SA-019,edit,seller,organization,own approved membership sale within 24h uninvoiced no returns period open,ALLOW,edit_org_sale_v2
+SA-020,edit,seller,organization,another seller's sale,DENY,seller-only
+SA-021,edit,seller,organization,invoice issued or older than 24h or period locked or any return history,DENY,edit window and accounting guards
+SA-022,edit,admin_or_accountant,organization,authorized org role and valid reason and no period lock,ALLOW,edit_org_sale_manager_v2
+SA-023,edit,branch_manager,organization,not admin/accountant and attempts manager edit,DENY,role separation
+SA-024,edit,admin,organization,attempts seller-only edit without being original seller,DENY,role separation
+SA-025,edit,any,organization,customer replacement belongs to foreign org or membership,DENY,customer relationship invariant
+SA-026,void,owner,personal,own completed sale with no return,ALLOW,delete_sale + RLS
+SA-027,void,other_user,personal,attempt void another user's sale,DENY,RLS ownership
+SA-028,void,owner,personal,any requested pending approved or completed return exists,DENY,return guard
+SA-029,undo,owner,personal,unsent queued sale exists only locally,ALLOW,remove local queue entry; no RPC
+SA-030,undo,owner,personal,remote sale saved and within 10-second UI undo,ALLOW,delete_sale path; server still enforces ownership
+SA-031,void,seller,organization,own exact approved membership sale within configured delete window,ALLOW,sale_delete_own
+SA-032,void,seller,organization,another member's sale or membership mismatch,DENY,exact seller identity
+SA-033,void,seller,organization,window expired or old sale reason shorter than 3 chars,DENY,org_policy + reason
+SA-034,void,seller,organization,any return status requested pending approved completed or refund > 0,DENY,return/refund guard
+SA-035,void,admin,organization,attempts seller-only void of another seller's sale,DENY,manager does not inherit seller void
+SA-036,write,authenticated,any,direct INSERT UPDATE DELETE sales after final cutover,DENY,only after RPC migration
+SA-037,write,authenticated,any,direct INSERT DELETE sale_items after final cutover,DENY,only after RPC migration
+SA-038,write,authenticated,any,direct customer writes after final cutover,DENY,retain only required read grants
+SA-039,replay,owner,personal_or_org,offline queue replay uses same save contract as online,ALLOW,authorization identical to online
+SA-040,atomicity,owner,personal_or_org,invalid item after valid header/customer input,ROLLBACK,header customer and items unchanged
+SA-041,atomicity,owner,personal_or_org,valid detailed sale totals equal amount,ALLOW,minor-unit equality
+SA-042,atomicity,owner,personal_or_org,detailed item total differs from amount,DENY,full transaction rollback
+SA-043,create,owner,personal_or_org,quick sale has empty items array,ALLOW,quick entry compatibility
+SA-044,concurrency,seller,organization,edit races with return request,ONE_SERIALIZED_OUTCOME,lock order and no partial writes
+SA-045,concurrency,owner,personal,duplicate offline replay of same sale id,IDEMPOTENT_OR_EXPLICIT_CONFLICT,no duplicate rows or partial item graph
+SA-046,jwt,any,any,missing expired or invalidly signed JWT,DENY,real signature verification

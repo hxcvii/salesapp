@@ -39,8 +39,20 @@
 .h28-team{animation-delay:.16s}
 .h28-money{animation-delay:.22s}
 .h28-alert:active,.h28-today:active,.h28-hub:active{transform:scale(.97)}
-.h28-back{display:block;width:100%;margin-top:12px;padding:12px;border:1px dashed var(--line,#cfdff0);border-radius:14px;background:none;color:var(--blue,#355982);font:inherit;font-weight:700;font-size:.88rem;cursor:pointer}
-@media (prefers-reduced-motion:reduce){.h28-id,.h28-alert,.h28-today,.h28-hub{animation:none;transition:none}}
+/* دکمه بازگشت: برچسب سرمه‌ای پررنگ بالای بخش تا روی پس‌زمینه کم‌رنگ صفحه کاملاً جدا دیده شود */
+.h28-back{display:inline-flex;width:auto;align-items:center;gap:10px;min-height:48px;margin-top:12px;padding:8px 10px 8px 20px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:linear-gradient(150deg,#335680,#223A5E);color:#fff;font:inherit;font-weight:800;font-size:.92rem;cursor:pointer;box-shadow:0 12px 22px -10px rgba(34,58,94,.7);animation:h28up .45s ease both;transition:transform .15s ease}
+.h28-back .h28-back-chev{display:flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:1.15rem;line-height:1;font-weight:800}
+.h28-back:active{transform:scale(.97)}
+.h28-back:focus-visible{outline:3px solid #7FB2E5;outline-offset:2px}
+html[data-theme=dark] .h28-back{background:linear-gradient(150deg,#3d6390,#2c4d75);border-color:rgba(255,255,255,.35);color:#fff;box-shadow:0 12px 22px -10px rgba(0,0,0,.8)}
+/* کارت فروش امروز فقط در خانه بنتو و صفحه فروش می‌آید؛ در تیم، پول و حراست حواس را از بخش اصلی پرت می‌کرد */
+html.h28-adm[data-h28g="team"] .h28-today,
+html.h28-adm[data-h28g="money"] .h28-today,
+html.h28-adm[data-h28g="guard"] .h28-today{display:none}
+html.h28-adm[data-h28g="team"] .h28-back,
+html.h28-adm[data-h28g="money"] .h28-back,
+html.h28-adm[data-h28g="guard"] .h28-back{margin-top:0}
+@media (prefers-reduced-motion:reduce){.h28-id,.h28-alert,.h28-today,.h28-hub,.h28-back{animation:none;transition:none}}
 html[data-theme=dark] .h28-hub{background:linear-gradient(165deg,#141c28,#0C1B2B);border-color:#10151E;color:#e8eef6}
 html[data-theme=dark] .h28-guard{background:linear-gradient(170deg,#16263c,#0d1d30)}
 html[data-theme=dark] .h28-id b{color:#e8eef6}
@@ -169,7 +181,7 @@ function scan(){
       '<span class="h28-amt">' + fa(today.sum) + ' <em>تومان</em></span>' +
       '<span class="h28-row"><span class="h28-pill">' + fa(today.n) + ' فاکتور</span>' + bars + '</span></button>' +
     (cur
-      ? '<button type="button" class="h28-back" data-h28="back">‹ بازگشت به منو</button>'
+      ? '<button type="button" class="h28-back" data-h28="back"><span class="h28-back-chev" aria-hidden="true">›</span>بازگشت به منوی اصلی</button>'
       : '<div class="h28-grid">' + HUBS.map(h =>
           '<button type="button" class="h28-hub ' + h[4] + '" data-h28="hub" data-g="' + h[0] + '">' +
             '<span class="h28-ic' + h[5] + '">' + h[3] + '</span>' +

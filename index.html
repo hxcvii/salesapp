@@ -1242,7 +1242,7 @@ html[data-theme=dark] #spl .st{color:var(--s-gold2)}
   </div>
 
   <button class="ui-moreb" type="button" data-ui-tg>نمایش قابلیت‌های بیشتر</button>
-  <div class="ver">نسخه <span id="app-ver">۱۰۹</span> · <a href="#" onclick="onbShow();return false" style="color:inherit">راهنما</a></div>
+  <div class="ver">نسخه <span id="app-ver">۱۱۰</span> · <a href="#" onclick="onbShow();return false" style="color:inherit">راهنما</a></div>
 
   <div class="nav">
     <div class="navp">
@@ -5711,9 +5711,12 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 109; window.APP_VER = APP_VER;
+const APP_VER = 110; window.APP_VER = APP_VER;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 110, date: "2026-12-25", items: [
+    { e: "🧹", k: "fix", t: "هدر تکراری حذف شد", p: "سلام و آواتار دیگر دوبار بالای صفحه سازمان نمی‌آید؛ نام سازمان و نقش مدیر فقط در منوی اصلی دیده می‌شود و صفحه‌های فروش، تیم، مالی و حراست خلوت‌تر شدند." }
+  ] },
   { v: 109, date: "2026-12-25", items: [
     { e: "↩️", k: "fix", t: "دکمه بازگشت واضح‌تر شد", p: "دکمه «بازگشت به منوی اصلی» حالا بالای هر بخش به‌صورت برچسب آبی مشخص دیده می‌شود و کارت فروش امروز فقط در منوی اصلی و صفحه فروش می‌آید." }
   ] },
@@ -5721,10 +5724,10 @@ const RELEASES = [
     { e: "🛡️", k: "new", t: "بنتوی صفحه حراست", p: "صفحه حراست هم‌سبک منوی اصلی شد: مدیریت افراد کارت بزرگ، فاصله و عنوان مشخص بین مدیریت و هشدارها، و دکمه امکانات پیشرفته حالا واقعاً بخش هشدارها را باز و بسته می‌کند." }
   ] },
   { v: 107, date: "2026-12-24", items: [
-    { e: "✨", k: "new", t: "منوی بنتو صفحه سازمان", p: "اندازه هر کارت به اندازه اهمیتش شد: فروش امروز کارت بزرگ صفحه، حراست کارت بلند و تیم و پول متوسط؛ هدر تکراری سازمان هم حذف شد." }
+    { e: "✨", k: "new", t: "منوی بنتو صفحه سازمان", p: "اندازه هر کارت به اندازه اهمیتش شد: فروش امروز کارت بزرگ صفحه، حراست کارت بلند و تیم و مالی متوسط؛ هدر تکراری سازمان هم حذف شد." }
   ] },
   { v: 106, date: "2026-12-24", items: [
-    { e: "🧭", k: "new", t: "صفحه سازمان در چهار گروه", p: "فروش امروز بالا آمد و بخش‌ها در چهار گروه فروش، تیم، پول و حراست چیده شدند؛ هر امکان حداکثر دو لمس فاصله دارد." }
+    { e: "🧭", k: "new", t: "صفحه سازمان در چهار گروه", p: "فروش امروز بالا آمد و بخش‌ها در چهار گروه فروش، تیم، مالی و حراست چیده شدند؛ هر امکان حداکثر دو لمس فاصله دارد." }
   ] },
   { v: 105, date: "2026-12-24", items: [
     { e: "🧹", k: "new", t: "صفحه خلوت‌تر و عنوان‌های ساده", p: "عنوان بخش‌ها به زبان کار روزانه برگشت، آیکن کارت‌ها متمایز شد و کارت‌های کم‌کاربرد زیر «امکانات پیشرفته» رفتند." }
@@ -12143,14 +12146,14 @@ setInterval(scan, 900); scan();
 <style id="h28-css">
 /* ===== منوی بنتو صفحه سازمان (فقط نمایش، فقط مدیر سازمان) =====
    اندازه هر کارت به اندازه اهمیتش: فروش امروز قهرمان تمام‌عرض، حراست کارت بلند،
-   تیم و پول متوسط روی هم، امکانات پیشرفته نوار کوچک. هدر سازمان فقط یک‌بار می‌آید.
+   تیم و مالی متوسط روی هم، امکانات پیشرفته نوار کوچک. هدر سازمان فقط یک‌بار می‌آید.
    همان دکمه، رنگ و مدل فعلی اپ؛ هیچ قابلیتی حذف نشده و هر امکان حداکثر دو لمس فاصله دارد. */
 #h28{margin:12px 0 0}
 @keyframes h28up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .h28-id{display:flex;align-items:center;gap:12px;padding:2px 4px 12px;animation:h28up .45s ease both}
-.h28-av{display:flex;align-items:center;justify-content:center;width:56px;height:56px;flex:none;border-radius:19px;background:linear-gradient(150deg,#335680,#223A5E);color:#fff;font-size:1.35rem;font-weight:800;box-shadow:0 10px 20px -8px rgba(34,58,94,.6)}
-.h28-id b{display:block;font-size:1.12rem;color:var(--ink,#223A5E)}
-.h28-id span{display:block;font-size:.8rem;color:var(--mute,#6b7f99);margin-top:2px}
+.h28-av{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:15px;background:linear-gradient(150deg,#335680,#223A5E);color:#fff;font-size:1.35rem;font-weight:800;box-shadow:0 10px 20px -8px rgba(34,58,94,.6)}
+.h28-id b{display:block;font-size:1.02rem;color:var(--ink,#223A5E)}
+.h28-id>span>span{display:block;font-size:.8rem;color:var(--mute,#6b7f99);margin-top:2px}
 .h28-alert{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:12px 16px;border:1px solid #f3d9a4;border-radius:999px;background:linear-gradient(165deg,#fff8ea,#ffefcf);color:#8a5a00;font:inherit;font-weight:700;font-size:.88rem;text-align:start;cursor:pointer;box-shadow:0 8px 18px -10px rgba(180,120,0,.5);animation:h28up .45s .05s ease both;transition:transform .15s ease}
 .h28-alert .h28-ex{display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex:none;border-radius:50%;background:#e8930c;color:#fff;font-size:.85rem;font-weight:800}
 .h28-today{position:relative;overflow:hidden;display:block;width:100%;padding:20px;border:0;border-radius:28px;background:linear-gradient(150deg,#4E80B6,#2c4d75 70%);color:#fff;font:inherit;text-align:start;cursor:pointer;box-shadow:0 18px 34px -14px rgba(34,58,94,.65);animation:h28up .45s .1s ease both;transition:transform .15s ease}
@@ -12187,10 +12190,12 @@ setInterval(scan, 900); scan();
 .h28-back:active{transform:scale(.97)}
 .h28-back:focus-visible{outline:3px solid #7FB2E5;outline-offset:2px}
 html[data-theme=dark] .h28-back{background:linear-gradient(150deg,#3d6390,#2c4d75);border-color:rgba(255,255,255,.35);color:#fff;box-shadow:0 12px 22px -10px rgba(0,0,0,.8)}
-/* کارت فروش امروز فقط در خانه بنتو و صفحه فروش می‌آید؛ در تیم، پول و حراست حواس را از بخش اصلی پرت می‌کرد */
+/* کارت فروش امروز فقط در خانه بنتو و صفحه فروش می‌آید؛ در تیم، مالی و حراست حواس را از بخش اصلی پرت می‌کرد */
 html.h28-adm[data-h28g="team"] .h28-today,
 html.h28-adm[data-h28g="money"] .h28-today,
 html.h28-adm[data-h28g="guard"] .h28-today{display:none}
+/* هدر سازمان فقط در خانه بنتو: سلام و آواتار در نوار بالای اپ هست و در صفحه گروه‌ها تکرار نمی‌شود */
+html.h28-adm[data-h28g] .h28-id{display:none}
 html.h28-adm[data-h28g="team"] .h28-back,
 html.h28-adm[data-h28g="money"] .h28-back,
 html.h28-adm[data-h28g="guard"] .h28-back{margin-top:0}
@@ -12242,8 +12247,8 @@ const HUBS = [
     SVG('<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/>'), "h28-guard", ""],
   ["team", "تیم", "اعضا، بخش‌ها، چالش",
     SVG('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.5 2.4 3.5 5"/>'), "h28-team", " soft"],
-  ["money", "پول", "گزارش، پرداخت، پاداش",
-    SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.1 0 1.3-1.3 2.2-3 2.2-1.3 0-2.4-.6-3-1.6"/>'), "h28-money", " soft"]
+  ["money", "مالی", "گزارش، پرداخت، پاداش",
+    SVG('<path d="M4 20h16"/><path d="M7 20v-6M12 20V9M17 20v-9"/>'), "h28-money", " soft"]
 ];
 
 function adminOrg(){
@@ -12296,7 +12301,8 @@ function scan(){
 
   const name = (typeof USER !== "undefined" && USER && USER.user_metadata && USER.user_metadata.full_name) || "";
   const week = weekSales(), today = week[6], pend = pendingCount();
-  const badges = { team: cntOf("mem"), money: cntOf("bon"), guard: cntOf("gt") };
+  /* عدد تیم فقط درخواست منتظر است (شمارش عادی اعضا نشان داده نمی‌شود)؛ مالی هم پاداش منتظر */
+  const badges = { team: pend, money: cntOf("bon"), guard: cntOf("gt") };
   const cur = root.getAttribute("data-h28g") || "";
   const next = [name, m.organization_name, week.map(x => x.sum).join(","), today.n, pend,
     badges.team, badges.money, badges.guard, cur].join("|");
@@ -12314,8 +12320,8 @@ function scan(){
     : "";
   box.innerHTML =
     '<div class="h28-id"><span class="h28-av">' + E((m.organization_name || "؟").trim().charAt(0)) + '</span>' +
-      '<span><b>' + E(name ? "سلام، " + name : (m.organization_name || "سازمان")) + '</b>' +
-      '<span>' + E((m.organization_name || "") + " · مدیر سازمان") + '</span></span></div>' +
+      '<span><b>' + E(m.organization_name || "سازمان") + '</b>' +
+      '<span>مدیر سازمان</span></span></div>' +
     (pend > 0 ? '<button type="button" class="h28-alert" data-h28="alert"><span class="h28-ex">!</span>' +
       fa(pend) + ' درخواست منتظر تأیید است</button>' : "") +
     '<button type="button" class="h28-today" data-h28="today"><span class="h28-chev">‹</span>' +
@@ -12327,7 +12333,7 @@ function scan(){
       : '<div class="h28-grid">' + HUBS.map(h =>
           '<button type="button" class="h28-hub ' + h[4] + '" data-h28="hub" data-g="' + h[0] + '">' +
             '<span class="h28-ic' + h[5] + '">' + h[3] + '</span>' +
-            (badges[h[0]] > 0 ? '<span class="cnt">' + fa(badges[h[0]]) + '</span>' : "") +
+            (badges[h[0]] > 0 ? '<span class="cnt">' + fa(badges[h[0]]) + ' منتظر</span>' : "") +
             '<span><b>' + h[1] + '</b><small>' + h[2] + '</small></span></button>').join("") + '</div>');
 }
 
@@ -12473,11 +12479,11 @@ setInterval(scan, 700); scan();
 })();
 </script>
 <style id="h30-css">
-/* ===== بنتوی صفحه‌های تیم و پول (مرحله ۲ همگام‌سازی، فقط نمایش، فقط مدیر سازمان) =====
+/* ===== بنتوی صفحه‌های تیم و مالی (مرحله ۲ همگام‌سازی، فقط نمایش، فقط مدیر سازمان) =====
    همان زبان بنتوی اصلی (۲۸) و حراست (۲۹): کارت مهم‌تر بزرگ‌تر، شبکه دو ستونه،
    فاصله و عنوان مشخص بین گروه‌ها، آیکن و رنگ متمایز برای هر بخش.
    هیچ قابلیت، داده یا منطق سروری عوض نشده و هر بخش سر جایش reachable است. */
-/* پوسته خالی کارت‌های گروه‌های دیگر در صفحه تیم و پول دیده نمی‌شود */
+/* پوسته خالی کارت‌های گروه‌های دیگر در صفحه تیم و مالی دیده نمی‌شود */
 html.h28-adm[data-h28g="team"] #p-org .org-card:not(:has(details.acc[data-h28="team"])),
 html.h28-adm[data-h28g="money"] #p-org .org-card:not(:has(details.acc[data-h28="money"])){display:none!important}
 /* شبکه بنتوی دو ستونه با فاصله خوانا، مثل صفحه حراست */
@@ -12498,7 +12504,7 @@ html.h28-adm[data-h28g="team"] #p-org details.acc[data-h28="team"]:not([open])>s
 html.h28-adm[data-h28g="money"] #p-org details.acc[data-h28="money"]:not([open])>summary .ai{width:48px;height:48px;border-radius:16px}
 html.h28-adm[data-h28g="team"] #p-org details.acc[data-h28="team"]:not([open])>summary>span:first-of-type,
 html.h28-adm[data-h28g="money"] #p-org details.acc[data-h28="money"]:not([open])>summary>span:first-of-type{font-size:.92rem;line-height:1.7}
-/* مهم‌ترین کارت هر صفحه: اعضا در تیم و گزارش مالی در پول، تمام‌عرض و برجسته */
+/* مهم‌ترین کارت هر صفحه: اعضا در تیم و گزارش مالی در مالی، تمام‌عرض و برجسته */
 html.h28-adm[data-h28g="team"] #p-org details.acc[data-key^="mem-"]:not([open]),
 html.h28-adm[data-h28g="money"] #p-org details.acc[data-key^="rep-"]:not([open]){grid-column:1/-1;min-height:96px;background:linear-gradient(150deg,#4E80B6,#2c4d75 70%)!important;box-shadow:0 18px 34px -14px rgba(34,58,94,.65)}
 html.h28-adm[data-h28g="team"] #p-org details.acc[data-key^="mem-"]:not([open])>summary,
@@ -12554,7 +12560,7 @@ html[data-theme=dark].h28-adm:is([data-h28g="team"],[data-h28g="money"]) #p-org 
 html[data-theme=dark].h28-adm[data-h28g="team"] #p-org details.acc[data-key^="rk-"]>summary .ai{background:linear-gradient(135deg,#2dd4bf,#0d9488)!important;color:#fff}
 html[data-theme=dark].h28-adm[data-h28g="money"] #p-org details.acc[data-key^="bon-"]>summary .ai{background:linear-gradient(135deg,#fbbf24,#d97706)!important;color:#fff}
 </style>
-<script id="h30-js">/* ===== بنتوی صفحه‌های تیم و پول (فقط نمایش) ===== */
+<script id="h30-js">/* ===== بنتوی صفحه‌های تیم و مالی (فقط نمایش) ===== */
 (function(){
 "use strict";
 const root = document.documentElement;
@@ -12573,7 +12579,7 @@ try { if (typeof ACC_IC !== "undefined") Object.assign(ACC_IC, ICONS); } catch (
 
 const HEADS = {
   team:  { main:["تیم","اعضا، پرسنل، بخش‌ها و چالش"], sub:["راه‌اندازی و تنظیمات تیم","دعوت و راه‌اندازی سازمان"] },
-  money: { main:["پول","گزارش مالی، پاداش و پرداخت‌ها"], sub:["حسابداری و اشتراک","حسابداری، اشتراک و پنل مالک"] }
+  money: { main:["مالی","گزارش، پاداش و پرداخت‌ها"], sub:["حسابداری و اشتراک","حسابداری، اشتراک و پنل مالک"] }
 };
 function headings(){
   const g = root.getAttribute("data-h28g") || "";
@@ -12634,6 +12640,65 @@ function titles(){
   });
 }
 function scan(){ headings(); icons(); titles(); placeAdv(); }
+setInterval(scan, 700); scan();
+})();
+</script>
+<style id="h31-css">
+/* ===== اصلاح ۸ مورد ممیزی بصری (v110، فقط نمایش) ===== */
+/* ۱) راهنما در هدر کنار خروج است و روی محتوا نمی‌افتد؛ فقط در میز حراست شناور می‌ماند */
+.top{gap:6px}
+.top .avatar{width:44px;height:44px}
+.top .who b{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top #out{padding:8px 10px;font-size:.78rem}
+.top #bell{width:44px;height:44px;flex:none}
+#g78-fab{position:static;flex:none;width:44px;height:44px;min-width:44px;border-radius:50%;background:var(--glass,#fff)}
+body:has(>#gd-ov:not(.hide)) #g78-fab{position:fixed;inset-inline-start:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10060}
+/* ۲) ناوبری پایین برچسب دارد و حالت فعال واضح است */
+.nav{height:84px;align-items:flex-start;padding:8px 16px 0}
+.navp{align-items:flex-start}
+.navp button{flex:1;width:auto;min-width:0;height:64px;padding:4px 2px;border-radius:20px;flex-direction:column;gap:2px;color:#4D79A8}
+.navp button svg{width:21px;height:21px}
+.navp button span,.navp button.on span{position:static;width:auto;height:auto;overflow:visible;clip:auto;font-size:.68rem;font-weight:700;line-height:1.4;white-space:nowrap}
+.navp button.on{background:#DCE9F7!important;color:#223A5E!important;box-shadow:inset 0 2px 1px #fff,inset 0 -4px 8px rgba(34,58,94,.14)!important}
+.nav>.plus{position:relative;margin-top:3px}
+.nav>.plus::after{content:"ثبت فروش";position:absolute;top:55px;left:50%;transform:translateX(-50%);font-size:.68rem;font-weight:700;color:#4D79A8;white-space:nowrap;pointer-events:none}
+/* ۳) آیکن کارت‌های بزرگ سفید روی چیپ روشن شفاف است */
+html.h28-adm[data-h28g] #p-org details.acc[data-h28]:is([data-key^="ga-"],[data-key^="mem-"],[data-key^="rep-"])>summary .ai{background:rgba(255,255,255,.22)!important;color:#fff!important}
+/* ۴) زنگ خطی هم‌سبک بقیه آیکن‌ها */
+#bell{display:grid;place-items:center;color:#335680}
+#bell svg{width:21px;height:21px}
+/* ۵) کنتراست حالت تیره: پیشرفته، بازگشت و کارت بزرگ */
+html[data-theme=dark].h28-adm #gd104 .adv104-b{background:linear-gradient(165deg,#1d3552,#16283f);border-color:#2c4d75;color:#DCE9F7}
+html[data-theme=dark].h28-adm.adv104 #gd104 .adv104-b{background:linear-gradient(150deg,#3d6390,#2c4d75);color:#fff}
+html[data-theme=dark] #bell{color:#A9C8EE}
+html[data-theme=dark] .navp button{color:#A9C8EE}
+html[data-theme=dark] .navp button.on{background:#2c4d75!important;color:#fff!important}
+html[data-theme=dark] .nav>.plus::after{color:#A9C8EE}
+/* ۶) امکانات پیشرفته برچسب جمع‌وجور و فرعی است، نه نوار تمام‌عرض */
+#gd104{display:flex;justify-content:flex-start}
+html.h28-adm #gd104 .adv104-b,#gd104 .adv104-b{display:inline-flex;align-items:center;width:auto;min-height:44px;margin-top:12px;padding:10px 18px;border-radius:999px;font-size:.85rem}
+/* ۷) فوتر نسخه و راهنما زیر ناوبری شناور نمی‌رود */
+.app{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
+.ver{padding-bottom:6px}
+/* ۸) عدد کارت‌های منوی اصلی برچسب دارد و نارنجیِ منتظر است */
+.h28-hub .cnt{background:#f59e0b;color:#fff;font-weight:800;border-radius:999px;white-space:nowrap}
+</style>
+<script id="h31-js">/* ===== اصلاح ممیزی بصری v110 (فقط نمایش) ===== */
+(function(){
+"use strict";
+const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 01-3.4 0"/></svg>';
+function scan(){
+  /* راهنما کنار دکمه خروج در هدر؛ همان دکمه و همان رفتار قبلی */
+  const fab = document.getElementById("g78-fab"), out = document.getElementById("out");
+  if (fab && out && fab.parentElement !== out.parentElement) out.insertAdjacentElement("beforebegin", fab);
+  /* ایموجی زنگ با آیکن خطی عوض می‌شود؛ نشان عددی و رفتار دکمه می‌ماند */
+  const bell = document.getElementById("bell");
+  if (bell && !bell.dataset.h31) {
+    bell.dataset.h31 = "1";
+    Array.from(bell.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
+    bell.insertAdjacentHTML("afterbegin", BELL);
+  }
+}
 setInterval(scan, 700); scan();
 })();
 </script>

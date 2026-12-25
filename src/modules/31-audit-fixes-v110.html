@@ -1,0 +1,59 @@
+<style id="h31-css">
+/* ===== اصلاح ۸ مورد ممیزی بصری (v110، فقط نمایش) ===== */
+/* ۱) راهنما در هدر کنار خروج است و روی محتوا نمی‌افتد؛ فقط در میز حراست شناور می‌ماند */
+.top{gap:6px}
+.top .avatar{width:44px;height:44px}
+.top .who b{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top #out{padding:8px 10px;font-size:.78rem}
+.top #bell{width:44px;height:44px;flex:none}
+#g78-fab{position:static;flex:none;width:44px;height:44px;min-width:44px;border-radius:50%;background:var(--glass,#fff)}
+body:has(>#gd-ov:not(.hide)) #g78-fab{position:fixed;inset-inline-start:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10060}
+/* ۲) ناوبری پایین برچسب دارد و حالت فعال واضح است */
+.nav{height:84px;align-items:flex-start;padding:8px 16px 0}
+.navp{align-items:flex-start}
+.navp button{flex:1;width:auto;min-width:0;height:64px;padding:4px 2px;border-radius:20px;flex-direction:column;gap:2px;color:#4D79A8}
+.navp button svg{width:21px;height:21px}
+.navp button span,.navp button.on span{position:static;width:auto;height:auto;overflow:visible;clip:auto;font-size:.68rem;font-weight:700;line-height:1.4;white-space:nowrap}
+.navp button.on{background:#DCE9F7!important;color:#223A5E!important;box-shadow:inset 0 2px 1px #fff,inset 0 -4px 8px rgba(34,58,94,.14)!important}
+.nav>.plus{position:relative;margin-top:3px}
+.nav>.plus::after{content:"ثبت فروش";position:absolute;top:55px;left:50%;transform:translateX(-50%);font-size:.68rem;font-weight:700;color:#4D79A8;white-space:nowrap;pointer-events:none}
+/* ۳) آیکن کارت‌های بزرگ سفید روی چیپ روشن شفاف است */
+html.h28-adm[data-h28g] #p-org details.acc[data-h28]:is([data-key^="ga-"],[data-key^="mem-"],[data-key^="rep-"])>summary .ai{background:rgba(255,255,255,.22)!important;color:#fff!important}
+/* ۴) زنگ خطی هم‌سبک بقیه آیکن‌ها */
+#bell{display:grid;place-items:center;color:#335680}
+#bell svg{width:21px;height:21px}
+/* ۵) کنتراست حالت تیره: پیشرفته، بازگشت و کارت بزرگ */
+html[data-theme=dark].h28-adm #gd104 .adv104-b{background:linear-gradient(165deg,#1d3552,#16283f);border-color:#2c4d75;color:#DCE9F7}
+html[data-theme=dark].h28-adm.adv104 #gd104 .adv104-b{background:linear-gradient(150deg,#3d6390,#2c4d75);color:#fff}
+html[data-theme=dark] #bell{color:#A9C8EE}
+html[data-theme=dark] .navp button{color:#A9C8EE}
+html[data-theme=dark] .navp button.on{background:#2c4d75!important;color:#fff!important}
+html[data-theme=dark] .nav>.plus::after{color:#A9C8EE}
+/* ۶) امکانات پیشرفته برچسب جمع‌وجور و فرعی است، نه نوار تمام‌عرض */
+#gd104{display:flex;justify-content:flex-start}
+html.h28-adm #gd104 .adv104-b,#gd104 .adv104-b{display:inline-flex;align-items:center;width:auto;min-height:44px;margin-top:12px;padding:10px 18px;border-radius:999px;font-size:.85rem}
+/* ۷) فوتر نسخه و راهنما زیر ناوبری شناور نمی‌رود */
+.app{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
+.ver{padding-bottom:6px}
+/* ۸) عدد کارت‌های منوی اصلی برچسب دارد و نارنجیِ منتظر است */
+.h28-hub .cnt{background:#f59e0b;color:#fff;font-weight:800;border-radius:999px;white-space:nowrap}
+</style>
+<script id="h31-js">/* ===== اصلاح ممیزی بصری v110 (فقط نمایش) ===== */
+(function(){
+"use strict";
+const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 01-3.4 0"/></svg>';
+function scan(){
+  /* راهنما کنار دکمه خروج در هدر؛ همان دکمه و همان رفتار قبلی */
+  const fab = document.getElementById("g78-fab"), out = document.getElementById("out");
+  if (fab && out && fab.parentElement !== out.parentElement) out.insertAdjacentElement("beforebegin", fab);
+  /* ایموجی زنگ با آیکن خطی عوض می‌شود؛ نشان عددی و رفتار دکمه می‌ماند */
+  const bell = document.getElementById("bell");
+  if (bell && !bell.dataset.h31) {
+    bell.dataset.h31 = "1";
+    Array.from(bell.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
+    bell.insertAdjacentHTML("afterbegin", BELL);
+  }
+}
+setInterval(scan, 700); scan();
+})();
+</script>

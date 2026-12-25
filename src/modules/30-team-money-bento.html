@@ -1,9 +1,9 @@
 <style id="h30-css">
-/* ===== بنتوی صفحه‌های تیم و پول (مرحله ۲ همگام‌سازی، فقط نمایش، فقط مدیر سازمان) =====
+/* ===== بنتوی صفحه‌های تیم و مالی (مرحله ۲ همگام‌سازی، فقط نمایش، فقط مدیر سازمان) =====
    همان زبان بنتوی اصلی (۲۸) و حراست (۲۹): کارت مهم‌تر بزرگ‌تر، شبکه دو ستونه،
    فاصله و عنوان مشخص بین گروه‌ها، آیکن و رنگ متمایز برای هر بخش.
    هیچ قابلیت، داده یا منطق سروری عوض نشده و هر بخش سر جایش reachable است. */
-/* پوسته خالی کارت‌های گروه‌های دیگر در صفحه تیم و پول دیده نمی‌شود */
+/* پوسته خالی کارت‌های گروه‌های دیگر در صفحه تیم و مالی دیده نمی‌شود */
 html.h28-adm[data-h28g="team"] #p-org .org-card:not(:has(details.acc[data-h28="team"])),
 html.h28-adm[data-h28g="money"] #p-org .org-card:not(:has(details.acc[data-h28="money"])){display:none!important}
 /* شبکه بنتوی دو ستونه با فاصله خوانا، مثل صفحه حراست */
@@ -24,7 +24,7 @@ html.h28-adm[data-h28g="team"] #p-org details.acc[data-h28="team"]:not([open])>s
 html.h28-adm[data-h28g="money"] #p-org details.acc[data-h28="money"]:not([open])>summary .ai{width:48px;height:48px;border-radius:16px}
 html.h28-adm[data-h28g="team"] #p-org details.acc[data-h28="team"]:not([open])>summary>span:first-of-type,
 html.h28-adm[data-h28g="money"] #p-org details.acc[data-h28="money"]:not([open])>summary>span:first-of-type{font-size:.92rem;line-height:1.7}
-/* مهم‌ترین کارت هر صفحه: اعضا در تیم و گزارش مالی در پول، تمام‌عرض و برجسته */
+/* مهم‌ترین کارت هر صفحه: اعضا در تیم و گزارش مالی در مالی، تمام‌عرض و برجسته */
 html.h28-adm[data-h28g="team"] #p-org details.acc[data-key^="mem-"]:not([open]),
 html.h28-adm[data-h28g="money"] #p-org details.acc[data-key^="rep-"]:not([open]){grid-column:1/-1;min-height:96px;background:linear-gradient(150deg,#4E80B6,#2c4d75 70%)!important;box-shadow:0 18px 34px -14px rgba(34,58,94,.65)}
 html.h28-adm[data-h28g="team"] #p-org details.acc[data-key^="mem-"]:not([open])>summary,
@@ -80,7 +80,7 @@ html[data-theme=dark].h28-adm:is([data-h28g="team"],[data-h28g="money"]) #p-org 
 html[data-theme=dark].h28-adm[data-h28g="team"] #p-org details.acc[data-key^="rk-"]>summary .ai{background:linear-gradient(135deg,#2dd4bf,#0d9488)!important;color:#fff}
 html[data-theme=dark].h28-adm[data-h28g="money"] #p-org details.acc[data-key^="bon-"]>summary .ai{background:linear-gradient(135deg,#fbbf24,#d97706)!important;color:#fff}
 </style>
-<script id="h30-js">/* ===== بنتوی صفحه‌های تیم و پول (فقط نمایش) ===== */
+<script id="h30-js">/* ===== بنتوی صفحه‌های تیم و مالی (فقط نمایش) ===== */
 (function(){
 "use strict";
 const root = document.documentElement;
@@ -99,7 +99,7 @@ try { if (typeof ACC_IC !== "undefined") Object.assign(ACC_IC, ICONS); } catch (
 
 const HEADS = {
   team:  { main:["تیم","اعضا، پرسنل، بخش‌ها و چالش"], sub:["راه‌اندازی و تنظیمات تیم","دعوت و راه‌اندازی سازمان"] },
-  money: { main:["پول","گزارش مالی، پاداش و پرداخت‌ها"], sub:["حسابداری و اشتراک","حسابداری، اشتراک و پنل مالک"] }
+  money: { main:["مالی","گزارش، پاداش و پرداخت‌ها"], sub:["حسابداری و اشتراک","حسابداری، اشتراک و پنل مالک"] }
 };
 function headings(){
   const g = root.getAttribute("data-h28g") || "";

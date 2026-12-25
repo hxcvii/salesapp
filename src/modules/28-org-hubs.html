@@ -1,14 +1,14 @@
 <style id="h28-css">
 /* ===== منوی بنتو صفحه سازمان (فقط نمایش، فقط مدیر سازمان) =====
    اندازه هر کارت به اندازه اهمیتش: فروش امروز قهرمان تمام‌عرض، حراست کارت بلند،
-   تیم و پول متوسط روی هم، امکانات پیشرفته نوار کوچک. هدر سازمان فقط یک‌بار می‌آید.
+   تیم و مالی متوسط روی هم، امکانات پیشرفته نوار کوچک. هدر سازمان فقط یک‌بار می‌آید.
    همان دکمه، رنگ و مدل فعلی اپ؛ هیچ قابلیتی حذف نشده و هر امکان حداکثر دو لمس فاصله دارد. */
 #h28{margin:12px 0 0}
 @keyframes h28up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .h28-id{display:flex;align-items:center;gap:12px;padding:2px 4px 12px;animation:h28up .45s ease both}
-.h28-av{display:flex;align-items:center;justify-content:center;width:56px;height:56px;flex:none;border-radius:19px;background:linear-gradient(150deg,#335680,#223A5E);color:#fff;font-size:1.35rem;font-weight:800;box-shadow:0 10px 20px -8px rgba(34,58,94,.6)}
-.h28-id b{display:block;font-size:1.12rem;color:var(--ink,#223A5E)}
-.h28-id span{display:block;font-size:.8rem;color:var(--mute,#6b7f99);margin-top:2px}
+.h28-av{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:15px;background:linear-gradient(150deg,#335680,#223A5E);color:#fff;font-size:1.35rem;font-weight:800;box-shadow:0 10px 20px -8px rgba(34,58,94,.6)}
+.h28-id b{display:block;font-size:1.02rem;color:var(--ink,#223A5E)}
+.h28-id>span>span{display:block;font-size:.8rem;color:var(--mute,#6b7f99);margin-top:2px}
 .h28-alert{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:12px 16px;border:1px solid #f3d9a4;border-radius:999px;background:linear-gradient(165deg,#fff8ea,#ffefcf);color:#8a5a00;font:inherit;font-weight:700;font-size:.88rem;text-align:start;cursor:pointer;box-shadow:0 8px 18px -10px rgba(180,120,0,.5);animation:h28up .45s .05s ease both;transition:transform .15s ease}
 .h28-alert .h28-ex{display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex:none;border-radius:50%;background:#e8930c;color:#fff;font-size:.85rem;font-weight:800}
 .h28-today{position:relative;overflow:hidden;display:block;width:100%;padding:20px;border:0;border-radius:28px;background:linear-gradient(150deg,#4E80B6,#2c4d75 70%);color:#fff;font:inherit;text-align:start;cursor:pointer;box-shadow:0 18px 34px -14px rgba(34,58,94,.65);animation:h28up .45s .1s ease both;transition:transform .15s ease}
@@ -45,10 +45,12 @@
 .h28-back:active{transform:scale(.97)}
 .h28-back:focus-visible{outline:3px solid #7FB2E5;outline-offset:2px}
 html[data-theme=dark] .h28-back{background:linear-gradient(150deg,#3d6390,#2c4d75);border-color:rgba(255,255,255,.35);color:#fff;box-shadow:0 12px 22px -10px rgba(0,0,0,.8)}
-/* کارت فروش امروز فقط در خانه بنتو و صفحه فروش می‌آید؛ در تیم، پول و حراست حواس را از بخش اصلی پرت می‌کرد */
+/* کارت فروش امروز فقط در خانه بنتو و صفحه فروش می‌آید؛ در تیم، مالی و حراست حواس را از بخش اصلی پرت می‌کرد */
 html.h28-adm[data-h28g="team"] .h28-today,
 html.h28-adm[data-h28g="money"] .h28-today,
 html.h28-adm[data-h28g="guard"] .h28-today{display:none}
+/* هدر سازمان فقط در خانه بنتو: سلام و آواتار در نوار بالای اپ هست و در صفحه گروه‌ها تکرار نمی‌شود */
+html.h28-adm[data-h28g] .h28-id{display:none}
 html.h28-adm[data-h28g="team"] .h28-back,
 html.h28-adm[data-h28g="money"] .h28-back,
 html.h28-adm[data-h28g="guard"] .h28-back{margin-top:0}
@@ -100,8 +102,8 @@ const HUBS = [
     SVG('<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/>'), "h28-guard", ""],
   ["team", "تیم", "اعضا، بخش‌ها، چالش",
     SVG('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.5 2.4 3.5 5"/>'), "h28-team", " soft"],
-  ["money", "پول", "گزارش، پرداخت، پاداش",
-    SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.1 0 1.3-1.3 2.2-3 2.2-1.3 0-2.4-.6-3-1.6"/>'), "h28-money", " soft"]
+  ["money", "مالی", "گزارش، پرداخت، پاداش",
+    SVG('<path d="M4 20h16"/><path d="M7 20v-6M12 20V9M17 20v-9"/>'), "h28-money", " soft"]
 ];
 
 function adminOrg(){
@@ -154,7 +156,8 @@ function scan(){
 
   const name = (typeof USER !== "undefined" && USER && USER.user_metadata && USER.user_metadata.full_name) || "";
   const week = weekSales(), today = week[6], pend = pendingCount();
-  const badges = { team: cntOf("mem"), money: cntOf("bon"), guard: cntOf("gt") };
+  /* عدد تیم فقط درخواست منتظر است (شمارش عادی اعضا نشان داده نمی‌شود)؛ مالی هم پاداش منتظر */
+  const badges = { team: pend, money: cntOf("bon"), guard: cntOf("gt") };
   const cur = root.getAttribute("data-h28g") || "";
   const next = [name, m.organization_name, week.map(x => x.sum).join(","), today.n, pend,
     badges.team, badges.money, badges.guard, cur].join("|");
@@ -172,8 +175,8 @@ function scan(){
     : "";
   box.innerHTML =
     '<div class="h28-id"><span class="h28-av">' + E((m.organization_name || "؟").trim().charAt(0)) + '</span>' +
-      '<span><b>' + E(name ? "سلام، " + name : (m.organization_name || "سازمان")) + '</b>' +
-      '<span>' + E((m.organization_name || "") + " · مدیر سازمان") + '</span></span></div>' +
+      '<span><b>' + E(m.organization_name || "سازمان") + '</b>' +
+      '<span>مدیر سازمان</span></span></div>' +
     (pend > 0 ? '<button type="button" class="h28-alert" data-h28="alert"><span class="h28-ex">!</span>' +
       fa(pend) + ' درخواست منتظر تأیید است</button>' : "") +
     '<button type="button" class="h28-today" data-h28="today"><span class="h28-chev">‹</span>' +
@@ -185,7 +188,7 @@ function scan(){
       : '<div class="h28-grid">' + HUBS.map(h =>
           '<button type="button" class="h28-hub ' + h[4] + '" data-h28="hub" data-g="' + h[0] + '">' +
             '<span class="h28-ic' + h[5] + '">' + h[3] + '</span>' +
-            (badges[h[0]] > 0 ? '<span class="cnt">' + fa(badges[h[0]]) + '</span>' : "") +
+            (badges[h[0]] > 0 ? '<span class="cnt">' + fa(badges[h[0]]) + ' منتظر</span>' : "") +
             '<span><b>' + h[1] + '</b><small>' + h[2] + '</small></span></button>').join("") + '</div>');
 }
 

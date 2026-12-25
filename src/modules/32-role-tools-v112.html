@@ -1,0 +1,90 @@
+<style id="r112-css">
+/* ===== v112: هر نقش فقط ابزار خودش را می‌بیند =====
+   فروشنده: ثبت فروش و ابزار شخصی خودش.
+   مدیر سازمان، سرپرست/مدیر بخش و حسابدار: بدون ثبت فروش و بدون فروش شخصی.
+   ثبت فروش فقط وقتی دیده می‌شود که شخص واقعاً نقش مشاور فروش داشته باشد
+   (یا هنوز عضو هیچ سازمانی نباشد و در فضای شخصی خودش کار کند).
+   قانون سرور هم در sql/v112-role-sale-guard.sql همین را اجباری می‌کند. */
+
+/* بدون نقش فروشنده: هیچ ورودی ثبت فروش دیده نمی‌شود */
+html.r112-nosale #n-add,
+html.r112-nosale #p-home .qa button[onclick*="n-add"],
+html.r112-nosale #p-home .pb,
+html.r112-nosale #qs76 [data-qs="sale"]{display:none!important}
+/* بدون نقش فروشنده: فروش‌های شخصی و کارت‌های شخصی خانه هم نمی‌آیند */
+html.r112-nosale #n-list,
+html.r112-nosale #p-home .hero,
+html.r112-nosale #p-home .qa,
+html.r112-nosale #p-home .picks,
+html.r112-nosale #p-home .rw,
+html.r112-nosale #p-home .chips3,
+html.r112-nosale #p-home .cc,
+html.r112-nosale #p-home .sec,
+html.r112-nosale #p-home #list-recent,
+html.r112-nosale #p-home .pace,
+html.r112-nosale #p-home .bdg,
+html.r112-nosale #pf-org-row{display:none!important}
+/* کارها برای فروشنده و مدیر سازمان؛ سرپرست و حسابدارِ تنها آن را نمی‌بینند */
+html.r112-notasks #n-tasks{display:none!important}
+
+/* ابزار لازم هر نقش پشت «بخش‌های بیشتر» نمی‌ماند (برخلاف حالت ساده) */
+html.r112-seller.ui-simple #p-org [data-key^="rk-"],
+html.r112-seller.ui-simple #p-org [data-key^="cpm-"],
+html.r112-acct.ui-simple #p-org [data-key^="bnw-"],
+html.r112-acct.ui-simple #p-org [data-key^="bnd-"],
+html.r112-acct.ui-simple #p-org [data-key^="cph-"],
+html.r112-acct.ui-simple #p-org [data-key^="bon-"],
+html.r112-sup.ui-simple #p-org [data-key^="gt-"],
+html.r112-sup.ui-simple #p-org [data-key^="gi-"],
+html.r112-sup.ui-simple #p-org [data-key^="gv-"],
+html.r112-sup.ui-simple #p-org [data-key^="lv-"]{display:block!important}
+/* داشبورد زنده و هوش حراست برای سرپرست/مدیر بخش پنهان نمی‌ماند
+   (دکمه امکانات پیشرفته فقط مال مدیر سازمان است و او راه باز کردنش را نداشت) */
+html.r112-sup:not(.h28-adm) #v50-card details[data-key^="lv-"],
+html.r112-sup:not(.h28-adm) #g63-card{display:block!important}
+</style>
+<script id="r112-js">/* ===== v112: نمایش ابزار بر اساس نقش ===== */
+(function(){
+"use strict";
+const root = document.documentElement;
+
+/* ماتریس نقش‌ها: خروجی خالص و قابل تست */
+function roleTools(roles){
+  const r = new Set(roles || []);
+  const seller = r.has("seller"), admin = r.has("organization_admin"),
+        sup = r.has("branch_manager") || r.has("area_manager"), acct = r.has("accountant");
+  const anyOrg = seller || admin || sup || acct;
+  return {
+    /* ثبت فروش فقط با نقش واقعی مشاور فروش؛ بدون سازمان یعنی فضای شخصی */
+    canSell: seller || !anyOrg,
+    /* فروش‌های شخصی فقط مال فروشنده است */
+    personalSales: seller || !anyOrg,
+    /* کارها: فروشنده و مدیر سازمان؛ چندنقشی اجتماع ابزارهاست */
+    tasks: seller || admin || !anyOrg,
+    seller, admin, sup, acct
+  };
+}
+window.ROLE112 = { roleTools };
+
+function scan(){
+  const U = typeof USER !== "undefined" && USER;
+  const roles = ((typeof MY_ORGS !== "undefined" && MY_ORGS) || [])
+    .filter(m => m.status === "approved").map(m => m.role);
+  const t = roleTools(U ? roles : []);
+  root.classList.toggle("r112-nosale", !!(U && !t.canSell));
+  root.classList.toggle("r112-notasks", !!(U && !t.tasks));
+  root.classList.toggle("r112-seller", !!(U && t.seller));
+  root.classList.toggle("r112-acct", !!(U && t.acct));
+  root.classList.toggle("r112-sup", !!(U && t.sup));
+  /* اگر وسط فرم ثبت فروش بود و نقش فروشنده ندارد، به خانه برگردد */
+  if (U && !t.canSell) {
+    const add = document.getElementById("p-add");
+    if (add && !add.classList.contains("hide")) {
+      const home = document.getElementById("n-home");
+      if (home) home.click();
+    }
+  }
+}
+setInterval(scan, 900); scan();
+})();
+</script>

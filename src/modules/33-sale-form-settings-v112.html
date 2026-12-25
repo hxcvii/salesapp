@@ -1,0 +1,499 @@
+<style id="sf112-css">
+/* ===== v112: بازطراحی فرم ثبت فروش و پروفایل/تنظیمات =====
+   واحد نوشتن مبلغ دست خود فروشنده است (ریال/تومان/هزار تومان) و ذخیره همیشه ریال است؛
+   واحد فقط در تنظیمات و یک بار انتخاب می‌شود؛ در فرم فقط کنار قیمت دیده می‌شود، بدون تعویض.
+   این ماژول فقط نمایش را عوض می‌کند: ترجمه‌ی زنده به تومان،
+   جمع کل چسبان، و تنظیمات گروه‌بندی‌شده بدون ایمیل داخلی پرسنل. */
+
+/* --- ردیف بالای فرم: فقط بخش فروش؛ واحد پول در تنظیمات است --- */
+.sf112-top{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.sf112-chip{flex:1 1 150px;min-height:46px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#EAF2FB);color:var(--ink);font:inherit;font-size:.86rem;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;box-shadow:0 6px 14px rgba(34,58,94,.10)}
+.sf112-chip small{font-weight:500;color:var(--mute);font-size:.76rem}
+.sf112-chip .sf112-sec-name{color:#1d6b35;background:#E3F7EA;border-radius:999px;padding:2px 10px}
+.sf112-chip:active{transform:scale(.98)}
+/* کشوی بخش فروش حالا زیر چیپ خودش است، نه ته فرم */
+#p-add #sb-box{margin-top:8px}
+#p-add #sb-box>summary{display:none}
+#p-add #sb-box:not([open]){display:none}
+
+/* --- اسکن دکمه‌ی اصلی، ثبت صوتی فرعی --- */
+#p-add .act-row .scan-btn{background:linear-gradient(135deg,#355982,#223A5E)!important;color:#fff!important;
+  border:0!important;box-shadow:0 10px 22px rgba(34,58,94,.35)!important;font-weight:700;min-height:52px}
+#p-add .act-row .mic-btn{min-height:52px}
+#p-add #gap-link{display:block;margin:10px auto 0}
+
+/* --- کارت هر قلم --- */
+#p-add .item{border-radius:24px;padding:16px;background:linear-gradient(180deg,#fff,#F2F7FD);
+  border:1px solid var(--line);box-shadow:0 8px 20px rgba(34,58,94,.08)}
+#p-add .item .i-code{font-size:1.02rem;font-weight:700;padding:14px}
+#p-add .item .i-price{font-size:1.02rem;font-weight:700;padding:14px}
+#p-add .item .qty-w{gap:5px}
+#p-add .item .qty-w button{flex:none;width:42px;min-height:50px;font-size:1.35rem;border-radius:16px;padding:0}
+#p-add .item .i-qty{flex:1;min-width:52px;padding:10px 2px;font-size:1.3rem;font-weight:800;
+  text-align:center;color:var(--ink)}
+#p-add .item .del{opacity:.75}
+.sf112-eq{display:block;margin-top:6px;font-size:.8rem;font-weight:700;color:#1d6b35;min-height:1em}
+.sf112-err{display:none;margin-top:10px;padding:10px 12px;border-radius:14px;background:#fff0f0;
+  border:1px solid #ffd3d3;color:#a12626;font-size:.84rem;font-weight:600}
+.sf112-err.on{display:block}
+/* جمع کل قدیمی داخل فرم دیگر لازم نیست؛ نوار چسبان جایش را گرفته */
+#p-add .total{display:none!important}
+/* فضای اسکرول کافی تا «قلم دیگر» و «جزئیات بیشتر» کامل بالای نوار چسبان بیایند */
+#p-add .panel{padding-bottom:216px}
+#p-add #add-item{scroll-margin-bottom:216px}
+/* --- جزئیات بیشتر: یک کشوی واحد؛ توضیحات و مشتری ثابت داخلش، بدون کشوی تو در تو --- */
+#sf112-more{margin-top:14px;border-radius:22px;border:1px solid var(--line);
+  background:linear-gradient(180deg,#fff,#F2F7FD);box-shadow:0 8px 20px rgba(34,58,94,.08);
+  scroll-margin-bottom:216px;overflow:hidden}
+#sf112-more-btn{width:100%;min-height:56px;padding:12px 16px;border:0;background:none;color:var(--ink);
+  font:inherit;font-size:.95rem;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:right}
+#sf112-more-btn small{font-weight:500;color:var(--mute);font-size:.78rem}
+#sf112-more-btn .sf112-more-t{flex:1}
+#sf112-more-badge{display:none;background:#E3F7EA;color:#1d6b35;border-radius:999px;
+  padding:3px 11px;font-size:.76rem;font-weight:700;white-space:nowrap}
+#sf112-more-badge.on{display:inline-block}
+#sf112-more-btn .sf112-chev{flex:none;width:30px;height:30px;border-radius:50%;background:#E6EFF9;
+  color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:1rem;
+  transition:transform .25s ease}
+#sf112-more.open .sf112-chev{transform:rotate(180deg)}
+#sf112-more-panel{padding:2px 16px 16px}
+#sf112-more-panel[hidden]{display:none}
+.sf112-sec{padding-top:14px;margin-top:14px;border-top:1px dashed var(--line)}
+.sf112-sec:first-child{padding-top:2px;margin-top:0;border-top:0}
+.sf112-sec h4{margin:0 0 4px;font-size:.9rem;font-weight:800;color:var(--ink)}
+.sf112-sec .sf112-sec-sub{display:block;color:var(--mute);font-size:.78rem;line-height:1.8;margin-bottom:8px}
+.sf112-sec label{display:block;font-size:.8rem;font-weight:700;color:var(--mute);margin:10px 2px 5px}
+#sf112-more #s-desc{width:100%;min-height:64px;resize:vertical;line-height:1.9}
+#sf112-more #s-cph,#sf112-more #s-cust{width:100%}
+.sf112-cust-chips{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 2px}
+.sf112-cust-chips button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);
+  background:#fff;color:var(--blue);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+.sf112-cust-chips button:active{transform:scale(.97)}
+#sf112-cust-sel{display:none;align-items:center;gap:8px;margin-top:12px;padding:10px 14px;
+  border-radius:16px;background:#E3F7EA;border:1px solid #BFE8CD;color:#14532d;font-size:.86rem;font-weight:700}
+#sf112-cust-sel.on{display:flex}
+#sf112-cust-sel span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sf112-cust-sel button{flex:none;min-height:36px;padding:4px 12px;border-radius:999px;border:0;
+  background:#fff;color:#a12626;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+#sf112-more #cu-hint{margin-top:8px;line-height:1.9}
+
+/* --- نوار چسبان جمع کل + ثبت فروش، بالای ناوبری پایین --- */
+/* ناوبری پایین: bottom 22 + ارتفاع 84 = لبه‌ی بالا 106px؛ نوار جمع با فاصله‌ی روشن بالای آن */
+#sf112-bar{position:fixed;z-index:21;left:50%;transform:translateX(-50%);
+  bottom:calc(118px + env(safe-area-inset-bottom));width:min(404px,calc(100% - 32px));
+  display:none;align-items:center;gap:12px;padding:10px 12px;border-radius:24px;
+  background:linear-gradient(180deg,#fff,#EAF2FB);border:1px solid #fff;
+  box-shadow:0 18px 34px rgba(34,58,94,.28)}
+#sf112-bar.on{display:flex}
+#sf112-bar .sf112-sum{flex:1;min-width:0}
+#sf112-bar .sf112-sum small{display:block;color:var(--mute);font-size:.74rem}
+#sf112-bar .sf112-sum b{display:block;font-size:1.02rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sf112-bar .sf112-sum em{display:block;font-style:normal;color:var(--mute);font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sf112-bar #save{flex:none;width:auto;margin:0;padding:14px 26px;min-height:52px}
+
+/* --- تنظیمات گروه‌بندی‌شده --- */
+.sf112-gh{margin:20px 4px 2px;font-size:.82rem;font-weight:800;color:var(--blue);
+  display:flex;align-items:center;gap:8px}
+.sf112-gh::after{content:"";flex:1;height:1px;background:var(--line)}
+#pf-panel .sf112-seg{display:flex;gap:6px;margin-top:8px;padding:5px;border-radius:18px;
+  background:#E6EFF9;border:1px solid var(--line)}
+#pf-panel .sf112-seg button{flex:1;min-height:44px;border:0;border-radius:14px;background:none;
+  color:var(--mute);font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
+#pf-panel .sf112-seg button.on{background:linear-gradient(135deg,#355982,#223A5E);color:#fff;
+  box-shadow:0 6px 14px rgba(34,58,94,.3)}
+#pf-panel .sf112-ex{display:block;margin-top:8px;font-size:.82rem;font-weight:600;color:#1d6b35}
+#pf-panel #s-unit{display:none!important}
+#pf93-save:disabled{opacity:.45}
+
+html[data-theme=dark] .sf112-chip{background:#10151E;color:#E6EDF7;border-color:#2B3C5C}
+html[data-theme=dark] #p-add .item{background:linear-gradient(180deg,#16233C,#101A2E);border-color:#2B3C5C}
+html[data-theme=dark] #sf112-bar{background:linear-gradient(180deg,#1B2A47,#121E35);border-color:#2B3C5C}
+html[data-theme=dark] #sf112-bar .sf112-sum b{color:#E6EDF7}
+html[data-theme=dark] #pf-panel .sf112-seg{background:#10151E;border-color:#2B3C5C}
+html[data-theme=dark] #sf112-more{background:linear-gradient(180deg,#16233C,#101A2E);border-color:#2B3C5C}
+html[data-theme=dark] #sf112-more-btn{color:#E6EDF7}
+html[data-theme=dark] .sf112-sec h4{color:#E6EDF7}
+html[data-theme=dark] .sf112-cust-chips button{background:#10151E;border-color:#2B3C5C;color:#A9C8EE}
+</style>
+<script id="sf112-js">/* ===== v112: فرم ثبت فروش و تنظیمات، حرفه‌ای‌تر و کم‌خطاتر ===== */
+(function(){
+"use strict";
+/*SF112-PURE*/
+/* تبدیل واحد نوشتن به ریالِ ذخیره‌شده؛ دقیقاً همان ضرایب هسته‌ی برنامه:
+   ریال ×۱، تومان ×۱۰، هزار تومان ×۱۰۰۰۰ (نوشتن ۱٬۵۴۰ یعنی ۱٬۵۴۰٬۰۰۰ تومان). */
+function sfUnitFactor(u){ return u === "KT" ? 10000 : u === "IRT" ? 10 : 1; }
+function sfUnitName(u){ return u === "KT" ? "هزار تومان" : u === "IRT" ? "تومان" : "ریال"; }
+function sfToRial(v, u){ return Math.round((Number(v) || 0) * sfUnitFactor(u)); }
+function sfFromRial(rial, u){ return (Number(rial) || 0) / sfUnitFactor(u); }
+function sfFa(n){ return Number(n || 0).toLocaleString("fa-IR", { maximumFractionDigits: 2 }); }
+/* ترجمه‌ی زنده‌ی مبلغ نوشته‌شده به تومان (و ریال)، برای زیر کادر قیمت */
+function sfTranslate(v, u){
+  const rial = sfToRial(v, u);
+  if (!(rial > 0)) return "";
+  if (u === "IRT") return "= " + sfFa(rial) + " ریال";
+  return "= " + sfFa(rial / 10) + " تومان" + (u === "KT" ? " (" + sfFa(rial) + " ریال)" : "");
+}
+/* مثال زنده‌ی تنظیمات برای هر واحد */
+function sfUnitExample(u){
+  if (u === "KT") return "اگر بنویسی ۱٬۵۴۰ یعنی ۱٬۵۴۰٬۰۰۰ تومان ثبت می‌شود.";
+  if (u === "IRT") return "اگر بنویسی ۱٬۵۴۰٬۰۰۰ یعنی همان ۱٬۵۴۰٬۰۰۰ تومان ثبت می‌شود.";
+  return "اگر بنویسی ۱۵٬۴۰۰٬۰۰۰ یعنی ۱٬۵۴۰٬۰۰۰ تومان ثبت می‌شود.";
+}
+/* مبلغ غیرعادی هر قلم: کمتر از ۱٬۰۰۰ تومان یا بیشتر از ۱۰۰٬۰۰۰٬۰۰۰ تومان.
+   قلم هدیه (صفر) هشدار نمی‌گیرد؛ فروش عادی فروشگاه بین این دو است و گیر نمی‌کند. */
+function sfUnusualItem(rial){
+  const r = Number(rial) || 0;
+  return r > 0 && (r < 10000 || r > 1000000000);
+}
+/* ایمیل داخلی پرسنل که سیستم خودش می‌سازد و نباید به فروشنده نشان داده شود */
+function sfIsStaffEmail(e){ return /@staff\.invalid$/i.test(String(e || "").trim()); }
+/* وارد کردن لیست محصولات از اکسل فقط کار مدیر سازمان است */
+function sfCanImportExcel(roles){ return (roles || []).includes("organization_admin"); }
+/* نشان روی دکمه‌ی «جزئیات بیشتر» وقتی بسته است: چه چیزی داخلش پر شده */
+function sfMoreBadge(desc, phone, name){
+  const parts = [];
+  if (String(desc || "").trim()) parts.push("توضیحات ✓");
+  if (String(phone || "").trim() || String(name || "").trim()) parts.push("مشتری ✓");
+  return parts.join(" · ");
+}
+/*/SF112-PURE*/
+window.SF112 = { sfUnitFactor, sfUnitName, sfToRial, sfFromRial, sfTranslate,
+  sfUnitExample, sfUnusualItem, sfIsStaffEmail, sfCanImportExcel, sfMoreBadge };
+
+const el = id => document.getElementById(id);
+const curUnit = () => (typeof UNIT !== "undefined" ? UNIT : "IRR");
+const roles = () => ((typeof MY_ORGS !== "undefined" && MY_ORGS) || [])
+  .filter(m => m.status === "approved").map(m => m.role);
+
+/* ---------- تعویض واحد فقط از تنظیمات، بدون گم‌شدن مبلغ‌های نوشته‌شده ----------
+   مبلغ ریالی هر کادر نگه داشته می‌شود و با واحد تازه دوباره نمایش داده می‌شود. */
+function switchUnit(u){
+  if (u === curUnit()) return;
+  const old = curUnit();
+  const fields = [...document.querySelectorAll("#p-add .i-price, #p-add .i-disc, #p-add .i-tax, #s-amount")];
+  const rials = fields.map(f => sfToRial(typeof num === "function" ? num(f.value) : parseFloat(f.value), old));
+  if (typeof setUnit === "function") setUnit(u, true);
+  fields.forEach((f, i) => { f.value = rials[i] > 0 ? (typeof gv === "function" ? gv(sfFromRial(rials[i], u)) : String(sfFromRial(rials[i], u))) : f.value; });
+  if (typeof recalc === "function") recalc();
+  paint();
+}
+
+/* ---------- ساخت ردیف بالا (فقط بخش فروش)، نوار چسبان و جزئیات بیشتر ---------- */
+function mountForm(){
+  const panel = document.querySelector("#p-add .panel");
+  if (!panel || el("sf112-top")) return;
+  const top = document.createElement("div");
+  top.id = "sf112-top"; top.className = "sf112-top";
+  top.innerHTML =
+    '<button type="button" class="sf112-chip" id="sf112-sec"><small>بخش فروش</small><span class="sf112-sec-name" id="sf112-sec-name">—</span><span aria-hidden="true">▾</span></button>';
+  const act = panel.querySelector(".act-row");
+  panel.insertBefore(top, act);
+  /* کشوی بخش فروش می‌آید زیر چیپ خودش؛ واحد پول اینجا تعویض نمی‌شود، فقط در تنظیمات است */
+  const sb = el("sb-box");
+  if (sb) top.after(sb);
+  el("sf112-sec").onclick = () => { const b = el("sb-box"); if (b && !b.classList.contains("hide")) b.open = !b.open; };
+  /* «جزئیات بیشتر»: یک کشوی واحد با دکمه‌ی واقعی.
+     قبلاً کشوی تو در تو بود (جزئیات بیشتر ← توضیحات/مشتری ثابتِ بسته) و فروشنده
+     فکر می‌کرد کار نمی‌کند؛ حالا کشوهای قدیمی حذف و ورودی‌هایشان با همان
+     شناسه‌ها به دو بخش تمیز منتقل می‌شوند تا منطق ثبت فروش دست نخورد. */
+  const more = document.createElement("div");
+  more.id = "sf112-more";
+  more.innerHTML =
+    '<button type="button" id="sf112-more-btn" aria-expanded="false" aria-controls="sf112-more-panel">' +
+      '<span class="sf112-more-t">جزئیات بیشتر <small>(توضیحات و مشتری ثابت، اختیاری)</small></span>' +
+      '<span id="sf112-more-badge"></span><span class="sf112-chev" aria-hidden="true">⌄</span></button>' +
+    '<div id="sf112-more-panel" hidden>' +
+      '<section class="sf112-sec" id="ds-box"><h4>توضیحات <span id="ds-h" class="ds-h"></span></h4>' +
+        '<span class="sf112-sec-sub">هر نکته‌ای درباره‌ی این فروش؛ همراه فاکتور ذخیره می‌شود.</span></section>' +
+      '<section class="sf112-sec" id="cu-box"><h4>مشتری ثابت</h4>' +
+        '<span class="sf112-sec-sub">موبایل مشتری را بزن؛ اگر قبلاً خرید کرده باشد خودش پیدا می‌شود و اگر تازه باشد با همین فروش ثبت می‌شود.</span>' +
+        '<div class="sf112-cust-chips" id="sf112-cust-chips"></div>' +
+        '<label for="s-cph">موبایل مشتری</label>' +
+        '<label for="s-cust">نام مشتری</label>' +
+        '<div id="sf112-cust-sel" role="status"><span id="sf112-cust-sel-t"></span>' +
+        '<button type="button" id="sf112-cust-clear">حذف مشتری</button></div></section>' +
+    "</div>";
+  const addBtn = el("add-item");
+  panel.insertBefore(more, addBtn);
+  if (addBtn) panel.insertBefore(addBtn, more); /* قلم دیگر بالای جزئیات، زیر نوار چسبان نمی‌رود */
+  /* انتقال ورودی‌های قدیمی با همان شناسه‌ها؛ کشوهای قدیمی حذف می‌شوند */
+  const oldDs = panel.querySelector("details#ds-box"), oldCu = panel.querySelector("details#cu-box");
+  const descIn = el("s-desc"), cphIn = el("s-cph"), custIn = el("s-cust"),
+        custDl = el("cust-dl"), cuHint = el("cu-hint");
+  if (descIn) {
+    const ta = document.createElement("textarea");
+    ta.id = "s-desc"; ta.rows = 2; ta.autocomplete = "off";
+    ta.placeholder = "مثلاً: مشتری برای عید خرید؛ اگر سایز نشد برای تعویض می‌آید…";
+    ta.value = descIn.value;
+    more.querySelector("#ds-box").appendChild(ta);
+  }
+  const cuSec = more.querySelector("#cu-box"), selBox = el("sf112-cust-sel");
+  if (cphIn) cuSec.insertBefore(cphIn, cuSec.querySelector('label[for="s-cust"]'));
+  if (custIn) { custIn.placeholder = "نام مشتری (اختیاری)"; cuSec.insertBefore(custIn, selBox); }
+  if (custDl) cuSec.insertBefore(custDl, selBox);
+  if (cuHint) cuSec.insertBefore(cuHint, selBox);
+  if (oldDs) oldDs.remove();
+  if (oldCu) oldCu.remove();
+  el("sf112-more-btn").addEventListener("click", () => setMore(!more.classList.contains("open"), true));
+  el("sf112-cust-clear").addEventListener("click", () => {
+    ["s-cph", "s-cust"].forEach(id => { const i = el(id); if (i) i.value = ""; });
+    const h = el("cu-hint"); if (h) h.textContent = "";
+    paintMore();
+  });
+  el("sf112-cust-chips").addEventListener("click", e => {
+    const b = e.target.closest("button[data-ph]"); if (!b) return;
+    const ph = el("s-cph"), nm = el("s-cust");
+    if (ph) ph.value = b.dataset.ph;
+    if (nm) nm.value = b.dataset.nm || "";
+    if (ph) ph.dispatchEvent(new Event("input", { bubbles: true }));
+    paintMore();
+  });
+  /* نوار چسبان: جمع کل زنده + همان دکمه‌ی ثبت فروش برنامه */
+  const bar = document.createElement("div");
+  bar.id = "sf112-bar";
+  bar.innerHTML = '<div class="sf112-sum"><small>جمع کل</small><b id="sf112-total">—</b><em id="sf112-total-u"></em></div>';
+  document.body.appendChild(bar);
+  const save = el("save");
+  if (save) bar.appendChild(save);
+}
+
+/* ---------- جزئیات بیشتر: باز/بسته، نشان پرشده، مشتری انتخاب‌شده ---------- */
+let moreTouched = false, custChipsSig = "";
+function setMore(open, byUser){
+  const more = el("sf112-more"), btn = el("sf112-more-btn"), panel = el("sf112-more-panel");
+  if (!more || !btn || !panel) return;
+  if (byUser) moreTouched = true;
+  more.classList.toggle("open", !!open);
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+  panel.hidden = !open;
+  if (open && byUser) {
+    /* زیر نوار چسبان جمع کل نماند */
+    setTimeout(() => {
+      const r = more.getBoundingClientRect();
+      if (r.bottom > window.innerHeight - 216) {
+        try { more.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (x) {}
+      }
+    }, 60);
+  }
+}
+function paintMore(){
+  const more = el("sf112-more"); if (!more) return;
+  const desc = el("s-desc"), ph = el("s-cph"), nm = el("s-cust");
+  if (desc && ph && nm && !desc.value.trim() && !ph.value.trim() && !nm.value.trim()) moreTouched = false;
+  const badge = el("sf112-more-badge");
+  if (badge) {
+    const t = sfMoreBadge(desc && desc.value, ph && ph.value, nm && nm.value);
+    badge.textContent = t; badge.classList.toggle("on", !!t);
+  }
+  /* ویرایش فروشِ دارای مشتری/توضیحات: کشو خودش باز شود تا دیده شوند */
+  const cu = more.querySelector("#cu-box");
+  if (cu && cu.open) { cu.open = false; setMore(true, false); }
+  else if (!moreTouched && !more.classList.contains("open") &&
+           ((desc && desc.value.trim()) || (ph && ph.value.trim()) || (nm && nm.value.trim()))) {
+    setMore(true, false);
+  }
+  /* مشتری انتخاب‌شده به‌صورت چیپ با دکمه‌ی حذف */
+  const sel = el("sf112-cust-sel"), selT = el("sf112-cust-sel-t");
+  if (sel && selT) {
+    const p = ph ? ph.value.trim() : "", n = nm ? nm.value.trim() : "";
+    sel.classList.toggle("on", !!(p || n));
+    selT.textContent = (n || "مشتری") + (p ? " · " + p : "");
+  }
+  /* انتخاب سریع از مشتری‌های قبلی، وقتی هنوز کسی انتخاب نشده */
+  const chips = el("sf112-cust-chips");
+  if (chips) {
+    const list = (typeof CUSTS !== "undefined" && Array.isArray(CUSTS) ? CUSTS : [])
+      .filter(c => c && c.phone && c.name).slice(0, 6);
+    const sig = list.map(c => c.phone).join(",") + "|" + ((ph && ph.value.trim()) || (nm && nm.value.trim()) ? "sel" : "");
+    if (sig !== custChipsSig) {
+      custChipsSig = sig;
+      const escA = s => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      chips.innerHTML = (ph && ph.value.trim()) || (nm && nm.value.trim()) ? "" :
+        list.map(c => '<button type="button" data-ph="' + escA(c.phone) + '" data-nm="' + escA(c.name) + '">' +
+          escA(c.name) + "</button>").join("");
+    }
+  }
+}
+
+/* ---------- هر قلم: ترجمه‌ی زنده و خطای کنار همان قلم ---------- */
+function enhanceItems(){
+  document.querySelectorAll("#items .item").forEach(r => {
+    if (r.dataset.sf112) return;
+    r.dataset.sf112 = "1";
+    const price = r.querySelector(".i-price");
+    if (price && !r.querySelector(".sf112-eq")) {
+      const eq = document.createElement("small");
+      eq.className = "sf112-eq"; eq.setAttribute("aria-live", "polite");
+      price.after(eq);
+    }
+    const body = r.querySelector(".it-body");
+    if (body && !r.querySelector(".sf112-err")) {
+      const err = document.createElement("div");
+      err.className = "sf112-err"; err.setAttribute("role", "alert");
+      body.appendChild(err);
+    }
+  });
+}
+function itemRial(r){
+  const v = s => { const i = r.querySelector(s); return i && typeof num === "function" ? (num(i.value) || 0) : 0; };
+  const q = v(".i-qty"), u = curUnit();
+  return q > 0 ? Math.round(q * sfToRial(v(".i-price"), u)) - sfToRial(v(".i-disc"), u) + sfToRial(v(".i-tax"), u) : 0;
+}
+function paintForm(){
+  const u = curUnit();
+  /* واحد فقط خواندنی کنار قیمت است (برچسب .i-u هسته)؛ تعویضش فقط در تنظیمات */
+  if (typeof unitLabel === "function") unitLabel();
+  /* نام بخش فعلی روی چیپ */
+  const sb = el("sb-box"), chip = el("sf112-sec"), secName = el("sf112-sec-name");
+  if (chip && sb) {
+    chip.style.display = sb.classList.contains("hide") ? "none" : "";
+    const hint = el("sb-h");
+    const nm = hint ? hint.textContent.replace("⚡", "").trim() : "";
+    if (secName && nm) secName.textContent = nm;
+  }
+  enhanceItems();
+  let total = 0;
+  document.querySelectorAll("#items .item").forEach(r => {
+    const price = r.querySelector(".i-price"), eq = r.querySelector(".sf112-eq");
+    if (price && eq) eq.textContent = sfTranslate(typeof num === "function" ? num(price.value) : 0, u);
+    const t = itemRial(r); if (t > 0) total += t;
+  });
+  if (typeof smode !== "undefined" && smode === "quick") {
+    const a = el("s-amount");
+    total = a && typeof num === "function" ? sfToRial(num(a.value), u) : 0;
+  }
+  const bar = el("sf112-bar"), add = el("p-add"), home = el("v-home");
+  if (bar) bar.classList.toggle("on", !!(add && !add.classList.contains("hide") && home && !home.classList.contains("hide")));
+  const tt = el("sf112-total"), tu = el("sf112-total-u");
+  if (tt) tt.textContent = total > 0 ? sfFa(total / 10) + " تومان" : "—";
+  if (tu) tu.textContent = total > 0 && u !== "IRT"
+    ? sfFa(sfFromRial(total, u)) + " " + sfUnitName(u) : "";
+}
+
+/* ---------- خطای کنار قلم + هشدار مبلغ غیرعادی، پیش از ثبت ---------- */
+let confirmedSig = "";
+function guardSave(e){
+  if (typeof smode !== "undefined" && smode !== "detail") return;
+  const rows = [...document.querySelectorAll("#items .item")];
+  let bad = null, msg = "";
+  rows.forEach((r, i) => {
+    const err = r.querySelector(".sf112-err");
+    if (err) { err.textContent = ""; err.classList.remove("on"); }
+    if (bad) return;
+    const name = (r.querySelector(".i-name") || {}).value || "";
+    const code = (r.querySelector(".i-code") || {}).value || "";
+    const priceEl = r.querySelector(".i-price");
+    const price = priceEl ? priceEl.value.trim() : "";
+    const qty = typeof num === "function" ? num((r.querySelector(".i-qty") || {}).value) : 0;
+    if (!name.trim() && !code.trim()) { bad = r; msg = "قلم " + sfFa(i + 1) + ": کد کالا یا نام کالا را وارد کنید."; }
+    else if (price === "" || !(typeof num === "function" && num(price) >= 0)) { bad = r; msg = "قلم " + sfFa(i + 1) + ": قیمت را وارد کنید (برای کالای هدیه ۰ بنویس)."; }
+    else if (!(qty > 0)) { bad = r; msg = "قلم " + sfFa(i + 1) + ": تعداد درست نیست."; }
+  });
+  if (bad) {
+    e.preventDefault(); e.stopPropagation();
+    const err = bad.querySelector(".sf112-err");
+    if (err) { err.textContent = msg; err.classList.add("on"); }
+    if (typeof activateItem === "function") activateItem(bad);
+    bad.classList.remove("done");
+    try { bad.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (x) {}
+    return;
+  }
+  const lines = rows.map(itemRial);
+  const idx = lines.findIndex(sfUnusualItem);
+  if (idx < 0) return;
+  const sig = lines.join(",");
+  if (sig === confirmedSig) return;
+  e.preventDefault(); e.stopPropagation();
+  const rial = lines[idx];
+  const text = "مطمئنی؟ مبلغ قلم " + sfFa(idx + 1) + " غیرعادی است:\n" +
+    sfFa(rial / 10) + " تومان (" + sfFa(rial) + " ریال)\n\n" +
+    "واحد انتخاب‌شده «" + sfUnitName(curUnit()) + "» است. اگر واحد اشتباه باشد، مبلغ ده برابر یا هزار برابر ثبت می‌شود.";
+  const ask = (typeof UI !== "undefined" && UI.confirm)
+    ? UI.confirm(text, { title: "یک بار دیگر نگاه کن", ok: "بله، درست است", cancel: "اصلاح می‌کنم", danger: false })
+    : Promise.resolve(window.confirm(text));
+  Promise.resolve(ask).then(ok => {
+    if (!ok) return;
+    confirmedSig = sig;
+    const save = el("save"); if (save) save.click();
+  });
+}
+
+/* ---------- تنظیمات: گروه‌ها، واحد سه‌دکمه‌ای، ایمیل داخلی، اکسل مدیر ---------- */
+function groupHead(id, text, beforeEl){
+  if (!beforeEl || el(id)) return;
+  const h = document.createElement("div");
+  h.id = id; h.className = "sf112-gh"; h.textContent = text;
+  beforeEl.parentNode.insertBefore(h, beforeEl);
+}
+function mountSettings(){
+  const panel = el("pf-panel");
+  if (!panel || el("sf112-seg")) return;
+  const unitSel = el("s-unit");
+  if (unitSel) {
+    const seg = document.createElement("div");
+    seg.id = "sf112-seg"; seg.className = "sf112-seg";
+    seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", "واحد نوشتن مبلغ");
+    seg.innerHTML = ["IRR", "IRT", "KT"].map(u =>
+      '<button type="button" role="radio" data-u="' + u + '">' + sfUnitName(u) + "</button>").join("");
+    unitSel.after(seg);
+    const ex = document.createElement("small");
+    ex.id = "sf112-ex"; ex.className = "sf112-ex";
+    seg.after(ex);
+    seg.addEventListener("click", e => {
+      const b = e.target.closest("button[data-u]"); if (b) switchUnit(b.dataset.u);
+    });
+  }
+  groupHead("sf112-gh-account", "حساب من", el("pf93") || panel.querySelector(".pf-row"));
+  groupHead("sf112-gh-sale", "ثبت فروش", el("pf-org-row"));
+  const uiRow = (el("ui-tg") || {}).closest ? el("ui-tg").closest(".pf-row") : null;
+  groupHead("sf112-gh-view", "نمایش و ظاهر", uiRow || el("th-row"));
+}
+function paintSettings(){
+  const u = curUnit();
+  document.querySelectorAll("#sf112-seg button").forEach(b => {
+    const on = b.dataset.u === u;
+    b.classList.toggle("on", on); b.setAttribute("aria-checked", on ? "true" : "false");
+  });
+  const ex = el("sf112-ex"); if (ex) ex.textContent = sfUnitExample(u);
+  /* ایمیل داخلی پرسنل دیده نمی‌شود؛ نقش و بخش جایش را می‌گیرد */
+  const sub = el("pf-sub");
+  if (sub && typeof USER !== "undefined" && USER) {
+    if (sfIsStaffEmail(USER.email)) {
+      const rs = roles();
+      const order = ["organization_admin", "area_manager", "branch_manager", "accountant", "seller"];
+      const top = order.find(r => rs.includes(r));
+      const roleFa = top && typeof ROLE_FA !== "undefined" ? ROLE_FA[top] : "حساب پرسنل";
+      let branch = "";
+      try {
+        const lists = Object.values((typeof MY_BR !== "undefined" && MY_BR) || {});
+        for (const l of lists) { if (l && l.length && l[0].name) { branch = l[0].name; break; } }
+      } catch (x) {}
+      sub.textContent = branch ? roleFa + " · بخش " + branch : roleFa;
+    } else if (USER.email) sub.textContent = USER.email;
+  }
+  /* وارد کردن محصولات از اکسل فقط برای مدیر سازمان */
+  const xl = el("xl-btn");
+  if (xl) {
+    const row = xl.closest(".pf-row");
+    if (row) row.style.display = sfCanImportExcel(roles()) ? "" : "none";
+  }
+  /* دکمه‌ی ذخیره‌ی نام فقط وقتی نام واقعاً عوض شده فعال است */
+  const nameIn = el("pf93-name"), nameSave = el("pf93-save");
+  if (nameIn && nameSave) {
+    const cur = (typeof USER !== "undefined" && USER && USER.user_metadata && USER.user_metadata.full_name) || "";
+    nameSave.disabled = nameIn.disabled || !nameIn.value.trim() || nameIn.value.trim() === cur.trim();
+  }
+}
+
+function paint(){ mountForm(); mountSettings(); paintForm(); paintSettings(); paintMore(); }
+document.addEventListener("input", e => {
+  if (e.target && e.target.closest && e.target.closest("#p-add, #pf-panel")) paintForm(), paintSettings(), paintMore();
+});
+const saveBtn = el("save");
+if (saveBtn) saveBtn.addEventListener("click", guardSave, true);
+setInterval(paint, 700);
+paint();
+})();
+</script>

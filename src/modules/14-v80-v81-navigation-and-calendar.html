@@ -45,7 +45,8 @@ function roleSync(){
 setInterval(roleSync, 1500); roleSync();
 
 const tabKey = O => "tab80_" + O;
-const usable = (d, simple) => !d.classList.contains("h82") && !(simple && SIMPLE_HIDE[pre(d.dataset.key)]);
+const SUP_HIDE_OK = { gt: 1, gi: 1, gv: 1, lv: 1 }; /* v112: ابزار سرپرست/مدیر بخش در حالت ساده هم دیده می‌شود */
+const usable = (d, simple) => !d.classList.contains("h82") && !(simple && SIMPLE_HIDE[pre(d.dataset.key)] && !(root.classList.contains("r112-sup") && SUP_HIDE_OK[pre(d.dataset.key)]));
 const secs = (card, g) => { const simple = root.classList.contains("ui-simple"); return Array.from(card.querySelectorAll("details[data-g]")).filter(d => d.dataset.g === g && usable(d, simple)); };
 const title = d => { const s = d.querySelector("summary"); return s ? s.textContent.replace(/\s+/g, " ").trim() : d.dataset.key; };
 

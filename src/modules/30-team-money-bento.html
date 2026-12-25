@@ -1,0 +1,165 @@
+<style id="h30-css">
+/* ===== بنتوی صفحه‌های تیم و پول (مرحله ۲ همگام‌سازی، فقط نمایش، فقط مدیر سازمان) =====
+   همان زبان بنتوی اصلی (۲۸) و حراست (۲۹): کارت مهم‌تر بزرگ‌تر، شبکه دو ستونه،
+   فاصله و عنوان مشخص بین گروه‌ها، آیکن و رنگ متمایز برای هر بخش.
+   هیچ قابلیت، داده یا منطق سروری عوض نشده و هر بخش سر جایش reachable است. */
+/* پوسته خالی کارت‌های گروه‌های دیگر در صفحه تیم و پول دیده نمی‌شود */
+html.h28-adm[data-h28g="team"] #p-org .org-card:not(:has(details.acc[data-h28="team"])),
+html.h28-adm[data-h28g="money"] #p-org .org-card:not(:has(details.acc[data-h28="money"])){display:none!important}
+/* شبکه بنتوی دو ستونه با فاصله خوانا، مثل صفحه حراست */
+html.h28-adm[data-h28g="team"] #p-org .org-card:has(details.acc[data-h28="team"]),
+html.h28-adm[data-h28g="money"] #p-org .org-card:has(details.acc[data-h28="money"]){grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;padding:16px;border-radius:28px}
+.h30-head{display:none;grid-column:1/-1;padding:2px 4px 0}
+.h30-head b{display:block;font-size:.98rem;color:var(--ink,#223A5E)}
+.h30-head span{display:block;font-size:.76rem;color:var(--mute,#6b7f99);margin-top:2px}
+html.h28-adm:is([data-h28g="team"],[data-h28g="money"]) .h30-head{display:block}
+/* کاشی‌ها هم‌سبک کارت‌های بنتوی اصلی و حراست */
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-h28="team"]:not([open]),
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-h28="money"]:not([open]){aspect-ratio:auto;min-height:108px;border-radius:26px;background:linear-gradient(165deg,#fff,#EAF2FB);border:1px solid #fff;box-shadow:0 14px 24px rgba(34,58,94,.16),inset 0 2px 1px #fff,inset 0 -8px 14px rgba(34,58,94,.15);animation:h28up .45s ease both}
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-h28="team"]:not([open])>summary,
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-h28="money"]:not([open])>summary{padding:14px;gap:8px;transition:transform .15s ease}
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-h28="team"]:not([open])>summary:active,
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-h28="money"]:not([open])>summary:active{transform:scale(.97)}
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-h28="team"]:not([open])>summary .ai,
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-h28="money"]:not([open])>summary .ai{width:48px;height:48px;border-radius:16px}
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-h28="team"]:not([open])>summary>span:first-of-type,
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-h28="money"]:not([open])>summary>span:first-of-type{font-size:.92rem;line-height:1.7}
+/* مهم‌ترین کارت هر صفحه: اعضا در تیم و گزارش مالی در پول، تمام‌عرض و برجسته */
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-key^="mem-"]:not([open]),
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-key^="rep-"]:not([open]){grid-column:1/-1;min-height:96px;background:linear-gradient(150deg,#4E80B6,#2c4d75 70%)!important;box-shadow:0 18px 34px -14px rgba(34,58,94,.65)}
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-key^="mem-"]:not([open])>summary,
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-key^="rep-"]:not([open])>summary{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-key^="mem-"]:not([open])>summary .ai,
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-key^="rep-"]:not([open])>summary .ai{width:58px;height:58px;border-radius:20px;background:rgba(255,255,255,.18)!important;box-shadow:none}
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-key^="mem-"]:not([open])>summary>span:first-of-type,
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-key^="rep-"]:not([open])>summary>span:first-of-type{font-size:1.05rem;color:#fff;flex:1;min-width:0}
+/* رنگ آیکن‌ها واقعاً دیده می‌شود؛ استایل کلی اپ آن‌ها را تیره می‌کند */
+/* پولیش: آیکن‌ها آبی ملایم مثل بنتوی اصلی؛ در هر صفحه فقط یک رنگ خاص */
+html.h28-adm:is([data-h28g="team"],[data-h28g="money"]) #p-org details.acc>summary .ai{background:linear-gradient(150deg,#E6EFF9,#D0E1F2)!important;color:#335680!important;box-shadow:none}
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-key^="rk-"]>summary .ai{background:linear-gradient(135deg,#2dd4bf,#0d9488)!important;color:#fff!important;box-shadow:0 8px 16px -6px rgba(13,148,136,.55)}
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-key^="bon-"]>summary .ai{background:linear-gradient(135deg,#fbbf24,#d97706)!important;color:#fff!important;box-shadow:0 8px 16px -6px rgba(217,119,6,.55)}
+/* فقط عدد منتظر دیده می‌شود؛ شمارش‌های عادی گوشه کارت پنهان‌اند */
+html.h28-adm:is([data-h28g="team"],[data-h28g="money"]) #p-org details.acc>summary .cnt:not(.hot){display:none!important}
+html.h28-adm:is([data-h28g="team"],[data-h28g="money"]) #p-org details.acc>summary .cnt.hot{background:#f59e0b;color:#fff}
+html.h28-adm:is([data-h28g="team"],[data-h28g="money"]) #p-org details.acc>summary .cnt.hot::after{content:" منتظر"}
+/* زیرعنوان کوچک عنوان‌های کوتاه‌شده */
+html.h28-adm #p-org details.acc>summary>span:first-of-type .h31-sub{display:block;font-size:.72rem;font-weight:600;color:var(--mute,#6b7f99);margin-top:2px;line-height:1.6}
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-key^="mem-"]:not([open])>summary .ai,
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-key^="rep-"]:not([open])>summary .ai{background:rgba(255,255,255,.18)!important}
+/* کارت پهن آخر هر گروه تا جای خالی در شبکه نماند */
+html.h28-adm[data-h28g="team"] #p-org details.acc:is([data-key^="rk-"],[data-key^="st-"],[data-key^="pl-"]):not([open]),
+html.h28-adm[data-h28g="money"] #p-org details.acc:is([data-key^="pay-"],[data-key^="fn-"],[data-key^="ac-"]):not([open]){grid-column:1/-1;min-height:88px}
+html.h28-adm[data-h28g="team"] #p-org details.acc:is([data-key^="rk-"],[data-key^="st-"],[data-key^="pl-"]):not([open])>summary,
+html.h28-adm[data-h28g="money"] #p-org details.acc:is([data-key^="pay-"],[data-key^="fn-"],[data-key^="ac-"]):not([open])>summary{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
+html.h28-adm[data-h28g="team"] #p-org details.acc:is([data-key^="rk-"],[data-key^="st-"],[data-key^="pl-"]):not([open])>summary>span:first-of-type,
+html.h28-adm[data-h28g="money"] #p-org details.acc:is([data-key^="pay-"],[data-key^="fn-"],[data-key^="ac-"]):not([open])>summary>span:first-of-type{flex:1;min-width:0;line-height:1.7}
+/* ترتیب خوانا: کارت مهم اول، بعد کارت‌های متوسط، کارت پهن آخر */
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-key^="mem-"]{order:1}
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-key^="stf-"]{order:2}
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-key^="brs-"]{order:3}
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-key^="rk-"]{order:4}
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-key^="rep-"]{order:1}
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-key^="sum-"]{order:2}
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-key^="bon-"]{order:3}
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-key^="pay-"]{order:4}
+/* کد دعوت تیم بالای کارت می‌ماند و تمام‌عرض است */
+html.h28-adm[data-h28g="team"] #p-org .org-card>.org-sub.h28-invite,
+html.h28-adm[data-h28g="team"] #p-org .org-card>.code-row.h28-invite{grid-column:1/-1;order:0}
+/* کارت باز هم همان شعاع بنتو را دارد */
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-h28="team"][open],
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-h28="money"][open]{border-radius:26px}
+/* دکمه امکانات پیشرفته زیر گروه اصلی می‌نشیند و فاصله‌اش با کارت‌ها خواناست */
+html.h28-adm #gd104{margin-top:14px}
+@media (prefers-reduced-motion:reduce){html.h28-adm:is([data-h28g="team"],[data-h28g="money"]) #p-org details.acc:not([open]){animation:none}html.h28-adm:is([data-h28g="team"],[data-h28g="money"]) #p-org details.acc:not([open])>summary{transition:none}}
+html[data-theme=dark].h28-adm[data-h28g="team"] #p-org details.acc[data-h28="team"]:not([open]),
+html[data-theme=dark].h28-adm[data-h28g="money"] #p-org details.acc[data-h28="money"]:not([open]){background:linear-gradient(165deg,#141c28,#0C1B2B);border-color:#10151E}
+html[data-theme=dark].h28-adm[data-h28g="team"] #p-org details.acc[data-key^="mem-"]:not([open]),
+html[data-theme=dark].h28-adm[data-h28g="money"] #p-org details.acc[data-key^="rep-"]:not([open]){background:linear-gradient(150deg,#335680,#223A5E 70%)}
+html[data-theme=dark] .h30-head b{color:#e8eef6}
+html[data-theme=dark].h28-adm:is([data-h28g="team"],[data-h28g="money"]) #p-org details.acc>summary .ai{background:linear-gradient(150deg,#1d3552,#16283f)!important;color:#A9C8EE}
+html[data-theme=dark].h28-adm[data-h28g="team"] #p-org details.acc[data-key^="rk-"]>summary .ai{background:linear-gradient(135deg,#2dd4bf,#0d9488)!important;color:#fff}
+html[data-theme=dark].h28-adm[data-h28g="money"] #p-org details.acc[data-key^="bon-"]>summary .ai{background:linear-gradient(135deg,#fbbf24,#d97706)!important;color:#fff}
+</style>
+<script id="h30-js">/* ===== بنتوی صفحه‌های تیم و پول (فقط نمایش) ===== */
+(function(){
+"use strict";
+const root = document.documentElement;
+/* آیکن متمایز بخش‌هایی که آیکن یکسان «لیست» داشتند و رنگ جدا برای هم‌رنگ‌ها */
+const ic = p => '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+const ICONS = {
+  stf:["c5",ic('<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16 7l3 3"/>')],
+  rk:["c4",ic('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4a2 2 0 002 4h1M17 6h3a2 2 0 01-2 4h-1"/>')],
+  rep:["c1",ic('<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 15l2.5-3 2 2L16 10"/>')],
+  ow:["c4",ic('<path d="M3 18l-1-9 5 4 5-7 5 7 5-4-1 9z"/><path d="M4 21h16"/>')],
+  pl:["c4",ic('<path d="M12 3v18M5 7l7-4 7 4"/><path d="M3 13l2-6 2 6a3.5 3.5 0 01-4 0zM17 13l2-6 2 6a3.5 3.5 0 01-4 0z"/>')],
+  fn:["c1",ic('<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>')],
+  sb:["c2",ic('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/>')]
+};
+try { if (typeof ACC_IC !== "undefined") Object.assign(ACC_IC, ICONS); } catch (e) {}
+
+const HEADS = {
+  team:  { main:["تیم","اعضا، پرسنل، بخش‌ها و چالش"], sub:["راه‌اندازی و تنظیمات تیم","دعوت و راه‌اندازی سازمان"] },
+  money: { main:["پول","گزارش مالی، پاداش و پرداخت‌ها"], sub:["حسابداری و اشتراک","حسابداری، اشتراک و پنل مالک"] }
+};
+function headings(){
+  const g = root.getAttribute("data-h28g") || "";
+  if (!HEADS[g]) return;
+  document.querySelectorAll('#p-org .org-card:has(details.acc[data-h28="' + g + '"])').forEach(card => {
+    let h = card.querySelector(":scope > .h30-head");
+    if (!h) { h = document.createElement("div"); h.className = "h30-head"; card.insertBefore(h, card.firstChild); }
+    const t = HEADS[g][card.closest("#v50-card") ? "sub" : "main"];
+    const sig = g + "|" + t[0];
+    if (h.dataset.h30 !== sig) { h.dataset.h30 = sig; h.innerHTML = "<b>" + t[0] + "</b><span>" + t[1] + "</span>"; }
+  });
+}
+function icons(){
+  document.querySelectorAll('#p-org details.acc[data-key]').forEach(d => {
+    const a = ICONS[String(d.dataset.key).split("-")[0]];
+    const i = d.querySelector("summary .ai");
+    if (!a || !i || i.dataset.h30) return;
+    i.className = "ai " + a[0]; i.innerHTML = a[1]; i.dataset.h30 = "1";
+  });
+}
+/* دکمه امکانات پیشرفته زیر گروه اصلی هر صفحه است، نه بالای آن؛
+   فقط برای مدیر سازمان و فقط جابه‌جایی نمایشی همان دکمه موجود */
+function placeAdv(){
+  if (!root.classList.contains("h28-adm")) return;
+  const gd = document.getElementById("gd104"), v50 = document.getElementById("v50-card");
+  if (!gd || !v50 || gd.previousElementSibling === v50) return;
+  v50.insertAdjacentElement("afterend", gd);
+}
+
+/* پولیش: عنوان کوتاه و زیرعنوان کوچک؛ فقط متن نمایشی، عنوان کامل در title می‌ماند */
+const TITLES = {
+  st:["راه‌اندازی و دعوت","لینک، QR و تأیید افراد"],
+  fn:["حسابداری","مغایرت‌گیری، بستن ماه و پورسانت"],
+  ow:["پنل مالک","کد، پرداخت‌ها و قفل"],
+  pay:["پرداخت‌های حسابدار","فقط مشاهده"],
+  gv:["فاکتورهای حراست","تطبیق با فروش"],
+  dv:["راننده‌ها","گزارش، تسویه و دفتر"],
+  ft:["قابلیت‌ها","روشن و خاموش کردن بخش‌ها"],
+  pl:["قوانین سازمان","حذف فروش توسط فروشنده"],
+  ac:["اتصال حسابداری","شاتوت و نرم‌افزارهای دیگر"],
+  bnw:["پاداش‌های منتظر","در انتظار محاسبه"],
+  mgr:["پاداش به مشاوران","پاداش دادن به مشاوران فروش"]
+};
+function titles(){
+  document.querySelectorAll('#p-org details.acc[data-key]').forEach(d => {
+    const pre = String(d.dataset.key).split("-")[0];
+    const n = d.querySelector("summary>span:first-of-type");
+    if (!n || n.dataset.h31) return;
+    const cur = n.textContent.trim();
+    let t = TITLES[pre];
+    if (pre === "sum" && cur.startsWith("فروش اعضا")) t = ["فروش اعضا", cur.replace(/^فروش اعضا\s*در\s*/, "")];
+    if (!t || cur === t[0]) return;
+    n.dataset.h31 = "1"; n.title = cur;
+    const sm = d.querySelector("summary"); if (sm) sm.setAttribute("aria-label", cur);
+    n.textContent = t[0];
+    const sub = document.createElement("small"); sub.className = "h31-sub"; sub.textContent = t[1];
+    n.appendChild(sub);
+  });
+}
+function scan(){ headings(); icons(); titles(); placeAdv(); }
+setInterval(scan, 700); scan();
+})();
+</script>

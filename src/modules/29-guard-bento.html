@@ -1,0 +1,122 @@
+<style id="h29-css">
+/* ===== بنتوی صفحه حراست (مرحله ۱ همگام‌سازی، فقط نمایش، فقط مدیر سازمان) =====
+   همان زبان بنتوی اصلی (ماژول ۲۸): کارت مهم‌تر بزرگ‌تر، شعاع و سایه و آیکن یکدست،
+   فاصله و عنوان مشخص بین «مدیریت حراست» و «هشدار و بررسی».
+   هیچ قابلیت، داده یا منطق سروری عوض نشده و هر بخش سر جایش reachable است. */
+/* پوسته خالی کارت‌های گروه‌های دیگر در صفحه حراست دیده نمی‌شود */
+html.h28-adm[data-h28g="guard"] #p-org .org-card:not(:has(details.acc[data-h28="guard"])){display:none!important}
+/* دو گروه حراست: شبکه بنتوی دو ستونه با فاصله خوانا */
+html.h28-adm[data-h28g="guard"] #p-org .org-card:has(details.acc[data-h28="guard"]){grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;padding:16px;border-radius:28px}
+.h29-head{display:none;grid-column:1/-1;padding:2px 4px 0}
+.h29-head b{display:block;font-size:.98rem;color:var(--ink,#223A5E)}
+.h29-head span{display:block;font-size:.76rem;color:var(--mute,#6b7f99);margin-top:2px}
+html.h28-adm[data-h28g="guard"] .h29-head{display:block}
+/* کاشی‌های حراست هم‌سبک کارت‌های بنتوی اصلی */
+html.h28-adm[data-h28g="guard"] #p-org details.acc[data-h28="guard"]:not([open]){aspect-ratio:auto;min-height:108px;border-radius:26px;background:linear-gradient(165deg,#fff,#EAF2FB);border:1px solid #fff;box-shadow:0 14px 24px rgba(34,58,94,.16),inset 0 2px 1px #fff,inset 0 -8px 14px rgba(34,58,94,.15);animation:h28up .45s ease both}
+html.h28-adm[data-h28g="guard"] #p-org details.acc[data-h28="guard"]:not([open])>summary{padding:14px;gap:8px;transition:transform .15s ease}
+html.h28-adm[data-h28g="guard"] #p-org details.acc[data-h28="guard"]:not([open])>summary:active{transform:scale(.97)}
+html.h28-adm[data-h28g="guard"] #p-org details.acc[data-h28="guard"]:not([open])>summary .ai{width:48px;height:48px;border-radius:16px}
+html.h28-adm[data-h28g="guard"] #p-org details.acc[data-h28="guard"]:not([open])>summary>span:first-of-type{font-size:.92rem;line-height:1.7}
+/* مهم‌ترین کارت: مدیریت افراد حراست، تمام‌عرض و برجسته مثل کارت فروش امروز */
+html.h28-adm[data-h28g="guard"] #p-org details.acc[data-key^="ga-"]:not([open]){grid-column:1/-1;min-height:96px;background:linear-gradient(150deg,#4E80B6,#2c4d75 70%)!important;box-shadow:0 18px 34px -14px rgba(34,58,94,.65)}
+html.h28-adm[data-h28g="guard"] #p-org details.acc[data-key^="ga-"]:not([open])>summary{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
+html.h28-adm[data-h28g="guard"] #p-org details.acc[data-key^="ga-"]:not([open])>summary .ai{width:58px;height:58px;border-radius:20px;background:rgba(255,255,255,.18)!important;box-shadow:none}
+html.h28-adm[data-h28g="guard"] #p-org details.acc[data-key^="ga-"]:not([open])>summary>span:first-of-type{font-size:1.05rem;color:#fff}
+/* کارت آخر هر گروه تمام‌عرض است تا جای خالی در شبکه نماند */
+html.h28-adm[data-h28g="guard"] #p-org details.acc:is([data-key^="gv-"],[data-key^="gl63-"]):not([open]){grid-column:1/-1;min-height:88px}
+html.h28-adm[data-h28g="guard"] #p-org details.acc:is([data-key^="gv-"],[data-key^="gl63-"]):not([open])>summary{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
+html.h28-adm[data-h28g="guard"] #p-org details.acc:is([data-key^="ga-"],[data-key^="gv-"],[data-key^="gl63-"]):not([open])>summary>span:first-of-type{flex:1;min-width:0;line-height:1.7}
+html.h28-adm #gd104 .adv104-b{width:100%;box-sizing:border-box;text-align:center}
+/* رنگ آیکن‌ها واقعاً دیده می‌شود؛ استایل کلی اپ آن‌ها را تیره می‌کند */
+/* پولیش: آیکن‌ها آبی ملایم مثل بنتوی اصلی؛ فقط حوادث قرمز است */
+html.h28-adm[data-h28g="guard"] #p-org details.acc[data-h28="guard"]>summary .ai{background:linear-gradient(150deg,#E6EFF9,#D0E1F2)!important;color:#335680!important;box-shadow:none}
+html.h28-adm[data-h28g="guard"] #p-org details.acc[data-key^="gi-"]>summary .ai{background:linear-gradient(135deg,#ff9a8b,#ef4444)!important;color:#fff!important;box-shadow:0 8px 16px -6px rgba(239,68,68,.55)}
+/* فقط عدد منتظر دیده می‌شود؛ شمارش‌های عادی گوشه کارت پنهان‌اند */
+html.h28-adm[data-h28g="guard"] #p-org details.acc>summary .cnt:not(.hot){display:none!important}
+html.h28-adm[data-h28g="guard"] #p-org details.acc>summary .cnt.hot{background:#f59e0b;color:#fff}
+html.h28-adm[data-h28g="guard"] #p-org details.acc>summary .cnt.hot::after{content:" منتظر"}
+html.h28-adm[data-h28g="guard"] #p-org details.acc[data-key^="ga-"]:not([open])>summary .ai{background:rgba(255,255,255,.18)!important}
+/* کارت باز هم همان شعاع بنتو را دارد */
+html.h28-adm[data-h28g="guard"] #p-org details.acc[data-h28="guard"][open]{border-radius:26px}
+/* اصلاح امکانات پیشرفته: قانون بنتو دیگر پنهان‌سازی v104/v27 را خنثی نمی‌کند؛
+   بخش پیشرفته حراست فقط با روشن بودن دکمه دیده می‌شود و در گروه‌های دیگر هم همین است */
+html.h28-adm[data-h28g="guard"]:not(.adv104) #g63-card{display:none!important}
+html.h28-adm[data-h28g="guard"].adv104 #g63-card{display:block!important}
+html.h28-adm:not(.adv104) #p-org details.acc:is([data-key^="lv-"],[data-key^="dv-"],[data-key^="ac-"],[data-key^="ft-"],[data-key^="pl-"],[data-key^="au-"]){display:none!important}
+/* وضعیت روشن دکمه امکانات پیشرفته دیده می‌شود */
+html.h28-adm.adv104 #gd104 .adv104-b{background:linear-gradient(150deg,#335680,#223A5E);color:#fff;border-color:transparent}
+@media (prefers-reduced-motion:reduce){html.h28-adm[data-h28g="guard"] #p-org details.acc[data-h28="guard"]:not([open]){animation:none}html.h28-adm[data-h28g="guard"] #p-org details.acc[data-h28="guard"]:not([open])>summary{transition:none}}
+html[data-theme=dark].h28-adm[data-h28g="guard"] #p-org details.acc[data-h28="guard"]:not([open]){background:linear-gradient(165deg,#141c28,#0C1B2B);border-color:#10151E}
+html[data-theme=dark].h28-adm[data-h28g="guard"] #p-org details.acc[data-key^="ga-"]:not([open]){background:linear-gradient(150deg,#335680,#223A5E 70%)}
+html[data-theme=dark] .h29-head b{color:#e8eef6}
+html[data-theme=dark].h28-adm[data-h28g="guard"] #p-org details.acc[data-h28="guard"]>summary .ai{background:linear-gradient(150deg,#1d3552,#16283f)!important;color:#A9C8EE}
+html[data-theme=dark].h28-adm[data-h28g="guard"] #p-org details.acc[data-key^="gi-"]>summary .ai{background:linear-gradient(135deg,#ff9a8b,#ef4444)!important;color:#fff}
+</style>
+<script id="h29-js">/* ===== بنتوی صفحه حراست (فقط نمایش) ===== */
+(function(){
+"use strict";
+const root = document.documentElement;
+/* آیکن متمایز بخش‌های هشدار و بررسی (قبلاً هر سه آیکن یکسان «لیست» داشتند) */
+const ic = p => '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+const ICONS = {
+  ga63:["c3",ic('<path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 01-3.4 0"/>')],
+  gr63:["c4",ic('<path d="M12 3v18M5 7l7-4 7 4"/><path d="M3 13l2-6 2 6a3.5 3.5 0 01-4 0zM17 13l2-6 2 6a3.5 3.5 0 01-4 0z"/>')],
+  gl63:["c1",ic('<path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>')]
+};
+try { if (typeof ACC_IC !== "undefined") { Object.assign(ACC_IC, ICONS); if (ACC_IC.gt) ACC_IC.gt[0] = "c2"; } } catch (e) {}
+
+function headings(){
+  document.querySelectorAll('#p-org .org-card:has(details.acc[data-h28="guard"])').forEach(card => {
+    if (card.querySelector(":scope > .h29-head")) return;
+    const adv = !!card.closest("#g63-card");
+    const h = document.createElement("div");
+    h.className = "h29-head";
+    h.innerHTML = adv
+      ? "<b>هشدار و بررسی</b><span>هشدارهای حراست، مغایرت فاکتور و سابقه تغییرها</span>"
+      : "<b>مدیریت حراست</b><span>افراد حراست، گزارش‌ها و حادثه‌ها</span>";
+    card.insertBefore(h, card.firstChild);
+  });
+}
+function icons(){
+  document.querySelectorAll('#g63-card details.acc[data-key]').forEach(d => {
+    const a = ICONS[String(d.dataset.key).split("-")[0]];
+    const i = d.querySelector("summary .ai");
+    if (!a || !i || i.dataset.h29) return;
+    i.className = "ai " + a[0]; i.innerHTML = a[1]; i.dataset.h29 = "1";
+  });
+}
+/* برچسب و وضعیت دکمه امکانات پیشرفته همیشه با وضعیت واقعی یکی است */
+function advLabel(){
+  const b = document.querySelector("#gd104 .adv104-b");
+  if (!b) return;
+  const on = root.classList.contains("adv104");
+  const t = on ? "بستن امکانات پیشرفته ▴" : "امکانات پیشرفته ▾";
+  if (b.textContent !== t) b.textContent = t;
+  b.setAttribute("aria-expanded", on ? "true" : "false");
+}
+/* عنوان کارت بزرگ بدون تکرار «حراست» و رنگ جدا برای گزارش و حوادث؛ فقط متن و رنگ نمایشی */
+function guardFix(){
+  document.querySelectorAll('#p-org details.acc[data-key^="ga-"] > summary > span').forEach(n => {
+    if (/حراست:\s*مدیریت افراد/.test(n.textContent)) n.textContent = "افراد، کدهای ورود و درب‌ها";
+  });
+  document.querySelectorAll('#p-org details.acc[data-key^="gt-"] > summary .ai').forEach(i => { i.className = "ai c2"; });
+  document.querySelectorAll('#p-org details.acc[data-key^="gi-"] > summary .ai').forEach(i => { i.className = "ai c3"; });
+}
+function scan(){ headings(); icons(); guardFix(); advLabel(); }
+/* باز شدن بخش پیشرفته در صفحه حراست دیده و به آن اسکرول می‌شود */
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-gd104='adv']");
+  if (!b) return;
+  setTimeout(() => {
+    advLabel();
+    if (root.classList.contains("adv104")) {
+      const g = root.getAttribute("data-h28g") || "";
+      const sel = { guard:"#g63-card", team:'#p-org details.acc[data-key^="dv-"]', money:'#p-org details.acc[data-key^="ac-"]', sales:'#p-org details.acc[data-key^="lv-"]' }[g];
+      const el = sel && document.querySelector(sel);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, 60);
+});
+setInterval(scan, 700); scan();
+})();
+</script>

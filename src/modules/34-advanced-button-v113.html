@@ -1,0 +1,56 @@
+<style id="adv113-css">
+/* ===== v113: دکمه «امکانات پیشرفته» فقط جایی می‌آید که واقعاً چیزی باز می‌کند =====
+   در منوی اصلی سازمان (بدون گروه) کارت‌های سازمان پنهان‌اند و پشت دکمه چیزی
+   دیده نمی‌شد؛ زدن دکمه هیچ تغییری نشان نمی‌داد. پس آنجا دکمه حذف است.
+   داخل هر گروه (فروش/تیم/مالی/حراست) ابزار پیشرفته واقعی هست و دکمه می‌ماند. */
+html.h28-adm:not([data-h28g]) #gd104{display:none!important}
+</style>
+<script id="adv113-js">/* ===== v113: هیچ دکمه مرده‌ای نمی‌ماند (فقط نمایش) ===== */
+(function(){
+"use strict";
+const root = document.documentElement;
+
+/* ابزار پیشرفته هر گروه: همان‌هایی که با adv104 پنهان/آشکار می‌شوند */
+const ADV_ITEMS = {
+  sales: ['#p-org details.acc[data-key^="lv-"]', '#p-org details.acc[data-key^="au-"]'],
+  team:  ['#p-org details.acc[data-key^="dv-"]', '#p-org details.acc[data-key^="ft-"]', '#p-org details.acc[data-key^="pl-"]'],
+  money: ['#p-org details.acc[data-key^="ac-"]'],
+  guard: ["#g63-card"]
+};
+
+/* تصمیم خالص و قابل تست: دکمه فقط داخل گروهی که ابزار پیشرفته دارد دیده می‌شود؛
+   منوی اصلی سازمان (گروه خالی) و گروه بدون ابزار، دکمه ندارد. */
+function advVisible(group, hasItems){
+  return !!(group && ADV_ITEMS[group] && hasItems);
+}
+window.ADV113 = { advVisible, ADV_ITEMS };
+
+function firstItem(group){
+  const sels = ADV_ITEMS[group] || [];
+  for (const s of sels) {
+    const el = document.querySelector(s);
+    if (el) return el;
+  }
+  return null;
+}
+function scan(){
+  const gd = document.getElementById("gd104");
+  if (!gd) return;
+  const group = root.getAttribute("data-h28g") || "";
+  const visible = advVisible(group, !!firstItem(group));
+  gd.style.display = visible ? "" : "none";
+}
+/* باز شدن ابزار پیشرفته دیده می‌شود: اولین ابزار آشکارشده به دید می‌آید */
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-gd104='adv']");
+  if (!b) return;
+  setTimeout(() => {
+    scan();
+    if (!root.classList.contains("adv104")) return;
+    const el = firstItem(root.getAttribute("data-h28g") || "");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 90);
+});
+setInterval(scan, 700); scan();
+})();
+</script>

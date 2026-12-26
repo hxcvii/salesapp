@@ -28,7 +28,7 @@ test('desk entry does not fetch guard names or verify per-guard pin', () => {
 
 test('desk login resolves identity server-side by code only', () => {
   assert.ok(mod.includes('rpc("gate_login_by_pin", { p_org: G.org, p_pin: p })'));
-  assert.ok(mod.includes('کد شخصی‌ات را بزن'));
+  assert.ok(mod.includes('کد شخصی ۴ تا ۸ رقمی‌ات را بزن'));
   assert.ok(sql.includes('create or replace function public.gate_login_by_pin(p_org uuid, p_pin text)'));
 });
 

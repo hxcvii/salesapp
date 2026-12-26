@@ -300,9 +300,15 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 113; window.APP_VER = APP_VER;
+const APP_VER = 115; window.APP_VER = APP_VER;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 115, date: "2026-12-26", items: [
+    { e: "🛠️", k: "fix", t: "اصلاحات ممیزی کامل اپ", p: "صف آفلاین دیگر بی‌صدا گم نمی‌شود، فروش امروز مدیر جمع همه فروشنده‌هاست، کد حراست ۴ تا ۸ رقمی کار می‌کند، اعلان‌ها به همان بخش می‌روند و ظاهر گوشی‌های کوچک مرتب‌تر شد." }
+  ] },
+  { v: 114, date: "2026-12-26", items: [
+    { e: "✉️", k: "fix", t: "تأیید ایمیل دیگر گیر نمی‌کند", p: "اگر ایمیل تأیید نرسید یا لینکش منقضی شد، در صفحه ورود دکمه «ارسال مجدد ایمیل تأیید» هست و پیام واضح می‌گوید فقط لینک آخرین ایمیل معتبر است؛ لینک تأیید هم به همین اپ برمی‌گردد." }
+  ] },
   { v: 113, date: "2026-12-26", items: [
     { e: "🧹", k: "fix", t: "دکمه امکانات پیشرفته سر جایش نشست", p: "در منوی اصلی سازمان دکمه «امکانات پیشرفته» دیگر نیست، چون آنجا چیزی باز نمی‌کرد؛ داخل بخش‌های فروش، تیم، مالی و حراست می‌ماند و ابزارهای پیشرفته همان بخش را باز و بسته می‌کند." }
   ] },
@@ -544,6 +550,8 @@ function hideBanner(){
   b.classList.remove("on"); setTimeout(() => b.remove(), 600);
 }
 async function refreshNow(btn){
+  const dirty = [...document.querySelectorAll("#p-add input,#p-add textarea,#tk91-title,#s-desc")].some(x => x.value && x.value.trim() && x.offsetParent !== null);
+  if (dirty && !window.confirm("فرم نیمه‌کاره داری. به‌روزرسانی صفحه ممکن است نوشته‌های ذخیره‌نشده را پاک کند. ادامه می‌دهی؟")) return;
   btn.disabled = true; btn.textContent = "در حال به‌روزرسانی…";
   try { await Promise.race([fetch(location.pathname || "./", { cache: "reload" }).catch(() => 0), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
   location.reload();
@@ -811,7 +819,7 @@ async function refresh(){ try { await capability(); await loadAll(); } catch (e)
 const _ubs = window.updateBranchSel;
 if (typeof _ubs === "function") window.updateBranchSel = function(){ const r = _ubs.apply(this, arguments); try { refresh(); } catch (e) {} return r; };
 const _sp = window.setPage;
-if (typeof _sp === "function") window.setPage = function(p){ const r = _sp.apply(this, arguments); if (p === "add") { OPEN = false; setTimeout(() => { paint(); const sb = el("sb-box"); if (sb && !sb.classList.contains("hide")) sb.open = mine().length > 1; }, 0); } return r; };
+if (typeof _sp === "function") window.setPage = function(p){ const r = _sp.apply(this, arguments); if (p === "add") { OPEN = false; setTimeout(() => { paint(); const sb = el("sb-box"); if (sb && !sb.classList.contains("hide")) sb.open = false; }, 0); } return r; };
 document.addEventListener("change", e => { if (e.target && e.target.id === "s-branch") paint(); });
 document.addEventListener("input", e => { if (e.target && e.target.id === "s-desc") hint(); });
 setInterval(hint, 800);   /* مقدار توضیحات گاهی از برنامه پر می‌شود (اسکن، ویرایش) */

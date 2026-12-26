@@ -201,7 +201,7 @@ function steps(el, st){
     S(1, "درب حراست", "هر درب که حراست کنارش می‌نشیند، مثلاً «درب اصلی».", inp("iv-dr", "نام درب (مثلاً درب اصلی)", "dr", "افزودن")) +
     S(2, "افراد حراست", "از «لینک دعوت حراست» پایین استفاده کن یا مستقیم بساز.", '<div class="iv-row"><input class="iv-gn" maxlength="40" autocomplete="off" placeholder="اسم حراست"><button type="button" class="mini" data-iv="gd">ساخت با کد خودکار</button></div>') +
     S(3, "دعوت فروشنده‌ها", "لینک یا QR دعوت فروشنده را بساز و بفرست.", "") +
-    S(4, "اولین فروش", "از تب «افزودن» یک فروش ثبت کن تا گزارش‌ها پر شوند.", "") + '<button type="button" class="mini" data-d82="hide" data-o="' + O + '">این مرحله‌ها را نمی‌خواهم</button>';
+    S(4, "اولین فروش", "فروشنده بعد از پیوستن، اولین فروش را ثبت می‌کند؛ مدیر از گزارش سازمان آن را می‌بیند.", "") + '<button type="button" class="mini" data-d82="hide" data-o="' + O + '">این مرحله‌ها را نمی‌خواهم</button>';
 }
 async function setup(el){
   const O = el.dataset.org;
@@ -255,7 +255,7 @@ async function act(el, b){
 /* ---- باز کردن بخش از جاهای دیگر (کارت شروع سریع، نشان) ---- */
 function open(O){
   try { setPage("org"); } catch (e) { const n = $$("n-org"); if (n) n.click(); }
-  const go = () => { const d = document.querySelector('#v50-card details[data-key="st-' + O + '"]'); if (!d) return false; d.open = true; try { ROLES80.openGroupFor("st-" + O); } catch (e) {} setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 250); return true; };
+  const go = () => { const d = document.querySelector('#v50-card details[data-key="st-' + O + '"]'); if (!d) return false; document.documentElement.setAttribute("data-h28g", "team"); d.removeAttribute("data-h28"); d.dataset.h28 = "team"; try { ROLES80.openGroupFor("st-" + O); } catch (e) {} d.open = true; setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 250); return true; };
   if (!go()) { let k = 0; const t = setInterval(() => { if (go() || ++k > 10) clearInterval(t); }, 300); }
 }
 

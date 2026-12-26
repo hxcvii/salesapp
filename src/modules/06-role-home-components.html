@@ -96,7 +96,8 @@ function card(x, multi){
   if (x.k === "ret") a = btn("ok", "تأیید", "ret", x, "approve") + btn("no", "رد", "ret", x, "reject");
   else if (x.k === "cp") a = btn("ok", "دریافت شد ✓", "cp", x);
   else if (x.k === "mem") a = btn("ok", "تأیید", "mem", x, "approve") + btn("no", "رد", "mem", x, "reject");
-  else if (x.k === "bn") a = (x.pay ? '<input class="ltr" inputmode="decimal" autocomplete="off" placeholder="درصد پاداش" aria-label="درصد پاداش">' + btn("ok", "پرداخت", "bnpay", x) : "") + btn("no", "لغو", "bncancel", x);
+  else if (x.k === "bn") a = (x.pay ? '<input class="ltr" inputmode="decimal" autocomplete="off" placeholder="درصد پاداش" aria-label="درصد پاداش">' + btn("ok", "پرداخت", "bnpay", x) : btn("ok", "دیدن در مالی", "goorg", x)) + btn("no", "لغو", "bncancel", x);
+  else if (x.k === "stale") a = btn("ok", "پیگیری پرداخت‌ها", "goorg", x);
   return '<div class="p3-i" data-key="' + E(x.k + ":" + x.id) + '">' + (multi ? '<small class="o">' + E(x.org) + '</small>' : "") +
     '<div class="t"><b>' + E(x.title) + '</b>' + (x.amt ? '<span>' + E(x.amt) + '</span>' : "") + '</div>' + (x.meta ? '<div class="m">' + E(x.meta) + '</div>' : "") + (a ? '<div class="p3-a">' + a + '</div>' : "") + '</div>';
 }
@@ -131,7 +132,7 @@ function render(){
 function badge(){
   try {
     const b = $("bell-n"); if (!b || typeof ntGet !== "function") return;
-    const rd = ntGet(NT_KEY), un = (NOTIFS || []).filter(x => !rd.includes(x.id) && !/^(ret|pay|bon):/.test(x.id)).length, tot = un + count();
+    const rd = ntGet(NT_KEY), un = (NOTIFS || []).filter(x => !rd.includes(x.id) && !/^(ret|pay|bon|mem):/.test(x.id)).length, tot = un + count();
     b.textContent = tot.toLocaleString("fa-IR"); b.classList.toggle("hide", !tot);
   } catch (e) {}
 }
@@ -140,7 +141,7 @@ if (typeof window.ntRender === "function") {
   const _nr = window.ntRender;
   window.ntRender = function(){
     const keep = NOTIFS;
-    try { if (st.ready && !st.fail) NOTIFS = keep.filter(x => !/^(ret|pay|bon):/.test(x.id)); _nr.apply(this, arguments); } finally { NOTIFS = keep; }
+    try { if (st.ready && !st.fail) NOTIFS = keep.filter(x => !/^(ret|pay|bon|mem):/.test(x.id)); _nr.apply(this, arguments); } finally { NOTIFS = keep; }
     badge();
   };
 }
@@ -172,6 +173,7 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-p3]"); if (!b || b.disabled) return;
   const k = b.dataset.p3, id = b.dataset.id, d = b.dataset.d, row = b.closest(".p3-i");
   if (k === "go") { const n = $("n-org"); if (n) n.click(); return; }
+  if (k === "goorg") { const n = $("n-org"); if (n) n.click(); document.documentElement.setAttribute("data-h28g", "money"); setTimeout(() => { const d = document.querySelector('#p-org details.acc[data-key^="bon-"],#p-org details.acc[data-key^="pay-"],#p-org details.acc[data-key^="cph-"]'); if (d) { d.open = true; d.scrollIntoView({ behavior:"smooth", block:"start" }); } }, 350); return; }
   if (k === "retry") { st.T = 0; gather(); return; }
   if (navigator.onLine === false) return say("اینترنت قطع است؛ وقتی وصل شدی دوباره بزن.");
   let call, ok;

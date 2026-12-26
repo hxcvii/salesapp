@@ -126,6 +126,8 @@ async function load(){
   } finally { busy = false; paint(); }
 }
 function openReport(O){
+  document.documentElement.classList.add("adv104");
+  document.documentElement.setAttribute("data-h28g", "money");
   const n = $("n-org"); if (n) n.click();
   let tries = 0;
   const t = setInterval(() => {
@@ -135,7 +137,7 @@ function openReport(O){
       const b = d.querySelector("#a87-rep");
       if (b) { clearInterval(t); delete d.dataset.a89; b.click(); return; }
     }
-    if (++tries > 40) { clearInterval(t); if (d) delete d.dataset.a89; }
+    if (++tries > 40) { clearInterval(t); if (d) { delete d.dataset.a89; d.open = true; d.scrollIntoView({ behavior:"smooth", block:"start" }); } else say("گزارش حسابداری پیدا نشد؛ از سازمان ← مالی ← اتصال حسابداری بازش کن."); }
   }, 250);
 }
 document.addEventListener("click", async ev => {

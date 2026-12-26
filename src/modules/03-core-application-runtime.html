@@ -1,4 +1,12 @@
 <script>
+/* v114: نتیجه‌ی برگشت از لینک ایمیل (تأیید/خطای منقضی) قبل از مصرف شدن توسط Supabase خوانده می‌شود */
+function parseAuthCallback(search, hash){
+  const q = new URLSearchParams(String(search || "").replace(/^\?/, ""));
+  const h = new URLSearchParams(String(hash || "").replace(/^#/, ""));
+  const get = k => h.get(k) || q.get(k) || "";
+  return { error: get("error"), errorCode: get("error_code"), errorDescription: get("error_description"), type: get("type") };
+}
+const AUTH_CB = parseAuthCallback(location.search, location.hash);
 let sb = null;
 try {
   if (!window.supabase) throw new Error("کتابخانه Supabase در دسترس نیست.");
@@ -50,7 +58,12 @@ function fa(e){
   if (/at least \d+/.test(s) || s.includes("weak")) return "رمز عبور باید حداقل ۸ کاراکتر باشد.";
   if (s.includes("rate limit")) return "تعداد درخواست‌ها زیاد بود. چند دقیقه بعد دوباره تلاش کنید.";
   if (s.includes("not confirmed")) return "ابتدا ایمیل خود را تأیید کنید.";
-  return "خطا: " + s;
+  if (/invalid email|unable to validate email/i.test(s)) return "ایمیل را درست بنویسید؛ مثل name@example.com";
+  if (/signups not allowed|signup.*disabled/i.test(s)) return "ثبت‌نام تازه فعلاً بسته است؛ با مدیر سازمان هماهنگ کنید.";
+  if (/fetch|network|load failed|timeout/i.test(s)) return "اینترنت وصل نیست؛ اتصال را چک کنید و دوباره امتحان کنید.";
+  if (/user already|already exists/i.test(s)) return "این ایمیل قبلاً ثبت‌نام کرده است؛ وارد شوید یا رمز را بازیابی کنید.";
+  if (/password/i.test(s)) return "رمز عبور پذیرفته نشد؛ حداقل ۸ کاراکتر و متفاوت از رمزهای قبلی باشد.";
+  return "انجام نشد؛ دوباره امتحان کنید. اگر تکرار شد، صفحه را ببندید و دوباره باز کنید.";
 }
 function num(s){
   if (s == null) return NaN;
@@ -67,6 +80,7 @@ function fmt(m, c){
 }
 function todayStr(){ return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
 function store(fn){ try { return fn(); } catch (e) { return null; } }
+function storeOk(fn){ try { fn(); return true; } catch (e) { return false; } }
 
 /* ===== ریال و تومان ===== */
 /* همه‌ی حساب‌ها و حسابرسی‌ها به ریال ذخیره می‌شوند؛ کاربر فقط واحد «نوشتن» مبلغ را انتخاب می‌کند. */
@@ -127,10 +141,15 @@ function eq(){
 }
 function unitLabel(){ const t = "(" + unitName(UNIT) + ")"; const e = $("s-amt-u"); if (e) e.textContent = t; document.querySelectorAll(".i-u").forEach(x => x.textContent = t); }
 function setUnit(u, persist){
-  UNIT = u === "KT" ? "KT" : u === "IRT" ? "IRT" : "IRR";
+  const next = u === "KT" ? "KT" : u === "IRT" ? "IRT" : "IRR";
+  const prev = UNIT;
+  const fields = [...document.querySelectorAll("#p-add .i-price,#p-add .i-disc,#p-add .i-tax,#s-amount,#tg-in")];
+  const rials = fields.map(f => Math.round((num(f.value)||0) * unitFactor(prev)));
+  UNIT = next;
   $("s-unit").value = UNIT; $("tg-unit").value = UNIT;
   if (persist) store(() => localStorage.setItem("unit_pref", UNIT));
-  fmtAmountInput($("s-amount")); unitLabel(); recalc(); eq();
+  fields.forEach((f,i)=>{ if(rials[i]>0) f.value = gv(rials[i] / unitF()); fmtAmountInput(f); });
+  unitLabel(); recalc(); eq();
 }
 
 /* ===== تقویم شمسی ===== */
@@ -223,27 +242,43 @@ function setMode(m){
   $("go").textContent = m === "login" ? "ورود" : "ثبت‌نام";
   $("f-pass").autocomplete = m === "login" ? "current-password" : "new-password";
   say("");
+  const rc = $("resend-confirm"); if (rc) rc.classList.add("hide");
 }
 $("t-login").onclick = () => setMode("login");
 $("t-signup").onclick = () => setMode("signup");
 
+function showResendConfirm(){ const rc = $("resend-confirm"); if (rc) rc.classList.remove("hide"); }
+$("resend-confirm").onclick = async () => {
+  if (!sb) return noSb();
+  const email = $("f-email").value.trim();
+  if (!email) return say("ابتدا ایمیل خود را بنویسید.");
+  const btn = $("resend-confirm"); btn.disabled = true;
+  try {
+    const { error } = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: location.origin } });
+    if (error) say(fa(error));
+    else say("ایمیل تأیید تازه ارسال شد. فقط روی لینک آخرین ایمیل بزنید؛ لینک‌های قبلی از کار می‌افتند.", "ok");
+  } catch (e) { say(fa(e)); }
+  btn.disabled = false;
+};
 $("go").onclick = async () => {
   if (!sb) return noSb();
   const email = $("f-email").value.trim();
   const password = $("f-pass").value;
   if (!email || !password) return say("ایمیل و رمز عبور را وارد کنید.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("ایمیل را درست بنویسید؛ مثل name@example.com");
+  if (mode === "signup" && $("f-name").value.trim().length < 2) return say("نام و نام خانوادگی را بنویسید.");
   if (mode === "signup" && password.length < 8) return say("رمز عبور باید حداقل ۸ کاراکتر باشد.");
   $("go").disabled = true;
   say("");
   try {
     if (mode === "login") {
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) say(fa(error));
+      if (error) { say(fa(error)); if ((error.message || "").includes("not confirmed")) showResendConfirm(); }
     } else {
       const full_name = $("f-name").value.trim();
-      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name } } });
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name }, emailRedirectTo: location.origin } });
       if (error) say(fa(error));
-      else if (!data.session) say("ثبت‌نام انجام شد. ایمیل خود را برای تأیید بررسی کنید.", "ok");
+      else if (!data.session) { say("ثبت‌نام انجام شد. ایمیل خود را برای تأیید بررسی کنید؛ فقط لینک آخرین ایمیل معتبر است.", "ok"); showResendConfirm(); }
     }
   } catch (e) { say(fa(e)); }
   $("go").disabled = false;
@@ -471,6 +506,7 @@ function recalc(){
 
 /* v59: هشدار مبلغ غیرعادی (صفر اضافه یا واحد اشتباه) قبل از ثبت */
 async function amountSane(rial){
+  if (window.__amtConfirmed && Date.now()-window.__amtConfirmed<15000) return true;
   const rs = (DATA || []).filter(s => (s.currency_code === "IRR" || !s.currency_code) && Number(s.amount_minor) > 0).slice(0, 60).map(s => Number(s.amount_minor));
   const avg = rs.length >= 5 ? rs.reduce((a, b) => a + b, 0) / rs.length : 0;
   const big = rial >= 500000000 || (avg > 0 && rial > avg * 8 && rial >= 20000000), tiny = rial < 10000;
@@ -478,27 +514,33 @@ async function amountSane(rial){
   const msg = (big ? "مبلغ این فروش خیلی بالاست:" : "مبلغ این فروش خیلی کم است:") + "\n" + fmt(rial, "IRR") + " ریال  (= " + fmt(rial / 10, "IRR") + " تومان)\n\nدرست نوشته‌ای؟ واحد انتخاب‌شده «" + unitName(UNIT) + "» است.";
   return UI.confirm(msg, { title: "یک بار دیگر نگاه کن", ok: "بله، درست است", cancel: "اصلاح می‌کنم", danger: false });
 }
+let SAVE_BUSY=false;
 $("save").onclick = async () => {
+  if (SAVE_BUSY) return; SAVE_BUSY=true; $("save").disabled=true;
+  const done=()=>{ SAVE_BUSY=false; $("save").disabled=false; };
+  try { await saveSale115(done); } catch(e){ done(); say("ثبت فروش ناموفق بود؛ دوباره امتحان کن."); }
+};
+async function saveSale115(done){
   say("");
-  if (!sb) return noSb();
-  if (!USER || !WS) return say("فضای کاری شخصی پیدا نشد. صفحه را دوباره باز کنید.");
+  if (!sb) { done(); return noSb(); }
+  if (!USER || !WS) { done(); return say("فضای کاری شخصی پیدا نشد. صفحه را دوباره باز کنید."); }
   const cur = "IRR";
   const EO = EDITING ? (EDIT_ORIG || {}) : {};
   const sold = (EDITING && EO.sold_at) ? new Date(EO.sold_at) : new Date(); /* v44: ثبت جدید همیشه با تاریخ و ساعت همین لحظه */
   let amount, items = [], desc = $("s-desc").value.trim();
   if (smode === "quick") {
     const v = num($("s-amount").value);
-    if (!(v > 0)) return say("مبلغ را درست وارد کنید.");
-    if (!desc) return say("توضیحات را بنویسید.");
+    if (!(v > 0)) { done(); return say("مبلغ را درست وارد کنید."); }
+    if (!desc) { done(); return say("توضیحات را بنویسید."); }
     amount = toMinor(v, cur);
   } else {
     const r = readItems(cur);
-    if (r.err) return say(r.err);
+    if (r.err) { done(); return say(r.err); }
     items = r.items; amount = r.total;
     if (!desc) desc = items.map(i => i.item_name).join("، ").slice(0, 120);
   }
-  if (!EDITING && !(await amountSane(amount))) return;
-  if (EDITING && EO._org && typeof eo65Save === "function") return eo65Save(EO, amount, items, desc, cur);   /* v65 */
+  if (!EDITING && !(await amountSane(amount))) { done(); return; }
+  if (EDITING && EO._org && typeof eo65Save === "function") { const r=await eo65Save(EO, amount, items, desc, cur); done(); return r; }   /* v65 */
   $("save").disabled = true;
   const id = EDITING || crypto.randomUUID();
   const salePayload = {
@@ -507,7 +549,7 @@ $("save").onclick = async () => {
   };
   const where = EDITING ? "personal" : pickTarget();
   const orgM = where !== "personal" ? (MY_ORGS || []).find(m => m.membership_id === where) : null;
-  if (where !== "personal" && !orgM) { $("save").disabled = false; return say("سازمان انتخاب‌شده پیدا نشد. صفحه را دوباره باز کنید."); }
+  if (where !== "personal" && !orgM) { done(); return say("سازمان انتخاب‌شده پیدا نشد. صفحه را دوباره باز کنید."); }
   const row = EDITING ? { id, ...salePayload }
     : orgM ? { id, workspace_type: "organization", seller_user_id: null, seller_workspace_id: null,
         organization_id: orgM.organization_id, membership_id: orgM.membership_id,
@@ -520,8 +562,7 @@ $("save").onclick = async () => {
   let res;
   try { res = qAdd(row, items.map(i => ({ ...i, sale_id: id, currency_code: cur })), custObj); }   /* v48: اول روی گوشی ذخیره می‌شود (فوری)، ارسال در پس‌زمینه */
   catch (e) { res = { error: e }; }
-  $("save").disabled = false;
-  if (res.error) { $("save").textContent = EDITING ? "ذخیره تغییرات" : "ثبت فروش"; return say((EDITING ? "ویرایش" : "ثبت") + " فروش ناموفق بود: " + res.error.message); }
+  if (res.error) { done(); $("save").textContent = EDITING ? "ذخیره تغییرات" : "ثبت فروش"; return say("ثبت فروش انجام نشد؛ حافظه گوشی پر یا مسدود است. فضا آزاد کن و دوباره ثبت کن."); }
   try { if (window.TB56) TB56.done(); } catch (e) {}
   const queued = !navigator.onLine, wasEdit = !!EDITING;
   /* v46: فروش همان لحظه در لیست محلی می‌آید؛ همگام‌سازی با سرور در پس‌زمینه */
@@ -542,8 +583,8 @@ $("save").onclick = async () => {
     : wasEdit ? "✅ تغییرات فروش ذخیره شد."
     : orgM ? ((window.TB56 && TB56.msg()) || ("✅ فروش در سازمان «" + orgM.organization_name + "» ثبت شد.")) : "✅ فروش ثبت شد.", "ok");
   if (!wasEdit) { HOLD[id] = Date.now() + 10500; showUndo(id); }
-  flushQueue();
-};
+  flushQueue(); done();
+}
 /* v49: لغو سریع تا ۱۰ ثانیه */
 let UNDO_T = null;
 function showUndo(id){
@@ -576,7 +617,7 @@ async function undoSale(id){
 const ICON_SALE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 11H7z"/><path d="M9 8a3 3 0 016 0"/></svg>';
 function rowEl(s){
   const row = document.createElement("div");
-  row.className = "row glass";
+  row.className = "row glass"; row.dataset.saleId = s.id; row.id = "sale-" + s.id;
   const dot = document.createElement("div");
   dot.className = "dot"; dot.innerHTML = ICON_SALE;
   const mid = document.createElement("div");
@@ -600,7 +641,7 @@ function rowEl(s){
   del.className = "del"; del.type = "button"; del.setAttribute("aria-label", "حذف");
   del.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
   del.onclick = () => delSale(s);
-  const ret = document.createElement("button"); ret.className = "edit-sale"; ret.type = "button"; ret.setAttribute("aria-label", "مرجوعی"); ret.textContent = "↩"; ret.onclick = () => openReturn({ id: s.id });
+  const ret = document.createElement("button"); ret.className = "edit-sale"; ret.type = "button"; ret.setAttribute("aria-label", "مرجوعی"); ret.title = "مرجوعی"; ret.textContent = "↩ مرجوعی"; edit.title = "ویرایش"; del.title = "حذف/ابطال"; ret.onclick = () => openReturn({ id: s.id });
   /* فروش سازمانی: مرجوعی؛ و تا ۱۰ دقیقه بعد از ثبت، ابطال توسط خود ثبت‌کننده (قانون سمت دیتابیس هم همین است) */
   const _fresh = s._org && !s._pending && s.created_at && (Date.now() - new Date(s.created_at).getTime()) < ((typeof DELPOL !== "undefined" && DELPOL.ms(s.organization_id)) || 600000);
   const _ed = s._org && !s._pending && s.created_at && (Date.now() - new Date(s.created_at).getTime()) < 86400000 && !s.invoice_no && !(REF[s.id] && (REF[s.id].r || REF[s.id].p));   /* v65: ویرایش فروش سازمانی تا ۲۴ ساعت */
@@ -921,28 +962,27 @@ function resolveCustomer(orgM){
   CUSTS.push(obj); CUST_MAP[id] = obj; return { id, obj };
 }
 const SQ = "sale_queue_v1";
-function qGet(){ return store(() => JSON.parse(localStorage.getItem(SQ) || "[]")) || []; }
-function qSet(a){ store(() => localStorage.setItem(SQ, JSON.stringify(a))); try { qPill(); } catch (e) {} }
+function qGet(){ try { return JSON.parse(localStorage.getItem(SQ) || "[]") || []; } catch(e){ try{ const raw=localStorage.getItem(SQ); if(raw) localStorage.setItem(SQ+"_corrupt",raw); }catch(_){} return []; } }
+function qSet(a){ if(!storeOk(() => localStorage.setItem(SQ, JSON.stringify(a)))) throw new Error("storage_full"); try { qPill(); } catch (e) {} }
 function isNet(e){ return !!e && /fetch|network|load failed|timeout/i.test(e.message || String(e)); }
 /* v59: ویرایشِ فروشی که هنوز ارسال نشده، ردیف اصلی را کامل نگه می‌دارد (قبلاً فیلدهای سازمان/فروشنده گم می‌شد و فروش رد می‌شد) */
 function qAdd(row, items, cust){
-  const all = qGet(), old = all.find(x => x.row.id === row.id);
-  const q = all.filter(x => x.row.id !== row.id);
-  q.push({ t: Date.now(), u: (old && old.u) || (USER && USER.id), row: old ? { ...old.row, ...row } : row, items, cust: cust || (old && old.cust) || null, tries: 0 });
+  const all = qGet(), uid = USER && USER.id, old = all.find(x => x.row.id === row.id && x.u === uid);
+  const q = all.filter(x => !(x.row.id === row.id && x.u === uid));
+  q.push({ t: Math.max(Date.now(), ((old && old.t) || 0) + 1), rev: ((old && old.rev) || 0) + 1, u: uid, row: old ? { ...old.row, ...row } : row, items, cust: cust || (old && old.cust) || null, tries: (old && old.tries) || 0 });
   qSet(q); return { queued: true };
 }
 /* v59: فروش ردشده‌ی واقعی (خطای دیتابیس) هرگز بی‌صدا پاک نمی‌شود؛ در «ردشده‌ها» می‌ماند تا کاربر ببیند */
 const SRJ = "sale_rejected_v1";
 function rjGet(){ return store(() => JSON.parse(localStorage.getItem(SRJ) || "[]")) || []; }
-function rjSet(a){ store(() => localStorage.setItem(SRJ, JSON.stringify(a.slice(-50)))); try { rjPill(); } catch (e) {} }
+function rjSet(a){ const ok=storeOk(() => localStorage.setItem(SRJ, JSON.stringify(a.slice(-50)))); try { rjPill(); } catch (e) {} return ok; }
 function isAuthErr(e){ const m = (e && (e.message || "")) + " " + ((e && e.code) || ""); return /jwt|token|expired|authentication required|not authenticated|401|PGRST30/i.test(m); }
 /* فقط خطای قطعیِ دیتابیس/قانون (کلاس ۲۲، ۲۳، ۴۲، P0) دائمی است؛ شبکه، ۵xx، احراز هویت و ناشناخته دوباره امتحان می‌شود */
 const TRY59 = {};
 function isPermanent(e, id){
   if (!e || isNet(e) || isAuthErr(e)) return false;
-  if (/^(22|23|42|P0)/.test(String(e.code || ""))) return true;
-  /* خطای ناشناخته (نه شبکه): بعد از ۸ بار تلاش دیگر صف را گیر نمی‌اندازد و به «ردشده‌ها» می‌رود */
-  return !!id && (TRY59[id] = (TRY59[id] || 0) + 1) >= 8;
+  return /^(22|23|42|P0)/.test(String(e.code || ""));
+  /* خطای ناشناخته هرگز خودکار رد نمی‌شود؛ در صف می‌ماند تا دوباره تلاش شود */
 }
 function rjPill(){
   const n = rjGet().filter(x => !USER || x.u === USER.id).length; let e = $("rj-pill");
@@ -995,7 +1035,7 @@ function qPill(){
 }
 async function flushQueue(){
   if (FLUSHING || !sb || !USER || !navigator.onLine) return;
-  FLUSHING = true; rjClean();
+  FLUSHING = true;
   let sent = 0, dropped = 0, netFail = false;
   try {
     const done = new Map();
@@ -1003,9 +1043,8 @@ async function flushQueue(){
       if (x.u !== USER.id || HOLD[x.row.id] > Date.now()) continue;
       try {
         const r = await withTO(sb.rpc("save_sale", { p_sale: x.row, p_items: x.items, p_customer: x.cust || null }), 20000);
-        if (r.error && !isPermanent(r.error, x.row.id)) { netFail = true; if (isAuthErr(r.error)) say("نشست ورود منقضی شده؛ دوباره وارد شو. فروش‌هایت روی گوشی محفوظ است."); break; }
+        if (r.error && !isPermanent(r.error, x.row.id)) { netFail = true; if (isAuthErr(r.error)) { say("نشست ورود منقضی شده؛ دوباره وارد شو. فروش‌هایت روی گوشی محفوظ است."); break; } continue; }
         done.set(x.row.id, x.t);
-        if (r.error && await onServer(x.row.id)) { sent++; continue; }
         if (r.error) { dropped++; rjSet(rjGet().concat([{ ...x, err: r.error.message }])); say("یک فروش رد شد و در «ردشده‌ها» نگه داشته شد: " + r.error.message); } else sent++;
       } catch (e) { netFail = true; break; }
     }
@@ -1027,6 +1066,12 @@ function exportCsv(){
   a.download = "sales-" + todayStr() + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 async function delSale(s){
+  if (s._pending || qGet().some(x=>x.row.id===s.id)) {
+    if (!await UI.confirm("این فروش هنوز ارسال نشده است. از صف حذف شود؟\n" + s.description)) return;
+    try { qSet(qGet().filter(x=>x.row.id!==s.id)); } catch(e){ return say("حذف از صف انجام نشد؛ حافظه گوشی مشکل دارد."); }
+    delete HOLD[s.id]; DATA=DATA.filter(x=>x.id!==s.id); try{render();}catch(e){} qPill();
+    return say("فروش ارسال‌نشده حذف شد و دیگر ارسال نمی‌شود.", "ok");
+  }
   if (!sb || !await UI.confirm("این فروش ابطال شود؟\n" + s.description)) return;
   const rk = await UI.choose("دلیل ابطال", "", [{ k: "مبلغ اشتباه ثبت شد", t: "مبلغ اشتباه" }, { k: "کالا یا توضیح اشتباه ثبت شد", t: "کالا/توضیح اشتباه" }, { k: "انصراف مشتری", t: "انصراف مشتری" }, { k: "other", t: "دلیل دیگر…" }, { k: "none", t: "بدون دلیل", g: 1 }]);
   if (rk === null) return;
@@ -1157,11 +1202,10 @@ $("tg-save").onclick = async () => {
 async function loadList(){
   const cols = "id,description,amount_minor,currency_code,sold_at,created_at,payment_method,customer_id,organization_id,membership_id,branch_id,is_temp_branch,home_branch_id,invoice_no,edited_at";
   const mids = (MY_ORGS || []).map(m => m.membership_id);
+  const fetchAll = async make => { const out=[]; for(let from=0;;from+=1000){ const r=await make().range(from,from+999); if(r.error) return r; out.push(...(r.data||[])); if(!r.data || r.data.length<1000) return {data:out,error:null}; } };
   const [pr, orr] = await Promise.all([
-    sb.from("sales").select(cols).eq("workspace_type", "personal")
-      .is("deleted_at", null).order("sold_at", { ascending: false }).limit(300),
-    mids.length ? sb.from("sales").select(cols).eq("workspace_type", "organization").in("membership_id", mids)
-      .is("deleted_at", null).order("sold_at", { ascending: false }).limit(300) : Promise.resolve({ data: [], error: null }),
+    fetchAll(() => sb.from("sales").select(cols).eq("workspace_type", "personal").is("deleted_at", null).order("sold_at", { ascending: false })),
+    mids.length ? fetchAll(() => sb.from("sales").select(cols).eq("workspace_type", "organization").in("membership_id", mids).is("deleted_at", null).order("sold_at", { ascending: false })) : Promise.resolve({ data: [], error: null }),
     loadRefunds()
   ]);
   if (pr.error) {
@@ -1881,16 +1925,16 @@ function orgErr(e){
   if (s.includes("Invalid percent")) return "درصد باید بین ۰ تا ۱۰۰ باشد.";
   if (s.includes("Invalid payment period")) return "بازه‌ی تاریخ درست نیست.";
   if (s.includes("Not authorized to grant bonus")) return "فقط مدیر سازمان یا مدیر بخش می‌تواند پاداش ثبت کند.";
-  return "خطا: " + s;
+  return "انجام نشد؛ دوباره امتحان کنید. اگر تکرار شد، با مدیر سازمان هماهنگ کنید.";
 }
 
 /* v45: مشاور فروش عضو سازمان، همه‌ی فروش‌هایش خودکار برای همان سازمان ثبت می‌شود؛ «ثبت در» حذف شد */
-function sellOrgs(){ return (MY_ORGS || []).filter(m => m.role !== "accountant"); }
+function sellOrgs(){ return (MY_ORGS || []).filter(m => m.role === "seller"); }
 function pickTarget(){
   const so = sellOrgs();
   if (!so.length) return "personal";
   const pref = USER ? store(() => localStorage.getItem("sell_to_" + USER.id)) : null;
-  if (so.length > 1 && pref === "personal") return "personal";
+  if (pref === "personal") return "personal";
   const hit = so.find(m => m.membership_id === pref);
   return (hit || so[0]).membership_id;
 }
@@ -2471,6 +2515,7 @@ $("org-list").onclick = async ev => {
         if (r.error) { say(SE(r.error)); b.disabled = false; return; }
         say("کد جدید ذخیره شد.", "ok");
       } else {
+        if (b.dataset.on !== "1" && !await UI.confirm("این پرسنل غیرفعال شود؟ دیگر نمی‌تواند وارد شود.")) { b.disabled = false; return; }
         const r = await sb.rpc("staff_set_active", { p_org: orgId, p_membership: b.dataset.id, p_active: b.dataset.on === "1" });
         if (r.error) { say(SE(r.error)); b.disabled = false; return; }
         say(b.dataset.on === "1" ? "فعال شد." : "غیرفعال شد و دیگر نمی‌تواند وارد شود.", "ok");
@@ -2530,6 +2575,7 @@ $("org-list").onclick = async ev => {
     return;
   }
   if (act === "confirmcp") {
+    if (!await UI.confirm("دریافت این پرداخت را تأیید می‌کنید؟")) return;
     b.disabled = true;
     const res = await sb.rpc("confirm_commission_receipt", { p_payment_id: b.dataset.id });
     b.disabled = false;
@@ -2559,6 +2605,9 @@ $("org-list").onclick = async ev => {
     loadMyBranches();
     return;
   }
+  if (act === "suspend" && !await UI.confirm("این عضو تعلیق شود؟ تا فعال‌سازی دوباره دسترسی‌اش قطع می‌شود.")) return;
+  if (act === "rejected" && !await UI.confirm("این درخواست عضویت رد شود؟")) return;
+  if (act === "rmbranch" && !await UI.confirm("این عضو از این بخش خارج شود؟")) return;
   b.disabled = true;
   let r;
   if (act === "addbranch") {
@@ -2584,6 +2633,7 @@ $("org-list").onchange = async ev => {
   if (bs) { fillBonusBranches(bs.dataset.bnRec); return; }
   const sel = ev.target.closest("select[data-role-for]");
   if (!sel || !sb) return;
+  if (!await UI.confirm("نقش این عضو عوض شود؟ دسترسی‌هایش فوراً تغییر می‌کند.")) { loadAdmin(sel.dataset.org); return; }
   const { error } = await sb.rpc("set_organization_member_role", { p_membership_id: sel.dataset.roleFor, p_new_role: sel.value });
   if (error) {
     say(/branch before/.test(error.message) ? "برای مدیر بخش کردن، اول عضو را به یک بخش اضافه کنید." : orgErr(error));
@@ -2674,11 +2724,13 @@ if (sb) {
   sb.auth.onAuthStateChange((event, session) => {
     setTimeout(() => {
       if (event === "TOKEN_REFRESHED" || (event === "USER_UPDATED" && NAMING)) return;
-      if (event === "PASSWORD_RECOVERY") show("v-recover");
+      if (AUTH_CB.error) { show("v-auth"); setMode("login"); showResendConfirm(); say("لینک تأیید ایمیل منقضی یا قبلاً استفاده شده است. ایمیل را بنویسید و «ارسال مجدد ایمیل تأیید» را بزنید؛ فقط لینک آخرین ایمیل معتبر است."); try { history.replaceState(null, "", location.pathname); } catch (e) {} AUTH_CB.error = ""; }
+      else if (event === "PASSWORD_RECOVERY") show("v-recover");
       else if (session) {
         /* برگشت به اپ / تازه‌شدن نشست، همان کاربر است: صفحه و فرمِ نیمه‌پر را نپران */
         if (USER && session.user && USER.id === session.user.id && !$("v-home").classList.contains("hide")) { USER = session.user; return; }
         loadHome();
+        if (AUTH_CB.type === "signup") { AUTH_CB.type = ""; setTimeout(() => say("ایمیل شما تأیید شد. خوش آمدید!", "ok"), 600); }
       }
       else { USER = null; WS = null; _MM = null; ORG_T = 0; DATA = []; ORG_XP = []; COMP_CH = []; EDITING = null; curSet = false; SETTINGS = { commissionRate: 0 }; TARGETS = {}; TARGET_IDS = {}; show("v-land"); try { NOTIFS = []; ntRender(); } catch (x) {} }
     }, 0);

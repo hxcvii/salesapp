@@ -14,7 +14,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tony8">
-<title>Tony8</title>
+<meta name="description" content="Tony8؛ ثبت فروش، سازمان، تیم، مالی و حراست فروشگاه در یک اپ فارسی.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tony8 | ثبت فروش و مدیریت فروشگاه">
+<meta property="og:description" content="ثبت فروش، سازمان، تیم، مالی و حراست فروشگاه در یک اپ فارسی.">
+<meta property="og:image" content="icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="shortcut icon" type="image/png" href="icon-192.png?v=2">
+<title>Tony8 | ثبت فروش و مدیریت فروشگاه</title>
 <script>(function(){try{var p=localStorage.getItem("theme_v59")||"light",d=p==="dark"||(p==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0B1322":"#D0E1F2")}catch(e){}})()</script>
 <style>
 @font-face{font-family:IRANSansX;font-weight:400;font-display:swap;src:url(iransansx-400.woff) format("woff")}
@@ -1038,7 +1045,7 @@ html[data-theme=dark] #spl .st{color:var(--s-gold2)}
   <div class="fld"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></svg><input id="f-email" class="ltr" type="email" autocomplete="email" placeholder="ایمیل"></div>
   <div class="fld"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><input id="f-pass" class="ltr" type="password" autocomplete="current-password" placeholder="رمز عبور"><button id="eye" class="eye" type="button" aria-label="نمایش رمز"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
   <div class="au-row"><label class="rem"><input id="f-rem" type="checkbox" checked><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i><span>مرا به خاطر بسپار</span></label><button id="forgot" class="link" type="button">فراموشی رمز؟</button></div>
-  <button id="go" class="btn" type="button">ورود</button></div>
+  <button id="go" class="btn" type="button">ورود</button><button id="resend-confirm" class="link hide" type="button" style="display:block;margin:12px auto 0">ارسال مجدد ایمیل تأیید</button></div>
   <div id="hz-auth" class="hz-au hide"></div>
   <div id="au-staff" class="hide">
     <div class="sub" style="margin-top:14px">کد سازمان را از مدیر بگیر؛ بعد کد شخصی خودت را وارد کن.</div>
@@ -1242,7 +1249,7 @@ html[data-theme=dark] #spl .st{color:var(--s-gold2)}
   </div>
 
   <button class="ui-moreb" type="button" data-ui-tg>نمایش قابلیت‌های بیشتر</button>
-  <div class="ver">نسخه <span id="app-ver">۱۱۳</span> · <a href="#" onclick="onbShow();return false" style="color:inherit">راهنما</a></div>
+  <div class="ver">نسخه <span id="app-ver">۱۱۵</span> · <a href="#" onclick="onbShow();return false" style="color:inherit">راهنما</a></div>
 
   <div class="nav">
     <div class="navp">
@@ -1258,6 +1265,14 @@ html[data-theme=dark] #spl .st{color:var(--s-gold2)}
 <script src="supabase.min.js"></script>
 <script>if(!window.supabase){try{document.write('<script src="supabase.min.js?r='+Date.now()+'"><\/script>')}catch(e){}}</script>
 <script>
+/* v114: نتیجه‌ی برگشت از لینک ایمیل (تأیید/خطای منقضی) قبل از مصرف شدن توسط Supabase خوانده می‌شود */
+function parseAuthCallback(search, hash){
+  const q = new URLSearchParams(String(search || "").replace(/^\?/, ""));
+  const h = new URLSearchParams(String(hash || "").replace(/^#/, ""));
+  const get = k => h.get(k) || q.get(k) || "";
+  return { error: get("error"), errorCode: get("error_code"), errorDescription: get("error_description"), type: get("type") };
+}
+const AUTH_CB = parseAuthCallback(location.search, location.hash);
 let sb = null;
 try {
   if (!window.supabase) throw new Error("کتابخانه Supabase در دسترس نیست.");
@@ -1309,7 +1324,12 @@ function fa(e){
   if (/at least \d+/.test(s) || s.includes("weak")) return "رمز عبور باید حداقل ۸ کاراکتر باشد.";
   if (s.includes("rate limit")) return "تعداد درخواست‌ها زیاد بود. چند دقیقه بعد دوباره تلاش کنید.";
   if (s.includes("not confirmed")) return "ابتدا ایمیل خود را تأیید کنید.";
-  return "خطا: " + s;
+  if (/invalid email|unable to validate email/i.test(s)) return "ایمیل را درست بنویسید؛ مثل name@example.com";
+  if (/signups not allowed|signup.*disabled/i.test(s)) return "ثبت‌نام تازه فعلاً بسته است؛ با مدیر سازمان هماهنگ کنید.";
+  if (/fetch|network|load failed|timeout/i.test(s)) return "اینترنت وصل نیست؛ اتصال را چک کنید و دوباره امتحان کنید.";
+  if (/user already|already exists/i.test(s)) return "این ایمیل قبلاً ثبت‌نام کرده است؛ وارد شوید یا رمز را بازیابی کنید.";
+  if (/password/i.test(s)) return "رمز عبور پذیرفته نشد؛ حداقل ۸ کاراکتر و متفاوت از رمزهای قبلی باشد.";
+  return "انجام نشد؛ دوباره امتحان کنید. اگر تکرار شد، صفحه را ببندید و دوباره باز کنید.";
 }
 function num(s){
   if (s == null) return NaN;
@@ -1326,6 +1346,7 @@ function fmt(m, c){
 }
 function todayStr(){ return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
 function store(fn){ try { return fn(); } catch (e) { return null; } }
+function storeOk(fn){ try { fn(); return true; } catch (e) { return false; } }
 
 /* ===== ریال و تومان ===== */
 /* همه‌ی حساب‌ها و حسابرسی‌ها به ریال ذخیره می‌شوند؛ کاربر فقط واحد «نوشتن» مبلغ را انتخاب می‌کند. */
@@ -1386,10 +1407,15 @@ function eq(){
 }
 function unitLabel(){ const t = "(" + unitName(UNIT) + ")"; const e = $("s-amt-u"); if (e) e.textContent = t; document.querySelectorAll(".i-u").forEach(x => x.textContent = t); }
 function setUnit(u, persist){
-  UNIT = u === "KT" ? "KT" : u === "IRT" ? "IRT" : "IRR";
+  const next = u === "KT" ? "KT" : u === "IRT" ? "IRT" : "IRR";
+  const prev = UNIT;
+  const fields = [...document.querySelectorAll("#p-add .i-price,#p-add .i-disc,#p-add .i-tax,#s-amount,#tg-in")];
+  const rials = fields.map(f => Math.round((num(f.value)||0) * unitFactor(prev)));
+  UNIT = next;
   $("s-unit").value = UNIT; $("tg-unit").value = UNIT;
   if (persist) store(() => localStorage.setItem("unit_pref", UNIT));
-  fmtAmountInput($("s-amount")); unitLabel(); recalc(); eq();
+  fields.forEach((f,i)=>{ if(rials[i]>0) f.value = gv(rials[i] / unitF()); fmtAmountInput(f); });
+  unitLabel(); recalc(); eq();
 }
 
 /* ===== تقویم شمسی ===== */
@@ -1482,27 +1508,43 @@ function setMode(m){
   $("go").textContent = m === "login" ? "ورود" : "ثبت‌نام";
   $("f-pass").autocomplete = m === "login" ? "current-password" : "new-password";
   say("");
+  const rc = $("resend-confirm"); if (rc) rc.classList.add("hide");
 }
 $("t-login").onclick = () => setMode("login");
 $("t-signup").onclick = () => setMode("signup");
 
+function showResendConfirm(){ const rc = $("resend-confirm"); if (rc) rc.classList.remove("hide"); }
+$("resend-confirm").onclick = async () => {
+  if (!sb) return noSb();
+  const email = $("f-email").value.trim();
+  if (!email) return say("ابتدا ایمیل خود را بنویسید.");
+  const btn = $("resend-confirm"); btn.disabled = true;
+  try {
+    const { error } = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: location.origin } });
+    if (error) say(fa(error));
+    else say("ایمیل تأیید تازه ارسال شد. فقط روی لینک آخرین ایمیل بزنید؛ لینک‌های قبلی از کار می‌افتند.", "ok");
+  } catch (e) { say(fa(e)); }
+  btn.disabled = false;
+};
 $("go").onclick = async () => {
   if (!sb) return noSb();
   const email = $("f-email").value.trim();
   const password = $("f-pass").value;
   if (!email || !password) return say("ایمیل و رمز عبور را وارد کنید.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("ایمیل را درست بنویسید؛ مثل name@example.com");
+  if (mode === "signup" && $("f-name").value.trim().length < 2) return say("نام و نام خانوادگی را بنویسید.");
   if (mode === "signup" && password.length < 8) return say("رمز عبور باید حداقل ۸ کاراکتر باشد.");
   $("go").disabled = true;
   say("");
   try {
     if (mode === "login") {
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) say(fa(error));
+      if (error) { say(fa(error)); if ((error.message || "").includes("not confirmed")) showResendConfirm(); }
     } else {
       const full_name = $("f-name").value.trim();
-      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name } } });
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name }, emailRedirectTo: location.origin } });
       if (error) say(fa(error));
-      else if (!data.session) say("ثبت‌نام انجام شد. ایمیل خود را برای تأیید بررسی کنید.", "ok");
+      else if (!data.session) { say("ثبت‌نام انجام شد. ایمیل خود را برای تأیید بررسی کنید؛ فقط لینک آخرین ایمیل معتبر است.", "ok"); showResendConfirm(); }
     }
   } catch (e) { say(fa(e)); }
   $("go").disabled = false;
@@ -1730,6 +1772,7 @@ function recalc(){
 
 /* v59: هشدار مبلغ غیرعادی (صفر اضافه یا واحد اشتباه) قبل از ثبت */
 async function amountSane(rial){
+  if (window.__amtConfirmed && Date.now()-window.__amtConfirmed<15000) return true;
   const rs = (DATA || []).filter(s => (s.currency_code === "IRR" || !s.currency_code) && Number(s.amount_minor) > 0).slice(0, 60).map(s => Number(s.amount_minor));
   const avg = rs.length >= 5 ? rs.reduce((a, b) => a + b, 0) / rs.length : 0;
   const big = rial >= 500000000 || (avg > 0 && rial > avg * 8 && rial >= 20000000), tiny = rial < 10000;
@@ -1737,27 +1780,33 @@ async function amountSane(rial){
   const msg = (big ? "مبلغ این فروش خیلی بالاست:" : "مبلغ این فروش خیلی کم است:") + "\n" + fmt(rial, "IRR") + " ریال  (= " + fmt(rial / 10, "IRR") + " تومان)\n\nدرست نوشته‌ای؟ واحد انتخاب‌شده «" + unitName(UNIT) + "» است.";
   return UI.confirm(msg, { title: "یک بار دیگر نگاه کن", ok: "بله، درست است", cancel: "اصلاح می‌کنم", danger: false });
 }
+let SAVE_BUSY=false;
 $("save").onclick = async () => {
+  if (SAVE_BUSY) return; SAVE_BUSY=true; $("save").disabled=true;
+  const done=()=>{ SAVE_BUSY=false; $("save").disabled=false; };
+  try { await saveSale115(done); } catch(e){ done(); say("ثبت فروش ناموفق بود؛ دوباره امتحان کن."); }
+};
+async function saveSale115(done){
   say("");
-  if (!sb) return noSb();
-  if (!USER || !WS) return say("فضای کاری شخصی پیدا نشد. صفحه را دوباره باز کنید.");
+  if (!sb) { done(); return noSb(); }
+  if (!USER || !WS) { done(); return say("فضای کاری شخصی پیدا نشد. صفحه را دوباره باز کنید."); }
   const cur = "IRR";
   const EO = EDITING ? (EDIT_ORIG || {}) : {};
   const sold = (EDITING && EO.sold_at) ? new Date(EO.sold_at) : new Date(); /* v44: ثبت جدید همیشه با تاریخ و ساعت همین لحظه */
   let amount, items = [], desc = $("s-desc").value.trim();
   if (smode === "quick") {
     const v = num($("s-amount").value);
-    if (!(v > 0)) return say("مبلغ را درست وارد کنید.");
-    if (!desc) return say("توضیحات را بنویسید.");
+    if (!(v > 0)) { done(); return say("مبلغ را درست وارد کنید."); }
+    if (!desc) { done(); return say("توضیحات را بنویسید."); }
     amount = toMinor(v, cur);
   } else {
     const r = readItems(cur);
-    if (r.err) return say(r.err);
+    if (r.err) { done(); return say(r.err); }
     items = r.items; amount = r.total;
     if (!desc) desc = items.map(i => i.item_name).join("، ").slice(0, 120);
   }
-  if (!EDITING && !(await amountSane(amount))) return;
-  if (EDITING && EO._org && typeof eo65Save === "function") return eo65Save(EO, amount, items, desc, cur);   /* v65 */
+  if (!EDITING && !(await amountSane(amount))) { done(); return; }
+  if (EDITING && EO._org && typeof eo65Save === "function") { const r=await eo65Save(EO, amount, items, desc, cur); done(); return r; }   /* v65 */
   $("save").disabled = true;
   const id = EDITING || crypto.randomUUID();
   const salePayload = {
@@ -1766,7 +1815,7 @@ $("save").onclick = async () => {
   };
   const where = EDITING ? "personal" : pickTarget();
   const orgM = where !== "personal" ? (MY_ORGS || []).find(m => m.membership_id === where) : null;
-  if (where !== "personal" && !orgM) { $("save").disabled = false; return say("سازمان انتخاب‌شده پیدا نشد. صفحه را دوباره باز کنید."); }
+  if (where !== "personal" && !orgM) { done(); return say("سازمان انتخاب‌شده پیدا نشد. صفحه را دوباره باز کنید."); }
   const row = EDITING ? { id, ...salePayload }
     : orgM ? { id, workspace_type: "organization", seller_user_id: null, seller_workspace_id: null,
         organization_id: orgM.organization_id, membership_id: orgM.membership_id,
@@ -1779,8 +1828,7 @@ $("save").onclick = async () => {
   let res;
   try { res = qAdd(row, items.map(i => ({ ...i, sale_id: id, currency_code: cur })), custObj); }   /* v48: اول روی گوشی ذخیره می‌شود (فوری)، ارسال در پس‌زمینه */
   catch (e) { res = { error: e }; }
-  $("save").disabled = false;
-  if (res.error) { $("save").textContent = EDITING ? "ذخیره تغییرات" : "ثبت فروش"; return say((EDITING ? "ویرایش" : "ثبت") + " فروش ناموفق بود: " + res.error.message); }
+  if (res.error) { done(); $("save").textContent = EDITING ? "ذخیره تغییرات" : "ثبت فروش"; return say("ثبت فروش انجام نشد؛ حافظه گوشی پر یا مسدود است. فضا آزاد کن و دوباره ثبت کن."); }
   try { if (window.TB56) TB56.done(); } catch (e) {}
   const queued = !navigator.onLine, wasEdit = !!EDITING;
   /* v46: فروش همان لحظه در لیست محلی می‌آید؛ همگام‌سازی با سرور در پس‌زمینه */
@@ -1801,8 +1849,8 @@ $("save").onclick = async () => {
     : wasEdit ? "✅ تغییرات فروش ذخیره شد."
     : orgM ? ((window.TB56 && TB56.msg()) || ("✅ فروش در سازمان «" + orgM.organization_name + "» ثبت شد.")) : "✅ فروش ثبت شد.", "ok");
   if (!wasEdit) { HOLD[id] = Date.now() + 10500; showUndo(id); }
-  flushQueue();
-};
+  flushQueue(); done();
+}
 /* v49: لغو سریع تا ۱۰ ثانیه */
 let UNDO_T = null;
 function showUndo(id){
@@ -1835,7 +1883,7 @@ async function undoSale(id){
 const ICON_SALE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 11H7z"/><path d="M9 8a3 3 0 016 0"/></svg>';
 function rowEl(s){
   const row = document.createElement("div");
-  row.className = "row glass";
+  row.className = "row glass"; row.dataset.saleId = s.id; row.id = "sale-" + s.id;
   const dot = document.createElement("div");
   dot.className = "dot"; dot.innerHTML = ICON_SALE;
   const mid = document.createElement("div");
@@ -1859,7 +1907,7 @@ function rowEl(s){
   del.className = "del"; del.type = "button"; del.setAttribute("aria-label", "حذف");
   del.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
   del.onclick = () => delSale(s);
-  const ret = document.createElement("button"); ret.className = "edit-sale"; ret.type = "button"; ret.setAttribute("aria-label", "مرجوعی"); ret.textContent = "↩"; ret.onclick = () => openReturn({ id: s.id });
+  const ret = document.createElement("button"); ret.className = "edit-sale"; ret.type = "button"; ret.setAttribute("aria-label", "مرجوعی"); ret.title = "مرجوعی"; ret.textContent = "↩ مرجوعی"; edit.title = "ویرایش"; del.title = "حذف/ابطال"; ret.onclick = () => openReturn({ id: s.id });
   /* فروش سازمانی: مرجوعی؛ و تا ۱۰ دقیقه بعد از ثبت، ابطال توسط خود ثبت‌کننده (قانون سمت دیتابیس هم همین است) */
   const _fresh = s._org && !s._pending && s.created_at && (Date.now() - new Date(s.created_at).getTime()) < ((typeof DELPOL !== "undefined" && DELPOL.ms(s.organization_id)) || 600000);
   const _ed = s._org && !s._pending && s.created_at && (Date.now() - new Date(s.created_at).getTime()) < 86400000 && !s.invoice_no && !(REF[s.id] && (REF[s.id].r || REF[s.id].p));   /* v65: ویرایش فروش سازمانی تا ۲۴ ساعت */
@@ -2180,28 +2228,27 @@ function resolveCustomer(orgM){
   CUSTS.push(obj); CUST_MAP[id] = obj; return { id, obj };
 }
 const SQ = "sale_queue_v1";
-function qGet(){ return store(() => JSON.parse(localStorage.getItem(SQ) || "[]")) || []; }
-function qSet(a){ store(() => localStorage.setItem(SQ, JSON.stringify(a))); try { qPill(); } catch (e) {} }
+function qGet(){ try { return JSON.parse(localStorage.getItem(SQ) || "[]") || []; } catch(e){ try{ const raw=localStorage.getItem(SQ); if(raw) localStorage.setItem(SQ+"_corrupt",raw); }catch(_){} return []; } }
+function qSet(a){ if(!storeOk(() => localStorage.setItem(SQ, JSON.stringify(a)))) throw new Error("storage_full"); try { qPill(); } catch (e) {} }
 function isNet(e){ return !!e && /fetch|network|load failed|timeout/i.test(e.message || String(e)); }
 /* v59: ویرایشِ فروشی که هنوز ارسال نشده، ردیف اصلی را کامل نگه می‌دارد (قبلاً فیلدهای سازمان/فروشنده گم می‌شد و فروش رد می‌شد) */
 function qAdd(row, items, cust){
-  const all = qGet(), old = all.find(x => x.row.id === row.id);
-  const q = all.filter(x => x.row.id !== row.id);
-  q.push({ t: Date.now(), u: (old && old.u) || (USER && USER.id), row: old ? { ...old.row, ...row } : row, items, cust: cust || (old && old.cust) || null, tries: 0 });
+  const all = qGet(), uid = USER && USER.id, old = all.find(x => x.row.id === row.id && x.u === uid);
+  const q = all.filter(x => !(x.row.id === row.id && x.u === uid));
+  q.push({ t: Math.max(Date.now(), ((old && old.t) || 0) + 1), rev: ((old && old.rev) || 0) + 1, u: uid, row: old ? { ...old.row, ...row } : row, items, cust: cust || (old && old.cust) || null, tries: (old && old.tries) || 0 });
   qSet(q); return { queued: true };
 }
 /* v59: فروش ردشده‌ی واقعی (خطای دیتابیس) هرگز بی‌صدا پاک نمی‌شود؛ در «ردشده‌ها» می‌ماند تا کاربر ببیند */
 const SRJ = "sale_rejected_v1";
 function rjGet(){ return store(() => JSON.parse(localStorage.getItem(SRJ) || "[]")) || []; }
-function rjSet(a){ store(() => localStorage.setItem(SRJ, JSON.stringify(a.slice(-50)))); try { rjPill(); } catch (e) {} }
+function rjSet(a){ const ok=storeOk(() => localStorage.setItem(SRJ, JSON.stringify(a.slice(-50)))); try { rjPill(); } catch (e) {} return ok; }
 function isAuthErr(e){ const m = (e && (e.message || "")) + " " + ((e && e.code) || ""); return /jwt|token|expired|authentication required|not authenticated|401|PGRST30/i.test(m); }
 /* فقط خطای قطعیِ دیتابیس/قانون (کلاس ۲۲، ۲۳، ۴۲، P0) دائمی است؛ شبکه، ۵xx، احراز هویت و ناشناخته دوباره امتحان می‌شود */
 const TRY59 = {};
 function isPermanent(e, id){
   if (!e || isNet(e) || isAuthErr(e)) return false;
-  if (/^(22|23|42|P0)/.test(String(e.code || ""))) return true;
-  /* خطای ناشناخته (نه شبکه): بعد از ۸ بار تلاش دیگر صف را گیر نمی‌اندازد و به «ردشده‌ها» می‌رود */
-  return !!id && (TRY59[id] = (TRY59[id] || 0) + 1) >= 8;
+  return /^(22|23|42|P0)/.test(String(e.code || ""));
+  /* خطای ناشناخته هرگز خودکار رد نمی‌شود؛ در صف می‌ماند تا دوباره تلاش شود */
 }
 function rjPill(){
   const n = rjGet().filter(x => !USER || x.u === USER.id).length; let e = $("rj-pill");
@@ -2254,7 +2301,7 @@ function qPill(){
 }
 async function flushQueue(){
   if (FLUSHING || !sb || !USER || !navigator.onLine) return;
-  FLUSHING = true; rjClean();
+  FLUSHING = true;
   let sent = 0, dropped = 0, netFail = false;
   try {
     const done = new Map();
@@ -2262,9 +2309,8 @@ async function flushQueue(){
       if (x.u !== USER.id || HOLD[x.row.id] > Date.now()) continue;
       try {
         const r = await withTO(sb.rpc("save_sale", { p_sale: x.row, p_items: x.items, p_customer: x.cust || null }), 20000);
-        if (r.error && !isPermanent(r.error, x.row.id)) { netFail = true; if (isAuthErr(r.error)) say("نشست ورود منقضی شده؛ دوباره وارد شو. فروش‌هایت روی گوشی محفوظ است."); break; }
+        if (r.error && !isPermanent(r.error, x.row.id)) { netFail = true; if (isAuthErr(r.error)) { say("نشست ورود منقضی شده؛ دوباره وارد شو. فروش‌هایت روی گوشی محفوظ است."); break; } continue; }
         done.set(x.row.id, x.t);
-        if (r.error && await onServer(x.row.id)) { sent++; continue; }
         if (r.error) { dropped++; rjSet(rjGet().concat([{ ...x, err: r.error.message }])); say("یک فروش رد شد و در «ردشده‌ها» نگه داشته شد: " + r.error.message); } else sent++;
       } catch (e) { netFail = true; break; }
     }
@@ -2286,6 +2332,12 @@ function exportCsv(){
   a.download = "sales-" + todayStr() + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 async function delSale(s){
+  if (s._pending || qGet().some(x=>x.row.id===s.id)) {
+    if (!await UI.confirm("این فروش هنوز ارسال نشده است. از صف حذف شود؟\n" + s.description)) return;
+    try { qSet(qGet().filter(x=>x.row.id!==s.id)); } catch(e){ return say("حذف از صف انجام نشد؛ حافظه گوشی مشکل دارد."); }
+    delete HOLD[s.id]; DATA=DATA.filter(x=>x.id!==s.id); try{render();}catch(e){} qPill();
+    return say("فروش ارسال‌نشده حذف شد و دیگر ارسال نمی‌شود.", "ok");
+  }
   if (!sb || !await UI.confirm("این فروش ابطال شود؟\n" + s.description)) return;
   const rk = await UI.choose("دلیل ابطال", "", [{ k: "مبلغ اشتباه ثبت شد", t: "مبلغ اشتباه" }, { k: "کالا یا توضیح اشتباه ثبت شد", t: "کالا/توضیح اشتباه" }, { k: "انصراف مشتری", t: "انصراف مشتری" }, { k: "other", t: "دلیل دیگر…" }, { k: "none", t: "بدون دلیل", g: 1 }]);
   if (rk === null) return;
@@ -2416,11 +2468,10 @@ $("tg-save").onclick = async () => {
 async function loadList(){
   const cols = "id,description,amount_minor,currency_code,sold_at,created_at,payment_method,customer_id,organization_id,membership_id,branch_id,is_temp_branch,home_branch_id,invoice_no,edited_at";
   const mids = (MY_ORGS || []).map(m => m.membership_id);
+  const fetchAll = async make => { const out=[]; for(let from=0;;from+=1000){ const r=await make().range(from,from+999); if(r.error) return r; out.push(...(r.data||[])); if(!r.data || r.data.length<1000) return {data:out,error:null}; } };
   const [pr, orr] = await Promise.all([
-    sb.from("sales").select(cols).eq("workspace_type", "personal")
-      .is("deleted_at", null).order("sold_at", { ascending: false }).limit(300),
-    mids.length ? sb.from("sales").select(cols).eq("workspace_type", "organization").in("membership_id", mids)
-      .is("deleted_at", null).order("sold_at", { ascending: false }).limit(300) : Promise.resolve({ data: [], error: null }),
+    fetchAll(() => sb.from("sales").select(cols).eq("workspace_type", "personal").is("deleted_at", null).order("sold_at", { ascending: false })),
+    mids.length ? fetchAll(() => sb.from("sales").select(cols).eq("workspace_type", "organization").in("membership_id", mids).is("deleted_at", null).order("sold_at", { ascending: false })) : Promise.resolve({ data: [], error: null }),
     loadRefunds()
   ]);
   if (pr.error) {
@@ -3140,16 +3191,16 @@ function orgErr(e){
   if (s.includes("Invalid percent")) return "درصد باید بین ۰ تا ۱۰۰ باشد.";
   if (s.includes("Invalid payment period")) return "بازه‌ی تاریخ درست نیست.";
   if (s.includes("Not authorized to grant bonus")) return "فقط مدیر سازمان یا مدیر بخش می‌تواند پاداش ثبت کند.";
-  return "خطا: " + s;
+  return "انجام نشد؛ دوباره امتحان کنید. اگر تکرار شد، با مدیر سازمان هماهنگ کنید.";
 }
 
 /* v45: مشاور فروش عضو سازمان، همه‌ی فروش‌هایش خودکار برای همان سازمان ثبت می‌شود؛ «ثبت در» حذف شد */
-function sellOrgs(){ return (MY_ORGS || []).filter(m => m.role !== "accountant"); }
+function sellOrgs(){ return (MY_ORGS || []).filter(m => m.role === "seller"); }
 function pickTarget(){
   const so = sellOrgs();
   if (!so.length) return "personal";
   const pref = USER ? store(() => localStorage.getItem("sell_to_" + USER.id)) : null;
-  if (so.length > 1 && pref === "personal") return "personal";
+  if (pref === "personal") return "personal";
   const hit = so.find(m => m.membership_id === pref);
   return (hit || so[0]).membership_id;
 }
@@ -3730,6 +3781,7 @@ $("org-list").onclick = async ev => {
         if (r.error) { say(SE(r.error)); b.disabled = false; return; }
         say("کد جدید ذخیره شد.", "ok");
       } else {
+        if (b.dataset.on !== "1" && !await UI.confirm("این پرسنل غیرفعال شود؟ دیگر نمی‌تواند وارد شود.")) { b.disabled = false; return; }
         const r = await sb.rpc("staff_set_active", { p_org: orgId, p_membership: b.dataset.id, p_active: b.dataset.on === "1" });
         if (r.error) { say(SE(r.error)); b.disabled = false; return; }
         say(b.dataset.on === "1" ? "فعال شد." : "غیرفعال شد و دیگر نمی‌تواند وارد شود.", "ok");
@@ -3789,6 +3841,7 @@ $("org-list").onclick = async ev => {
     return;
   }
   if (act === "confirmcp") {
+    if (!await UI.confirm("دریافت این پرداخت را تأیید می‌کنید؟")) return;
     b.disabled = true;
     const res = await sb.rpc("confirm_commission_receipt", { p_payment_id: b.dataset.id });
     b.disabled = false;
@@ -3818,6 +3871,9 @@ $("org-list").onclick = async ev => {
     loadMyBranches();
     return;
   }
+  if (act === "suspend" && !await UI.confirm("این عضو تعلیق شود؟ تا فعال‌سازی دوباره دسترسی‌اش قطع می‌شود.")) return;
+  if (act === "rejected" && !await UI.confirm("این درخواست عضویت رد شود؟")) return;
+  if (act === "rmbranch" && !await UI.confirm("این عضو از این بخش خارج شود؟")) return;
   b.disabled = true;
   let r;
   if (act === "addbranch") {
@@ -3843,6 +3899,7 @@ $("org-list").onchange = async ev => {
   if (bs) { fillBonusBranches(bs.dataset.bnRec); return; }
   const sel = ev.target.closest("select[data-role-for]");
   if (!sel || !sb) return;
+  if (!await UI.confirm("نقش این عضو عوض شود؟ دسترسی‌هایش فوراً تغییر می‌کند.")) { loadAdmin(sel.dataset.org); return; }
   const { error } = await sb.rpc("set_organization_member_role", { p_membership_id: sel.dataset.roleFor, p_new_role: sel.value });
   if (error) {
     say(/branch before/.test(error.message) ? "برای مدیر بخش کردن، اول عضو را به یک بخش اضافه کنید." : orgErr(error));
@@ -3933,11 +3990,13 @@ if (sb) {
   sb.auth.onAuthStateChange((event, session) => {
     setTimeout(() => {
       if (event === "TOKEN_REFRESHED" || (event === "USER_UPDATED" && NAMING)) return;
-      if (event === "PASSWORD_RECOVERY") show("v-recover");
+      if (AUTH_CB.error) { show("v-auth"); setMode("login"); showResendConfirm(); say("لینک تأیید ایمیل منقضی یا قبلاً استفاده شده است. ایمیل را بنویسید و «ارسال مجدد ایمیل تأیید» را بزنید؛ فقط لینک آخرین ایمیل معتبر است."); try { history.replaceState(null, "", location.pathname); } catch (e) {} AUTH_CB.error = ""; }
+      else if (event === "PASSWORD_RECOVERY") show("v-recover");
       else if (session) {
         /* برگشت به اپ / تازه‌شدن نشست، همان کاربر است: صفحه و فرمِ نیمه‌پر را نپران */
         if (USER && session.user && USER.id === session.user.id && !$("v-home").classList.contains("hide")) { USER = session.user; return; }
         loadHome();
+        if (AUTH_CB.type === "signup") { AUTH_CB.type = ""; setTimeout(() => say("ایمیل شما تأیید شد. خوش آمدید!", "ok"), 600); }
       }
       else { USER = null; WS = null; _MM = null; ORG_T = 0; DATA = []; ORG_XP = []; COMP_CH = []; EDITING = null; curSet = false; SETTINGS = { commissionRate: 0 }; TARGETS = {}; TARGET_IDS = {}; show("v-land"); try { NOTIFS = []; ntRender(); } catch (x) {} }
     }, 0);
@@ -4091,10 +4150,10 @@ async function loadNotifs(){
     const safe = async f => { try { return await f(); } catch (e) { return 0; } };
     for (const m of ms) {
       const O = m.organization_id, nm = m.organization_name || "سازمان", r = m.role;
-      if (m.status === "pending") { out.push({ id: "pend:" + m.membership_id, t: "درخواست عضویت شما در «" + nm + "» منتظر تأیید مدیر است." }); continue; }
+      if (m.status === "pending") { out.push({ id: "pend:" + m.membership_id, org: O, kind: "pend", t: "درخواست عضویت شما در «" + nm + "» منتظر تأیید مدیر است." }); continue; }
       if (m.status !== "approved") continue;
       const adm = r === "organization_admin", mgr = adm || r === "branch_manager" || r === "area_manager", acct = r === "accountant";
-      const add = (k, n, t) => { if (n) out.push({ id: k + ":" + m.membership_id + ":" + n, t: n.toLocaleString("fa-IR") + " " + t, o: nm }); };
+      const add = (k, n, t) => { if (n) out.push({ id: k + ":" + m.membership_id, org: O, kind: k, t: n.toLocaleString("fa-IR") + " " + t, o: nm }); };
       add("pay", await safe(async () => { const { data } = await sb.from("commission_payments").select("payment_status").eq("workspace_type", "organization").eq("organization_id", O).eq("recipient_membership_id", m.membership_id).limit(20); return (data || []).filter(x => x.payment_status !== "paid").length; }), "پرداخت پورسانت منتظر تأیید دریافت شماست.");
       if (adm) add("mem", await safe(async () => { const { data } = await sb.rpc("list_organization_members", { p_organization_id: O }); return (data || []).filter(x => x.status === "pending").length; }), "درخواست عضویت منتظر تأیید شماست.");
       if (adm || acct) add("bon", await safe(async () => { const { data } = await fetchBonuses(O); return (data || []).filter(b => b.status === "awaiting_accountant").length; }), acct ? "پاداش منتظر پرداخت شماست." : "پاداش منتظر پرداخت حسابدار است.");
@@ -4108,7 +4167,7 @@ function ntRender(){
   const rd = ntGet(NT_KEY), un = NOTIFS.filter(x => !rd.includes(x.id)).length, b = $("bell-n");
   if (!b) return;
   b.textContent = un.toLocaleString("fa-IR"); b.classList.toggle("hide", !un);
-  $("nt-list").innerHTML = NOTIFS.length ? NOTIFS.map(x => '<div class="nt-i' + (rd.includes(x.id) ? "" : " new") + '">' + esc(x.t) + (x.o ? '<small>' + esc(x.o) + '</small>' : "") + '</div>').join("") : '<div class="sub">اعلان جدیدی ندارید.</div>';
+  $("nt-list").innerHTML = NOTIFS.length ? NOTIFS.map(x => '<button type="button" class="nt-i nt-go' + (rd.includes(x.id) ? "" : " new") + '" data-nt="' + esc(x.id) + '">' + esc(x.t) + (x.o ? '<small>' + esc(x.o) + '</small>' : "") + '<small>برای رفتن به همان بخش بزن ›</small></button>').join("") : '<div class="sub">اعلان جدیدی ندارید.</div>';
 }
 function ntSystem(){
   if (!("Notification" in window) || Notification.permission !== "granted" || !document.hidden) return;
@@ -4124,9 +4183,24 @@ function ntToggle(on){
   if (!on) return;
   ntPermShow();
   ntRender();
-  ntPut(NT_KEY, ntGet(NT_KEY).concat(NOTIFS.map(x => x.id)));
-  setTimeout(ntRender, 1500);
 }
+function ntGo(x){
+  ntPut(NT_KEY, ntGet(NT_KEY).concat([x.id])); ntRender(); ntToggle(false);
+  const map = { pay:["money","cpm"], bon:["money","bon"], mem:["team","mem"], ret:["sales","rt"], pend:["team","mem"] };
+  const m = map[x.kind] || ["sales","ops"];
+  try { setPage("org"); } catch (e) {}
+  document.documentElement.setAttribute("data-h28g", m[0]);
+  let tries = 0;
+  const t = setInterval(() => {
+    const d = document.querySelector('#p-org details.acc[data-key^="' + m[1] + '-"]') || document.querySelector('#p-org details.acc[data-key^="bon-"]');
+    if (d) { clearInterval(t); try { if (window.ROLES80) ROLES80.openGroupFor(d.dataset.key); } catch (e) {} d.open = true; setTimeout(() => d.scrollIntoView({ behavior:"smooth", block:"start" }), 200); }
+    else if (++tries > 20) clearInterval(t);
+  }, 250);
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-nt]"); if (!b) return;
+  const x = NOTIFS.find(n => n.id === b.dataset.nt); if (x) ntGo(x);
+});
 $("bell").onclick = () => { loadNotifs(); ntToggle(true); };
 $("nt-bg").onclick = $("nt-close").onclick = () => ntToggle(false);
 /* Web Push واقعی (v39): تا VAPID_PUBLIC پر نشود، فقط اعلان ساده‌ی بالا کار می‌کند */
@@ -4857,14 +4931,18 @@ async function cfgFetch(force){
 }
 const needForm = () => CFG.items || CFG.invoice_no || CFG.invoice_amount;
 const fd = v => String(v == null ? "" : v).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
-const gq = () => { try { return JSON.parse(localStorage.getItem(GK()) || "[]"); } catch (e) { return []; } };
-const gqs = q => { try { localStorage.setItem(GK(), JSON.stringify(q)); } catch (e) {} };
+const gq = () => { try { return JSON.parse(localStorage.getItem(GK()) || "[]"); } catch (e) { try{const r=localStorage.getItem(GK()); if(r)localStorage.setItem(GK()+"_corrupt",r);}catch(_){} return []; } };
+const gqs = q => { try { localStorage.setItem(GK(), JSON.stringify(q)); return true; } catch (e) { return false; } };
+const GSK = () => "gd_sheet_" + (USER?USER.id:"x") + "_" + (G.org||"x");
+function sheetPersist(){ try{ if(G.sheet && G.guard) localStorage.setItem(GSK(),JSON.stringify({...G.sheet,guard:G.guard.id,at:Date.now()})); else localStorage.removeItem(GSK()); }catch(e){} }
+function sheetRestore(){ try{ const x=JSON.parse(localStorage.getItem(GSK())||"null"); if(x&&G.guard&&x.guard===G.guard.id&&Date.now()-x.at<15*60000&&x.s!=="inc") G.sheet=x; }catch(e){} }
 const gov = () => { let o = $("gd-ov"); if (!o) { o = document.createElement("div"); o.id = "gd-ov"; o.className = "hz-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); document.body.appendChild(o); } return o; };
 let gtt = 0;
 function gtoast(t){ let e = $("gd-toast"); if (!e) { e = document.createElement("div"); e.id = "gd-toast"; e.className = "hz-toast"; e.setAttribute("role", "status"); document.body.appendChild(e); } e.textContent = t; e.classList.add("on"); clearTimeout(gtt); gtt = setTimeout(() => e.classList.remove("on"), 2200); }
 function counts(){
   const L = G.live || {}, c = { im: +L.in_m || 0, iff: +L.in_f || 0, om: +L.out_m || 0, of: +L.out_f || 0, b: +L.bought || 0 };
-  gq().forEach(e => { if (e.type === "in") { e.gender === "m" ? c.im++ : c.iff++; } else { e.gender === "m" ? c.om++ : c.of++; if (e.bought === true) c.b++; } });
+  const today=new Date().toDateString();
+  gq().filter(e=>(!e.org||e.org===G.org)&&new Date(e.t).toDateString()===today).forEach(e => { if (e.type === "in") { e.gender === "m" ? c.im++ : c.iff++; } else { e.gender === "m" ? c.om++ : c.of++; if (e.bought === true) c.b++; } });
   return c;
 }
 const insideM = c => Math.max(0, c.im - c.om), insideF = c => Math.max(0, c.iff - c.of);
@@ -4927,13 +5005,14 @@ function gdPaint(){
   const o = gov(), app = document.querySelector(".app"); if (app) app.inert = true;
   o.className = "hz-ov"; const q = gq();
   if (G.view === "pin") {
-    o.innerHTML = '<div class="hz-wrap hz-lg"><div class="hz-au"><div class="hz-sh">' + GI.shield + '</div><div class="hz-t">میز حراست</div><div class="hz-sub">' + E(DEV && DEV.branch_name || "") + (DEV && DEV.branch_name ? ' · ' : '') + 'کد شخصی‌ات را بزن</div><div class="hz-dots">' + [0, 1, 2, 3].map(i => '<i class="' + (i < G.pin.length ? "f" : "") + '"></i>').join("") + '</div><div class="hz-pad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map(k => k === "" ? "<span></span>" : '<button type="button" data-gd="key" data-k="' + k + '">' + (typeof k === "number" ? fa(k) : k) + '</button>').join("") + '</div><div class="hz-msg" role="status">' + E(G.msg) + '</div></div>' + (lockOn() ? '<button type="button" class="hz-link" data-gd="acct">خروج از حساب میز</button>' : '<button type="button" class="hz-link" data-gd="close">بازگشت به اپ</button>') + '</div>';
+    o.innerHTML = '<div class="hz-wrap hz-lg"><div class="hz-au"><div class="hz-sh">' + GI.shield + '</div><div class="hz-t">میز حراست</div><div class="hz-sub">' + E(DEV && DEV.branch_name || "") + (DEV && DEV.branch_name ? ' · ' : '') + 'کد شخصی ۴ تا ۸ رقمی‌ات را بزن</div><div class="hz-dots">' + [0,1,2,3,4,5,6,7].map(i => '<i class="' + (i < G.pin.length ? "f" : "") + '"></i>').join("") + '</div><div class="hz-pad">' + [1,2,3,4,5,6,7,8,9,"✓",0,"⌫"].map(k => '<button type="button" data-gd="' + (k==="✓"?"pinok":"key") + '" data-k="' + k + '"' + (k==="✓"&&G.pin.length<4?" disabled":"") + '>' + (typeof k === "number" ? fa(k) : k) + '</button>').join("") + '</div><div class="hz-msg" role="status">' + E(G.msg) + '</div></div>' + (lockOn() ? '<button type="button" class="hz-link" data-gd="acct">خروج از حساب میز</button>' : '<button type="button" class="hz-link" data-gd="close">بازگشت به اپ</button>') + '</div>';
     return;
   }
+  sheetPersist();
   const c = counts(), mIn = insideM(c), fIn = insideF(c), ins = mIn + fIn, outs = c.om + c.of, ing = c.im + c.iff, bp = Math.min(100, pc(c.b, outs));
   const gb = (k, g, t, n) => '<button type="button" class="hz-b ' + k + '" data-gd="tap" data-k="' + k + '" data-g="' + g + '"><i class="gd-bi">' + GI[g] + '</i><span>' + t + '</span>' + (n != null ? '<small>الان داخل: ' + fa(n) + '</small>' : '') + '</button>';
-  let h = '<div class="hz-wrap gd-desk"><div class="hz-top gd-top"><div class="hz-who"><i class="hz-av">' + E(G.guard.name.trim().charAt(0)) + '</i><div><b>' + E(G.guard.name) + '</b><div class="gd-meta"><small>' + E(DEV && DEV.branch_name || "") + '</small><span class="gd-pill' + (q.length ? ' warn' : '') + '"><i></i>' + (q.length ? fa(q.length) + ' ثبت در انتظار ارسال' : 'همگام') + '</span></div></div></div><span class="gd-acts"><button type="button" class="hz-exit' + (rush() ? ' on' : '') + '" data-gd="rush" aria-pressed="' + (rush() ? 'true' : 'false') + '">' + GI.crowd + '<span>شلوغی' + (rush() ? ' ✓' : '') + '</span></button><button type="button" class="hz-exit" data-gd="logout">' + GI.logout + '<span>خروج</span></button></span></div>' +
-    '<div class="hz-hero gd-hero"><small>داخل فروشگاه</small><b>' + fa(ins) + '</b><div class="gd-split"><span class="m">' + GI.m18 + '<span>آقا</span><em>' + fa(mIn) + '</em></span><span class="f">' + GI.f18 + '<span>خانم</span><em>' + fa(fIn) + '</em></span></div><div class="hz-mini gd-stats"><span><small>ورود امروز</small><b>' + fa(ing) + '</b></span><span><small>خروج امروز</small><b>' + fa(outs) + '</b></span><span><small>خریدار</small><b>٪' + fa(pc(c.b, outs)) + '</b><i class="gd-bar"><u style="width:' + bp + '%"></u></i></span></div></div>' +
+  let h = '<div class="hz-wrap gd-desk"><div class="hz-top gd-top"><div class="hz-who"><i class="hz-av">' + E(G.guard.name.trim().charAt(0)) + '</i><div><b>' + E(G.guard.name) + '</b><div class="gd-meta"><small>' + E(DEV && DEV.branch_name || "") + '</small><span class="gd-pill' + (q.length ? ' warn' : '') + '"><i></i>' + (q.length ? fa(q.length) + ' ثبت در انتظار ارسال' : (G.liveAt && Date.now()-G.liveAt>120000 ? 'داده قدیمی؛ اتصال را چک کن' : 'همگام')) + '</span></div></div></div><span class="gd-acts"><button type="button" class="hz-exit' + (rush() ? ' on' : '') + '" data-gd="rush" aria-pressed="' + (rush() ? 'true' : 'false') + '">' + GI.crowd + '<span>شلوغی' + (rush() ? ' ✓' : '') + '</span></button><button type="button" class="hz-exit" data-gd="logout">' + GI.logout + '<span>خروج</span></button></span></div>' +
+    '<div class="hz-hero gd-hero"><small>داخل فروشگاه</small><b>' + fa(ins) + '</b><div class="gd-split"><span class="m">' + GI.m18 + '<span>آقا</span><em>' + fa(mIn) + '</em></span><span class="f">' + GI.f18 + '<span>خانم</span><em>' + fa(fIn) + '</em></span></div><div class="hz-mini gd-stats"><span><small>ورود امروز</small><b>' + fa(ing) + '</b></span><span><small>خروج امروز</small><b>' + fa(outs) + '</b></span><span><small>خریدار</small><b>٪' + fa(Math.min(100,pc(c.b, outs))) + '</b><i class="gd-bar"><u style="width:' + bp + '%"></u></i></span></div></div>' +
     '<div class="gd-grp"><div class="gd-lbl in">' + GI.in + '<span>ثبت ورود</span></div><div class="gd-g2">' + gb("in", "m", "ورود آقا") + gb("in", "f", "ورود خانم") + '</div></div>' +
     '<div class="gd-grp"><div class="gd-lbl out">' + GI.out + '<span>ثبت خروج</span></div><div class="gd-g2">' + gb("out", "m", "خروج آقا", mIn) + gb("out", "f", "خروج خانم", fIn) + '</div></div>' +
     (rush() ? '<div class="hz-mult" role="group" aria-label="تعداد در هر ثبت"><span>تعداد:</span>' + [1, 2, 3, 4, 5].map(n => '<button type="button" data-gd="mult" data-n="' + n + '" class="' + ((G.mult || 1) === n ? 'on' : '') + '">' + fa(n) + '</button>').join("") + '</div>' : "") +
@@ -4946,7 +5025,7 @@ function gdPaint(){
   const rc = G.recent.slice(0, 6).map(e => { const can = e.id && Date.now() - e.t < 14 * 6e4, un = !e.id, ask = e.type === "out" && e.bought == null; return '<div class="hz-gl"><span class="gd-ev"><i class="gd-ei ' + e.type + '">' + (e.type === "in" ? GI.in : GI.out) + '</i><span>' + (e.type === "in" ? "ورود" : "خروج") + " " + (e.gender === "m" ? "آقا" : "خانم") + (e.type === "out" ? (e.bought === true ? " · خرید" + (e.items ? " (" + fa(e.items) + " قلم)" : "") + (e.invoice_no ? " · فاکتور " + fd(e.invoice_no) : "") : e.bought === false ? " · بدون خرید" : "") : "") + (un ? " · در انتظار" : "") + '</span></span><span><small>' + tmf(e.t) + '</small>' + (ask && (can || un) ? '<button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="1">خرید</button><button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="0">نخرید</button>' : "") + (can || un ? '<button type="button" class="mini" data-gd="void" data-c="' + E(e.cid) + '">برگردان</button>' : "") + '</span></div>'; }).join("");
   o.innerHTML = h + (rc ? '<div class="hz-rec"><div class="gd-rh"><b>آخرین ثبت‌ها</b></div>' + rc + '</div>' : "") + '</div>';
 }
-async function gdLive(){ try { G.live = await rpc("gate_live", { p_org: G.org }); } catch (e) {} await cfgFetch(); try { if (window.DRV) await DRV.probe(G.org); } catch (e) {} if ($("gd-ov") && G.view === "desk") gdPaint(); }
+async function gdLive(){ try { G.live = await rpc("gate_live", { p_org: G.org }); G.liveAt=Date.now(); } catch (e) {} await cfgFetch(); try { if (window.DRV) await DRV.probe(G.org); } catch (e) {} if ($("gd-ov") && G.view === "desk") gdPaint(); }
 /* v71: گذرگاه برای دفتر راننده‌ها (فایل 81) */
 window.GDX = { G: () => G, toast: gtoast, rpc: rpc, fa: fa, E: E, dg: dg, ERR: ERR };
 async function gdFlush(){
@@ -4956,9 +5035,9 @@ async function gdFlush(){
     while (q.length) {
       const e = q[0];
       try {
-        const id = await rpc("gate_add_event", { p_org: G.org, p_guard: e.guard, p_event: { client_id: e.cid, type: e.type, gender: e.gender, at: new Date(e.t).toISOString(), bought: e.bought == null ? "" : e.bought, items: e.items != null ? e.items : "", reason: e.reason || "", invoice_no: e.invoice_no || "", invoice_amount: e.invoice_amount || "" } });
+        const id = await rpc("gate_add_event", { p_org: e.org || G.org, p_guard: e.guard, p_event: { client_id: e.cid, type: e.type, gender: e.gender, at: new Date(e.t).toISOString(), bought: e.bought == null ? "" : e.bought, items: e.items != null ? e.items : "", reason: e.reason || "", invoice_no: e.invoice_no || "", invoice_amount: e.invoice_amount || "" } });
         const r = G.recent.find(x => x.cid === e.cid); if (r) r.id = id;
-      } catch (er) { if (!(er && er.code)) break; gtoast("یک ثبت رد شد و حذف شد."); }
+      } catch (er) { const m=String(er&&er.message||""); if(!/invalid|items|reason|invoice|bought|gender|event type/i.test(m)) break; gtoast("یک ثبت نامعتبر رد شد و حذف شد."); }
       q = gq().filter(x => x.cid !== e.cid); gqs(q); q = gq();
     }
   } finally { G.busy = false; }
@@ -4967,19 +5046,21 @@ async function gdFlush(){
 function gdAdd(type, gender, extra){
   const n = rush() ? Math.max(1, Math.min(5, G.mult || 1)) : 1; G.mult = 1;
   const q = gq();
-  for (let i = 0; i < n; i++) { const e = Object.assign({ cid: crypto.randomUUID(), t: Date.now(), type, gender, guard: G.guard.id, bought: null }, extra || {}); q.push(e); G.recent.unshift(e); }
-  gqs(q); G.recent = G.recent.slice(0, 10);
+  let firstCid=null; const newCids=new Set();
+  for (let i = 0; i < n; i++) { const e = Object.assign({ cid: crypto.randomUUID(), t: Date.now(), type, gender, guard: G.guard.id, org: G.org, bought: null }, extra || {}); if(!firstCid)firstCid=e.cid; newCids.add(e.cid); q.push(e); G.recent.unshift(e); }
+  if(!gqs(q)){ G.recent=G.recent.filter(x=>!newCids.has(x.cid)); gtoast("ثبت ذخیره نشد؛ حافظه گوشی پر یا مسدود است."); gdPaint(); return null; }
+  G.recent = G.recent.slice(0, 10);
   if (navigator.vibrate) navigator.vibrate(15);
   gtoast((type === "in" ? "ورود " : "خروج ") + (gender === "m" ? "آقا" : "خانم") + (n > 1 ? " ×" + fa(n) : "") + " ثبت شد");
   const now = Date.now(); G.ts = (G.ts || []).filter(x => now - x < 9e4).concat(now);
   if (!rush() && G.ts.length >= 6 && !G.hinted) { G.hinted = 1; setTimeout(() => gtoast("شلوغ شده؟ بالای صفحه «شلوغی» را بزن."), 2300); }
-  gdPaint(); gdFlush();
+  gdPaint(); gdFlush(); return firstCid;
 }
 async function gdOpen(){
   if (!DEV) return; G.org = DEV.organization_id; G.msg = ""; G.sheet = null; cfgLoad();
-  if (ME && ME.organization_id === G.org) { if (!ME.is_active) { gdForceOut(); return; } G.guard = { id: ME.id, name: ME.name }; G.view = "desk"; gdPaint(); gdLive(); gdFlush(); return; }
+  if (ME && ME.organization_id === G.org) { if (!ME.is_active) { gdForceOut(); return; } G.guard = { id: ME.id, name: ME.name }; G.view = "desk"; G.recent=gq().filter(e=>!e.org||e.org===G.org).slice().reverse().slice(0,10); sheetRestore(); gdPaint(); gdLive(); gdFlush(); return; }
   try { const s = JSON.parse(sessionStorage.getItem(GS) || "null"); if (s && s.org === G.org && s.guard && s.guard.id) { G.guard = s.guard; G.view = "desk"; } else { G.guard = null; G.view = "pin"; } } catch (e) { G.guard = null; G.view = "pin"; }
-  G.pin = "";
+  G.pin = ""; G.recent=gq().filter(e=>!e.org||e.org===G.org).slice().reverse().slice(0,10); if(G.view==="desk") sheetRestore();
   gdPaint(); gdLive(); gdFlush();
 }
 function gdClose(){ if (lockOn()) { G.guard = null; G.view = "pin"; try { sessionStorage.removeItem(GS); } catch (e) {} gdPaint(); return; } G.guard = null; G.view = "pin"; try { sessionStorage.removeItem(GS); } catch (e) {} const o = $("gd-ov"); if (o) { o.className = "hz-ov hide"; o.innerHTML = ""; } const app = document.querySelector(".app"); if (app) app.inert = false; }
@@ -4998,20 +5079,21 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-gd]"); if (!b) return;
   const a = b.dataset.gd;
   if (a === "close") gdClose();
-  else if (a === "key") { const k = b.dataset.k; if (k === "⌫") G.pin = G.pin.slice(0, -1); else if (G.pin.length < 4) G.pin += k; if (navigator.vibrate) navigator.vibrate(8); gdPaint(); if (G.pin.length === 4) gdPin(); }
+  else if (a === "pinok") { if (G.pin.length >= 4) gdPin(); }
+  else if (a === "key") { const k = b.dataset.k; if (k === "⌫") G.pin = G.pin.slice(0, -1); else if (G.pin.length < 8) G.pin += k; if (navigator.vibrate) navigator.vibrate(8); gdPaint(); if (G.pin.length === 8) gdPin(); }
   else if (a === "logout") { if (ME) return gdAcct(); await gdFlush(); try { sessionStorage.removeItem(GS); } catch (e) {} G.guard = null; G.view = "pin"; G.pin = ""; G.sheet = null; G.msg = ""; gdPaint(); }
   else if (a === "tap") {
     const k = b.dataset.k, g = b.dataset.g, now = Date.now(); if (now - (G.lt || 0) < 250) return; G.lt = now;
     const c = counts(); if (k === "out" && !rush() && (g === "m" ? insideM(c) : insideF(c)) < 1) return gtoast(g === "m" ? "آقایی داخل ثبت نشده؛ اول ورود آقا را ثبت کن." : "خانمی داخل ثبت نشده؛ اول ورود خانم را ثبت کن.");
-    if (k === "in" || rush()) gdAdd(k, g); else { G.sheet = { s: "ask", g, n: 1 }; gdPaint(); }
+    if (k === "in" || rush()) gdAdd(k, g); else { const cid=gdAdd("out", g); if(cid){ G.sheet = { s: "ask", g, n: 1, cid }; gdPaint(); } }
   }
   else if (a === "rush") { setRush(!rush()); G.mult = 1; G.sheet = null; gtoast(rush() ? "حالت شلوغی روشن شد: خروج با یک لمس ثبت می‌شود." : "حالت شلوغی خاموش شد."); gdPaint(); }
   else if (a === "mult") { G.mult = +b.dataset.n || 1; gdPaint(); }
   else if (a === "mark") { const bo = b.dataset.v === "1"; if (bo && (CFG.invoice_no || CFG.invoice_amount)) { G.sheet = { s: "yes", mark: b.dataset.c, n: 1, no: "", amt: "" }; gdPaint(); } else gdMark(b.dataset.c, bo); }
-  else if (a === "unit") { G.unit = b.dataset.u === "IRR" ? "IRR" : "IRT"; try { localStorage.setItem("gd_unit", G.unit); } catch (e) {} gdPaint(); }
-  else if (a === "sx") { G.sheet = null; gdPaint(); }
+  else if (a === "unit") { const nu=b.dataset.u === "IRR" ? "IRR" : "IRT"; if(G.sheet && G.sheet.amt){ const v=Number(dg(G.sheet.amt)); if(v>0) G.sheet.amt=String(Math.round(nu==="IRR"?v*10:v/10)); } G.unit=nu; try { localStorage.setItem("gd_unit", G.unit); } catch (e) {} gdPaint(); }
+  else if (a === "sx") { if(G.sheet&&G.sheet.cid){G.sheet.s="ask";}else G.sheet=null; gdPaint(); }
   else if (a === "acct") { gdAcct(); }
-  else if (a === "yes" && G.sheet) { if (!needForm()) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g, { bought: true, items: 0 }); } else { G.sheet.s = "yes"; G.sheet.n = 1; G.sheet.no = ""; G.sheet.amt = ""; gdPaint(); } }
+  else if (a === "yes" && G.sheet) { if (!needForm()) { const s = G.sheet; G.sheet = null; if(s.cid) gdMark(s.cid,true,{items:0}); else gdAdd("out", s.g, { bought: true, items: 0 }); } else { G.sheet.s = "yes"; G.sheet.n = 1; G.sheet.no = G.sheet.no||""; G.sheet.amt = G.sheet.amt||""; gdPaint(); } }
   else if (a === "no" && G.sheet) { G.sheet.s = "why"; gdPaint(); }
   else if (a === "inc" && G.sheet) { G.sheet.n = Math.min(99, G.sheet.n + 1); gdPaint(); }
   else if (a === "dec" && G.sheet) { G.sheet.n = Math.max(1, G.sheet.n - 1); gdPaint(); }
@@ -5024,11 +5106,11 @@ document.addEventListener("click", async ev => {
       x.invoice_amount = String(m);
     }
     x.items = CFG.items ? s.n : 0;
-    G.sheet = null; if (s.mark) gdMark(s.mark, true, x); else gdAdd("out", s.g, x);
+    G.sheet = null; if (s.mark || s.cid) gdMark(s.mark || s.cid, true, x); else gdAdd("out", s.g, x);
   }
-  else if (a === "why" && G.sheet) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g, { bought: false, reason: b.dataset.r }); }
-  else if (a === "skip" && G.sheet) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g, { bought: false }); }
-  else if (a === "unk" && G.sheet) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g); }
+  else if (a === "why" && G.sheet) { const s = G.sheet; G.sheet = null; if(s.cid) gdMark(s.cid,false,{reason:b.dataset.r}); else gdAdd("out", s.g, { bought: false, reason: b.dataset.r }); }
+  else if (a === "skip" && G.sheet) { const s = G.sheet; G.sheet = null; if(s.cid) gdMark(s.cid,false); else gdAdd("out", s.g, { bought: false }); }
+  else if (a === "unk" && G.sheet) { const s = G.sheet; G.sheet = null; if(!s.cid) gdAdd("out", s.g); else gdPaint(); }
   else if (a === "void") {
     const cid = b.dataset.c, q = gq(), i = q.findIndex(x => x.cid === cid);
     if (i > -1) { q.splice(i, 1); gqs(q); G.recent = G.recent.filter(x => x.cid !== cid); gtoast("ثبت برگشت خورد"); gdPaint(); return; }
@@ -5043,7 +5125,7 @@ document.addEventListener("click", async ev => {
 document.addEventListener("input", ev => {
   const t = ev.target; if (!t || !t.dataset || !t.dataset.gdf || !G.sheet) return;
   if (t.dataset.gdf === "no") { t.value = dg(t.value).replace(/\D/g, "").slice(0, 9); G.sheet.no = t.value; }
-  else { fmtAmountInput(t); G.sheet.amt = t.value; }
+  else { fmtAmountInput(t); G.sheet.amt = t.value; } sheetPersist();
 });
 /* ارسال حادثه از میز (data-v50="isend" داخل overlay) */
 document.addEventListener("click", async ev => {
@@ -5067,7 +5149,7 @@ function lockOn(){ return document.body.classList.contains("gd-locked"); }
 async function gdMark(cid, bought, extra){
   for (let i = 0; i < 40 && G.busy; i++) await new Promise(r => setTimeout(r, 100));
   const q = gq(), i = q.findIndex(x => x.cid === cid), r = G.recent.find(x => x.cid === cid);
-  if (i > -1) { q[i].bought = bought; Object.assign(q[i], extra || {}); gqs(q); if (r) { r.bought = bought; Object.assign(r, extra || {}); } gtoast("ثبت شد"); gdPaint(); return; }
+  if (i > -1) { q[i].bought = bought; Object.assign(q[i], extra || {}); if(!gqs(q)) return gtoast("ذخیره نشد؛ حافظه گوشی مشکل دارد."); if (r) { r.bought = bought; Object.assign(r, extra || {}); } gtoast("ثبت شد"); gdPaint(); gdFlush(); return; }
   if (!r || !r.id) return;
   try { await rpc("gate_void_event", { p_event: r.id }); } catch (e) { return gtoast("تغییر ممکن نشد (فقط تا ۱۵ دقیقه)."); }
   const n = Object.assign({}, r, { cid: crypto.randomUUID(), id: null, bought: bought }, extra || {}), at = G.recent.indexOf(r);
@@ -5272,7 +5354,8 @@ function card(x, multi){
   if (x.k === "ret") a = btn("ok", "تأیید", "ret", x, "approve") + btn("no", "رد", "ret", x, "reject");
   else if (x.k === "cp") a = btn("ok", "دریافت شد ✓", "cp", x);
   else if (x.k === "mem") a = btn("ok", "تأیید", "mem", x, "approve") + btn("no", "رد", "mem", x, "reject");
-  else if (x.k === "bn") a = (x.pay ? '<input class="ltr" inputmode="decimal" autocomplete="off" placeholder="درصد پاداش" aria-label="درصد پاداش">' + btn("ok", "پرداخت", "bnpay", x) : "") + btn("no", "لغو", "bncancel", x);
+  else if (x.k === "bn") a = (x.pay ? '<input class="ltr" inputmode="decimal" autocomplete="off" placeholder="درصد پاداش" aria-label="درصد پاداش">' + btn("ok", "پرداخت", "bnpay", x) : btn("ok", "دیدن در مالی", "goorg", x)) + btn("no", "لغو", "bncancel", x);
+  else if (x.k === "stale") a = btn("ok", "پیگیری پرداخت‌ها", "goorg", x);
   return '<div class="p3-i" data-key="' + E(x.k + ":" + x.id) + '">' + (multi ? '<small class="o">' + E(x.org) + '</small>' : "") +
     '<div class="t"><b>' + E(x.title) + '</b>' + (x.amt ? '<span>' + E(x.amt) + '</span>' : "") + '</div>' + (x.meta ? '<div class="m">' + E(x.meta) + '</div>' : "") + (a ? '<div class="p3-a">' + a + '</div>' : "") + '</div>';
 }
@@ -5307,7 +5390,7 @@ function render(){
 function badge(){
   try {
     const b = $("bell-n"); if (!b || typeof ntGet !== "function") return;
-    const rd = ntGet(NT_KEY), un = (NOTIFS || []).filter(x => !rd.includes(x.id) && !/^(ret|pay|bon):/.test(x.id)).length, tot = un + count();
+    const rd = ntGet(NT_KEY), un = (NOTIFS || []).filter(x => !rd.includes(x.id) && !/^(ret|pay|bon|mem):/.test(x.id)).length, tot = un + count();
     b.textContent = tot.toLocaleString("fa-IR"); b.classList.toggle("hide", !tot);
   } catch (e) {}
 }
@@ -5316,7 +5399,7 @@ if (typeof window.ntRender === "function") {
   const _nr = window.ntRender;
   window.ntRender = function(){
     const keep = NOTIFS;
-    try { if (st.ready && !st.fail) NOTIFS = keep.filter(x => !/^(ret|pay|bon):/.test(x.id)); _nr.apply(this, arguments); } finally { NOTIFS = keep; }
+    try { if (st.ready && !st.fail) NOTIFS = keep.filter(x => !/^(ret|pay|bon|mem):/.test(x.id)); _nr.apply(this, arguments); } finally { NOTIFS = keep; }
     badge();
   };
 }
@@ -5348,6 +5431,7 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-p3]"); if (!b || b.disabled) return;
   const k = b.dataset.p3, id = b.dataset.id, d = b.dataset.d, row = b.closest(".p3-i");
   if (k === "go") { const n = $("n-org"); if (n) n.click(); return; }
+  if (k === "goorg") { const n = $("n-org"); if (n) n.click(); document.documentElement.setAttribute("data-h28g", "money"); setTimeout(() => { const d = document.querySelector('#p-org details.acc[data-key^="bon-"],#p-org details.acc[data-key^="pay-"],#p-org details.acc[data-key^="cph-"]'); if (d) { d.open = true; d.scrollIntoView({ behavior:"smooth", block:"start" }); } }, 350); return; }
   if (k === "retry") { st.T = 0; gather(); return; }
   if (navigator.onLine === false) return say("اینترنت قطع است؛ وقتی وصل شدی دوباره بزن.");
   let call, ok;
@@ -5706,9 +5790,15 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 113; window.APP_VER = APP_VER;
+const APP_VER = 115; window.APP_VER = APP_VER;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 115, date: "2026-12-26", items: [
+    { e: "🛠️", k: "fix", t: "اصلاحات ممیزی کامل اپ", p: "صف آفلاین دیگر بی‌صدا گم نمی‌شود، فروش امروز مدیر جمع همه فروشنده‌هاست، کد حراست ۴ تا ۸ رقمی کار می‌کند، اعلان‌ها به همان بخش می‌روند و ظاهر گوشی‌های کوچک مرتب‌تر شد." }
+  ] },
+  { v: 114, date: "2026-12-26", items: [
+    { e: "✉️", k: "fix", t: "تأیید ایمیل دیگر گیر نمی‌کند", p: "اگر ایمیل تأیید نرسید یا لینکش منقضی شد، در صفحه ورود دکمه «ارسال مجدد ایمیل تأیید» هست و پیام واضح می‌گوید فقط لینک آخرین ایمیل معتبر است؛ لینک تأیید هم به همین اپ برمی‌گردد." }
+  ] },
   { v: 113, date: "2026-12-26", items: [
     { e: "🧹", k: "fix", t: "دکمه امکانات پیشرفته سر جایش نشست", p: "در منوی اصلی سازمان دکمه «امکانات پیشرفته» دیگر نیست، چون آنجا چیزی باز نمی‌کرد؛ داخل بخش‌های فروش، تیم، مالی و حراست می‌ماند و ابزارهای پیشرفته همان بخش را باز و بسته می‌کند." }
   ] },
@@ -5950,6 +6040,8 @@ function hideBanner(){
   b.classList.remove("on"); setTimeout(() => b.remove(), 600);
 }
 async function refreshNow(btn){
+  const dirty = [...document.querySelectorAll("#p-add input,#p-add textarea,#tk91-title,#s-desc")].some(x => x.value && x.value.trim() && x.offsetParent !== null);
+  if (dirty && !window.confirm("فرم نیمه‌کاره داری. به‌روزرسانی صفحه ممکن است نوشته‌های ذخیره‌نشده را پاک کند. ادامه می‌دهی؟")) return;
   btn.disabled = true; btn.textContent = "در حال به‌روزرسانی…";
   try { await Promise.race([fetch(location.pathname || "./", { cache: "reload" }).catch(() => 0), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
   location.reload();
@@ -6217,7 +6309,7 @@ async function refresh(){ try { await capability(); await loadAll(); } catch (e)
 const _ubs = window.updateBranchSel;
 if (typeof _ubs === "function") window.updateBranchSel = function(){ const r = _ubs.apply(this, arguments); try { refresh(); } catch (e) {} return r; };
 const _sp = window.setPage;
-if (typeof _sp === "function") window.setPage = function(p){ const r = _sp.apply(this, arguments); if (p === "add") { OPEN = false; setTimeout(() => { paint(); const sb = el("sb-box"); if (sb && !sb.classList.contains("hide")) sb.open = mine().length > 1; }, 0); } return r; };
+if (typeof _sp === "function") window.setPage = function(p){ const r = _sp.apply(this, arguments); if (p === "add") { OPEN = false; setTimeout(() => { paint(); const sb = el("sb-box"); if (sb && !sb.classList.contains("hide")) sb.open = false; }, 0); } return r; };
 document.addEventListener("change", e => { if (e.target && e.target.id === "s-branch") paint(); });
 document.addEventListener("input", e => { if (e.target && e.target.id === "s-desc") hint(); });
 setInterval(hint, 800);   /* مقدار توضیحات گاهی از برنامه پر می‌شود (اسکن، ویرایش) */
@@ -8532,7 +8624,7 @@ async function guardClick(b){
   if (a === "pax" && s) { s.pax = Math.min(200, Math.max(1, s.pax + v)); return paint(); }
   if (a === "inv") return openInv(b.dataset.id);
   if (a === "items" && s) { s.items = Math.min(999, Math.max(1, s.items + v)); return paint(); }
-  if (a === "unit") { G().unit = b.dataset.u === "IRR" ? "IRR" : "IRT"; try { localStorage.setItem("gd_unit", G().unit); } catch (e) {} return paint(); }
+  if (a === "unit") { const nu=b.dataset.u === "IRR" ? "IRR" : "IRT"; if(s&&s.amt){const v=Number(dg(s.amt)); if(v>0)s.amt=String(Math.round(nu==="IRR"?v*10:v/10));} G().unit=nu; try { localStorage.setItem("gd_unit", G().unit); } catch (e) {} return paint(); }
   if (a === "exit") { const g = D.inside.find(x => x.id === b.dataset.id); if (!g) return; D.sheet = { s: "exit", id: g.id, buyers: Math.min(g.invoices.length, g.pax), reason: null }; return paint(); }
   if (a === "buyers" && s) { const g = D.inside.find(x => x.id === s.id); s.buyers = Math.min(g ? g.pax : 0, Math.max(0, s.buyers + v)); return paint(); }
   if (a === "why" && s) { s.reason = s.reason === b.dataset.k ? null : b.dataset.k; return paint(); }
@@ -9261,7 +9353,7 @@ async function refresh(force){
     const O = adm ? adm.organization_id : null;
     const hasSale = typeof DATA !== "undefined" && DATA && DATA.length > 0;
     const invDone = O && flag("qs76_inv_" + O) === "1";
-    const done = [!!adm, !!(adm && invDone), !!(adm && hasSale)];
+    const done = [!!adm, !!(adm && invDone), !!(adm && (hasSale || invDone))];
     const sig = JSON.stringify([done, code, adm && adm.organization_name]);
     if (sig === last) return; last = sig;
     paint(adm, O, code, done);
@@ -9278,13 +9370,13 @@ function paint(adm, O, code, done){
   const S = (i, t, body) => '<div class="qs-s ' + (done[i] ? "ok" : i === cur ? "on" : "") + '"><div class="qs-n">' + (done[i] ? "✓" : fa(i + 1)) + '</div><div class="qs-b"><b>' + t + '</b>' + (i === cur ? body : "") + '</div></div>';
   const s1 = adm ? "" : '<small>اسم فروشگاه یا شرکتت را بنویس. بعداً هر وقت خواستی عوضش می‌کنی.</small><div class="qs-row"><input id="qs-name" placeholder="نام سازمان" maxlength="100" autocomplete="off"><button class="mini" type="button" data-qs="create">ساخت</button></div><button class="qs-lnk" type="button" data-qs="join">عضو یک سازمان هستم و کد دعوت دارم</button>';
   const s2 = '<small>این کد را به فروشنده‌ها بده. بعد از ورود، درخواستشان پیش تو می‌آید تا تأیید کنی.</small>' + (code ? '<div class="qs-row"><div class="qs-code">' + E(code) + '</div><button class="mini" type="button" data-qs="copy">کپی</button><button class="mini" type="button" data-qs="share">ارسال</button></div>' : '<small>در حال آماده‌سازی کد…</small>') + '<button class="qs-lnk" type="button" data-qs="setup">لینک و QR دعوت با تاریخ انقضا</button><button class="qs-lnk" type="button" data-qs="skipinv">فعلاً تنها کار می‌کنم؛ رد کن</button>';
-  const s3 = '<small>یک فروش واقعی یا آزمایشی ثبت کن تا ببینی چقدر سریع است. بعد از آن گزارش‌ها پر می‌شوند.</small><div class="qs-row"><button class="mini" type="button" data-qs="sale">ثبت اولین فروش</button></div>';
+  const s3 = '<small>مدیر ثبت فروش ندارد؛ فروشنده‌ها فروش را ثبت می‌کنند. تو از سازمان گزارش فروش امروز و تیم را ببین.</small><div class="qs-row"><button class="mini" type="button" data-qs="org">دیدن گزارش سازمان</button></div>';
   root.classList.remove("hide");
   root.dataset.org = O || "";
   root.dataset.code = code || "";
   root.dataset.name = (adm && adm.organization_name) || "";
   root.innerHTML = '<div class="qs-h"><b>شروع سریع: ' + fa(n) + ' از ۳</b><button class="qs-x" type="button" data-qs="close">بعداً</button></div><div class="qs-bar"><i style="width:' + Math.round(n / 3 * 100) + '%"></i></div>' +
-    S(0, "نام سازمان", s1) + S(1, "فروشنده‌ها را دعوت کن", s2) + S(2, "اولین فروش", s3);
+    S(0, "نام سازمان", s1) + S(1, "فروشنده‌ها را دعوت کن", s2) + S(2, "شروع مدیریت", s3);
 }
 
 root.addEventListener("click", async e => {
@@ -9293,7 +9385,7 @@ root.addEventListener("click", async e => {
   if (a === "close") { if (uid) flag("qs76_" + uid, "0"); root.classList.add("hide"); return; }
   if (a === "org") { if (uid) flag("qs76_" + uid, "0"); root.classList.add("hide"); $("n-org").click(); return; }
   if (a === "setup") { if (window.INV && O) INV.open(O); return; }
-  if (a === "sale") { $("n-add").click(); return; }
+  if (a === "sale") { $("n-org").click(); return; }
   if (a === "join") { $("n-org").click(); const d = $("org-more"); if (d) { d.open = true; setTimeout(() => { d.scrollIntoView({ behavior: "smooth" }); const c = $("org-code"); if (c) c.focus(); }, 150); } return; }
   if (a === "create") {
     const v = (root.querySelector("#qs-name") || {}).value || "";
@@ -9523,7 +9615,7 @@ function steps(el, st){
     S(1, "درب حراست", "هر درب که حراست کنارش می‌نشیند، مثلاً «درب اصلی».", inp("iv-dr", "نام درب (مثلاً درب اصلی)", "dr", "افزودن")) +
     S(2, "افراد حراست", "از «لینک دعوت حراست» پایین استفاده کن یا مستقیم بساز.", '<div class="iv-row"><input class="iv-gn" maxlength="40" autocomplete="off" placeholder="اسم حراست"><button type="button" class="mini" data-iv="gd">ساخت با کد خودکار</button></div>') +
     S(3, "دعوت فروشنده‌ها", "لینک یا QR دعوت فروشنده را بساز و بفرست.", "") +
-    S(4, "اولین فروش", "از تب «افزودن» یک فروش ثبت کن تا گزارش‌ها پر شوند.", "") + '<button type="button" class="mini" data-d82="hide" data-o="' + O + '">این مرحله‌ها را نمی‌خواهم</button>';
+    S(4, "اولین فروش", "فروشنده بعد از پیوستن، اولین فروش را ثبت می‌کند؛ مدیر از گزارش سازمان آن را می‌بیند.", "") + '<button type="button" class="mini" data-d82="hide" data-o="' + O + '">این مرحله‌ها را نمی‌خواهم</button>';
 }
 async function setup(el){
   const O = el.dataset.org;
@@ -9577,7 +9669,7 @@ async function act(el, b){
 /* ---- باز کردن بخش از جاهای دیگر (کارت شروع سریع، نشان) ---- */
 function open(O){
   try { setPage("org"); } catch (e) { const n = $$("n-org"); if (n) n.click(); }
-  const go = () => { const d = document.querySelector('#v50-card details[data-key="st-' + O + '"]'); if (!d) return false; d.open = true; try { ROLES80.openGroupFor("st-" + O); } catch (e) {} setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 250); return true; };
+  const go = () => { const d = document.querySelector('#v50-card details[data-key="st-' + O + '"]'); if (!d) return false; document.documentElement.setAttribute("data-h28g", "team"); d.removeAttribute("data-h28"); d.dataset.h28 = "team"; try { ROLES80.openGroupFor("st-" + O); } catch (e) {} d.open = true; setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 250); return true; };
   if (!go()) { let k = 0; const t = setInterval(() => { if (go() || ++k > 10) clearInterval(t); }, 300); }
 }
 
@@ -10054,7 +10146,7 @@ html[data-theme=dark] .c81.l4{color:#fff}
 "use strict";
 const $$ = id => document.getElementById(id);
 const fa = n => Number(n).toLocaleString("fa-IR");
-const WD = ["ش", "ی", "د", "س", "چ", "پ", "ج"], WN = ["شنبه", "یک‌شنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه"];
+const WD = ["شن", "یک", "دو", "سه", "چه", "پن", "جم"], WN = ["شنبه", "یک‌شنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه"];
 const jKey = (y, m, d) => y * 10000 + m * 100 + d;
 let view = null, sel = null, sig = "";
 const nowJ = () => { const n = new Date(); return toJal(n.getFullYear(), n.getMonth() + 1, n.getDate()); };
@@ -10079,7 +10171,7 @@ function render(){
   let cells = ""; for (let i = 0; i < first; i++) cells += '<i class="c81 e"></i>';
   for (let d = 1; d <= len; d++) {
     const k = jKey(view.y, view.m, d), o = M[k], isT = k === jKey(nj.jy, nj.jm, nj.jd), lvl = o && mx ? Math.max(1, Math.ceil(o.t / mx * 4)) : 0;
-    cells += '<button type="button" class="c81 l' + lvl + (isT ? " t" : "") + (sel === k ? " s" : "") + '" data-d="' + d + '" aria-label="' + d + " " + JM[view.m - 1] + (o ? "، " + fa(o.n) + " فروش" : "") + '"><b>' + fa(d) + "</b>" + (o ? "<small>" + short(o.t) + "</small>" : "") + "</button>";
+    cells += '<button type="button" class="c81 l' + lvl + (isT ? " t" : "") + (sel === k ? " s" : "") + '" data-d="' + d + '" aria-label="' + fa(d) + " " + JM[view.m - 1] + (o ? "، " + fa(o.n) + " فروش، " + full(o.t) : "") + '"><b>' + fa(d) + "</b>" + (o ? "<small>" + short(o.t) + "</small>" : "") + "</button>";
   }
   const selD = sel && Math.floor(sel / 10000) === view.y && Math.floor(sel / 100) % 100 === view.m ? sel % 100 : 0;
   let day = '<div class="sub">یک روز را بزن تا فروش‌هایش را ببینی.</div>';
@@ -10088,7 +10180,7 @@ function render(){
     day = '<div class="d81-h"><b>' + wd + " " + fa(selD) + " " + JM[view.m - 1] + "</b><span>" + (o ? fa(o.n) + " فروش · " + full(o.t) : "فروشی نداشتی") + '</span></div><div id="d81-list"></div>';
   }
   box.innerHTML = '<div class="m81"><button type="button" data-c81="next" aria-label="ماه بعد">‹</button><div><b>' + JM[view.m - 1] + " " + String(view.y).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]) + "</b><small>" + (mn ? fa(mn) + " فروش · " + full(mt) : "فروشی در این ماه نیست") + (bestD ? " · بهترین روز: " + fa(bestD) : "") + '</small></div><button type="button" data-c81="prev" aria-label="ماه قبل">›</button></div>' +
-    '<div class="w81">' + WD.map(x => "<span>" + x + "</span>").join("") + '</div><div class="g81">' + cells + '</div><div class="row81"><button type="button" class="btn ghost" data-c81="today">امروز</button></div>' + day;
+    '<div class="w81">' + WD.map(x => "<span>" + x + "</span>").join("") + '</div><div class="g81">' + cells + '</div><div class="sub" style="text-align:center">م = میلیون تومان، ه = هزار تومان</div><div class="row81"><button type="button" class="btn ghost" data-c81="today">امروز</button></div>' + day;
   if (selD && M[sel]) { try { fillList($$("d81-list"), M[sel].rows.slice().sort((a, b) => new Date(a.sold_at) - new Date(b.sold_at)), ""); } catch (e) {} }
 }
 function mount(){
@@ -10701,6 +10793,8 @@ async function load(){
   } finally { busy = false; paint(); }
 }
 function openReport(O){
+  document.documentElement.classList.add("adv104");
+  document.documentElement.setAttribute("data-h28g", "money");
   const n = $("n-org"); if (n) n.click();
   let tries = 0;
   const t = setInterval(() => {
@@ -10710,7 +10804,7 @@ function openReport(O){
       const b = d.querySelector("#a87-rep");
       if (b) { clearInterval(t); delete d.dataset.a89; b.click(); return; }
     }
-    if (++tries > 40) { clearInterval(t); if (d) delete d.dataset.a89; }
+    if (++tries > 40) { clearInterval(t); if (d) { delete d.dataset.a89; d.open = true; d.scrollIntoView({ behavior:"smooth", block:"start" }); } else say("گزارش حسابداری پیدا نشد؛ از سازمان ← مالی ← اتصال حسابداری بازش کن."); }
   }, 250);
 }
 document.addEventListener("click", async ev => {
@@ -10806,13 +10900,16 @@ function results(){
   const sa = (DATA || []).filter(s => f((s.description || "") + " " + (s.invoice_no || "") + " " + ((CUST_MAP[s.customer_id] || {}).name || "")));
   const tk = tasks().filter(t => f(t.title + " " + (t.assignee_name || "") + " " + (t.section || "")));
   let h = "";
-  h += group("مشتری‌ها", cu.slice(0, LIM).map(c => {
+  const _roles = ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).filter(m => m.status === "approved").map(m => m.role);
+  const _personal = !_roles.length || _roles.includes("seller");
+  const _tasks = !_roles.length || _roles.includes("seller") || _roles.includes("organization_admin");
+  if (_personal) h += group("مشتری‌ها", cu.slice(0, LIM).map(c => {
     const s = st[c.id], d = s ? Math.floor((now - s.last) / 864e5) : null;
     return row("cust", c.id, "👤", hl(c.name, q), hl(c.phone || "بدون شماره", q) + (s ? " · " + fa(s.n) + " خرید · " + (d <= 0 ? "امروز" : fa(d) + " روز پیش") : ""));
   }), cu.length);
-  h += group("کالاها", pr.slice(0, LIM).map(p => row("prod", p.code, "🏷", hl(p.name || "بدون نام", q), "کد " + hl(p.code, q) + (p.price ? " · " + fa(Math.round(p.price / 10)) + " تومان" : ""))), pr.length);
-  h += group("فروش‌ها", sa.slice(0, LIM).map(s => row("sale", s.id, "🧾", hl(s.description || "فروش", q), E(fdt(s.sold_at)) + " · " + E(money(s)))), sa.length);
-  h += group("کارها", tk.slice(0, LIM).map(t => row("task", t.id, t.status === "done" ? "✅" : "✔", hl(t.title, q), E(t.assignee_name || "") + (t.due_on ? " · مهلت " + E(new Date(t.due_on + "T12:00:00Z").toLocaleDateString("fa-IR", { timeZone: "Asia/Tehran", day: "numeric", month: "long" })) : ""))), tk.length);
+  if (_personal) h += group("کالاها", pr.slice(0, LIM).map(p => row("prod", p.code, "🏷", hl(p.name || "بدون نام", q), "کد " + hl(p.code, q) + (p.price ? " · " + fa(Math.round(p.price / 10)) + " تومان" : ""))), pr.length);
+  if (_personal) h += group("فروش‌ها", sa.slice(0, LIM).map(s => row("sale", s.id, "🧾", hl(s.description || "فروش", q), E(fdt(s.sold_at)) + " · " + E(money(s)))), sa.length);
+  if (_tasks) h += group("کارها", tk.slice(0, LIM).map(t => row("task", t.id, t.status === "done" ? "✅" : "✔", hl(t.title, q), E(t.assignee_name || "") + (t.due_on ? " · مهلت " + E(new Date(t.due_on + "T12:00:00Z").toLocaleDateString("fa-IR", { timeZone: "Asia/Tehran", day: "numeric", month: "long" })) : ""))), tk.length);
   box.innerHTML = h || '<div class="empty glass" style="margin-top:14px">چیزی برای «' + E(ov.querySelector("input").value.trim()) + '» پیدا نشد. اسم را کوتاه‌تر بنویس یا فقط چند رقم کد کالا را بزن.</div>';
 }
 function build(){
@@ -10826,10 +10923,11 @@ function build(){
     const r = e.target.closest("[data-k]"); if (!r) return;
     const k = r.dataset.k, v = r.dataset.v;
     close();
-    if (k === "cust") { const c = (CUSTS || []).find(x => x.id === v); if (c && c.phone) location.href = "tel:" + c.phone; else say("برای این مشتری شماره‌ای ثبت نشده."); }
-    else if (k === "prod") { try { navigator.clipboard.writeText(v); } catch (e) {} setPage("add"); say("کد کالا " + v + " کپی شد؛ در فرم فروش بچسبان.", "ok"); }
-    else if (k === "sale") setPage("list");
-    else if (k === "task") setPage("tasks");
+    const canSell = ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).some(m => m.status === "approved" && m.role === "seller") || !((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).some(m => m.status === "approved");
+    if (k === "cust") { const c = (CUSTS || []).find(x => x.id === v); setPage("list"); const q = document.getElementById("sale-search"); if (q && c) { q.value = c.phone || c.name || ""; q.dispatchEvent(new Event("input", { bubbles:true })); } say(c && c.phone ? "فروش‌های این مشتری را نشان دادم؛ شماره: " + c.phone : "فروش‌های این مشتری را نشان دادم.", "ok"); }
+    else if (k === "prod") { try { navigator.clipboard.writeText(v); } catch (e) {} if (canSell) { setPage("add"); say("کد کالا " + v + " کپی شد؛ در فرم فروش بچسبان.", "ok"); } else say("کد کالا " + v + " کپی شد.", "ok"); }
+    else if (k === "sale") { setPage("list"); setTimeout(() => { const r = document.querySelector('[data-sale-id="' + v + '"]'); if (r) { r.scrollIntoView({ behavior:"smooth", block:"center" }); r.style.outline = "3px solid #6E9ECC"; setTimeout(() => r.style.outline = "", 2500); } }, 250); }
+    else if (k === "task") { setPage("tasks"); setTimeout(() => { const r = document.querySelector('[data-task-id="' + v + '"]'); if (r) { r.scrollIntoView({ behavior:"smooth", block:"center" }); r.style.outline = "3px solid #6E9ECC"; setTimeout(() => r.style.outline = "", 2500); } }, 350); }
   });
 }
 function open(){
@@ -10963,7 +11061,7 @@ const CK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="
 const TRASH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 const NAVI = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>';
 
-let SUP = null, uid = null, T = [], AS = [], AS_ORG = null, flt = "all", due = "today", busy = false, T0 = 0, ERR = false, AUTO = [];
+let SUP = null, uid = null, T = [], AS = [], AS_ORG = null, flt = "all", due = "today", busy = false, T0 = 0, ERR = false, AUTO = [], SAVING = false, LASTTASK = "";
 const orgs = () => (MY_ORGS || []).filter(m => m.status === "approved");
 function curOrg(){
   const o = orgs(); if (!o.length) return null;
@@ -10991,7 +11089,7 @@ function row(t, full){
   if (full) {
     m = '<div class="tk91-m"><span class="tk91-p">' + E(t.mine ? "من" : t.assignee_name) + "</span>" + (dl ? '<span class="tk91-p ' + dl[1] + '">' + E(dl[0]) + "</span>" : "") + (t.section ? '<span class="tk91-p">' + E(t.section) + "</span>" : "") + (done ? '<span class="tk91-p ok">انجام شد</span>' : "") + "</div>";
   } else if (dl) m = '<div class="tk91-m"><span class="tk91-p ' + dl[1] + '">' + E(dl[0]) + "</span></div>";
-  return '<div class="tk91-r' + (done ? " done" : "") + '"><button type="button" class="tk91-ck" data-t="ck" data-id="' + E(t.id) + '" aria-label="تغییر وضعیت">' + CK + '</button><div class="tk91-t">' + E(t.title) + m + "</div>" +
+  return '<div class="tk91-r' + (done ? " done" : "") + '" data-task-id="' + E(t.id) + '"><button type="button" class="tk91-ck" data-t="ck" data-id="' + E(t.id) + '" aria-label="تغییر وضعیت">' + CK + '</button><div class="tk91-t">' + E(t.title) + m + "</div>" +
     (full && t.can_delete ? '<button type="button" class="tk91-del" data-t="del" data-id="' + E(t.id) + '" aria-label="حذف کار">' + TRASH + "</button>" : "") + "</div>";
 }
 function filtered(){
@@ -11119,15 +11217,21 @@ async function create(title, o){
   return r;
 }
 async function save(btn){
+  if (SAVING) return;
   const title = g("tk91-title").value.trim();
+  const normT = title.replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/\s+/g," ").toLowerCase();
+  if (T.some(t => t.status !== "done" && String(t.title||"").replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/\s+/g," ").toLowerCase() === normT)) { toast("همین کار از قبل باز است؛ دوباره ساخته نشد."); return; }
   if (title.length < 2) { toast("عنوان کار را بنویس (حداقل ۲ حرف)."); g("tk91-title").focus(); return; }
   const d = due === "today" ? todayIso() : due === "tomorrow" ? plus(1) : due === "3" ? plus(3) : null;
-  btn.disabled = true;
+  SAVING = true; btn.disabled = true;
   try {
-    await create(title, { assignee: AS.length > 1 ? g("tk91-as").value : null, due: d, section: g("tk91-sec").value || null });
+    const r = await create(title, { assignee: AS.length > 1 ? g("tk91-as").value : null, due: d, section: g("tk91-sec").value || null });
+    LASTTASK = (r && (r.id || r.task_id)) || "";
+    flt = "all"; paint();
     g("tk91-title").value = ""; g("tk91-form").classList.remove("on"); toast("کار تازه ثبت شد.");
+    setTimeout(() => { const row = LASTTASK ? document.querySelector('[data-task-id="' + LASTTASK + '"]') : document.querySelector("#tk91-list .tk91-r"); if (row) { row.scrollIntoView({ behavior:"smooth", block:"center" }); row.style.outline = "3px solid #6E9ECC"; setTimeout(() => row.style.outline = "", 2500); } }, 200);
   } catch (e) { toast("ثبت نشد؛ اینترنت را چک کن و دوباره بزن."); }
-  btn.disabled = false;
+  SAVING = false; btn.disabled = false;
 }
 async function del(id){
   if (!await UI.confirm("این کار حذف شود؟")) return;
@@ -12264,15 +12368,28 @@ function cntOf(prefix){
   return d ? faNum(d.textContent) : 0;
 }
 /* فروش امروز و هفت روز گذشته از داده روی همین گوشی؛ بدون کوئری تازه */
+let ORG_WEEK=null, ORG_WEEK_AT=0, ORG_WEEK_ORG="";
+async function loadOrgWeek(m){
+  if(!m || typeof sb==="undefined" || !sb) return;
+  if(ORG_WEEK_ORG===m.organization_id && Date.now()-ORG_WEEK_AT<60000) return;
+  ORG_WEEK_ORG=m.organization_id; ORG_WEEK_AT=Date.now();
+  const from=new Date(); from.setHours(0,0,0,0); from.setDate(from.getDate()-6);
+  const rows=[]; let error=null;
+  for(let off=0;;off+=1000){
+    const r=await sb.from("sales").select("amount_minor,currency_code,sold_at,refunded_minor").eq("workspace_type","organization").eq("organization_id",m.organization_id).is("deleted_at",null).gte("sold_at",from.toISOString()).order("sold_at",{ascending:false}).range(off,off+999);
+    if(r.error){error=r.error;break;} rows.push(...(r.data||[])); if(!r.data||r.data.length<1000)break;
+  }
+  if(!error){ ORG_WEEK=rows; sig=""; scan(); }
+}
 function weekSales(){
   const days = [], t = new Date(); t.setHours(0, 0, 0, 0);
   for (let i = 6; i >= 0; i--) { const d = new Date(t); d.setDate(d.getDate() - i); days.push({ t: d.getTime(), sum: 0, n: 0 }); }
-  (typeof DATA !== "undefined" && DATA || []).forEach(s => {
-    if (!s._org || s.currency_code !== "IRR" || s.status === "voided") return;
+  (ORG_WEEK || (typeof DATA !== "undefined" && DATA || [])).forEach(s => {
+    if ((!s._org && !ORG_WEEK) || (s.currency_code !== "IRR" && s.currency_code !== "IRT")) return;
     const d = new Date(s.sold_at); d.setHours(0, 0, 0, 0);
     const slot = days.find(x => x.t === d.getTime());
     if (!slot) return;
-    slot.sum += Number(s.amount_minor || 0) - Number(s.refunded_minor || 0); slot.n++;
+    slot.sum += (Number(s.amount_minor || 0) * (s.currency_code==="IRT"?10:1)) - Number(s.refunded_minor || 0); slot.n++;
   });
   days.forEach(x => { x.sum = Math.round(x.sum / 10); });
   return days;
@@ -12304,6 +12421,7 @@ function scan(){
     if (prev && prev.classList.contains("org-sub")) prev.classList.add("h28-invite");
   });
 
+  loadOrgWeek(m);
   const name = (typeof USER !== "undefined" && USER && USER.user_metadata && USER.user_metadata.full_name) || "";
   const week = weekSales(), today = week[6], pend = pendingCount();
   /* عدد تیم فقط درخواست منتظر است (شمارش عادی اعضا نشان داده نمی‌شود)؛ مالی هم پاداش منتظر */
@@ -13214,7 +13332,7 @@ function guardSave(e){
     : Promise.resolve(window.confirm(text));
   Promise.resolve(ask).then(ok => {
     if (!ok) return;
-    confirmedSig = sig;
+    confirmedSig = sig; window.__amtConfirmed = Date.now();
     const save = el("save"); if (save) save.click();
   });
 }
@@ -13350,5 +13468,180 @@ document.addEventListener("click", e => {
   }, 90);
 });
 setInterval(scan, 700); scan();
+})();
+</script>
+<style id="v115-css">
+/* v115: اصلاحات ممیزی کاربری و ظاهری؛ فقط نمایش و نگهبان‌های سبک، بدون حذف قابلیت */
+/* دکمه راهنما روی جست‌وجو/نوار جمع نمی‌نشیند و هدف لمسش کامل است */
+#g78-fab{width:44px;height:44px;bottom:calc(112px + env(safe-area-inset-bottom));inset-inline-start:12px;z-index:900}
+body.v115-search #g78-fab,body.v115-add #g78-fab{display:none!important}
+/* آیکن تیم/اعضا همیشه دیده می‌شود، حتی روی کارت سرمه‌ای */
+#p-org details.acc>summary .ai{color:#335680}
+#p-org details.acc>summary .ai svg{display:block;color:inherit}
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-key^="mem-"]:not([open])>summary .ai,
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-key^="rep-"]:not([open])>summary .ai,
+html.h28-adm[data-h28g="guard"] #p-org details.acc[data-key^="ga-"]:not([open])>summary .ai{color:#fff!important;background:rgba(255,255,255,.22)!important}
+.h28-ic.soft{color:#223A5E!important}
+/* نوار جمع در گوشی ۳۶۰ هم داخل قاب می‌ماند و روی محتوا نمی‌افتد */
+#sf112-bar{width:min(404px,calc(100vw - 24px));box-sizing:border-box}
+@media (max-width:380px){
+  #sf112-bar{gap:8px;padding:9px 10px;border-radius:20px;bottom:calc(112px + env(safe-area-inset-bottom))}
+  #sf112-bar #save{padding:13px 18px;min-height:50px}
+  #sf112-bar .sf112-sum b{font-size:.95rem}
+  .app{padding-inline:12px}
+}
+/* انتخاب بخش فقط یک بار: چیپ بالای فرم؛ برچسب تکراری داخل کشو و انتخاب دوم پنهان است */
+#p-add #s-branch-wrap{display:none!important}
+#p-add #sb-box>summary{display:none!important}
+.sf112-top{margin-top:10px}
+#p-add .act-row{margin-top:10px}
+/* کنتراست نشان‌ها در تم تیره */
+html[data-theme=dark] .cnt,html[data-theme=dark] .badge{color:#E6EDF7!important;background:#243B5C!important;border:1px solid #3D6390}
+html[data-theme=dark] .cnt.hot,html[data-theme=dark] .badge.pending{color:#1A1200!important;background:#F5B544!important;border-color:#F5B544;font-weight:800}
+html[data-theme=dark] .ui-moreb,html[data-theme=dark] .mini{color:#E6EDF7}
+html[data-theme=dark] .sf112-chip .sf112-sec-name{background:#14532D;color:#D1FAE5}
+/* خبر تکراری کمتر: بنر منتظر تأیید وقتی همان عدد روی بنتو هست، دوباره بالای خانه نمی‌آید */
+html.h28-adm #pb77{display:none!important}
+/* تقویم فروش جمع‌وجور؛ کل صفحه اول را نمی‌گیرد */
+#cal81{padding:12px}
+#cal81 .c81{min-height:42px;border-radius:10px}
+#cal81 .m81{margin-bottom:4px}
+#cal81 .row81{margin:4px 0}
+.cal81-tg{min-height:44px}
+/* ردیف فروش: دکمه‌ها برچسب‌دار و قابل لمس */
+.row .row-actions button{min-height:44px;min-width:44px;padding:8px 12px;border-radius:999px}
+.row .mid small{line-height:1.8}
+/* هدف‌های لمس و یکدستی برگشت/آیکن‌ها */
+button,.mini,.link,summary{min-height:44px}
+.mini{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.pg-back,.xp-back,.h28-back{min-height:48px}
+.qa button,.tile,.h28-hub{min-height:64px}
+.chip button,.mem .acts button{min-width:44px;min-height:44px}
+/* هدر و فضای خالی کمتر */
+.top{margin-bottom:12px}
+.hero .unit:empty{display:none}
+.sec{margin-top:16px}
+/* اعلان‌ها دکمه واقعی‌اند */
+.nt-go{display:block;width:100%;text-align:start;font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:12px 4px}
+.nt-go small{display:block;color:var(--mute);margin-top:3px}
+/* کارت‌های حراست: رنگ معنایی ثابت، بدون سبزِ سالم برای هشدار */
+.gd-pill.warn{background:#FFF4DC!important;color:#7A4B00!important}
+html[data-theme=dark] .gd-pill.warn{background:#3A2D10!important;color:#F0C26B!important}
+.hz-mini span{border-radius:16px}
+/* عددهای فرم خوانا و هم‌جهت با بقیه صفحه */
+#p-add input[inputmode="numeric"],#p-add input[inputmode="decimal"]{font-variant-numeric:tabular-nums}
+
+html[data-theme=dark]{--ink:#E6EDF7;--mute:#A7BEDC;--blue:#A9C8EE;--line:#2B3C5C}
+html[data-theme=dark] #g78-fab{color:#A9C8EE;background:#16283f}
+html.h28-adm[data-h28g] #p-org details.acc[data-h28]:is([data-key^="ga-"],[data-key^="mem-"],[data-key^="rep-"])[open]>summary .ai{background:linear-gradient(150deg,#E6EFF9,#D0E1F2)!important;color:#335680!important}
+html[data-theme=dark] .h28-ic.soft{background:linear-gradient(150deg,#1d3552,#16283f);color:#A9C8EE!important}
+#sf112-total{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.h28-hub .cnt{background:#B45309!important;color:#fff!important}
+html.h28-adm .h28-id{display:none}
+body{font-variant-numeric:tabular-nums}
+.del,.edit-sale,.eye,.pb,.m81 button,.g78-tabs button,.g78-x,.tb80 button,.s90-sg button,.tk91-ck,.tk91-del,.xp-back,.sec button{min-width:44px;min-height:44px}
+.c81 small{font-size:.68rem}
+.top .who{min-width:64px}
+@media(max-width:380px){#inst{display:none!important}}
+</style>
+<script id="v115-js">
+(function(){
+"use strict";
+const root=document.documentElement;
+/* نقش از همان لحظه اول: اگر کاربر سازمانی فروشنده نیست، ورودی ثبت فروش حتی یک لحظه هم نمی‌آید */
+try{
+  const cached=JSON.parse(localStorage.getItem("my_orgs_"+((typeof USER!=="undefined"&&USER&&USER.id)||""))||"null");
+  if(Array.isArray(cached)&&cached.length&&!cached.some(m=>m.status==="approved"&&m.role==="seller")) root.classList.add("r112-nosale");
+}catch(e){}
+function scan(){
+  const roles=((typeof MY_ORGS!=="undefined"&&MY_ORGS)||[]).filter(m=>m.status==="approved").map(m=>m.role);
+  const anyOrg=roles.length>0, seller=roles.includes("seller");
+  if(anyOrg&&!seller){
+    root.classList.add("r112-nosale");
+    const add=document.getElementById("p-add");
+    if(add&&!add.classList.contains("hide")){ const h=document.getElementById("n-home"); if(h)h.click(); }
+  }
+  document.body.classList.toggle("v115-search",!!document.querySelector("#s90-ov.on"));
+  const add=document.getElementById("p-add");
+  document.body.classList.toggle("v115-add",!!(add&&!add.classList.contains("hide")));
+  /* «بخش بخش مردانه» و برچسب‌های تکراری در ردیف فروش */
+  document.querySelectorAll(".row .mid small").forEach(el=>{
+    const t=el.textContent.replace(/بخش\s+بخش\s+/g,"بخش ").replace(/·\s*·/g,"·");
+    if(t!==el.textContent) el.textContent=t;
+  });
+  /* آیکن خالی کارت‌ها با آیکن تیم پر می‌شود تا مربع سفید نماند */
+  document.querySelectorAll('#p-org details.acc>summary .ai').forEach(i=>{
+    if(!i.innerHTML.trim()) i.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.5 2.4 3.5 5"/></svg>';
+  });
+}
+setInterval(scan,700); scan();
+
+const _sp=window.setPage;
+if(typeof _sp==="function") window.setPage=function(p){
+  const roles=((typeof MY_ORGS!=="undefined"&&MY_ORGS)||[]).filter(m=>m.status==="approved").map(m=>m.role);
+  if(roles.length&&!roles.includes("seller")&&(p==="add"||p==="list")){ if(typeof say==="function")say("ثبت و فهرست فروش شخصی فقط برای مشاور فروش است."); return _sp("home"); }
+  if(roles.length&&!roles.includes("seller")&&!roles.includes("organization_admin")&&p==="tasks"){ if(typeof say==="function")say("کارها برای فروشنده و مدیر سازمان است."); return _sp("home"); }
+  return _sp.apply(this,arguments);
+};
+window.openSection=function(prefix,org){
+  const map={mem:"team",stf:"team",brs:"team",rk:"team",st:"team",bon:"money",pay:"money",ac:"money",rep:"money",sum:"money",ga:"guard",gt:"guard",gi:"guard",gv:"guard",lv:"sales",rt:"sales",ops:"sales"};
+  try{setPage("org")}catch(e){}
+  if(map[prefix])root.setAttribute("data-h28g",map[prefix]);
+  if(["ac","lv","dv","ft","pl","au"].includes(prefix))root.classList.add("adv104");
+  let tries=0;const t=setInterval(()=>{const d=document.querySelector('#p-org details.acc[data-key^="'+prefix+'-"]');if(d){clearInterval(t);try{if(window.ROLES80)ROLES80.openGroupFor(d.dataset.key)}catch(e){}d.open=true;setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"start"}),200)}else if(++tries>20){clearInterval(t);if(typeof say==="function")say("این بخش پیدا نشد؛ از منوی سازمان بازش کن.")}},250);
+};
+window.V115={scan};
+})();
+</script>
+<style id="v115-header-css">
+/* v115 هدر خلوت: اسم و خروج و نصب از نوار بالا رفتند؛ فقط آواتار، زنگ و راهنما می‌مانند */
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.top .who{display:none!important}
+.top #out,.top #inst{display:none!important}
+.top #h-av{width:48px;height:48px;min-width:48px;margin-inline-end:auto;flex:none}
+.top #bell,.top #g78-fab{width:44px;height:44px;min-width:44px;flex:none;border-radius:50%}
+.top #bell{position:relative}
+.top #bell-n{position:absolute;top:-4px;inset-inline-end:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#D64545;color:#fff;font-size:.7rem;font-weight:800;display:grid;place-items:center}
+.top #bell-n.hide{display:none!important}
+#home-hello{margin:2px 2px 12px;font-size:1.05rem;font-weight:800;line-height:1.7;overflow-wrap:anywhere}
+#pf-panel .pf-actions{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+#pf-panel .pf-actions .mini{width:100%;min-height:48px;border-radius:16px;font-weight:700}
+#pf-panel #pf-install-row.hide{display:none!important}
+#pf-panel #inst{width:100%;min-height:48px;border-radius:16px;font-weight:700}
+#pf-panel #pf-logout{color:#B3261E;background:#FDECEA}
+html[data-theme=dark] #pf-panel #pf-logout{color:#FFB4AB;background:#3A1D1B}
+html[data-theme=dark] .top #bell,html[data-theme=dark] .top #g78-fab{color:#A9C8EE;background:#16283f}
+</style>
+<script id="v115-header-js">
+(function(){
+"use strict";
+function el(id){return document.getElementById(id)}
+function setup(){
+  const top=document.querySelector(".top"),panel=el("pf-panel");
+  if(!top||!panel)return;
+  /* نصب اپ داخل پروفایل؛ همان دکمه و همان رفتار، فقط جایش عوض شده */
+  const inst=el("inst"),close=el("pf-close");
+  if(inst&&close&&!el("pf-actions")){
+    const box=document.createElement("div");box.id="pf-actions";box.className="pf-actions";
+    const row=document.createElement("div");row.id="pf-install-row";row.className="hide";
+    row.appendChild(inst);box.appendChild(row);
+    const out=document.createElement("button");out.id="pf-logout";out.type="button";out.className="mini";out.textContent="خروج از حساب";
+    out.onclick=function(){if(window.confirm("از حساب خارج می‌شوی؟")){const o=el("out");if(o)o.click()}};
+    box.appendChild(out);
+    close.insertAdjacentElement("beforebegin",box);
+  }
+  /* ردیف نصب فقط وقتی دکمه نصب واقعاً فعال است دیده می‌شود */
+  const row=el("pf-install-row");
+  if(row&&inst)row.classList.toggle("hide",inst.classList.contains("hide"));
+  /* سلام کامل فقط بالای خانه؛ بدون بریدگی */
+  const home=el("p-home"),hello=el("h-hello");
+  if(home&&hello){
+    let g=el("home-hello");
+    if(!g){g=document.createElement("div");g.id="home-hello";home.insertBefore(g,home.firstChild)}
+    const t=(hello.textContent||"").trim();
+    if(t&&g.textContent!==t)g.textContent=t;
+  }
+}
+setInterval(setup,700);setup();
 })();
 </script>

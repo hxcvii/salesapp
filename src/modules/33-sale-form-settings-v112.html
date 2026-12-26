@@ -415,7 +415,7 @@ function guardSave(e){
     : Promise.resolve(window.confirm(text));
   Promise.resolve(ask).then(ok => {
     if (!ok) return;
-    confirmedSig = sig;
+    confirmedSig = sig; window.__amtConfirmed = Date.now();
     const save = el("save"); if (save) save.click();
   });
 }

@@ -145,10 +145,10 @@ async function loadNotifs(){
     const safe = async f => { try { return await f(); } catch (e) { return 0; } };
     for (const m of ms) {
       const O = m.organization_id, nm = m.organization_name || "سازمان", r = m.role;
-      if (m.status === "pending") { out.push({ id: "pend:" + m.membership_id, t: "درخواست عضویت شما در «" + nm + "» منتظر تأیید مدیر است." }); continue; }
+      if (m.status === "pending") { out.push({ id: "pend:" + m.membership_id, org: O, kind: "pend", t: "درخواست عضویت شما در «" + nm + "» منتظر تأیید مدیر است." }); continue; }
       if (m.status !== "approved") continue;
       const adm = r === "organization_admin", mgr = adm || r === "branch_manager" || r === "area_manager", acct = r === "accountant";
-      const add = (k, n, t) => { if (n) out.push({ id: k + ":" + m.membership_id + ":" + n, t: n.toLocaleString("fa-IR") + " " + t, o: nm }); };
+      const add = (k, n, t) => { if (n) out.push({ id: k + ":" + m.membership_id, org: O, kind: k, t: n.toLocaleString("fa-IR") + " " + t, o: nm }); };
       add("pay", await safe(async () => { const { data } = await sb.from("commission_payments").select("payment_status").eq("workspace_type", "organization").eq("organization_id", O).eq("recipient_membership_id", m.membership_id).limit(20); return (data || []).filter(x => x.payment_status !== "paid").length; }), "پرداخت پورسانت منتظر تأیید دریافت شماست.");
       if (adm) add("mem", await safe(async () => { const { data } = await sb.rpc("list_organization_members", { p_organization_id: O }); return (data || []).filter(x => x.status === "pending").length; }), "درخواست عضویت منتظر تأیید شماست.");
       if (adm || acct) add("bon", await safe(async () => { const { data } = await fetchBonuses(O); return (data || []).filter(b => b.status === "awaiting_accountant").length; }), acct ? "پاداش منتظر پرداخت شماست." : "پاداش منتظر پرداخت حسابدار است.");
@@ -162,7 +162,7 @@ function ntRender(){
   const rd = ntGet(NT_KEY), un = NOTIFS.filter(x => !rd.includes(x.id)).length, b = $("bell-n");
   if (!b) return;
   b.textContent = un.toLocaleString("fa-IR"); b.classList.toggle("hide", !un);
-  $("nt-list").innerHTML = NOTIFS.length ? NOTIFS.map(x => '<div class="nt-i' + (rd.includes(x.id) ? "" : " new") + '">' + esc(x.t) + (x.o ? '<small>' + esc(x.o) + '</small>' : "") + '</div>').join("") : '<div class="sub">اعلان جدیدی ندارید.</div>';
+  $("nt-list").innerHTML = NOTIFS.length ? NOTIFS.map(x => '<button type="button" class="nt-i nt-go' + (rd.includes(x.id) ? "" : " new") + '" data-nt="' + esc(x.id) + '">' + esc(x.t) + (x.o ? '<small>' + esc(x.o) + '</small>' : "") + '<small>برای رفتن به همان بخش بزن ›</small></button>').join("") : '<div class="sub">اعلان جدیدی ندارید.</div>';
 }
 function ntSystem(){
   if (!("Notification" in window) || Notification.permission !== "granted" || !document.hidden) return;
@@ -178,9 +178,24 @@ function ntToggle(on){
   if (!on) return;
   ntPermShow();
   ntRender();
-  ntPut(NT_KEY, ntGet(NT_KEY).concat(NOTIFS.map(x => x.id)));
-  setTimeout(ntRender, 1500);
 }
+function ntGo(x){
+  ntPut(NT_KEY, ntGet(NT_KEY).concat([x.id])); ntRender(); ntToggle(false);
+  const map = { pay:["money","cpm"], bon:["money","bon"], mem:["team","mem"], ret:["sales","rt"], pend:["team","mem"] };
+  const m = map[x.kind] || ["sales","ops"];
+  try { setPage("org"); } catch (e) {}
+  document.documentElement.setAttribute("data-h28g", m[0]);
+  let tries = 0;
+  const t = setInterval(() => {
+    const d = document.querySelector('#p-org details.acc[data-key^="' + m[1] + '-"]') || document.querySelector('#p-org details.acc[data-key^="bon-"]');
+    if (d) { clearInterval(t); try { if (window.ROLES80) ROLES80.openGroupFor(d.dataset.key); } catch (e) {} d.open = true; setTimeout(() => d.scrollIntoView({ behavior:"smooth", block:"start" }), 200); }
+    else if (++tries > 20) clearInterval(t);
+  }, 250);
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-nt]"); if (!b) return;
+  const x = NOTIFS.find(n => n.id === b.dataset.nt); if (x) ntGo(x);
+});
 $("bell").onclick = () => { loadNotifs(); ntToggle(true); };
 $("nt-bg").onclick = $("nt-close").onclick = () => ntToggle(false);
 /* Web Push واقعی (v39): تا VAPID_PUBLIC پر نشود، فقط اعلان ساده‌ی بالا کار می‌کند */

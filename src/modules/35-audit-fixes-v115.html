@@ -1,0 +1,123 @@
+<style id="v115-css">
+/* v115: اصلاحات ممیزی کاربری و ظاهری؛ فقط نمایش و نگهبان‌های سبک، بدون حذف قابلیت */
+/* دکمه راهنما روی جست‌وجو/نوار جمع نمی‌نشیند و هدف لمسش کامل است */
+#g78-fab{width:44px;height:44px;bottom:calc(112px + env(safe-area-inset-bottom));inset-inline-start:12px;z-index:900}
+body.v115-search #g78-fab,body.v115-add #g78-fab{display:none!important}
+/* آیکن تیم/اعضا همیشه دیده می‌شود، حتی روی کارت سرمه‌ای */
+#p-org details.acc>summary .ai{color:#335680}
+#p-org details.acc>summary .ai svg{display:block;color:inherit}
+html.h28-adm[data-h28g="team"] #p-org details.acc[data-key^="mem-"]:not([open])>summary .ai,
+html.h28-adm[data-h28g="money"] #p-org details.acc[data-key^="rep-"]:not([open])>summary .ai,
+html.h28-adm[data-h28g="guard"] #p-org details.acc[data-key^="ga-"]:not([open])>summary .ai{color:#fff!important;background:rgba(255,255,255,.22)!important}
+.h28-ic.soft{color:#223A5E!important}
+/* نوار جمع در گوشی ۳۶۰ هم داخل قاب می‌ماند و روی محتوا نمی‌افتد */
+#sf112-bar{width:min(404px,calc(100vw - 24px));box-sizing:border-box}
+@media (max-width:380px){
+  #sf112-bar{gap:8px;padding:9px 10px;border-radius:20px;bottom:calc(112px + env(safe-area-inset-bottom))}
+  #sf112-bar #save{padding:13px 18px;min-height:50px}
+  #sf112-bar .sf112-sum b{font-size:.95rem}
+  .app{padding-inline:12px}
+}
+/* انتخاب بخش فقط یک بار: چیپ بالای فرم؛ برچسب تکراری داخل کشو و انتخاب دوم پنهان است */
+#p-add #s-branch-wrap{display:none!important}
+#p-add #sb-box>summary{display:none!important}
+.sf112-top{margin-top:10px}
+#p-add .act-row{margin-top:10px}
+/* کنتراست نشان‌ها در تم تیره */
+html[data-theme=dark] .cnt,html[data-theme=dark] .badge{color:#E6EDF7!important;background:#243B5C!important;border:1px solid #3D6390}
+html[data-theme=dark] .cnt.hot,html[data-theme=dark] .badge.pending{color:#1A1200!important;background:#F5B544!important;border-color:#F5B544;font-weight:800}
+html[data-theme=dark] .ui-moreb,html[data-theme=dark] .mini{color:#E6EDF7}
+html[data-theme=dark] .sf112-chip .sf112-sec-name{background:#14532D;color:#D1FAE5}
+/* خبر تکراری کمتر: بنر منتظر تأیید وقتی همان عدد روی بنتو هست، دوباره بالای خانه نمی‌آید */
+html.h28-adm #pb77{display:none!important}
+/* تقویم فروش جمع‌وجور؛ کل صفحه اول را نمی‌گیرد */
+#cal81{padding:12px}
+#cal81 .c81{min-height:42px;border-radius:10px}
+#cal81 .m81{margin-bottom:4px}
+#cal81 .row81{margin:4px 0}
+.cal81-tg{min-height:44px}
+/* ردیف فروش: دکمه‌ها برچسب‌دار و قابل لمس */
+.row .row-actions button{min-height:44px;min-width:44px;padding:8px 12px;border-radius:999px}
+.row .mid small{line-height:1.8}
+/* هدف‌های لمس و یکدستی برگشت/آیکن‌ها */
+button,.mini,.link,summary{min-height:44px}
+.mini{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.pg-back,.xp-back,.h28-back{min-height:48px}
+.qa button,.tile,.h28-hub{min-height:64px}
+.chip button,.mem .acts button{min-width:44px;min-height:44px}
+/* هدر و فضای خالی کمتر */
+.top{margin-bottom:12px}
+.hero .unit:empty{display:none}
+.sec{margin-top:16px}
+/* اعلان‌ها دکمه واقعی‌اند */
+.nt-go{display:block;width:100%;text-align:start;font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:12px 4px}
+.nt-go small{display:block;color:var(--mute);margin-top:3px}
+/* کارت‌های حراست: رنگ معنایی ثابت، بدون سبزِ سالم برای هشدار */
+.gd-pill.warn{background:#FFF4DC!important;color:#7A4B00!important}
+html[data-theme=dark] .gd-pill.warn{background:#3A2D10!important;color:#F0C26B!important}
+.hz-mini span{border-radius:16px}
+/* عددهای فرم خوانا و هم‌جهت با بقیه صفحه */
+#p-add input[inputmode="numeric"],#p-add input[inputmode="decimal"]{font-variant-numeric:tabular-nums}
+
+html[data-theme=dark]{--ink:#E6EDF7;--mute:#A7BEDC;--blue:#A9C8EE;--line:#2B3C5C}
+html[data-theme=dark] #g78-fab{color:#A9C8EE;background:#16283f}
+html.h28-adm[data-h28g] #p-org details.acc[data-h28]:is([data-key^="ga-"],[data-key^="mem-"],[data-key^="rep-"])[open]>summary .ai{background:linear-gradient(150deg,#E6EFF9,#D0E1F2)!important;color:#335680!important}
+html[data-theme=dark] .h28-ic.soft{background:linear-gradient(150deg,#1d3552,#16283f);color:#A9C8EE!important}
+#sf112-total{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.h28-hub .cnt{background:#B45309!important;color:#fff!important}
+html.h28-adm .h28-id{display:none}
+body{font-variant-numeric:tabular-nums}
+.del,.edit-sale,.eye,.pb,.m81 button,.g78-tabs button,.g78-x,.tb80 button,.s90-sg button,.tk91-ck,.tk91-del,.xp-back,.sec button{min-width:44px;min-height:44px}
+.c81 small{font-size:.68rem}
+.top .who{min-width:64px}
+@media(max-width:380px){#inst{display:none!important}}
+</style>
+<script id="v115-js">
+(function(){
+"use strict";
+const root=document.documentElement;
+/* نقش از همان لحظه اول: اگر کاربر سازمانی فروشنده نیست، ورودی ثبت فروش حتی یک لحظه هم نمی‌آید */
+try{
+  const cached=JSON.parse(localStorage.getItem("my_orgs_"+((typeof USER!=="undefined"&&USER&&USER.id)||""))||"null");
+  if(Array.isArray(cached)&&cached.length&&!cached.some(m=>m.status==="approved"&&m.role==="seller")) root.classList.add("r112-nosale");
+}catch(e){}
+function scan(){
+  const roles=((typeof MY_ORGS!=="undefined"&&MY_ORGS)||[]).filter(m=>m.status==="approved").map(m=>m.role);
+  const anyOrg=roles.length>0, seller=roles.includes("seller");
+  if(anyOrg&&!seller){
+    root.classList.add("r112-nosale");
+    const add=document.getElementById("p-add");
+    if(add&&!add.classList.contains("hide")){ const h=document.getElementById("n-home"); if(h)h.click(); }
+  }
+  document.body.classList.toggle("v115-search",!!document.querySelector("#s90-ov.on"));
+  const add=document.getElementById("p-add");
+  document.body.classList.toggle("v115-add",!!(add&&!add.classList.contains("hide")));
+  /* «بخش بخش مردانه» و برچسب‌های تکراری در ردیف فروش */
+  document.querySelectorAll(".row .mid small").forEach(el=>{
+    const t=el.textContent.replace(/بخش\s+بخش\s+/g,"بخش ").replace(/·\s*·/g,"·");
+    if(t!==el.textContent) el.textContent=t;
+  });
+  /* آیکن خالی کارت‌ها با آیکن تیم پر می‌شود تا مربع سفید نماند */
+  document.querySelectorAll('#p-org details.acc>summary .ai').forEach(i=>{
+    if(!i.innerHTML.trim()) i.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.5 2.4 3.5 5"/></svg>';
+  });
+}
+setInterval(scan,700); scan();
+
+const _sp=window.setPage;
+if(typeof _sp==="function") window.setPage=function(p){
+  const roles=((typeof MY_ORGS!=="undefined"&&MY_ORGS)||[]).filter(m=>m.status==="approved").map(m=>m.role);
+  if(roles.length&&!roles.includes("seller")&&(p==="add"||p==="list")){ if(typeof say==="function")say("ثبت و فهرست فروش شخصی فقط برای مشاور فروش است."); return _sp("home"); }
+  if(roles.length&&!roles.includes("seller")&&!roles.includes("organization_admin")&&p==="tasks"){ if(typeof say==="function")say("کارها برای فروشنده و مدیر سازمان است."); return _sp("home"); }
+  return _sp.apply(this,arguments);
+};
+window.openSection=function(prefix,org){
+  const map={mem:"team",stf:"team",brs:"team",rk:"team",st:"team",bon:"money",pay:"money",ac:"money",rep:"money",sum:"money",ga:"guard",gt:"guard",gi:"guard",gv:"guard",lv:"sales",rt:"sales",ops:"sales"};
+  try{setPage("org")}catch(e){}
+  if(map[prefix])root.setAttribute("data-h28g",map[prefix]);
+  if(["ac","lv","dv","ft","pl","au"].includes(prefix))root.classList.add("adv104");
+  let tries=0;const t=setInterval(()=>{const d=document.querySelector('#p-org details.acc[data-key^="'+prefix+'-"]');if(d){clearInterval(t);try{if(window.ROLES80)ROLES80.openGroupFor(d.dataset.key)}catch(e){}d.open=true;setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"start"}),200)}else if(++tries>20){clearInterval(t);if(typeof say==="function")say("این بخش پیدا نشد؛ از منوی سازمان بازش کن.")}},250);
+};
+window.V115={scan};
+})();
+</script>

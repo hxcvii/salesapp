@@ -1,0 +1,52 @@
+<style id="v115-header-css">
+/* v115 هدر خلوت: اسم و خروج و نصب از نوار بالا رفتند؛ فقط آواتار، زنگ و راهنما می‌مانند */
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.top .who{display:none!important}
+.top #out,.top #inst{display:none!important}
+.top #h-av{width:48px;height:48px;min-width:48px;margin-inline-end:auto;flex:none}
+.top #bell,.top #g78-fab{width:44px;height:44px;min-width:44px;flex:none;border-radius:50%}
+.top #bell{position:relative}
+.top #bell-n{position:absolute;top:-4px;inset-inline-end:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#D64545;color:#fff;font-size:.7rem;font-weight:800;display:grid;place-items:center}
+.top #bell-n.hide{display:none!important}
+#home-hello{margin:2px 2px 12px;font-size:1.05rem;font-weight:800;line-height:1.7;overflow-wrap:anywhere}
+#pf-panel .pf-actions{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+#pf-panel .pf-actions .mini{width:100%;min-height:48px;border-radius:16px;font-weight:700}
+#pf-panel #pf-install-row.hide{display:none!important}
+#pf-panel #inst{width:100%;min-height:48px;border-radius:16px;font-weight:700}
+#pf-panel #pf-logout{color:#B3261E;background:#FDECEA}
+html[data-theme=dark] #pf-panel #pf-logout{color:#FFB4AB;background:#3A1D1B}
+html[data-theme=dark] .top #bell,html[data-theme=dark] .top #g78-fab{color:#A9C8EE;background:#16283f}
+</style>
+<script id="v115-header-js">
+(function(){
+"use strict";
+function el(id){return document.getElementById(id)}
+function setup(){
+  const top=document.querySelector(".top"),panel=el("pf-panel");
+  if(!top||!panel)return;
+  /* نصب اپ داخل پروفایل؛ همان دکمه و همان رفتار، فقط جایش عوض شده */
+  const inst=el("inst"),close=el("pf-close");
+  if(inst&&close&&!el("pf-actions")){
+    const box=document.createElement("div");box.id="pf-actions";box.className="pf-actions";
+    const row=document.createElement("div");row.id="pf-install-row";row.className="hide";
+    row.appendChild(inst);box.appendChild(row);
+    const out=document.createElement("button");out.id="pf-logout";out.type="button";out.className="mini";out.textContent="خروج از حساب";
+    out.onclick=function(){if(window.confirm("از حساب خارج می‌شوی؟")){const o=el("out");if(o)o.click()}};
+    box.appendChild(out);
+    close.insertAdjacentElement("beforebegin",box);
+  }
+  /* ردیف نصب فقط وقتی دکمه نصب واقعاً فعال است دیده می‌شود */
+  const row=el("pf-install-row");
+  if(row&&inst)row.classList.toggle("hide",inst.classList.contains("hide"));
+  /* سلام کامل فقط بالای خانه؛ بدون بریدگی */
+  const home=el("p-home"),hello=el("h-hello");
+  if(home&&hello){
+    let g=el("home-hello");
+    if(!g){g=document.createElement("div");g.id="home-hello";home.insertBefore(g,home.firstChild)}
+    const t=(hello.textContent||"").trim();
+    if(t&&g.textContent!==t)g.textContent=t;
+  }
+}
+setInterval(setup,700);setup();
+})();
+</script>

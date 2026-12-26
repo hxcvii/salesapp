@@ -458,14 +458,18 @@ async function cfgFetch(force){
 }
 const needForm = () => CFG.items || CFG.invoice_no || CFG.invoice_amount;
 const fd = v => String(v == null ? "" : v).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
-const gq = () => { try { return JSON.parse(localStorage.getItem(GK()) || "[]"); } catch (e) { return []; } };
-const gqs = q => { try { localStorage.setItem(GK(), JSON.stringify(q)); } catch (e) {} };
+const gq = () => { try { return JSON.parse(localStorage.getItem(GK()) || "[]"); } catch (e) { try{const r=localStorage.getItem(GK()); if(r)localStorage.setItem(GK()+"_corrupt",r);}catch(_){} return []; } };
+const gqs = q => { try { localStorage.setItem(GK(), JSON.stringify(q)); return true; } catch (e) { return false; } };
+const GSK = () => "gd_sheet_" + (USER?USER.id:"x") + "_" + (G.org||"x");
+function sheetPersist(){ try{ if(G.sheet && G.guard) localStorage.setItem(GSK(),JSON.stringify({...G.sheet,guard:G.guard.id,at:Date.now()})); else localStorage.removeItem(GSK()); }catch(e){} }
+function sheetRestore(){ try{ const x=JSON.parse(localStorage.getItem(GSK())||"null"); if(x&&G.guard&&x.guard===G.guard.id&&Date.now()-x.at<15*60000&&x.s!=="inc") G.sheet=x; }catch(e){} }
 const gov = () => { let o = $("gd-ov"); if (!o) { o = document.createElement("div"); o.id = "gd-ov"; o.className = "hz-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); document.body.appendChild(o); } return o; };
 let gtt = 0;
 function gtoast(t){ let e = $("gd-toast"); if (!e) { e = document.createElement("div"); e.id = "gd-toast"; e.className = "hz-toast"; e.setAttribute("role", "status"); document.body.appendChild(e); } e.textContent = t; e.classList.add("on"); clearTimeout(gtt); gtt = setTimeout(() => e.classList.remove("on"), 2200); }
 function counts(){
   const L = G.live || {}, c = { im: +L.in_m || 0, iff: +L.in_f || 0, om: +L.out_m || 0, of: +L.out_f || 0, b: +L.bought || 0 };
-  gq().forEach(e => { if (e.type === "in") { e.gender === "m" ? c.im++ : c.iff++; } else { e.gender === "m" ? c.om++ : c.of++; if (e.bought === true) c.b++; } });
+  const today=new Date().toDateString();
+  gq().filter(e=>(!e.org||e.org===G.org)&&new Date(e.t).toDateString()===today).forEach(e => { if (e.type === "in") { e.gender === "m" ? c.im++ : c.iff++; } else { e.gender === "m" ? c.om++ : c.of++; if (e.bought === true) c.b++; } });
   return c;
 }
 const insideM = c => Math.max(0, c.im - c.om), insideF = c => Math.max(0, c.iff - c.of);
@@ -528,13 +532,14 @@ function gdPaint(){
   const o = gov(), app = document.querySelector(".app"); if (app) app.inert = true;
   o.className = "hz-ov"; const q = gq();
   if (G.view === "pin") {
-    o.innerHTML = '<div class="hz-wrap hz-lg"><div class="hz-au"><div class="hz-sh">' + GI.shield + '</div><div class="hz-t">میز حراست</div><div class="hz-sub">' + E(DEV && DEV.branch_name || "") + (DEV && DEV.branch_name ? ' · ' : '') + 'کد شخصی‌ات را بزن</div><div class="hz-dots">' + [0, 1, 2, 3].map(i => '<i class="' + (i < G.pin.length ? "f" : "") + '"></i>').join("") + '</div><div class="hz-pad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map(k => k === "" ? "<span></span>" : '<button type="button" data-gd="key" data-k="' + k + '">' + (typeof k === "number" ? fa(k) : k) + '</button>').join("") + '</div><div class="hz-msg" role="status">' + E(G.msg) + '</div></div>' + (lockOn() ? '<button type="button" class="hz-link" data-gd="acct">خروج از حساب میز</button>' : '<button type="button" class="hz-link" data-gd="close">بازگشت به اپ</button>') + '</div>';
+    o.innerHTML = '<div class="hz-wrap hz-lg"><div class="hz-au"><div class="hz-sh">' + GI.shield + '</div><div class="hz-t">میز حراست</div><div class="hz-sub">' + E(DEV && DEV.branch_name || "") + (DEV && DEV.branch_name ? ' · ' : '') + 'کد شخصی ۴ تا ۸ رقمی‌ات را بزن</div><div class="hz-dots">' + [0,1,2,3,4,5,6,7].map(i => '<i class="' + (i < G.pin.length ? "f" : "") + '"></i>').join("") + '</div><div class="hz-pad">' + [1,2,3,4,5,6,7,8,9,"✓",0,"⌫"].map(k => '<button type="button" data-gd="' + (k==="✓"?"pinok":"key") + '" data-k="' + k + '"' + (k==="✓"&&G.pin.length<4?" disabled":"") + '>' + (typeof k === "number" ? fa(k) : k) + '</button>').join("") + '</div><div class="hz-msg" role="status">' + E(G.msg) + '</div></div>' + (lockOn() ? '<button type="button" class="hz-link" data-gd="acct">خروج از حساب میز</button>' : '<button type="button" class="hz-link" data-gd="close">بازگشت به اپ</button>') + '</div>';
     return;
   }
+  sheetPersist();
   const c = counts(), mIn = insideM(c), fIn = insideF(c), ins = mIn + fIn, outs = c.om + c.of, ing = c.im + c.iff, bp = Math.min(100, pc(c.b, outs));
   const gb = (k, g, t, n) => '<button type="button" class="hz-b ' + k + '" data-gd="tap" data-k="' + k + '" data-g="' + g + '"><i class="gd-bi">' + GI[g] + '</i><span>' + t + '</span>' + (n != null ? '<small>الان داخل: ' + fa(n) + '</small>' : '') + '</button>';
-  let h = '<div class="hz-wrap gd-desk"><div class="hz-top gd-top"><div class="hz-who"><i class="hz-av">' + E(G.guard.name.trim().charAt(0)) + '</i><div><b>' + E(G.guard.name) + '</b><div class="gd-meta"><small>' + E(DEV && DEV.branch_name || "") + '</small><span class="gd-pill' + (q.length ? ' warn' : '') + '"><i></i>' + (q.length ? fa(q.length) + ' ثبت در انتظار ارسال' : 'همگام') + '</span></div></div></div><span class="gd-acts"><button type="button" class="hz-exit' + (rush() ? ' on' : '') + '" data-gd="rush" aria-pressed="' + (rush() ? 'true' : 'false') + '">' + GI.crowd + '<span>شلوغی' + (rush() ? ' ✓' : '') + '</span></button><button type="button" class="hz-exit" data-gd="logout">' + GI.logout + '<span>خروج</span></button></span></div>' +
-    '<div class="hz-hero gd-hero"><small>داخل فروشگاه</small><b>' + fa(ins) + '</b><div class="gd-split"><span class="m">' + GI.m18 + '<span>آقا</span><em>' + fa(mIn) + '</em></span><span class="f">' + GI.f18 + '<span>خانم</span><em>' + fa(fIn) + '</em></span></div><div class="hz-mini gd-stats"><span><small>ورود امروز</small><b>' + fa(ing) + '</b></span><span><small>خروج امروز</small><b>' + fa(outs) + '</b></span><span><small>خریدار</small><b>٪' + fa(pc(c.b, outs)) + '</b><i class="gd-bar"><u style="width:' + bp + '%"></u></i></span></div></div>' +
+  let h = '<div class="hz-wrap gd-desk"><div class="hz-top gd-top"><div class="hz-who"><i class="hz-av">' + E(G.guard.name.trim().charAt(0)) + '</i><div><b>' + E(G.guard.name) + '</b><div class="gd-meta"><small>' + E(DEV && DEV.branch_name || "") + '</small><span class="gd-pill' + (q.length ? ' warn' : '') + '"><i></i>' + (q.length ? fa(q.length) + ' ثبت در انتظار ارسال' : (G.liveAt && Date.now()-G.liveAt>120000 ? 'داده قدیمی؛ اتصال را چک کن' : 'همگام')) + '</span></div></div></div><span class="gd-acts"><button type="button" class="hz-exit' + (rush() ? ' on' : '') + '" data-gd="rush" aria-pressed="' + (rush() ? 'true' : 'false') + '">' + GI.crowd + '<span>شلوغی' + (rush() ? ' ✓' : '') + '</span></button><button type="button" class="hz-exit" data-gd="logout">' + GI.logout + '<span>خروج</span></button></span></div>' +
+    '<div class="hz-hero gd-hero"><small>داخل فروشگاه</small><b>' + fa(ins) + '</b><div class="gd-split"><span class="m">' + GI.m18 + '<span>آقا</span><em>' + fa(mIn) + '</em></span><span class="f">' + GI.f18 + '<span>خانم</span><em>' + fa(fIn) + '</em></span></div><div class="hz-mini gd-stats"><span><small>ورود امروز</small><b>' + fa(ing) + '</b></span><span><small>خروج امروز</small><b>' + fa(outs) + '</b></span><span><small>خریدار</small><b>٪' + fa(Math.min(100,pc(c.b, outs))) + '</b><i class="gd-bar"><u style="width:' + bp + '%"></u></i></span></div></div>' +
     '<div class="gd-grp"><div class="gd-lbl in">' + GI.in + '<span>ثبت ورود</span></div><div class="gd-g2">' + gb("in", "m", "ورود آقا") + gb("in", "f", "ورود خانم") + '</div></div>' +
     '<div class="gd-grp"><div class="gd-lbl out">' + GI.out + '<span>ثبت خروج</span></div><div class="gd-g2">' + gb("out", "m", "خروج آقا", mIn) + gb("out", "f", "خروج خانم", fIn) + '</div></div>' +
     (rush() ? '<div class="hz-mult" role="group" aria-label="تعداد در هر ثبت"><span>تعداد:</span>' + [1, 2, 3, 4, 5].map(n => '<button type="button" data-gd="mult" data-n="' + n + '" class="' + ((G.mult || 1) === n ? 'on' : '') + '">' + fa(n) + '</button>').join("") + '</div>' : "") +
@@ -547,7 +552,7 @@ function gdPaint(){
   const rc = G.recent.slice(0, 6).map(e => { const can = e.id && Date.now() - e.t < 14 * 6e4, un = !e.id, ask = e.type === "out" && e.bought == null; return '<div class="hz-gl"><span class="gd-ev"><i class="gd-ei ' + e.type + '">' + (e.type === "in" ? GI.in : GI.out) + '</i><span>' + (e.type === "in" ? "ورود" : "خروج") + " " + (e.gender === "m" ? "آقا" : "خانم") + (e.type === "out" ? (e.bought === true ? " · خرید" + (e.items ? " (" + fa(e.items) + " قلم)" : "") + (e.invoice_no ? " · فاکتور " + fd(e.invoice_no) : "") : e.bought === false ? " · بدون خرید" : "") : "") + (un ? " · در انتظار" : "") + '</span></span><span><small>' + tmf(e.t) + '</small>' + (ask && (can || un) ? '<button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="1">خرید</button><button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="0">نخرید</button>' : "") + (can || un ? '<button type="button" class="mini" data-gd="void" data-c="' + E(e.cid) + '">برگردان</button>' : "") + '</span></div>'; }).join("");
   o.innerHTML = h + (rc ? '<div class="hz-rec"><div class="gd-rh"><b>آخرین ثبت‌ها</b></div>' + rc + '</div>' : "") + '</div>';
 }
-async function gdLive(){ try { G.live = await rpc("gate_live", { p_org: G.org }); } catch (e) {} await cfgFetch(); try { if (window.DRV) await DRV.probe(G.org); } catch (e) {} if ($("gd-ov") && G.view === "desk") gdPaint(); }
+async function gdLive(){ try { G.live = await rpc("gate_live", { p_org: G.org }); G.liveAt=Date.now(); } catch (e) {} await cfgFetch(); try { if (window.DRV) await DRV.probe(G.org); } catch (e) {} if ($("gd-ov") && G.view === "desk") gdPaint(); }
 /* v71: گذرگاه برای دفتر راننده‌ها (فایل 81) */
 window.GDX = { G: () => G, toast: gtoast, rpc: rpc, fa: fa, E: E, dg: dg, ERR: ERR };
 async function gdFlush(){
@@ -557,9 +562,9 @@ async function gdFlush(){
     while (q.length) {
       const e = q[0];
       try {
-        const id = await rpc("gate_add_event", { p_org: G.org, p_guard: e.guard, p_event: { client_id: e.cid, type: e.type, gender: e.gender, at: new Date(e.t).toISOString(), bought: e.bought == null ? "" : e.bought, items: e.items != null ? e.items : "", reason: e.reason || "", invoice_no: e.invoice_no || "", invoice_amount: e.invoice_amount || "" } });
+        const id = await rpc("gate_add_event", { p_org: e.org || G.org, p_guard: e.guard, p_event: { client_id: e.cid, type: e.type, gender: e.gender, at: new Date(e.t).toISOString(), bought: e.bought == null ? "" : e.bought, items: e.items != null ? e.items : "", reason: e.reason || "", invoice_no: e.invoice_no || "", invoice_amount: e.invoice_amount || "" } });
         const r = G.recent.find(x => x.cid === e.cid); if (r) r.id = id;
-      } catch (er) { if (!(er && er.code)) break; gtoast("یک ثبت رد شد و حذف شد."); }
+      } catch (er) { const m=String(er&&er.message||""); if(!/invalid|items|reason|invoice|bought|gender|event type/i.test(m)) break; gtoast("یک ثبت نامعتبر رد شد و حذف شد."); }
       q = gq().filter(x => x.cid !== e.cid); gqs(q); q = gq();
     }
   } finally { G.busy = false; }
@@ -568,19 +573,21 @@ async function gdFlush(){
 function gdAdd(type, gender, extra){
   const n = rush() ? Math.max(1, Math.min(5, G.mult || 1)) : 1; G.mult = 1;
   const q = gq();
-  for (let i = 0; i < n; i++) { const e = Object.assign({ cid: crypto.randomUUID(), t: Date.now(), type, gender, guard: G.guard.id, bought: null }, extra || {}); q.push(e); G.recent.unshift(e); }
-  gqs(q); G.recent = G.recent.slice(0, 10);
+  let firstCid=null; const newCids=new Set();
+  for (let i = 0; i < n; i++) { const e = Object.assign({ cid: crypto.randomUUID(), t: Date.now(), type, gender, guard: G.guard.id, org: G.org, bought: null }, extra || {}); if(!firstCid)firstCid=e.cid; newCids.add(e.cid); q.push(e); G.recent.unshift(e); }
+  if(!gqs(q)){ G.recent=G.recent.filter(x=>!newCids.has(x.cid)); gtoast("ثبت ذخیره نشد؛ حافظه گوشی پر یا مسدود است."); gdPaint(); return null; }
+  G.recent = G.recent.slice(0, 10);
   if (navigator.vibrate) navigator.vibrate(15);
   gtoast((type === "in" ? "ورود " : "خروج ") + (gender === "m" ? "آقا" : "خانم") + (n > 1 ? " ×" + fa(n) : "") + " ثبت شد");
   const now = Date.now(); G.ts = (G.ts || []).filter(x => now - x < 9e4).concat(now);
   if (!rush() && G.ts.length >= 6 && !G.hinted) { G.hinted = 1; setTimeout(() => gtoast("شلوغ شده؟ بالای صفحه «شلوغی» را بزن."), 2300); }
-  gdPaint(); gdFlush();
+  gdPaint(); gdFlush(); return firstCid;
 }
 async function gdOpen(){
   if (!DEV) return; G.org = DEV.organization_id; G.msg = ""; G.sheet = null; cfgLoad();
-  if (ME && ME.organization_id === G.org) { if (!ME.is_active) { gdForceOut(); return; } G.guard = { id: ME.id, name: ME.name }; G.view = "desk"; gdPaint(); gdLive(); gdFlush(); return; }
+  if (ME && ME.organization_id === G.org) { if (!ME.is_active) { gdForceOut(); return; } G.guard = { id: ME.id, name: ME.name }; G.view = "desk"; G.recent=gq().filter(e=>!e.org||e.org===G.org).slice().reverse().slice(0,10); sheetRestore(); gdPaint(); gdLive(); gdFlush(); return; }
   try { const s = JSON.parse(sessionStorage.getItem(GS) || "null"); if (s && s.org === G.org && s.guard && s.guard.id) { G.guard = s.guard; G.view = "desk"; } else { G.guard = null; G.view = "pin"; } } catch (e) { G.guard = null; G.view = "pin"; }
-  G.pin = "";
+  G.pin = ""; G.recent=gq().filter(e=>!e.org||e.org===G.org).slice().reverse().slice(0,10); if(G.view==="desk") sheetRestore();
   gdPaint(); gdLive(); gdFlush();
 }
 function gdClose(){ if (lockOn()) { G.guard = null; G.view = "pin"; try { sessionStorage.removeItem(GS); } catch (e) {} gdPaint(); return; } G.guard = null; G.view = "pin"; try { sessionStorage.removeItem(GS); } catch (e) {} const o = $("gd-ov"); if (o) { o.className = "hz-ov hide"; o.innerHTML = ""; } const app = document.querySelector(".app"); if (app) app.inert = false; }
@@ -599,20 +606,21 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-gd]"); if (!b) return;
   const a = b.dataset.gd;
   if (a === "close") gdClose();
-  else if (a === "key") { const k = b.dataset.k; if (k === "⌫") G.pin = G.pin.slice(0, -1); else if (G.pin.length < 4) G.pin += k; if (navigator.vibrate) navigator.vibrate(8); gdPaint(); if (G.pin.length === 4) gdPin(); }
+  else if (a === "pinok") { if (G.pin.length >= 4) gdPin(); }
+  else if (a === "key") { const k = b.dataset.k; if (k === "⌫") G.pin = G.pin.slice(0, -1); else if (G.pin.length < 8) G.pin += k; if (navigator.vibrate) navigator.vibrate(8); gdPaint(); if (G.pin.length === 8) gdPin(); }
   else if (a === "logout") { if (ME) return gdAcct(); await gdFlush(); try { sessionStorage.removeItem(GS); } catch (e) {} G.guard = null; G.view = "pin"; G.pin = ""; G.sheet = null; G.msg = ""; gdPaint(); }
   else if (a === "tap") {
     const k = b.dataset.k, g = b.dataset.g, now = Date.now(); if (now - (G.lt || 0) < 250) return; G.lt = now;
     const c = counts(); if (k === "out" && !rush() && (g === "m" ? insideM(c) : insideF(c)) < 1) return gtoast(g === "m" ? "آقایی داخل ثبت نشده؛ اول ورود آقا را ثبت کن." : "خانمی داخل ثبت نشده؛ اول ورود خانم را ثبت کن.");
-    if (k === "in" || rush()) gdAdd(k, g); else { G.sheet = { s: "ask", g, n: 1 }; gdPaint(); }
+    if (k === "in" || rush()) gdAdd(k, g); else { const cid=gdAdd("out", g); if(cid){ G.sheet = { s: "ask", g, n: 1, cid }; gdPaint(); } }
   }
   else if (a === "rush") { setRush(!rush()); G.mult = 1; G.sheet = null; gtoast(rush() ? "حالت شلوغی روشن شد: خروج با یک لمس ثبت می‌شود." : "حالت شلوغی خاموش شد."); gdPaint(); }
   else if (a === "mult") { G.mult = +b.dataset.n || 1; gdPaint(); }
   else if (a === "mark") { const bo = b.dataset.v === "1"; if (bo && (CFG.invoice_no || CFG.invoice_amount)) { G.sheet = { s: "yes", mark: b.dataset.c, n: 1, no: "", amt: "" }; gdPaint(); } else gdMark(b.dataset.c, bo); }
-  else if (a === "unit") { G.unit = b.dataset.u === "IRR" ? "IRR" : "IRT"; try { localStorage.setItem("gd_unit", G.unit); } catch (e) {} gdPaint(); }
-  else if (a === "sx") { G.sheet = null; gdPaint(); }
+  else if (a === "unit") { const nu=b.dataset.u === "IRR" ? "IRR" : "IRT"; if(G.sheet && G.sheet.amt){ const v=Number(dg(G.sheet.amt)); if(v>0) G.sheet.amt=String(Math.round(nu==="IRR"?v*10:v/10)); } G.unit=nu; try { localStorage.setItem("gd_unit", G.unit); } catch (e) {} gdPaint(); }
+  else if (a === "sx") { if(G.sheet&&G.sheet.cid){G.sheet.s="ask";}else G.sheet=null; gdPaint(); }
   else if (a === "acct") { gdAcct(); }
-  else if (a === "yes" && G.sheet) { if (!needForm()) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g, { bought: true, items: 0 }); } else { G.sheet.s = "yes"; G.sheet.n = 1; G.sheet.no = ""; G.sheet.amt = ""; gdPaint(); } }
+  else if (a === "yes" && G.sheet) { if (!needForm()) { const s = G.sheet; G.sheet = null; if(s.cid) gdMark(s.cid,true,{items:0}); else gdAdd("out", s.g, { bought: true, items: 0 }); } else { G.sheet.s = "yes"; G.sheet.n = 1; G.sheet.no = G.sheet.no||""; G.sheet.amt = G.sheet.amt||""; gdPaint(); } }
   else if (a === "no" && G.sheet) { G.sheet.s = "why"; gdPaint(); }
   else if (a === "inc" && G.sheet) { G.sheet.n = Math.min(99, G.sheet.n + 1); gdPaint(); }
   else if (a === "dec" && G.sheet) { G.sheet.n = Math.max(1, G.sheet.n - 1); gdPaint(); }
@@ -625,11 +633,11 @@ document.addEventListener("click", async ev => {
       x.invoice_amount = String(m);
     }
     x.items = CFG.items ? s.n : 0;
-    G.sheet = null; if (s.mark) gdMark(s.mark, true, x); else gdAdd("out", s.g, x);
+    G.sheet = null; if (s.mark || s.cid) gdMark(s.mark || s.cid, true, x); else gdAdd("out", s.g, x);
   }
-  else if (a === "why" && G.sheet) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g, { bought: false, reason: b.dataset.r }); }
-  else if (a === "skip" && G.sheet) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g, { bought: false }); }
-  else if (a === "unk" && G.sheet) { const s = G.sheet; G.sheet = null; gdAdd("out", s.g); }
+  else if (a === "why" && G.sheet) { const s = G.sheet; G.sheet = null; if(s.cid) gdMark(s.cid,false,{reason:b.dataset.r}); else gdAdd("out", s.g, { bought: false, reason: b.dataset.r }); }
+  else if (a === "skip" && G.sheet) { const s = G.sheet; G.sheet = null; if(s.cid) gdMark(s.cid,false); else gdAdd("out", s.g, { bought: false }); }
+  else if (a === "unk" && G.sheet) { const s = G.sheet; G.sheet = null; if(!s.cid) gdAdd("out", s.g); else gdPaint(); }
   else if (a === "void") {
     const cid = b.dataset.c, q = gq(), i = q.findIndex(x => x.cid === cid);
     if (i > -1) { q.splice(i, 1); gqs(q); G.recent = G.recent.filter(x => x.cid !== cid); gtoast("ثبت برگشت خورد"); gdPaint(); return; }
@@ -644,7 +652,7 @@ document.addEventListener("click", async ev => {
 document.addEventListener("input", ev => {
   const t = ev.target; if (!t || !t.dataset || !t.dataset.gdf || !G.sheet) return;
   if (t.dataset.gdf === "no") { t.value = dg(t.value).replace(/\D/g, "").slice(0, 9); G.sheet.no = t.value; }
-  else { fmtAmountInput(t); G.sheet.amt = t.value; }
+  else { fmtAmountInput(t); G.sheet.amt = t.value; } sheetPersist();
 });
 /* ارسال حادثه از میز (data-v50="isend" داخل overlay) */
 document.addEventListener("click", async ev => {
@@ -668,7 +676,7 @@ function lockOn(){ return document.body.classList.contains("gd-locked"); }
 async function gdMark(cid, bought, extra){
   for (let i = 0; i < 40 && G.busy; i++) await new Promise(r => setTimeout(r, 100));
   const q = gq(), i = q.findIndex(x => x.cid === cid), r = G.recent.find(x => x.cid === cid);
-  if (i > -1) { q[i].bought = bought; Object.assign(q[i], extra || {}); gqs(q); if (r) { r.bought = bought; Object.assign(r, extra || {}); } gtoast("ثبت شد"); gdPaint(); return; }
+  if (i > -1) { q[i].bought = bought; Object.assign(q[i], extra || {}); if(!gqs(q)) return gtoast("ذخیره نشد؛ حافظه گوشی مشکل دارد."); if (r) { r.bought = bought; Object.assign(r, extra || {}); } gtoast("ثبت شد"); gdPaint(); gdFlush(); return; }
   if (!r || !r.id) return;
   try { await rpc("gate_void_event", { p_event: r.id }); } catch (e) { return gtoast("تغییر ممکن نشد (فقط تا ۱۵ دقیقه)."); }
   const n = Object.assign({}, r, { cid: crypto.randomUUID(), id: null, bought: bought }, extra || {}), at = G.recent.indexOf(r);

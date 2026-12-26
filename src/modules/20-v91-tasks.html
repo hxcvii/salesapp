@@ -74,7 +74,7 @@ const CK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="
 const TRASH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 const NAVI = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>';
 
-let SUP = null, uid = null, T = [], AS = [], AS_ORG = null, flt = "all", due = "today", busy = false, T0 = 0, ERR = false, AUTO = [];
+let SUP = null, uid = null, T = [], AS = [], AS_ORG = null, flt = "all", due = "today", busy = false, T0 = 0, ERR = false, AUTO = [], SAVING = false, LASTTASK = "";
 const orgs = () => (MY_ORGS || []).filter(m => m.status === "approved");
 function curOrg(){
   const o = orgs(); if (!o.length) return null;
@@ -102,7 +102,7 @@ function row(t, full){
   if (full) {
     m = '<div class="tk91-m"><span class="tk91-p">' + E(t.mine ? "من" : t.assignee_name) + "</span>" + (dl ? '<span class="tk91-p ' + dl[1] + '">' + E(dl[0]) + "</span>" : "") + (t.section ? '<span class="tk91-p">' + E(t.section) + "</span>" : "") + (done ? '<span class="tk91-p ok">انجام شد</span>' : "") + "</div>";
   } else if (dl) m = '<div class="tk91-m"><span class="tk91-p ' + dl[1] + '">' + E(dl[0]) + "</span></div>";
-  return '<div class="tk91-r' + (done ? " done" : "") + '"><button type="button" class="tk91-ck" data-t="ck" data-id="' + E(t.id) + '" aria-label="تغییر وضعیت">' + CK + '</button><div class="tk91-t">' + E(t.title) + m + "</div>" +
+  return '<div class="tk91-r' + (done ? " done" : "") + '" data-task-id="' + E(t.id) + '"><button type="button" class="tk91-ck" data-t="ck" data-id="' + E(t.id) + '" aria-label="تغییر وضعیت">' + CK + '</button><div class="tk91-t">' + E(t.title) + m + "</div>" +
     (full && t.can_delete ? '<button type="button" class="tk91-del" data-t="del" data-id="' + E(t.id) + '" aria-label="حذف کار">' + TRASH + "</button>" : "") + "</div>";
 }
 function filtered(){
@@ -230,15 +230,21 @@ async function create(title, o){
   return r;
 }
 async function save(btn){
+  if (SAVING) return;
   const title = g("tk91-title").value.trim();
+  const normT = title.replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/\s+/g," ").toLowerCase();
+  if (T.some(t => t.status !== "done" && String(t.title||"").replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/\s+/g," ").toLowerCase() === normT)) { toast("همین کار از قبل باز است؛ دوباره ساخته نشد."); return; }
   if (title.length < 2) { toast("عنوان کار را بنویس (حداقل ۲ حرف)."); g("tk91-title").focus(); return; }
   const d = due === "today" ? todayIso() : due === "tomorrow" ? plus(1) : due === "3" ? plus(3) : null;
-  btn.disabled = true;
+  SAVING = true; btn.disabled = true;
   try {
-    await create(title, { assignee: AS.length > 1 ? g("tk91-as").value : null, due: d, section: g("tk91-sec").value || null });
+    const r = await create(title, { assignee: AS.length > 1 ? g("tk91-as").value : null, due: d, section: g("tk91-sec").value || null });
+    LASTTASK = (r && (r.id || r.task_id)) || "";
+    flt = "all"; paint();
     g("tk91-title").value = ""; g("tk91-form").classList.remove("on"); toast("کار تازه ثبت شد.");
+    setTimeout(() => { const row = LASTTASK ? document.querySelector('[data-task-id="' + LASTTASK + '"]') : document.querySelector("#tk91-list .tk91-r"); if (row) { row.scrollIntoView({ behavior:"smooth", block:"center" }); row.style.outline = "3px solid #6E9ECC"; setTimeout(() => row.style.outline = "", 2500); } }, 200);
   } catch (e) { toast("ثبت نشد؛ اینترنت را چک کن و دوباره بزن."); }
-  btn.disabled = false;
+  SAVING = false; btn.disabled = false;
 }
 async function del(id){
   if (!await UI.confirm("این کار حذف شود؟")) return;

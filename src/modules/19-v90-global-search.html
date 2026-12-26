@@ -72,13 +72,16 @@ function results(){
   const sa = (DATA || []).filter(s => f((s.description || "") + " " + (s.invoice_no || "") + " " + ((CUST_MAP[s.customer_id] || {}).name || "")));
   const tk = tasks().filter(t => f(t.title + " " + (t.assignee_name || "") + " " + (t.section || "")));
   let h = "";
-  h += group("مشتری‌ها", cu.slice(0, LIM).map(c => {
+  const _roles = ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).filter(m => m.status === "approved").map(m => m.role);
+  const _personal = !_roles.length || _roles.includes("seller");
+  const _tasks = !_roles.length || _roles.includes("seller") || _roles.includes("organization_admin");
+  if (_personal) h += group("مشتری‌ها", cu.slice(0, LIM).map(c => {
     const s = st[c.id], d = s ? Math.floor((now - s.last) / 864e5) : null;
     return row("cust", c.id, "👤", hl(c.name, q), hl(c.phone || "بدون شماره", q) + (s ? " · " + fa(s.n) + " خرید · " + (d <= 0 ? "امروز" : fa(d) + " روز پیش") : ""));
   }), cu.length);
-  h += group("کالاها", pr.slice(0, LIM).map(p => row("prod", p.code, "🏷", hl(p.name || "بدون نام", q), "کد " + hl(p.code, q) + (p.price ? " · " + fa(Math.round(p.price / 10)) + " تومان" : ""))), pr.length);
-  h += group("فروش‌ها", sa.slice(0, LIM).map(s => row("sale", s.id, "🧾", hl(s.description || "فروش", q), E(fdt(s.sold_at)) + " · " + E(money(s)))), sa.length);
-  h += group("کارها", tk.slice(0, LIM).map(t => row("task", t.id, t.status === "done" ? "✅" : "✔", hl(t.title, q), E(t.assignee_name || "") + (t.due_on ? " · مهلت " + E(new Date(t.due_on + "T12:00:00Z").toLocaleDateString("fa-IR", { timeZone: "Asia/Tehran", day: "numeric", month: "long" })) : ""))), tk.length);
+  if (_personal) h += group("کالاها", pr.slice(0, LIM).map(p => row("prod", p.code, "🏷", hl(p.name || "بدون نام", q), "کد " + hl(p.code, q) + (p.price ? " · " + fa(Math.round(p.price / 10)) + " تومان" : ""))), pr.length);
+  if (_personal) h += group("فروش‌ها", sa.slice(0, LIM).map(s => row("sale", s.id, "🧾", hl(s.description || "فروش", q), E(fdt(s.sold_at)) + " · " + E(money(s)))), sa.length);
+  if (_tasks) h += group("کارها", tk.slice(0, LIM).map(t => row("task", t.id, t.status === "done" ? "✅" : "✔", hl(t.title, q), E(t.assignee_name || "") + (t.due_on ? " · مهلت " + E(new Date(t.due_on + "T12:00:00Z").toLocaleDateString("fa-IR", { timeZone: "Asia/Tehran", day: "numeric", month: "long" })) : ""))), tk.length);
   box.innerHTML = h || '<div class="empty glass" style="margin-top:14px">چیزی برای «' + E(ov.querySelector("input").value.trim()) + '» پیدا نشد. اسم را کوتاه‌تر بنویس یا فقط چند رقم کد کالا را بزن.</div>';
 }
 function build(){
@@ -92,10 +95,11 @@ function build(){
     const r = e.target.closest("[data-k]"); if (!r) return;
     const k = r.dataset.k, v = r.dataset.v;
     close();
-    if (k === "cust") { const c = (CUSTS || []).find(x => x.id === v); if (c && c.phone) location.href = "tel:" + c.phone; else say("برای این مشتری شماره‌ای ثبت نشده."); }
-    else if (k === "prod") { try { navigator.clipboard.writeText(v); } catch (e) {} setPage("add"); say("کد کالا " + v + " کپی شد؛ در فرم فروش بچسبان.", "ok"); }
-    else if (k === "sale") setPage("list");
-    else if (k === "task") setPage("tasks");
+    const canSell = ((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).some(m => m.status === "approved" && m.role === "seller") || !((typeof MY_ORGS !== "undefined" && MY_ORGS) || []).some(m => m.status === "approved");
+    if (k === "cust") { const c = (CUSTS || []).find(x => x.id === v); setPage("list"); const q = document.getElementById("sale-search"); if (q && c) { q.value = c.phone || c.name || ""; q.dispatchEvent(new Event("input", { bubbles:true })); } say(c && c.phone ? "فروش‌های این مشتری را نشان دادم؛ شماره: " + c.phone : "فروش‌های این مشتری را نشان دادم.", "ok"); }
+    else if (k === "prod") { try { navigator.clipboard.writeText(v); } catch (e) {} if (canSell) { setPage("add"); say("کد کالا " + v + " کپی شد؛ در فرم فروش بچسبان.", "ok"); } else say("کد کالا " + v + " کپی شد.", "ok"); }
+    else if (k === "sale") { setPage("list"); setTimeout(() => { const r = document.querySelector('[data-sale-id="' + v + '"]'); if (r) { r.scrollIntoView({ behavior:"smooth", block:"center" }); r.style.outline = "3px solid #6E9ECC"; setTimeout(() => r.style.outline = "", 2500); } }, 250); }
+    else if (k === "task") { setPage("tasks"); setTimeout(() => { const r = document.querySelector('[data-task-id="' + v + '"]'); if (r) { r.scrollIntoView({ behavior:"smooth", block:"center" }); r.style.outline = "3px solid #6E9ECC"; setTimeout(() => r.style.outline = "", 2500); } }, 350); }
   });
 }
 function open(){

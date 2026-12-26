@@ -133,7 +133,7 @@ html[data-theme=dark] .c81.l4{color:#fff}
 "use strict";
 const $$ = id => document.getElementById(id);
 const fa = n => Number(n).toLocaleString("fa-IR");
-const WD = ["ش", "ی", "د", "س", "چ", "پ", "ج"], WN = ["شنبه", "یک‌شنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه"];
+const WD = ["شن", "یک", "دو", "سه", "چه", "پن", "جم"], WN = ["شنبه", "یک‌شنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه"];
 const jKey = (y, m, d) => y * 10000 + m * 100 + d;
 let view = null, sel = null, sig = "";
 const nowJ = () => { const n = new Date(); return toJal(n.getFullYear(), n.getMonth() + 1, n.getDate()); };
@@ -158,7 +158,7 @@ function render(){
   let cells = ""; for (let i = 0; i < first; i++) cells += '<i class="c81 e"></i>';
   for (let d = 1; d <= len; d++) {
     const k = jKey(view.y, view.m, d), o = M[k], isT = k === jKey(nj.jy, nj.jm, nj.jd), lvl = o && mx ? Math.max(1, Math.ceil(o.t / mx * 4)) : 0;
-    cells += '<button type="button" class="c81 l' + lvl + (isT ? " t" : "") + (sel === k ? " s" : "") + '" data-d="' + d + '" aria-label="' + d + " " + JM[view.m - 1] + (o ? "، " + fa(o.n) + " فروش" : "") + '"><b>' + fa(d) + "</b>" + (o ? "<small>" + short(o.t) + "</small>" : "") + "</button>";
+    cells += '<button type="button" class="c81 l' + lvl + (isT ? " t" : "") + (sel === k ? " s" : "") + '" data-d="' + d + '" aria-label="' + fa(d) + " " + JM[view.m - 1] + (o ? "، " + fa(o.n) + " فروش، " + full(o.t) : "") + '"><b>' + fa(d) + "</b>" + (o ? "<small>" + short(o.t) + "</small>" : "") + "</button>";
   }
   const selD = sel && Math.floor(sel / 10000) === view.y && Math.floor(sel / 100) % 100 === view.m ? sel % 100 : 0;
   let day = '<div class="sub">یک روز را بزن تا فروش‌هایش را ببینی.</div>';
@@ -167,7 +167,7 @@ function render(){
     day = '<div class="d81-h"><b>' + wd + " " + fa(selD) + " " + JM[view.m - 1] + "</b><span>" + (o ? fa(o.n) + " فروش · " + full(o.t) : "فروشی نداشتی") + '</span></div><div id="d81-list"></div>';
   }
   box.innerHTML = '<div class="m81"><button type="button" data-c81="next" aria-label="ماه بعد">‹</button><div><b>' + JM[view.m - 1] + " " + String(view.y).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]) + "</b><small>" + (mn ? fa(mn) + " فروش · " + full(mt) : "فروشی در این ماه نیست") + (bestD ? " · بهترین روز: " + fa(bestD) : "") + '</small></div><button type="button" data-c81="prev" aria-label="ماه قبل">›</button></div>' +
-    '<div class="w81">' + WD.map(x => "<span>" + x + "</span>").join("") + '</div><div class="g81">' + cells + '</div><div class="row81"><button type="button" class="btn ghost" data-c81="today">امروز</button></div>' + day;
+    '<div class="w81">' + WD.map(x => "<span>" + x + "</span>").join("") + '</div><div class="g81">' + cells + '</div><div class="sub" style="text-align:center">م = میلیون تومان، ه = هزار تومان</div><div class="row81"><button type="button" class="btn ghost" data-c81="today">امروز</button></div>' + day;
   if (selD && M[sel]) { try { fillList($$("d81-list"), M[sel].rows.slice().sort((a, b) => new Date(a.sold_at) - new Date(b.sold_at)), ""); } catch (e) {} }
 }
 function mount(){

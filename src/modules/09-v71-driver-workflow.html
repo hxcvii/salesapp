@@ -122,7 +122,7 @@ async function guardClick(b){
   if (a === "pax" && s) { s.pax = Math.min(200, Math.max(1, s.pax + v)); return paint(); }
   if (a === "inv") return openInv(b.dataset.id);
   if (a === "items" && s) { s.items = Math.min(999, Math.max(1, s.items + v)); return paint(); }
-  if (a === "unit") { G().unit = b.dataset.u === "IRR" ? "IRR" : "IRT"; try { localStorage.setItem("gd_unit", G().unit); } catch (e) {} return paint(); }
+  if (a === "unit") { const nu=b.dataset.u === "IRR" ? "IRR" : "IRT"; if(s&&s.amt){const v=Number(dg(s.amt)); if(v>0)s.amt=String(Math.round(nu==="IRR"?v*10:v/10));} G().unit=nu; try { localStorage.setItem("gd_unit", G().unit); } catch (e) {} return paint(); }
   if (a === "exit") { const g = D.inside.find(x => x.id === b.dataset.id); if (!g) return; D.sheet = { s: "exit", id: g.id, buyers: Math.min(g.invoices.length, g.pax), reason: null }; return paint(); }
   if (a === "buyers" && s) { const g = D.inside.find(x => x.id === s.id); s.buyers = Math.min(g ? g.pax : 0, Math.max(0, s.buyers + v)); return paint(); }
   if (a === "why" && s) { s.reason = s.reason === b.dataset.k ? null : b.dataset.k; return paint(); }

@@ -110,7 +110,7 @@ async function refresh(force){
     const O = adm ? adm.organization_id : null;
     const hasSale = typeof DATA !== "undefined" && DATA && DATA.length > 0;
     const invDone = O && flag("qs76_inv_" + O) === "1";
-    const done = [!!adm, !!(adm && invDone), !!(adm && hasSale)];
+    const done = [!!adm, !!(adm && invDone), !!(adm && (hasSale || invDone))];
     const sig = JSON.stringify([done, code, adm && adm.organization_name]);
     if (sig === last) return; last = sig;
     paint(adm, O, code, done);
@@ -127,13 +127,13 @@ function paint(adm, O, code, done){
   const S = (i, t, body) => '<div class="qs-s ' + (done[i] ? "ok" : i === cur ? "on" : "") + '"><div class="qs-n">' + (done[i] ? "✓" : fa(i + 1)) + '</div><div class="qs-b"><b>' + t + '</b>' + (i === cur ? body : "") + '</div></div>';
   const s1 = adm ? "" : '<small>اسم فروشگاه یا شرکتت را بنویس. بعداً هر وقت خواستی عوضش می‌کنی.</small><div class="qs-row"><input id="qs-name" placeholder="نام سازمان" maxlength="100" autocomplete="off"><button class="mini" type="button" data-qs="create">ساخت</button></div><button class="qs-lnk" type="button" data-qs="join">عضو یک سازمان هستم و کد دعوت دارم</button>';
   const s2 = '<small>این کد را به فروشنده‌ها بده. بعد از ورود، درخواستشان پیش تو می‌آید تا تأیید کنی.</small>' + (code ? '<div class="qs-row"><div class="qs-code">' + E(code) + '</div><button class="mini" type="button" data-qs="copy">کپی</button><button class="mini" type="button" data-qs="share">ارسال</button></div>' : '<small>در حال آماده‌سازی کد…</small>') + '<button class="qs-lnk" type="button" data-qs="setup">لینک و QR دعوت با تاریخ انقضا</button><button class="qs-lnk" type="button" data-qs="skipinv">فعلاً تنها کار می‌کنم؛ رد کن</button>';
-  const s3 = '<small>یک فروش واقعی یا آزمایشی ثبت کن تا ببینی چقدر سریع است. بعد از آن گزارش‌ها پر می‌شوند.</small><div class="qs-row"><button class="mini" type="button" data-qs="sale">ثبت اولین فروش</button></div>';
+  const s3 = '<small>مدیر ثبت فروش ندارد؛ فروشنده‌ها فروش را ثبت می‌کنند. تو از سازمان گزارش فروش امروز و تیم را ببین.</small><div class="qs-row"><button class="mini" type="button" data-qs="org">دیدن گزارش سازمان</button></div>';
   root.classList.remove("hide");
   root.dataset.org = O || "";
   root.dataset.code = code || "";
   root.dataset.name = (adm && adm.organization_name) || "";
   root.innerHTML = '<div class="qs-h"><b>شروع سریع: ' + fa(n) + ' از ۳</b><button class="qs-x" type="button" data-qs="close">بعداً</button></div><div class="qs-bar"><i style="width:' + Math.round(n / 3 * 100) + '%"></i></div>' +
-    S(0, "نام سازمان", s1) + S(1, "فروشنده‌ها را دعوت کن", s2) + S(2, "اولین فروش", s3);
+    S(0, "نام سازمان", s1) + S(1, "فروشنده‌ها را دعوت کن", s2) + S(2, "شروع مدیریت", s3);
 }
 
 root.addEventListener("click", async e => {
@@ -142,7 +142,7 @@ root.addEventListener("click", async e => {
   if (a === "close") { if (uid) flag("qs76_" + uid, "0"); root.classList.add("hide"); return; }
   if (a === "org") { if (uid) flag("qs76_" + uid, "0"); root.classList.add("hide"); $("n-org").click(); return; }
   if (a === "setup") { if (window.INV && O) INV.open(O); return; }
-  if (a === "sale") { $("n-add").click(); return; }
+  if (a === "sale") { $("n-org").click(); return; }
   if (a === "join") { $("n-org").click(); const d = $("org-more"); if (d) { d.open = true; setTimeout(() => { d.scrollIntoView({ behavior: "smooth" }); const c = $("org-code"); if (c) c.focus(); }, 150); } return; }
   if (a === "create") {
     const v = (root.querySelector("#qs-name") || {}).value || "";

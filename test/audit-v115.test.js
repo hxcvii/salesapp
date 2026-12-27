@@ -12,7 +12,7 @@ const tasks=read('src/modules/20-v91-tasks.html');
 const visual=read('src/modules/35-audit-fixes-v115.html');
 const sql=read('sql/v115-guard-pin-4-8.sql');
 let passed=0; const test=(n,f)=>{try{f();passed++;console.log('PASS '+n)}catch(e){console.error('FAIL '+n+'\n'+e.stack);process.exitCode=1}};
-test('version 115 markers',()=>{assert.ok(read('src/modules/07-base-feature-bundles.html').includes('APP_VER = 115'));assert.equal(JSON.parse(read('version.json')).v,115);assert.ok(read('sw.js').includes('sales-v115'))});
+test('version markers current',()=>{const v=JSON.parse(read('version.json')).v;assert.ok(v>=115);assert.ok(read('src/modules/07-base-feature-bundles.html').includes('APP_VER = '+v));assert.ok(read('sw.js').includes('sales-v'+v))});
 test('offline storage failure is explicit, no false success',()=>{assert.ok(core.includes('throw new Error("storage_full")'));assert.ok(core.includes('حافظه گوشی پر یا مسدود است'));assert.ok(guard.includes('ثبت ذخیره نشد؛ حافظه گوشی پر یا مسدود است'))});
 test('multi-role sale only seller orgs',()=>assert.ok(core.includes('filter(m => m.role === "seller")')));
 test('unit switch converts amounts',()=>{assert.ok(core.includes('unitFactor(prev)'));assert.ok(guard.includes('nu==="IRR"?v*10:v/10'));assert.ok(driver.includes('nu==="IRR"?v*10:v/10'))});
@@ -20,7 +20,7 @@ test('manager today all sellers paginated',()=>{const h=read('src/modules/28-org
 test('300 cap removed via pagination',()=>{assert.ok(!core.includes('.limit(300)'));assert.ok(core.includes('from+=1000'))});
 test('delete unsent removes queue',()=>assert.ok(core.includes('فروش ارسال‌نشده حذف شد و دیگر ارسال نمی‌شود')));
 test('guard PIN 4-8 keypad and SQL',()=>{assert.ok(guard.includes('کد شخصی ۴ تا ۸ رقمی'));assert.ok(guard.includes('G.pin.length < 8'));assert.ok(sql.includes('[0-9]{4,8}'))});
-test('guard pending exit persisted and queued first',()=>{assert.ok(guard.includes('sheetPersist'));assert.ok(guard.includes('const cid=gdAdd("out", g)'))});
+test('guard pending exit persisted and queued first',()=>{assert.ok(guard.includes('sheetPersist'));assert.ok(guard.includes('gdAdd("out", g)'))});
 test('hidden page buttons navigate visibly',()=>{assert.ok(read('src/modules/18-v89-accounting-today.html').includes('data-h28g", "money"'));assert.ok(read('src/modules/12-v77-qr-and-remote-onboarding.html').includes('data-h28g", "team"'))});
 test('manager quickstart no sale dead end',()=>{const q=read('src/modules/11-v72-first-install-and-v75-v76.html');assert.ok(q.includes('مدیر ثبت فروش ندارد'));assert.ok(!q.includes('data-qs="sale">ثبت اولین فروش'))});
 test('role leak and search routing guarded',()=>{assert.ok(visual.includes('r112-nosale'));assert.ok(search.includes('canSell'))});

@@ -300,9 +300,12 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 115; window.APP_VER = APP_VER;
+const APP_VER = 116; window.APP_VER = APP_VER;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 116, date: "2026-12-27", items: [
+    { e: "🛡️", k: "fix", t: "میز حراست دیگر چشمک نمی‌زند", p: "با ثبت ورود و خروج، صفحه حراست سر جایش می‌ماند و مثل رفرش شدن نمی‌پرد؛ عددها همان‌جا تازه می‌شوند." }
+  ] },
   { v: 115, date: "2026-12-26", items: [
     { e: "🛠️", k: "fix", t: "اصلاحات ممیزی کامل اپ", p: "صف آفلاین دیگر بی‌صدا گم نمی‌شود، فروش امروز مدیر جمع همه فروشنده‌هاست، کد حراست ۴ تا ۸ رقمی کار می‌کند، اعلان‌ها به همان بخش می‌روند و ظاهر گوشی‌های کوچک مرتب‌تر شد." }
   ] },
@@ -2196,6 +2199,7 @@ html[data-theme=dark] .gd-u button.on{color:#fff}
 @keyframes gdup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes gdpulse{0%{box-shadow:0 0 0 0 rgba(35,112,74,.45)}70%{box-shadow:0 0 0 7px rgba(35,112,74,0)}100%{box-shadow:0 0 0 0 rgba(35,112,74,0)}}
 #gd-ov .gd-desk>*{animation:gdin .35s ease-out both}
+#gd-ov.gd-noanim .gd-desk>*,#gd-ov.gd-sheet-still .gd-sheet{animation:none}
 #gd-ov .gd-desk>*:nth-child(2){animation-delay:.04s}#gd-ov .gd-desk>*:nth-child(3){animation-delay:.08s}#gd-ov .gd-desk>*:nth-child(4){animation-delay:.12s}#gd-ov .gd-desk>*:nth-child(5){animation-delay:.16s}
 
 /* سربرگ */

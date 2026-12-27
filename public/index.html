@@ -5001,11 +5001,27 @@ document.addEventListener("change", ev => {
   l.classList.toggle("has", !!(f.files && f.files[0]));
   const sp = l.querySelector(".gd-pt span"); if (sp) sp.textContent = (f.files && f.files[0]) ? "عکس انتخاب شد ✓" : "افزودن عکس (اختیاری)";
 });
+/* v116: بدون چشمک — محتوای یکسان دوباره ساخته نمی‌شود، اسکرول و فوکوس می‌ماند،
+   انیمیشن ورود فقط بار اول پخش می‌شود و برگه‌ی باز با هر تازه‌سازی از نو نمی‌پرد */
+function gdApply(o, html){
+  if (o._gdHtml === html) return;
+  const sheetKey = G.view === "desk" && G.sheet ? G.sheet.s : null;
+  o.classList.toggle("gd-sheet-still", !!sheetKey && o._gdSheet === sheetKey);
+  o._gdSheet = sheetKey;
+  const st = o.scrollTop, ae = document.activeElement;
+  const fk = ae && o.contains(ae) && ae.dataset ? ae.dataset.gdf : null;
+  const ss = fk ? ae.selectionStart : null, se = fk ? ae.selectionEnd : null;
+  o.innerHTML = html; o._gdHtml = html;
+  if (st) o.scrollTop = st;
+  if (fk) { const n = o.querySelector('[data-gdf="' + fk + '"]'); if (n) { n.focus(); try { n.setSelectionRange(ss, se); } catch (e) {} } }
+  if (G.view === "desk" && !o.classList.contains("gd-noanim")) setTimeout(() => o.classList.add("gd-noanim"), 450);
+}
 function gdPaint(){
+  if (G.hold) return;
   const o = gov(), app = document.querySelector(".app"); if (app) app.inert = true;
-  o.className = "hz-ov"; const q = gq();
+  o.className = "hz-ov" + (o.classList.contains("gd-noanim") ? " gd-noanim" : ""); const q = gq();
   if (G.view === "pin") {
-    o.innerHTML = '<div class="hz-wrap hz-lg"><div class="hz-au"><div class="hz-sh">' + GI.shield + '</div><div class="hz-t">میز حراست</div><div class="hz-sub">' + E(DEV && DEV.branch_name || "") + (DEV && DEV.branch_name ? ' · ' : '') + 'کد شخصی ۴ تا ۸ رقمی‌ات را بزن</div><div class="hz-dots">' + [0,1,2,3,4,5,6,7].map(i => '<i class="' + (i < G.pin.length ? "f" : "") + '"></i>').join("") + '</div><div class="hz-pad">' + [1,2,3,4,5,6,7,8,9,"✓",0,"⌫"].map(k => '<button type="button" data-gd="' + (k==="✓"?"pinok":"key") + '" data-k="' + k + '"' + (k==="✓"&&G.pin.length<4?" disabled":"") + '>' + (typeof k === "number" ? fa(k) : k) + '</button>').join("") + '</div><div class="hz-msg" role="status">' + E(G.msg) + '</div></div>' + (lockOn() ? '<button type="button" class="hz-link" data-gd="acct">خروج از حساب میز</button>' : '<button type="button" class="hz-link" data-gd="close">بازگشت به اپ</button>') + '</div>';
+    gdApply(o, '<div class="hz-wrap hz-lg"><div class="hz-au"><div class="hz-sh">' + GI.shield + '</div><div class="hz-t">میز حراست</div><div class="hz-sub">' + E(DEV && DEV.branch_name || "") + (DEV && DEV.branch_name ? ' · ' : '') + 'کد شخصی ۴ تا ۸ رقمی‌ات را بزن</div><div class="hz-dots">' + [0,1,2,3,4,5,6,7].map(i => '<i class="' + (i < G.pin.length ? "f" : "") + '"></i>').join("") + '</div><div class="hz-pad">' + [1,2,3,4,5,6,7,8,9,"✓",0,"⌫"].map(k => '<button type="button" data-gd="' + (k==="✓"?"pinok":"key") + '" data-k="' + k + '"' + (k==="✓"&&G.pin.length<4?" disabled":"") + '>' + (typeof k === "number" ? fa(k) : k) + '</button>').join("") + '</div><div class="hz-msg" role="status">' + E(G.msg) + '</div></div>' + (lockOn() ? '<button type="button" class="hz-link" data-gd="acct">خروج از حساب میز</button>' : '<button type="button" class="hz-link" data-gd="close">بازگشت به اپ</button>') + '</div>');
     return;
   }
   sheetPersist();
@@ -5023,7 +5039,7 @@ function gdPaint(){
   else if (G.sheet && G.sheet.s === "why") h += '<div class="hz-buy gd-sheet"><b>دلیل نخریدن</b><div class="hz-rs">' + ["size", "price", "notfound", "looking", "other"].map(r => '<button type="button" data-gd="why" data-r="' + r + '">' + REASON[r] + '</button>').join("") + '</div><button type="button" class="hz-link" data-gd="skip">بدون دلیل</button></div>';
   else if (G.sheet && G.sheet.s === "inc") h += '<div class="hz-buy gd-sheet gd-incsheet">' + gdIncForm() + '</div>';
   const rc = G.recent.slice(0, 6).map(e => { const can = e.id && Date.now() - e.t < 14 * 6e4, un = !e.id, ask = e.type === "out" && e.bought == null; return '<div class="hz-gl"><span class="gd-ev"><i class="gd-ei ' + e.type + '">' + (e.type === "in" ? GI.in : GI.out) + '</i><span>' + (e.type === "in" ? "ورود" : "خروج") + " " + (e.gender === "m" ? "آقا" : "خانم") + (e.type === "out" ? (e.bought === true ? " · خرید" + (e.items ? " (" + fa(e.items) + " قلم)" : "") + (e.invoice_no ? " · فاکتور " + fd(e.invoice_no) : "") : e.bought === false ? " · بدون خرید" : "") : "") + (un ? " · در انتظار" : "") + '</span></span><span><small>' + tmf(e.t) + '</small>' + (ask && (can || un) ? '<button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="1">خرید</button><button type="button" class="mini" data-gd="mark" data-c="' + E(e.cid) + '" data-v="0">نخرید</button>' : "") + (can || un ? '<button type="button" class="mini" data-gd="void" data-c="' + E(e.cid) + '">برگردان</button>' : "") + '</span></div>'; }).join("");
-  o.innerHTML = h + (rc ? '<div class="hz-rec"><div class="gd-rh"><b>آخرین ثبت‌ها</b></div>' + rc + '</div>' : "") + '</div>';
+  gdApply(o, h + (rc ? '<div class="hz-rec"><div class="gd-rh"><b>آخرین ثبت‌ها</b></div>' + rc + '</div>' : "") + '</div>');
 }
 async function gdLive(){ try { G.live = await rpc("gate_live", { p_org: G.org }); G.liveAt=Date.now(); } catch (e) {} await cfgFetch(); try { if (window.DRV) await DRV.probe(G.org); } catch (e) {} if ($("gd-ov") && G.view === "desk") gdPaint(); }
 /* v71: گذرگاه برای دفتر راننده‌ها (فایل 81) */
@@ -5063,7 +5079,7 @@ async function gdOpen(){
   G.pin = ""; G.recent=gq().filter(e=>!e.org||e.org===G.org).slice().reverse().slice(0,10); if(G.view==="desk") sheetRestore();
   gdPaint(); gdLive(); gdFlush();
 }
-function gdClose(){ if (lockOn()) { G.guard = null; G.view = "pin"; try { sessionStorage.removeItem(GS); } catch (e) {} gdPaint(); return; } G.guard = null; G.view = "pin"; try { sessionStorage.removeItem(GS); } catch (e) {} const o = $("gd-ov"); if (o) { o.className = "hz-ov hide"; o.innerHTML = ""; } const app = document.querySelector(".app"); if (app) app.inert = false; }
+function gdClose(){ if (lockOn()) { G.guard = null; G.view = "pin"; try { sessionStorage.removeItem(GS); } catch (e) {} gdPaint(); return; } G.guard = null; G.view = "pin"; try { sessionStorage.removeItem(GS); } catch (e) {} const o = $("gd-ov"); if (o) { o.className = "hz-ov hide"; o.innerHTML = ""; o._gdHtml = null; o._gdSheet = null; } const app = document.querySelector(".app"); if (app) app.inert = false; }
 async function gdPin(){
   const p = G.pin; G.pin = ""; G.msg = "در حال بررسی…"; gdPaint();
   try {
@@ -5085,7 +5101,7 @@ document.addEventListener("click", async ev => {
   else if (a === "tap") {
     const k = b.dataset.k, g = b.dataset.g, now = Date.now(); if (now - (G.lt || 0) < 250) return; G.lt = now;
     const c = counts(); if (k === "out" && !rush() && (g === "m" ? insideM(c) : insideF(c)) < 1) return gtoast(g === "m" ? "آقایی داخل ثبت نشده؛ اول ورود آقا را ثبت کن." : "خانمی داخل ثبت نشده؛ اول ورود خانم را ثبت کن.");
-    if (k === "in" || rush()) gdAdd(k, g); else { const cid=gdAdd("out", g); if(cid){ G.sheet = { s: "ask", g, n: 1, cid }; gdPaint(); } }
+    if (k === "in" || rush()) gdAdd(k, g); else { G.hold = 1; const cid = gdAdd("out", g); G.hold = 0; if (cid) G.sheet = { s: "ask", g, n: 1, cid }; gdPaint(); }
   }
   else if (a === "rush") { setRush(!rush()); G.mult = 1; G.sheet = null; gtoast(rush() ? "حالت شلوغی روشن شد: خروج با یک لمس ثبت می‌شود." : "حالت شلوغی خاموش شد."); gdPaint(); }
   else if (a === "mult") { G.mult = +b.dataset.n || 1; gdPaint(); }
@@ -5790,9 +5806,12 @@ if (b) b.onclick = () => {
    - بعد از بستن و بازکردن اپ: همین‌جا تازه‌ها یک‌بار (برای هر دستگاه) نشان داده می‌شود */
 (function(){
 "use strict";
-const APP_VER = 115; window.APP_VER = APP_VER;
+const APP_VER = 116; window.APP_VER = APP_VER;
 const SEEN = "upd56_seen";
 const RELEASES = [
+  { v: 116, date: "2026-12-27", items: [
+    { e: "🛡️", k: "fix", t: "میز حراست دیگر چشمک نمی‌زند", p: "با ثبت ورود و خروج، صفحه حراست سر جایش می‌ماند و مثل رفرش شدن نمی‌پرد؛ عددها همان‌جا تازه می‌شوند." }
+  ] },
   { v: 115, date: "2026-12-26", items: [
     { e: "🛠️", k: "fix", t: "اصلاحات ممیزی کامل اپ", p: "صف آفلاین دیگر بی‌صدا گم نمی‌شود، فروش امروز مدیر جمع همه فروشنده‌هاست، کد حراست ۴ تا ۸ رقمی کار می‌کند، اعلان‌ها به همان بخش می‌روند و ظاهر گوشی‌های کوچک مرتب‌تر شد." }
   ] },
@@ -7686,6 +7705,7 @@ html[data-theme=dark] .gd-u button.on{color:#fff}
 @keyframes gdup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes gdpulse{0%{box-shadow:0 0 0 0 rgba(35,112,74,.45)}70%{box-shadow:0 0 0 7px rgba(35,112,74,0)}100%{box-shadow:0 0 0 0 rgba(35,112,74,0)}}
 #gd-ov .gd-desk>*{animation:gdin .35s ease-out both}
+#gd-ov.gd-noanim .gd-desk>*,#gd-ov.gd-sheet-still .gd-sheet{animation:none}
 #gd-ov .gd-desk>*:nth-child(2){animation-delay:.04s}#gd-ov .gd-desk>*:nth-child(3){animation-delay:.08s}#gd-ov .gd-desk>*:nth-child(4){animation-delay:.12s}#gd-ov .gd-desk>*:nth-child(5){animation-delay:.16s}
 
 /* سربرگ */
